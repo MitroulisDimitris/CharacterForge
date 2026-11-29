@@ -167,6 +167,10 @@ it would log them out. Use the test account (`CF_TEST_EMAIL` / `CF_TEST_PASSWORD
   invite codes); fonts via `scripts/fetchFonts.py` (Inter Greek subsets, EB Garamond Greek as the fallback
   for Cinzel/Crimson Pro); PDFs switch to Noto TTFs in `public/fonts/pdf` + `@pdf-lib/fontkit` when
   `needsUnicode` (embedded whole: pdf-lib's subsetting garbles these fonts).
+- Monster pictures (2026-11-29): `artUrl(slug)` in `monsters.ts` → `public/monster-art/<file>.jpg` (map `src/data/monsterArt.json`),
+  shown as `.mon-art` in the `mon-hero has-art` header (`MonsterPage.tsx`, styles beside `.mon-hero`). Pipeline: `scripts/mmart.py`
+  (crops from the MM scan) → `mmclean.py` (text out; public-domain plates from `mmart_pd.py` copied unaltered) → `mmart_app.py`.
+  Gallery to inspect: `reference/monster-art/index.html` (`mmart_index.py`; git-ignored folder).
 - Monster spells (2026-11-21, REQUIREMENTS 4.9): parsing + builds + the book check in `src/monsterSpells.ts`,
   UI `components/MonsterSpells.tsx` (SpellSections / SpellsBox), build picker `components/MonsterBuilds.tsx`,
   table `monster_builds`; encounter lines carry `build`/`spells`, fighters carry `spells`/`used`.

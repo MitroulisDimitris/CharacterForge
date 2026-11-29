@@ -2,7 +2,7 @@
 
 What's built and what's next, in order. `[x]` = done and checked, `[ ]` = not done yet.
 Details for each item are in `REQUIREMENTS.md` (section numbers in brackets).
-Last updated: 2026-11-25 (built: progression trees for all 13 classes; damage animations; book and page on every Wiki entry; per-session versions; dice at the table).
+Last updated: 2026-11-29 (built: search that forgives typos everywhere; before that: progression trees for all 13 classes; damage animations; book and page on every Wiki entry; per-session versions; dice at the table).
 
 ---
 
@@ -229,13 +229,17 @@ Tick each one once you've looked at it in the app. Until then they count as buil
 - [x] Monster pages: "Spells with no effect" (2026-11-23, feedback on the Wight and Sleep): 44 spell rules from the spells' own text (Sleep: undead and charm-immune; healing: undead and constructs; humanoid / beast only; Intelligence limits; no language; shapechangers; Power Word hit point limits) plus the condition-immunity rule, grouped by reason (`src/spellImmunity.ts`); under a line, "Works only in part" (Wrathful Smite, Phantasmal Killer, Thunderous Smite… where the immunity removes one effect); every spell name opens the spell, "‹ Back" returns to the monster
 - [x] Every Wiki entry has its book and page (2026-11-24): classes and subclasses, races and subraces, backgrounds, feats, conditions, rule pages, items (`src/data/wikiRefs.json`, `scripts/wikirefs.py`), SRD spells (`public/spell-pages-2014.json`), all 322 monsters (`scripts/mm-pages-fill.py` filled the 33 missing). Found in the extracted books (PHB index, chapter headings), 894 entries, the doubtful ones checked on the page
 - [x] Skills step shows the real weapon / armor / tool proficiencies; a hill dwarf can take the warhammer; the dwarf's tool is asked (and a to-do until picked)
+- [x] Every search forgives typos (2026-11-29): Wiki, Lookup (monsters, spells, conditions), items, encounter "Add a monster", monster spell swaps, character spell lists (all rule sets), session notes (count + jump to the match). Exact matches show as before; only when there are none, the closest typo matches show, name matches first ("gobiln" → Goblin, "majic missle" → Magic Missile, "flame tounge" → Flame Tongue). `src/search.ts`, tests `search.test.ts`
 
 ## Later
 - [ ] Maybe: point out beginner-friendly classes in the class list (Barbarian, Cleric, Fighter, Paladin, Rogue: "For beginners: Easy" in `data2014/profiles.ts`). Tried as a green tag on each card on 2026-11-17 and removed (too much clutter for 5 of 13 cards); a single "Tip ·" line above the list was the other idea. Today it shows only in the class details ("For beginners").
-- [ ] Monster pictures, typo-tolerant search, search inside abilities
+- [ ] Monster pictures (started 2026-11-29): 216 of 322 SRD monsters cut from the Monster Manual scan into `reference/monster-art/` (open `index.html` there to inspect; `scripts/mmart.py`, boxes in `_work/map.txt`); 92 of the other 106 have a candidate on the Forgotten Realms Wiki (links only, `web/sources.json`, `scripts/mmart_web.py`); 14 have nothing. Text removal (`scripts/mmclean.py`, samples: https://claude.ai/artifact/YRUSTzVuzmnbRY5XomsXRV). User's choices 2026-11-29: stat-block boxes blend into the parchment; decorated first letters and quote notes are removed; other art on the page (sketches, neighbouring monsters) is removed; edges fade into the app background. Automatic text pass done on all 216 (`python -I scripts/mmclean.py all reference/monster-art` → `clean/`). The wiki pictures: headless Chrome is stopped by a Cloudflare check too (`scripts/mmart_browser.mjs`), so the user saves them by hand into `web/` later (names in `index.html`; a saved one replaces the public-domain one). For now 68 animals have a public-domain picture from Wikimedia Commons (old plates and paintings; `scripts/mmart_pd.py`, `pd/sources.json` with artist and licence; Commons only allows its standard thumbnail sizes for scripts, 1280 px is used); kept unaltered, since the text removal stripes engravings. In the app since 2026-11-29 (user: "Use the images to the monsters pages"): 284 monsters show their picture in the monster page header, fading on all sides (right side on computers, on top on phones); `python -I scripts/mmart_app.py` copies `clean/` → `public/monster-art/` (900 px, 14.7 MB) + `src/data/monsterArt.json`; the DM's own picture still replaces it. Still to do: hand-mark the leftovers per monster (stat-box edges, sketches, neighbouring art, decorated letters, plate captions), and the 38 with no picture
+- [ ] Search inside abilities
 - [ ] Custom monsters
 - [ ] Ask before joining, hand hosting to another member, guest party members
 - [ ] Shared notes for players, live turn order on players' phones
+- [ ] Map builder: draw or put together battle maps (user, 2026-11-29)
+- [ ] Live playable board: the map shared in a session, tokens for characters and monsters that players and the DM move live (user, 2026-11-29)
 - [ ] Other rule sets (D&D 2024, 3.5, Pathfinder 2e)
 - [ ] Levels 6–20, higher-level spells, multiclassing
 - [ ] Natural 1 / natural 20 animations on every d20 roll (attacks, checks, saves), with or without a damage type (user, 2026-11-25). Starting point: the mockup board "How it was dealt" (page "Damage animations"): the 20 slams down with a golden flash, rays and a shine; the 1 drops with a thud, a crack and a sad puff of smoke. The user wants to look at them again first

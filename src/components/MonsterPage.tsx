@@ -9,7 +9,7 @@ import { blockMap, checkBuild, deleteBuild, editableBlock, loadBuilds, monsterSp
 import { SpellSections, spellTraitNames, StrengthMark, useSpells } from "./MonsterSpells";
 import { BuildPicker } from "./MonsterBuilds";
 import { sessionError } from "../sessions";
-import { atTheTable, initiative, loadIcons, mmPage, passivePerception, pictureUrl, removePicture, savePicture, signed, typeColor } from "../monsters";
+import { artUrl, atTheTable, initiative, loadIcons, mmPage, passivePerception, pictureUrl, removePicture, savePicture, signed, typeColor } from "../monsters";
 import { RollChip, RollScope } from "./Dice";
 import { parseDice, type RollSpec } from "../dice/roll";
 import { halfOnSave, segmentsOf, viaOfText, type Segment } from "../dice/rollText";
@@ -273,6 +273,7 @@ export function MonsterPage({ slug, userId, sessionId, onBack, onSpell }: { slug
     }
   };
   const page = mmPage(slug);
+  const art = pic ? undefined : artUrl(slug);
   const weak = splitList(m.damage_vulnerabilities);
   const resist = splitList(m.damage_resistances);
   const immune = [...splitList(m.damage_immunities), ...splitList(m.condition_immunities).map((c) => c.toLowerCase())];
@@ -303,8 +304,13 @@ export function MonsterPage({ slug, userId, sessionId, onBack, onSpell }: { slug
       <button type="button" className="link mon-back" onClick={onBack}>
         ‹ Monsters
       </button>
-      <header className={`mon-hero ${pic ? "has-pic" : ""}`} style={pic ? { backgroundImage: `linear-gradient(180deg, rgba(17,14,12,0) 35%, rgba(17,14,12,0.92) 88%), url("${pic}")` } : undefined}>
-        {!pic && <MonsterIcon slug={m.slug} type={m.type} size={96} />}
+      <header className={`mon-hero ${pic ? "has-pic" : art ? "has-art" : ""}`} style={pic ? { backgroundImage: `linear-gradient(180deg, rgba(17,14,12,0) 35%, rgba(17,14,12,0.92) 88%), url("${pic}")` } : undefined}>
+        {art && (
+          <span className="mon-art" aria-hidden="true">
+            <img key={art} src={art} alt="" decoding="async" onLoad={(e) => e.currentTarget.classList.add("on")} />
+          </span>
+        )}
+        {!pic && !art && <MonsterIcon slug={m.slug} type={m.type} size={96} />}
         <div className="mon-hero-text">
           <h2>{m.name}</h2>
           <span className="mon-hero-sub">
@@ -389,7 +395,7 @@ export function MonsterPage({ slug, userId, sessionId, onBack, onSpell }: { slug
         </div>
       )}
       {busy && <p className="muted">Saving the picture…</p>}
-      {!pic && <p className="mon-pic-tip muted">Tip · ⋯ → Add a picture to show your own image here. Only you see it.</p>}
+      {!pic && !art && <p className="mon-pic-tip muted">Tip · ⋯ → Add a picture to show your own image here. Only you see it.</p>}
       {!sessionId && <p className="mon-pic-tip muted">Tip · Fighting it? Add it to an encounter from a session's Lookup.</p>}
 
       <div className="mon-numbers">

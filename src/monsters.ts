@@ -6,6 +6,7 @@ import { supabase } from "./cloud";
 import { splitList, type Monster } from "./lookup";
 import { dataUrlToBlob, shrinkImage } from "./images";
 import MM_PAGES from "./data/mmPages.json";
+import MONSTER_ART from "./data/monsterArt.json";
 
 // ---------- icons ----------
 
@@ -52,6 +53,14 @@ export const typeColor = (type: string) => TYPE_COLORS[type.toLowerCase()] ?? "#
 
 const PAGES = MM_PAGES as Record<string, number>;
 export const mmPage = (slug: string): number | undefined => PAGES[slug];
+
+// ---------- the monster's own picture ----------
+// Cut from the Monster Manual scan (text and stat boxes painted out), or for SRD animals the book
+// doesn't draw, an old public-domain natural-history plate from Wikimedia Commons. Built by
+// scripts/mmart.py → mmclean.py → mmart_app.py into public/monster-art/ (slug → file in monsterArt.json).
+
+const ART = MONSTER_ART as Record<string, string>;
+export const artUrl = (slug: string): string | undefined => (ART[slug] ? `${import.meta.env.BASE_URL}monster-art/${ART[slug]}.jpg` : undefined);
 
 // ---------- the DM's own pictures ----------
 
