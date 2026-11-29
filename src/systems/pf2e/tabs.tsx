@@ -22,6 +22,7 @@ import {
   type Attr,
 } from "./data";
 import { Card, ChipPicker, Counter, Field, Select } from "../../components/ui";
+import { searchFilter } from "../../search";
 
 type P = TabProps<CharacterPF2, DerivedPF2>;
 const signed = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
@@ -475,7 +476,9 @@ export function SpellsTabPF2({ c, d, set }: P) {
         <input type="search" placeholder="Search spells…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search spells" />
       </div>
       {d.slots.map((_, rank) => {
-        const list = SPELLS_PF2.filter((s) => s.rank === rank && (!d.tradition || s.traditions.includes(d.tradition)) && (!query || `${s.name} ${s.desc}`.toLowerCase().includes(query.toLowerCase())));
+        const pool = SPELLS_PF2.filter((s) => !d.tradition || s.traditions.includes(d.tradition));
+        const found = searchFilter(query, pool, (s) => [s.name, s.desc]);
+        const list = pool.filter((s) => s.rank === rank && found(s));
         const chosen = rank === 0 ? c.cantrips.length : c.spells.filter((n) => SPELLS_PF2.find((s) => s.name === n)?.rank === rank).length;
         const limit = d.chosenLimit[rank];
         return (

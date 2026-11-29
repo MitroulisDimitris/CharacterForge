@@ -6,6 +6,7 @@ import { allSpells, type Monster, type Spell } from "../lookup";
 import { applyBuild, cantripDice, cleanSpell, editableBlock, monsterSpells, ordinal, spellKey, type SpellBlock, type SpellMap, type SpellRow } from "../monsterSpells";
 import { DiceText, RollChip } from "./Dice";
 import { MonsterText } from "./MonsterPage";
+import { searchFilter } from "../search";
 
 let spellList: Promise<Spell[]> | null = null;
 /** The SRD spells, by lower-case name (loaded once). */
@@ -290,7 +291,8 @@ function Picker({ row, from, edit, spells, onPick, onRemove, onClose }: { row: S
   const list = [...spells.values()].sort((a, b) => a.name.localeCompare(b.name));
   const inClass = (s: Spell) => s.dnd_class.toLowerCase().split(/,\s*/).includes(edit.cls);
   const book = list.filter((s) => s.level_int === lvl && inClass(s) && !have.has(s.name.toLowerCase()));
-  const other = list.filter((s) => s.level_int === allLvl && !have.has(s.name.toLowerCase()) && !(allLvl === lvl && inClass(s)) && (!q.trim() || s.name.toLowerCase().includes(q.trim().toLowerCase())));
+  const otherPool = list.filter((s) => s.level_int === allLvl && !have.has(s.name.toLowerCase()) && !(allLvl === lvl && inClass(s)));
+  const other = otherPool.filter(searchFilter(q, otherPool, (s) => s.name));
   const fromName = from ? spells.get(cleanSpell(from).name.toLowerCase())?.name ?? TITLE(cleanSpell(from).name) : "";
   const cls = TITLE(edit.cls);
   return (

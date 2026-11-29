@@ -39,6 +39,7 @@ import {
   type Spell,
   type SpellBrief,
 } from "../lookup";
+import { searchFilter } from "../search";
 
 type Kind = "all" | "monster" | "spell" | "condition";
 
@@ -550,9 +551,9 @@ export function Lookup({
     if (!brief || !wantMonsters) return [];
     const b = MONSTER_BANDS.find((x) => x.id === band)!;
     const p = PLACES.find((x) => x.id === place);
-    const needle = query.toLowerCase();
-    return brief
-      .filter((m) => (!needle || m.name.toLowerCase().includes(needle)) && b.test(m.cr) && (!picks.length || picks.includes(m.type)) && (!p || m.environments?.some((e) => p.match.includes(e))))
+    const pool = brief.filter((m) => b.test(m.cr) && (!picks.length || picks.includes(m.type)) && (!p || m.environments?.some((e) => p.match.includes(e))));
+    return pool
+      .filter(searchFilter(query, pool, (m) => m.name))
       .sort((a, z) => (sort === "cr" ? a.cr - z.cr || a.name.localeCompare(z.name) : a.name.localeCompare(z.name)));
   }, [brief, wantMonsters, query, band, picks, place, sort]);
   const shown = monsters.slice(0, limit);
@@ -570,10 +571,10 @@ export function Lookup({
   const spellClasses = useMemo(() => [...new Set((spellBrief ?? []).flatMap((x) => x.dnd_class.split(",").map((c) => c.trim())).filter((c) => c && c !== "Ritual Caster"))].sort(), [spellBrief]);
   const spells = useMemo(() => {
     if (!spellBrief || !wantSpells) return [];
-    const needle = query.toLowerCase();
-    return spellBrief
-      // Level and class filters only show (and apply) under "Spells".
-      .filter((x) => (!needle || x.name.toLowerCase().includes(needle)) && (kind !== "spell" || ((spellLevel == null || x.level_int === spellLevel) && (!spellClass || x.dnd_class.split(",").map((c) => c.trim()).includes(spellClass)))))
+    // Level and class filters only show (and apply) under "Spells".
+    const pool = spellBrief.filter((x) => kind !== "spell" || ((spellLevel == null || x.level_int === spellLevel) && (!spellClass || x.dnd_class.split(",").map((c) => c.trim()).includes(spellClass))));
+    return pool
+      .filter(searchFilter(query, pool, (x) => x.name))
       .sort((a, z) => a.level_int - z.level_int || a.name.localeCompare(z.name));
   }, [spellBrief, wantSpells, query, spellLevel, spellClass, kind]);
   const spellGroups = useMemo(() => {
@@ -587,7 +588,7 @@ export function Lookup({
     return out;
   }, [spells, limit]);
 
-  const conds = kind === "all" || kind === "condition" ? CONDITION_IDS.filter((id) => !query || conditionName(id).toLowerCase().includes(query.toLowerCase())) : [];
+  const conds = kind === "all" || kind === "condition" ? CONDITION_IDS.filter(searchFilter(query, CONDITION_IDS, conditionName)) : [];
   const favs = favorites();
   const recents = recent();
   const filtered = band || picks.length || place;

@@ -19,6 +19,7 @@ import {
   rangeAt,
 } from "./data";
 import { Card, ChipPicker, Counter, Field, Segmented, Select } from "../../components/ui";
+import { searchFilter } from "../../search";
 
 type P = TabProps<Character35, Derived35>;
 
@@ -390,7 +391,8 @@ export function SpellsTab35({ c, d, set }: P) {
         <input type="search" placeholder="Search spells…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search spells" />
       </div>
       {d.known.map((k, lvl) => {
-        const list = SPELLS_35.filter((s) => s.level === lvl && (!query || `${s.name} ${s.school} ${s.desc}`.toLowerCase().includes(query.toLowerCase())));
+        const found = searchFilter(query, SPELLS_35, (s) => [s.name, s.school, s.desc]);
+        const list = SPELLS_35.filter((s) => s.level === lvl && found(s));
         const chosen = c.spellsKnown.filter((n) => SPELLS_35.find((s) => s.name === n)?.level === lvl).length;
         return (
           <Card key={lvl} title={lvl === 0 ? "0-level spells" : `Level ${lvl} spells`} aside={<Counter count={chosen} max={k} label="Known" />}>

@@ -10,6 +10,7 @@ import { RollChip } from "./Dice";
 import { AddItem } from "./AddToCharacter";
 import { pageHidesList } from "./Lookup";
 import { refOf } from "../wikiRefs";
+import { searchFilter } from "../search";
 
 export const itemIndex = () => loadedItems();
 
@@ -60,15 +61,15 @@ export function ItemsBrowse({ lib, onSave, start }: { lib: StoredCharacter[]; on
 
   const query = q.trim().toLowerCase();
   const list = useMemo(() => {
-    const out = (items ?? []).filter(
+    const pool = (items ?? []).filter(
       (it) =>
         (!kind || it.kind === kind) &&
         (!magic || (magic === "magic") === !!it.rarity) &&
         (!rar.length || (it.rarity && rar.includes(it.rarity))) &&
         (!attune || (attune === "yes") === !!it.attune) &&
-        (!books.length || books.includes(it.source)) &&
-        (!query || it.name.toLowerCase().includes(query) || it.words.includes(query)),
+        (!books.length || books.includes(it.source)),
     );
+    const out = pool.filter(searchFilter(query, pool, (it) => [it.name, it.words]));
     if (sort === "rarity") out.sort((a, b) => (rarityOf(b.rarity)?.rank ?? 0) - (rarityOf(a.rarity)?.rank ?? 0) || a.name.localeCompare(b.name));
     if (sort === "cost") out.sort((a, b) => (b.cost ?? -1) - (a.cost ?? -1) || a.name.localeCompare(b.name));
     return out;

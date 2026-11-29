@@ -6,6 +6,7 @@
 import { RULES } from "./systems/dnd5e/rules";
 import type { Spell as BookSpell } from "./systems/dnd5e/data/spells";
 import { bookRef, loadSpellTexts, plainText, type FullSpellText, type SpellPart, type SpellTexts } from "./spellText";
+import { searchList } from "./search";
 
 export interface Named {
   name: string;
@@ -148,13 +149,11 @@ const spellsFile = () =>
       throw e;
     },
   ));
-const matches = (name: string, q: string) => name.toLowerCase().includes(q.trim().toLowerCase());
-
 export async function searchMonsters(q: string): Promise<Monster[]> {
-  return (await monstersFile()).filter((m) => matches(m.name, q)).slice(0, 40);
+  return searchList(await monstersFile(), q, (m) => m.name).slice(0, 40);
 }
 export async function searchSpells(q: string): Promise<Spell[]> {
-  return (await spellsFile()).filter((s) => matches(s.name, q)).slice(0, 30);
+  return searchList(await spellsFile(), q, (s) => s.name).slice(0, 30);
 }
 export async function getMonster(slug: string): Promise<Monster> {
   const m = (await monstersFile()).find((x) => x.slug === slug);

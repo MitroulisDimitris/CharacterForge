@@ -12,6 +12,7 @@ import { RollChip } from "../../../components/Dice";
 import { spellAttackRoll, spellDiceBits, spellVia } from "../rollSpecs";
 import { bookRef, useSpellTexts, type FullSpellText } from "../../../spellText";
 import { SpellParts } from "../../../components/SpellParts";
+import { searchFilter } from "../../../search";
 
 /**
  * Spells tab, two views (UI rules: calm first):
@@ -291,8 +292,9 @@ function LearnSpells({ c, d, set, core, always }: { c: Character; d: Derived; se
   const [query, setQuery] = useState("");
   const [onlyChosen, setOnlyChosen] = useState(false);
   const alwaysNames = new Set(always.map((r) => r.name));
+  const found = searchFilter(query, classSpells, (s) => [s.name, s.school, s.desc]);
   const matches = (s: Spell) =>
-    (!query || `${s.name} ${s.school} ${s.desc}`.toLowerCase().includes(query.toLowerCase())) &&
+    found(s) &&
     (!onlyChosen || c.cantrips.includes(s.name) || c.prepared.includes(s.name) || c.spellbook.includes(s.name));
   const toggle = (s: Spell) => {
     if (s.level === 0) {

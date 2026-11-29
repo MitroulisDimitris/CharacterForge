@@ -1,5 +1,5 @@
 // Session notes in tabs (REQUIREMENTS §4.8): pure helpers, no React, no network.
-import { fold } from "./text";
+import { findRanges } from "./search";
 
 export const NOTE_COLORS = [
   { id: "parchment", name: "Parchment", hex: "#e8d3a6" },
@@ -53,16 +53,8 @@ export function htmlToText(html: string): string {
     .trim();
 }
 
-/** How many times `q` appears in `text` (case-insensitive). */
-export function countMatches(text: string, q: string): number {
-  // Case and accents don't matter ("αρης" finds "Άρης").
-  const needle = fold(q.trim());
-  if (!needle) return 0;
-  const hay = fold(text);
-  let n = 0;
-  for (let i = hay.indexOf(needle); i >= 0; i = hay.indexOf(needle, i + needle.length)) n++;
-  return n;
-}
+/** How many times `q` appears in `text`: case and accents don't matter ("αρης" finds "Άρης"); with no exact spot, typo matches count. */
+export const countMatches = (text: string, q: string): number => findRanges(text, q).length;
 
 /** Move the item with `id` so it ends up at index `to` (counted in the list without it). */
 export function moveItem<T extends { id: string }>(list: T[], id: string, to: number): T[] {

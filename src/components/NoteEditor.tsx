@@ -10,7 +10,8 @@ import Highlight from "@tiptap/extension-highlight";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { CharacterCount, Placeholder } from "@tiptap/extensions";
 import { MAX_CHARS, NOTE_COLORS } from "../notes";
-import { foldIndex } from "../text";
+import { findRanges } from "../search";
+import { fold, foldIndex } from "../text";
 
 export interface NoteEditorHandle {
   /** Select the first match of `q` and scroll to it. False if there's none. */
@@ -92,17 +93,26 @@ export function NoteEditor({
 function findIn(editor: Editor, q: string): boolean {
   const needle = q.trim();
   if (!needle) return false;
-  let hit: { from: number; to: number } | null = null;
+  // One character per inline leaf (line breaks) so offsets line up with document positions.
+  // Case and accents don't matter; fold keeps positions, so the match lines up with the text.
+  const blocks: { pos: number; text: string }[] = [];
   editor.state.doc.descendants((node, pos) => {
-    if (hit) return false;
     if (!node.isTextblock) return true;
-    // One character per inline leaf (line breaks) so offsets line up with document positions.
-    // Case and accents don't matter; fold keeps positions, so the match lines up with the text.
-    const text = node.textBetween(0, node.content.size, undefined, "￼");
-    const i = foldIndex(text, needle);
-    if (i >= 0) hit = { from: pos + 1 + i, to: pos + 1 + i + needle.length };
+    blocks.push({ pos, text: node.textBetween(0, node.content.size, undefined, "￼") });
     return false;
   });
+  // The first exact spot anywhere; with none in the whole note, the first typo match.
+  const whole = blocks.map((b) => b.text).join("\n");
+  const exact = whole && fold(whole).includes(fold(needle));
+  let hit: { from: number; to: number } | null = null;
+  for (const b of blocks) {
+    const i = exact ? foldIndex(b.text, needle) : -1;
+    const r = exact ? (i >= 0 ? { from: i, to: i + needle.length } : undefined) : findRanges(b.text, needle)[0];
+    if (r) {
+      hit = { from: b.pos + 1 + r.from, to: b.pos + 1 + r.to };
+      break;
+    }
+  }
   if (!hit) return false;
   editor.chain().focus().setTextSelection(hit).scrollIntoView().run();
   return true;

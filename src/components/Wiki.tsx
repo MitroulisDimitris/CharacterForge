@@ -18,6 +18,7 @@ import { RollScope } from "./Dice";
 import { ItemsBrowse } from "./Items";
 import { loadItems, type Item } from "../items";
 import { AddSpell } from "./AddToCharacter";
+import { fewestMistakes, makeQuery, NOT_NAME, searchFilter } from "../search";
 
 const KIND_OF: Record<WikiSection, LookupKind> = { spells: "spell", monsters: "monster", items: "item", classes: "class", races: "race", backgrounds: "background", feats: "feat", rules: "rule" };
 const SECTION_OF: Record<LookupKind, WikiSection> = { spell: "spells", monster: "monsters", item: "items", class: "classes", race: "races", background: "backgrounds", feat: "feats", rule: "rules", condition: "rules" };
@@ -171,7 +172,9 @@ function WikiHome({ onOpen }: { onOpen: (t: Target) => void }) {
   const groups = useMemo(() => {
     if (!query) return [];
     const local = localEntries();
-    const hit = (name: string, words = "") => name.toLowerCase().includes(query) || words.includes(query);
+    // Exact matches anywhere win; only when there are none do typo matches show.
+    const Q = makeQuery(query);
+    const build = (hit: (name: string, words?: string) => boolean) => {
     const rows: Record<WikiSection, { id: string; name: string; line: string }[]> = {
       spells: spells.filter((s) => hit(s.name)).map((s) => ({ id: s.slug, name: s.name, line: s.level_int === 0 ? `${s.school} cantrip` : `Level ${s.level_int} ${s.school.toLowerCase()}` })),
       monsters: monsters.filter((m) => hit(m.name, m.type.toLowerCase())).map((m) => ({ id: m.slug, name: m.name, line: `${m.size} ${m.type.toLowerCase()} · CR ${m.challenge_rating}` })),
@@ -184,6 +187,18 @@ function WikiHome({ onOpen }: { onOpen: (t: Target) => void }) {
     };
     for (const e of local) if (hit(e.name, e.words)) rows[e.sec].push({ id: e.id, name: e.name, line: e.line });
     return SECTIONS.map((s) => ({ s, rows: rows[s.id] })).filter((g) => g.rows.length);
+    };
+    const exact = build((name, words) => Q.exact([name, words]));
+    if (exact.length) return exact;
+    // Typo matches: only the closest ones (fewest mistakes) across every section.
+    const scores: (number | null)[] = [];
+    build((name, words) => (scores.push(Q.fuzzy([name, words])), false));
+    const min = fewestMistakes(scores);
+    const byName = (name: string) => (Q.fuzzy(name) != null ? 0 : 1);
+    return build((name, words) => {
+      const d = Q.fuzzy([name, words]);
+      return d != null && d % NOT_NAME === min;
+    }).map((g) => ({ ...g, rows: [...g.rows].sort((a, z) => byName(a.name) - byName(z.name)) }));
   }, [query, monsters, spells, items]);
   const [, tick] = useState(0);
   const recents = recent();
@@ -308,7 +323,8 @@ function LocalBrowse({ sec, start }: { sec: WikiSection; start?: string }) {
   const [openId, setOpenId] = useState<string | null>(start ?? null);
   const all = useMemo(() => localEntries().filter((e) => e.sec === sec), [sec]);
   const query = q.trim().toLowerCase();
-  const list = all.filter((e) => (!chip || e.tags.includes(chip)) && (!query || e.name.toLowerCase().includes(query) || e.words.includes(query)));
+  const pool = all.filter((e) => !chip || e.tags.includes(chip));
+  const list = pool.filter(searchFilter(query, pool, (e) => [e.name, e.words]));
   const cur = openId ? all.find((e) => e.id === openId) : undefined;
   useEffect(() => {
     if (cur) addRecent({ kind: KIND_OF[sec], slug: cur.id, name: cur.name });
