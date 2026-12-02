@@ -1,10 +1,10 @@
-// The app's main menu (REQUIREMENTS 4.7): My characters · Sessions · Wiki. On PC it sits in the left
+// The app's main menu (REQUIREMENTS 4.7): My characters · Sessions · Wiki · Workshop (maps, beta). On PC it sits in the left
 // sidebar; on a phone a ☰ button at the left of the top bar slides it in from the left over a
 // dimmed page. Not on character pages (sheet, creation, level up): they keep their own way back.
 import { useEffect, type ReactNode } from "react";
 import { Brand } from "./Brand";
 
-export type Place = "characters" | "sessions" | "wiki";
+export type Place = "characters" | "sessions" | "wiki" | "workshop";
 
 const ICONS: Record<Place, ReactNode> = {
   characters: (
@@ -25,10 +25,18 @@ const ICONS: Record<Place, ReactNode> = {
       <path d="M21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z" />
     </>
   ),
+  workshop: (
+    <>
+      <path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" />
+      <path d="M9 4v14M15 6v14" />
+    </>
+  ),
 };
-const LABELS: Record<Place, string> = { characters: "My characters", sessions: "Sessions", wiki: "Wiki" };
+const LABELS: Record<Place, string> = { characters: "My characters", sessions: "Sessions", wiki: "Wiki", workshop: "Workshop" };
+/** Places still being built: a small "Beta" tag after the name. */
+const BETA: Partial<Record<Place, boolean>> = { workshop: true };
 
-/** The three main places. `children` render under the current one (the Wiki's sections). */
+/** The main places. `children` render under the current one (the Wiki's sections). */
 export function MainNav({ current, go, counts = {}, children }: { current: Place; go: (p: Place) => void; counts?: Partial<Record<Place, number>>; children?: ReactNode }) {
   return (
     <nav className="main-nav" aria-label="Main">
@@ -39,6 +47,7 @@ export function MainNav({ current, go, counts = {}, children }: { current: Place
               {ICONS[p]}
             </svg>
             <span>{LABELS[p]}</span>
+            {BETA[p] && <span className="beta-tag">Beta</span>}
             {counts[p] ? <span className="main-nav-count">{counts[p]}</span> : null}
           </button>
           {current === p && children}

@@ -170,7 +170,16 @@ it would log them out. Use the test account (`CF_TEST_EMAIL` / `CF_TEST_PASSWORD
 - Monster pictures (2026-11-29): `artUrl(slug)` in `monsters.ts` → `public/monster-art/<file>.jpg` (map `src/data/monsterArt.json`),
   shown as `.mon-art` in the `mon-hero has-art` header (`MonsterPage.tsx`, styles beside `.mon-hero`). Pipeline: `scripts/mmart.py`
   (crops from the MM scan) → `mmclean.py` (text out; public-domain plates from `mmart_pd.py` copied unaltered) → `mmart_app.py`.
-  Gallery to inspect: `reference/monster-art/index.html` (`mmart_index.py`; git-ignored folder).
+  Gallery to inspect: `reference/monster-art/index.html` (`mmart_index.py`; git-ignored folder). Crop boxes, hand
+  fixes and public-domain picks are kept in `scripts/mmart-data/`. Full write-up: `docs/monster-art.md`.
+- **Map builder = Workshop (beta) in the app since 2026-12-02; next: painted mountains.** Read `docs/map-builder.md` first
+  (§0 = how it's wired: `components/Workshop.tsx`, `src/maps.ts`, table/bucket `maps`, the builder in an iframe from
+  `public/map-builder/`; edit `scripts/mapicons/builder.html`, then `node scripts/mapicons/sprites.mjs --app`).
+  Shortcuts in the demo use `keyOf(e)` (key position, `e.code`): the user types with a Greek layout. Painted style chosen; sprites
+  from `scripts/mapicons/` (gen.js builders, sprites.mjs: from above, 8 turns, 1 unit = 10 ft, 70 px a square);
+  demo page source `scripts/mapicons/builder.html`, run from `reference/map-symbols/builder/index.html`.
+- Typo-tolerant search (2026-11-29): use `searchList` / `searchFilter` / `findRanges` from `src/search.ts` for any
+  new search box (exact matches first, else the closest typo matches; first field = the name ranks first).
 - Monster spells (2026-11-21, REQUIREMENTS 4.9): parsing + builds + the book check in `src/monsterSpells.ts`,
   UI `components/MonsterSpells.tsx` (SpellSections / SpellsBox), build picker `components/MonsterBuilds.tsx`,
   table `monster_builds`; encounter lines carry `build`/`spells`, fighters carry `spells`/`used`.

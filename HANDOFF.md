@@ -1,10 +1,56 @@
-# Character Forge — handoff (state on 2026-11-22)
+# Character Forge — handoff (state on 2026-11-29)
 
 Everything a new session needs to pick up this project. `CLAUDE.md` (auto-loaded) holds the
 product direction and the **UI rules**; this file holds the full picture: what exists, how it is
 built, how it was checked, what's open, and how the user likes to work. **`REQUIREMENTS.md`** is
-the roadmap; **`CHECKLIST.md`** is the user's tracker (tick items as they're done). Sections 0a and
-below are older history: where they disagree with section 00, section 00 wins.
+the roadmap; **`CHECKLIST.md`** is the user's tracker (tick items as they're done). Section 000 is the
+newest; sections 00 and below are older history: where they disagree, the newer section wins.
+
+---
+
+## 000. Current state (2026-12-02) — start here
+
+**2026-12-02: the map builder is in the app as the Workshop (beta)**, saved to the account (table `maps`, bucket
+`maps`; migration run by the user). How it's wired: `docs/map-builder.md` §0. **Next: painted mountains** (user's
+pick); fog / map notes / encounter monsters wait for the live board. Committed and pushed the same day, together
+with the pending monster-picture hand fixes.
+
+
+**NEXT TASK: the map builder** (user, 2026-11-29, repeated 2026-11-30: "put this work as the point to continue,
+along with our choices, progress so far"). Read **`docs/map-builder.md`** first: §0 says where we stopped, §1 the
+user's decisions in order, §5 every feature of the demo, §6 gaps, §7 the questions to ask before building more.
+The demo: `reference/map-symbols/builder/index.html` (git-ignored output; rebuild with
+`node scripts/mapicons/sprites.mjs`, or only the page with `--page`; page source `scripts/mapicons/builder.html`).
+
+**Built 2026-11-30 (map builder demo, from the user's notes after each try):** New map = blank or ready maps
+(no Generate button), grid only while editing (on/off + size bar), path builder (bands like sand | stone | sand,
+soft edges, fences/lamps along it), resize selected items, scatter mix with share bars per thing and version;
+**30 ready maps in Small / Medium / Large** (large = a whole session's land: walled city, 3 villages, mountains,
+sea…; maps up to 3,000 ft); big-map speed (cached picture when zoomed out); shortcuts by key position (the user
+has a Greek layout), keys shown on the tools, Ctrl+S/O/E, N; scroll or Alt+scroll = size of the selection,
+Shift+scroll = turn. Waiting on the user's verdict on these.
+
+**Built 2026-11-29:**
+- **Typo-tolerant search everywhere** (`src/search.ts`, tests `src/search.test.ts`): exact matches first; when
+  none, the closest typo matches (1–3 letters exact, 4–5 one mistake, 6+ two; name matches first; only the
+  fewest-mistake matches). Wired into Wiki (global + sections), Lookup (monsters, spells, conditions), Items,
+  monster spells, every rule set's spell lists, session-note find (`findRanges`). Committed (`e9356ac`).
+- **Monster pictures on the monster pages** (284 of 322): Monster Manual art with text painted out, public-domain
+  plates for animals the book doesn't draw, fading header. Committed (`f4fa9e7`); since then 111 pictures got
+  hand fixes (not committed yet). How it's made: **`docs/monster-art.md`**. The crop list, hand fixes and
+  public-domain picks now live in `scripts/mmart-data/` (they used to be only in the git-ignored folder).
+- **Map builder exploration and demo** (not in the app yet): mockup canvas
+  https://claude.ai/artifact/WYm3C3DZRkmu221hY5RszZ, a 3D icon generator with several styles
+  (`scripts/mapicons/`), the user picked the **painted** style; a complete painted battle-map set (58 items,
+  8 turns each) and the demo builder page with ground painting, placing, scatter, lines, generators, undo,
+  export. All in `docs/map-builder.md`. (Built on further 2026-11-30, above.)
+
+**Git (2026-11-30, now committed 2026-12-02):** nothing committed since `f4fa9e7`. Uncommitted: monster-picture hand fixes (`public/monster-art/*`, `scripts/mmclean.py`, `scripts/mmart*.py`,
+`scripts/mmart-data/`), the map builder scripts (`scripts/mapicons/`, `scripts/mapsym_*.py`), `docs/`,
+`CHECKLIST.md`, `CLAUDE.md`, `HANDOFF.md`, `.gitignore`. Commit only when the user asks.
+**Checks:** `npx tsc --noEmit -p .`, `npx vitest run` (322 pass, 61 skipped on 2026-11-29).
+**Git-ignored working folders:** `reference/monster-art/` (crops, cleaned pictures, galleries),
+`reference/map-symbols/` (downloads, renders, the demo builder). Both can be rebuilt from the scripts.
 
 ---
 

@@ -1,0 +1,1647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Map builder</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--bg:#110e0c;--panel:#1c1815;--panel2:#251f1a;--line:#3b3027;--line2:#5a4636;--text:#ede4d4;--muted:#a3927f;--gold:#d4a64a;--crimson:#c0354a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px Inter,system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+select{background:#0b0907;border:1px solid var(--line2);border-radius:8px;height:32px;padding:0 6px}
+.app{display:grid;grid-template-rows:auto 1fr auto;height:100%}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{margin:0 8px 0 0;font:700 17px Cinzel,Georgia,serif;color:#f3e9d8;white-space:nowrap}
+.name{min-width:160px;height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:#0b0907}
+.btn{height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line2);background:transparent;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--panel2)}
+.btn.main{background:var(--crimson);border-color:var(--crimson);color:#fff;font-weight:600}
+.btn.on{border-color:var(--gold);background:rgba(212,166,74,.16);color:#f0c977}
+.btn:disabled{opacity:.4;cursor:default}
+.icon{width:36px;padding:0;justify-content:center}
+.spacer{flex:1}
+.gridset{display:inline-flex;align-items:center;gap:6px;color:#cdbfa9;font-size:13px}
+.gridset input{width:110px}
+.gridset output{min-width:46px;color:#f0c977;font-weight:600}
+.tool{position:relative}
+.tool .tk{position:absolute;top:3px;right:4px;font-size:9.5px;padding:0 3px;line-height:14px;opacity:.85}
+.body{display:grid;grid-template-columns:64px 310px 1fr 270px;min-height:0}
+.rail{display:flex;flex-direction:column;gap:4px;padding:8px 6px;background:#171310;border-right:1px solid var(--line)}
+.tool{height:50px;border-radius:10px;border:1px solid transparent;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;color:#cdbfa9}
+.tool:hover{background:var(--panel2)}
+.tool.on{border-color:var(--crimson);background:rgba(192,53,74,.2);color:#f3e9d8}
+.tool svg{width:20px;height:20px}
+.side{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.right{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:14px}
+.lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);background:transparent;cursor:pointer;font-size:12.5px;color:#cdbfa9}
+.chip.on{border-color:var(--gold);background:rgba(212,166,74,.16);color:#f0c977}
+.search{height:36px;width:100%;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:#0b0907}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tile{position:relative;aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:#5f7f4f;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:4px}
+.tile img{max-width:100%;max-height:100%}
+.tile span{position:absolute;left:0;right:0;bottom:0;font-size:10.5px;padding:2px 4px;background:rgba(17,14,12,.78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.on{border:2px solid var(--gold);box-shadow:0 0 12px rgba(212,166,74,.35)}
+.tile.mix::after{content:"in mix";position:absolute;top:3px;right:3px;font-size:10px;background:var(--gold);color:#1c1815;padding:1px 5px;border-radius:6px;font-weight:700}
+.row{display:flex;align-items:center;gap:8px}
+.row label{flex:1;color:#cdbfa9}
+input[type=range]{accent-color:var(--gold);width:120px}
+.check{display:flex;align-items:center;gap:8px;color:#cdbfa9;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--gold)}
+.mats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.mat{height:44px;border-radius:10px;border:1px solid var(--line);cursor:pointer;display:flex;align-items:center;gap:8px;padding:0 8px;background:var(--panel2);font-size:12.5px;text-align:left}
+.mat canvas{width:28px;height:28px;border-radius:6px;flex:none}
+.mat.on{border:2px solid var(--gold)}
+.mat kbd{margin-left:auto}
+.stage{position:relative;min-width:0;min-height:0;background:#0b0907;overflow:hidden}
+canvas#view{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;left:12px;bottom:12px;max-width:min(660px,calc(100% - 24px));padding:8px 12px;border-radius:10px;background:rgba(28,24,21,.92);border:1px solid var(--line2);color:#cdbfa9;font-size:12.5px;pointer-events:none}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.zoom .btn{background:rgba(28,24,21,.92)}
+footer{display:flex;gap:16px;padding:5px 12px;background:var(--panel);border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+kbd{font:11px ui-monospace,monospace;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:0 4px;color:#cdbfa9}
+.menu{position:absolute;z-index:20;min-width:240px;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.6);padding:6px;display:flex;flex-direction:column}
+.menu button{height:40px;text-align:left;padding:0 12px;border:0;border-radius:8px;background:transparent;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.menu button:hover{background:var(--panel2)}
+.menu small{color:var(--muted)}
+.layers .row{justify-content:space-between;min-height:34px}
+.mini{height:28px;padding:0 8px;font-size:12px;border-radius:7px}
+.sel-name{font:600 16px Cinzel,Georgia,serif;color:#f3e9d8;margin:0}
+.vers{display:flex;gap:6px;flex-wrap:wrap}
+.vers button{width:50px;height:50px;border-radius:8px;border:1px solid var(--line);background:#5f7f4f;cursor:pointer;padding:3px}
+.vers button.on{border:2px solid var(--gold)}
+.vers button.any{background:var(--panel2);font-size:11px;color:#cdbfa9}
+.vers img{max-width:100%;max-height:100%}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:30}
+.modal.open{display:flex}
+.modal .box{width:min(1100px,95vw);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.modal h2{margin:0;font:700 22px Cinzel,Georgia,serif}
+.help table{width:100%;border-collapse:collapse}.help td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}.help td:first-child{white-space:nowrap;width:1%}
+.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:8px 14px;border-radius:10px;background:rgba(28,24,21,.95);border:1px solid var(--gold);color:#f0c977;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+.beta{font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#f0c977;border:1px solid rgba(212,166,74,.55);border-radius:999px;padding:2px 8px;margin-right:6px}
+.embed #newBtn{display:none}
+#footNote.err{color:#ff8b8b}
+.empty{color:var(--muted);font-size:13px;margin:0}
+.starts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--panel2);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;text-align:left;padding:0}
+.card:hover{border-color:var(--gold)}
+.card .pv{height:150px;background:#2a231d;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+.card .pv canvas{width:100%;height:100%;object-fit:cover;display:block}
+.card .tx{padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.card .tx strong{font:600 15px Cinzel,Georgia,serif;color:#f3e9d8}
+.card .tx small{color:var(--muted)}
+.card .ft{display:flex;justify-content:space-between;align-items:center;padding:0 12px 10px}
+.blank{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.blank label{display:flex;flex-direction:column;gap:5px;color:#cdbfa9;font-size:13px}
+.blank input{width:90px;height:36px;border-radius:8px;border:1px solid var(--line2);background:#0b0907;padding:0 8px}
+.blank select{height:36px}
+details.mixbox{border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+details.mixbox summary{cursor:pointer;padding:10px 12px;font-weight:600;color:#f3e9d8;list-style:none;display:flex;justify-content:space-between}
+details.mixbox summary::after{content:"▾";color:var(--muted)}
+details.mixbox[open] summary::after{content:"▴"}
+.mixrow{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
+.mixrow .th{width:40px;height:40px;border-radius:8px;background:#5f7f4f;display:flex;align-items:center;justify-content:center;padding:2px}
+.mixrow .th img{max-width:100%;max-height:100%}
+.mixrow .nm{font-size:13px;color:#ede4d4;display:flex;flex-direction:column;gap:4px;min-width:0}
+.mixrow .bar{display:flex;align-items:center;gap:6px}
+.mixrow .bar input{flex:1;width:auto}
+.mixrow .pct{min-width:38px;text-align:right;color:#f0c977;font-weight:600;font-size:12.5px}
+.mixrow select{height:26px;font-size:12px;max-width:150px}
+.x{width:28px;height:28px;border-radius:7px;border:1px solid var(--line2);background:transparent;cursor:pointer;color:#cdbfa9}
+.band{display:grid;grid-template-columns:1fr auto;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.band .top{display:flex;gap:6px;align-items:center}
+.band .top select{flex:1}
+.swatch{display:inline-block;width:22px;height:22px;border-radius:5px;flex:none}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.preset{height:auto;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;display:flex;flex-direction:column;gap:5px;font-size:12px;text-align:left}
+.preset.on{border:2px solid var(--gold)}
+.preset canvas{width:100%;height:26px;border-radius:5px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="btn" id="backBtn" hidden title="Back to the Workshop">‹ Workshop</button>
+    <h1>Map builder</h1><span class="beta" id="betaTag" hidden>Beta</span>
+    <input class="name" id="mapName" value="Untitled map" aria-label="Map name">
+    <button class="btn" id="newBtn">New map…</button>
+    <button class="btn icon" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button class="btn icon" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+    <div class="spacer"></div>
+    <span class="gridset"><button class="btn on" id="gridBtn" title="Grid on or off (G)">Grid</button> square <input type="range" id="gridSize" min="0" max="9" step="1" value="2" aria-label="Grid square size"><output id="gridLabel">5 ft</output></span>
+    <button class="btn on" id="snapBtn" title="Snap to the grid (hold Alt to place freely)">Snap</button>
+    <button class="btn" id="fileBtn">File…</button>
+    <button class="btn main" id="exportBtn">Export picture</button>
+    <button class="btn icon" id="helpBtn" title="Shortcuts (?)" aria-label="Shortcuts">?</button>
+  </header>
+  <div class="body">
+    <nav class="rail" id="rail" aria-label="Tools"></nav>
+    <aside class="side" id="side"></aside>
+    <div class="stage" id="stage">
+      <canvas id="view"></canvas>
+      <div class="hint" id="hint"></div>
+      <div class="toast" id="toast"></div>
+      <div class="zoom">
+        <button class="btn icon" id="zoomOut" aria-label="Zoom out">−</button>
+        <button class="btn" id="zoomFit" title="Fit the map (F)">Fit</button>
+        <button class="btn icon" id="zoomIn" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+    <aside class="right" id="right"></aside>
+  </div>
+  <footer><span id="pos">—</span><span id="zoomPct">100%</span><span id="count">0 items</span><span style="margin-left:auto" id="footNote">Demo · painted style · saved in this browser automatically</span></footer>
+</div>
+<div class="modal help" id="help"><div class="box"><h2>Shortcuts</h2><table id="helpTable"></table><p><button class="btn" id="helpClose">Close</button></p></div></div>
+<div class="modal" id="newMap"><div class="box">
+  <div class="row" style="justify-content:space-between"><h2>New map</h2><button class="btn" id="newClose">Keep my current map</button></div>
+  <p class="lab">Start blank</p>
+  <div class="blank">
+    <label>Width (ft)<input type="number" id="blankW" min="25" max="3000" step="5" value="150"></label>
+    <label>Height (ft)<input type="number" id="blankH" min="25" max="3000" step="5" value="100"></label>
+    <label>Ground<select id="blankG"></select></label>
+    <button class="btn main" id="blankGo">Start blank</button>
+    <span class="empty">The grid is set while you edit (top bar).</span>
+  </div>
+  <div class="row" style="justify-content:space-between;flex-wrap:wrap"><p class="lab">Or start from a ready map, and change anything</p><div class="chips" id="sizeTabs"></div></div>
+  <p class="empty" id="sizeNote"></p>
+  <div class="starts" id="starts"></div>
+</div></div>
+<input type="file" id="loadInput" accept=".json,application/json" hidden>
+<script src="assets.js"></script>
+<script>
+"use strict";
+// ======================================================================================================
+// Map builder demo. World units are feet. Sprites are drawn at 14 px per foot (70 px per 5 ft) at zoom 1.
+// Items: {uid, a: asset id, v: version, x, y (feet, centre), rot (degrees clockwise), s (size), layer, z, pathId?}.
+// Paths: {id, pts [[x, y]…] (feet), bands [{mat, w}] outermost first (w = full width in feet), soft (0–1), edge}.
+// map.w / map.h: size in 5 ft units (the painted-ground canvas); map.grid: feet per grid square (any value).
+// ======================================================================================================
+const EMBED = new URLSearchParams(location.search).has("embed");
+let terrainDirty = false;                 // the painted ground changed since the last save (embedded: upload it again)
+const PXFT = 14;                          // screen px per foot at zoom 1
+let TPX = 7;                              // ground canvas px per foot: 7 on battle maps, less on big maps (canvas <= 4096 px)
+const tpxFor = (w, h) => Math.min(7, 4096 / (Math.max(w, h) * 5));
+const LAYERS = ["ground", "low", "high"];
+const LAYER_NAMES = { ground: "Ground details", low: "Props", high: "Buildings and trees" };
+const A = Object.fromEntries((window.ASSETS || []).map((a) => [a.id, a]));
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function rng(seed) { let s = (seed * 2654435761) >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+let RND = rng(Date.now() % 100000);
+
+// ---------------------------------------------------------------- sprites
+const imgCache = new Map();
+function img(src) {
+  let i = imgCache.get(src);
+  if (!i) { i = new Image(); i.onload = () => { dirty = true; }; i.src = src; imgCache.set(src, i); }
+  return i;
+}
+/** The pre-drawn turn nearest `rot`, and the little turn left to draw by hand. */
+function spriteFor(item) {
+  const ver = A[item.a].versions[item.v] || A[item.a].versions[0];
+  const r = ((item.rot % 360) + 360) % 360, k = Math.round(r / 45) % 8;
+  let rest = r - k * 45; if (rest > 180) rest -= 360;
+  return { s: ver.rots[k], rest };
+}
+const alphaCache = new Map();
+function alphaOf(src) { // solid pixels (not the soft shadow) of a sprite, for clicking on it
+  let a = alphaCache.get(src);
+  if (a !== undefined) return a;
+  const i = img(src); if (!i.complete || !i.naturalWidth) return null;
+  const c = document.createElement("canvas"); c.width = i.naturalWidth; c.height = i.naturalHeight;
+  const g = c.getContext("2d"); g.drawImage(i, 0, 0);
+  try { const d = g.getImageData(0, 0, c.width, c.height).data; a = { w: c.width, h: c.height, d }; } catch (e) { a = false; }
+  alphaCache.set(src, a); return a;
+}
+
+// ---------------------------------------------------------------- ground textures (painted, seamless)
+const MATS = [
+  { id: "grass", name: "Grass", base: "#6d8f4e", draw: (g, r) => speckle(g, r, ["#5f8244", "#7da05a", "#88a862", "#567a3e"], 900, 3, 10) },
+  { id: "meadow", name: "Meadow", base: "#8aa35a", draw: (g, r) => { speckle(g, r, ["#9bb366", "#7e9a4e", "#a7bd70"], 800, 3, 9); speckle(g, r, ["#e8d26a", "#f0f0e0", "#c98ad0"], 60, 1.5, 2.5); } },
+  { id: "dirt", name: "Dirt", base: "#8a6c4a", draw: (g, r) => { speckle(g, r, ["#7a5e40", "#97795a", "#6f5539", "#a08462"], 700, 3, 11); speckle(g, r, ["#5f4a35", "#b09878"], 120, 1, 2.5); } },
+  { id: "sand", name: "Sand", base: "#d8c08a", draw: (g, r) => { speckle(g, r, ["#cdb47e", "#e3cd98", "#c4aa74"], 700, 3, 12); speckle(g, r, ["#b89c66"], 200, 0.8, 1.6); } },
+  { id: "flag", name: "Flagstones", base: "#8e8a80", draw: flagstones },
+  { id: "cobble", name: "Cobbles", base: "#7e7a72", draw: cobbles },
+  { id: "planks", name: "Wood floor", base: "#8a6440", draw: planks },
+  { id: "water", name: "Water", base: "#3f6f8a", draw: (g, r) => { speckle(g, r, ["#3a6880", "#467a96", "#355f76"], 400, 8, 26); ripples(g, r, "rgba(220,240,255,.18)"); } },
+  { id: "shallow", name: "Shallow water", base: "#6c9aa6", draw: (g, r) => { speckle(g, r, ["#76a4ae", "#628f9b", "#8ab2b8"], 400, 6, 20); ripples(g, r, "rgba(240,250,255,.25)"); } },
+  { id: "snow", name: "Snow", base: "#e6ecef", draw: (g, r) => speckle(g, r, ["#dde5ea", "#f2f6f8", "#cfd9e0"], 500, 4, 16) },
+  { id: "rock", name: "Rocky ground", base: "#8a857a", draw: (g, r) => { speckle(g, r, ["#7d786e", "#99948a", "#6e6a62", "#a8a398"], 600, 4, 14); speckle(g, r, ["#5e5a52"], 200, 1, 3); } },
+  { id: "forest", name: "Forest floor", base: "#5a6b3c", draw: (g, r) => { speckle(g, r, ["#4f6034", "#66783f", "#6b5a3a", "#55683a"], 900, 3, 10); speckle(g, r, ["#8a6c4a"], 80, 1, 3); } },
+];
+const T = 256;
+function wrap(g, fn) { for (const dx of [-T, 0, T]) for (const dy of [-T, 0, T]) { g.save(); g.translate(dx, dy); fn(); g.restore(); } }
+function speckle(g, r, cols, n, rmin, rmax) { for (let i = 0; i < n; i++) { const x = r() * T, y = r() * T, rad = rmin + r() * (rmax - rmin), c = cols[Math.floor(r() * cols.length)], a = r() * 6.28; g.globalAlpha = 0.35 + r() * 0.5; wrap(g, () => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rad, rad * (0.5 + r() * 0.5), a, 0, 7); g.fill(); }); } g.globalAlpha = 1; }
+function ripples(g, r, col) { g.strokeStyle = col; g.lineWidth = 1.5; for (let i = 0; i < 40; i++) { const x = r() * T, y = r() * T, w = 10 + r() * 24; wrap(g, () => { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - 3, x + w, y); g.stroke(); }); } }
+function flagstones(g, r) { g.fillStyle = "#6a665e"; g.fillRect(0, 0, T, T); let y = 0; while (y < T) { const h = T / 4; let x = (y / h) % 2 ? -32 : 0; while (x < T) { const w = 48 + Math.floor(r() * 2) * 16; const c = 128 + Math.floor(r() * 30); g.fillStyle = `rgb(${c + 8},${c + 4},${c - 4})`; g.fillRect(x + 2, y + 2, w - 4, h - 4); speckleRect(g, r, x + 2, y + 2, w - 4, h - 4); x += w; } y += h; } }
+function speckleRect(g, r, x0, y0, w, h) { for (let i = 0; i < 18; i++) { g.fillStyle = `rgba(0,0,0,${0.04 + r() * 0.06})`; g.beginPath(); g.arc(x0 + r() * w, y0 + r() * h, 2 + r() * 6, 0, 7); g.fill(); } }
+function cobbles(g, r) { g.fillStyle = "#5e5a53"; g.fillRect(0, 0, T, T); for (let y = 0; y < T; y += 16) for (let x = (y / 16) % 2 ? 8 : 0; x < T + 8; x += 16) { const c = 110 + Math.floor(r() * 40); const xx = x + (r() - 0.5) * 3, yy = y + 8 + (r() - 0.5) * 3; wrap(g, () => { g.fillStyle = `rgb(${c + 6},${c + 3},${c - 3})`; g.beginPath(); g.ellipse(xx, yy, 7, 6, r() * 3, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,.08)"; g.beginPath(); g.ellipse(xx - 2, yy - 2, 3, 2, 0, 0, 7); g.fill(); }); } }
+function planks(g, r) { for (let x = 0; x < T; x += 32) { const c = r(); g.fillStyle = `rgb(${130 + c * 25},${92 + c * 18},${58 + c * 12})`; g.fillRect(x, 0, 32, T); g.fillStyle = "rgba(40,22,10,.6)"; g.fillRect(x, 0, 2, T); const cut = Math.floor(r() * T); g.fillRect(x, cut, 32, 2); for (let i = 0; i < 10; i++) { g.strokeStyle = `rgba(60,35,15,${0.15 + r() * 0.2})`; g.beginPath(); const gx = x + 4 + r() * 26; g.moveTo(gx, 0); g.bezierCurveTo(gx + 3, T / 3, gx - 3, (2 * T) / 3, gx, T); g.stroke(); } } }
+for (const m of MATS) {
+  const c = document.createElement("canvas"); c.width = c.height = T; const g = c.getContext("2d");
+  g.fillStyle = m.base; g.fillRect(0, 0, T, T); m.draw(g, rng(m.id.length * 97 + 11)); m.tile = c;
+}
+const MAT = Object.fromEntries(MATS.map((m) => [m.id, m]));
+/** A ground as a fill for the ground canvas: anchored to the map's corner, the same size in feet at any detail. */
+function pat(g, mat, ox = 0, oy = 0) { const p = g.createPattern(MAT[mat].tile, "repeat"); p.setTransform(new DOMMatrix().translate(-ox, -oy).scale(TPX / 7)); return p; }
+const matOptions = (cur) => MATS.map((m) => `<option value="${m.id}" ${m.id === cur ? "selected" : ""}>${m.name}</option>`).join("");
+
+// ---------------------------------------------------------------- the map
+let map = { w: 30, h: 20, grid: 5, items: [], paths: [] };
+let terrain, tg, pathsCanvas, pg;
+function newTerrain(w, h, fill = "grass", keep, tpx) {
+  const old = TPX; TPX = tpx ?? tpxFor(w, h);
+  const c = document.createElement("canvas"); c.width = Math.round(w * 5 * TPX); c.height = Math.round(h * 5 * TPX);
+  const g = c.getContext("2d");
+  g.fillStyle = pat(g, fill); g.fillRect(0, 0, c.width, c.height);
+  if (keep) g.drawImage(keep, 0, 0, keep.width * (TPX / old), keep.height * (TPX / old));
+  terrain = c; tg = g; terrainDirty = true;
+  pathsCanvas = document.createElement("canvas"); pathsCanvas.width = c.width; pathsCanvas.height = c.height; pg = pathsCanvas.getContext("2d");
+  drawPaths();
+}
+let uid = 1, pid = 1, zTop = 1;
+let sortedSrc = null, sortedKey = "", sortedArr = [];
+function itemsSorted() { // the drawing order; treat the result as read-only
+  const key = map.items.length + ":" + zTop;
+  if (map.items !== sortedSrc || key !== sortedKey) { sortedSrc = map.items; sortedKey = key; sortedArr = map.items.slice().sort((a, b) => LAYERS.indexOf(a.layer) - LAYERS.indexOf(b.layer) || a.z - b.z); }
+  return sortedArr;
+}
+function makeItem(a, x, y, opts = {}) {
+  return { uid: uid++, a, v: opts.v ?? 0, x, y, rot: opts.rot ?? 0, s: opts.s ?? 1, layer: opts.layer ?? A[a].layer, z: zTop++ };
+}
+
+// ---------------------------------------------------------------- paths (editable: drawn from their data every time)
+const PATH_PRESETS = [
+  { name: "Dirt track", bands: [{ mat: "dirt", w: 7 }], soft: 0.6 },
+  { name: "Country road", bands: [{ mat: "meadow", w: 16 }, { mat: "dirt", w: 10 }], soft: 0.5 },
+  { name: "Cobbled road", bands: [{ mat: "sand", w: 18 }, { mat: "cobble", w: 11 }], soft: 0.3 },
+  { name: "Flagstone path", bands: [{ mat: "flag", w: 5 }], soft: 0.1 },
+  { name: "Sand path", bands: [{ mat: "sand", w: 6 }], soft: 0.6 },
+  { name: "Stream", bands: [{ mat: "shallow", w: 10 }, { mat: "water", w: 5 }], soft: 0.6 },
+  { name: "River", bands: [{ mat: "sand", w: 38 }, { mat: "shallow", w: 30 }, { mat: "water", w: 20 }], soft: 0.6 },
+  { name: "Snowy trail", bands: [{ mat: "dirt", w: 6 }], soft: 0.8 },
+];
+const EDGE_THINGS = [["", "Nothing"], ["fence", "Wooden fence"], ["picket", "Picket fence"], ["hedge", "Hedge"], ["lowwall", "Low stone wall"], ["lamppost", "Lamp posts"], ["oak", "Trees (oak)"], ["pine", "Trees (pine)"], ["bush", "Bushes"], ["rock", "Rocks"], ["reeds", "Reeds"]];
+/** A smooth curve through the points (Catmull-Rom), sampled about every foot. */
+function smooth(pts) {
+  if (pts.length < 3) { const out = []; for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0))); for (let i = 0; i <= n; i++) out.push([x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n]); } return out.length ? out : pts.slice(); }
+  const P = [pts[0], ...pts, pts[pts.length - 1]], out = [];
+  for (let k = 1; k < P.length - 2; k++) {
+    const [p0, p1, p2, p3] = [P[k - 1], P[k], P[k + 1], P[k + 2]], n = Math.max(2, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1])));
+    for (let i = 0; i < n; i++) { const t = i / n, t2 = t * t, t3 = t2 * t; out.push([0, 1].map((d) => 0.5 * (2 * p1[d] + (-p0[d] + p2[d]) * t + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * t2 + (-p0[d] + 3 * p1[d] - 3 * p2[d] + p3[d]) * t3))); }
+  }
+  out.push(pts[pts.length - 1]); return out;
+}
+const bandTmp = document.createElement("canvas"), btg = bandTmp.getContext("2d");
+function drawPath(g, p) {
+  const s = smooth(p.pts); if (s.length < 2) return;
+  const wMax = Math.max(...p.bands.map((b) => b.w));
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of s) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const pad = wMax, bx = Math.floor((x0 - pad) * TPX), by = Math.floor((y0 - pad) * TPX), bw = Math.ceil((x1 - x0 + 2 * pad) * TPX), bh = Math.ceil((y1 - y0 + 2 * pad) * TPX);
+  if (bw <= 0 || bh <= 0) return;
+  for (const b of p.bands) { // outermost first, so each inner band lies on top of the one around it
+    bandTmp.width = bw; bandTmp.height = bh;
+    btg.lineCap = btg.lineJoin = "round"; btg.lineWidth = Math.max(1, (b.w * TPX) * (1 - p.soft * 0.35)); btg.strokeStyle = "#fff";
+    btg.filter = p.soft > 0 ? `blur(${(b.w * TPX * p.soft * 0.18).toFixed(1)}px)` : "none";
+    btg.beginPath(); s.forEach(([x, y], i) => (i ? btg.lineTo(x * TPX - bx, y * TPX - by) : btg.moveTo(x * TPX - bx, y * TPX - by))); btg.stroke();
+    btg.filter = "none"; btg.globalCompositeOperation = "source-in";
+    btg.fillStyle = pat(btg, b.mat, bx, by); btg.fillRect(0, 0, bw, bh); btg.globalCompositeOperation = "source-over";
+    g.drawImage(bandTmp, bx, by);
+  }
+}
+function drawPaths() { if (!pg) return; pg.clearRect(0, 0, pathsCanvas.width, pathsCanvas.height); for (const p of map.paths) drawPath(pg, p); touched(); }
+function pathById(id) { return map.paths.find((p) => p.id === id); }
+function pathHit(wx, wy) {
+  for (const p of map.paths.slice().reverse()) { const w = Math.max(...p.bands.map((b) => b.w)) / 2 + 1; for (const [x, y] of smooth(p.pts)) if (Math.hypot(x - wx, y - wy) < w) return p; }
+  return null;
+}
+/** Things along a path's edges (fences, lamps, trees): made again whenever the path changes. */
+function edgeItems(p) {
+  map.items = map.items.filter((i) => i.pathId !== p.id);
+  const e = p.edge; if (!e || !e.a || !A[e.a]) return;
+  const s = smooth(p.pts), off = Math.max(...p.bands.map((b) => b.w)) / 2 + 1.5, sides = e.side === "both" ? [-1, 1] : e.side === "left" ? [-1] : [1];
+  const r = rng(p.id * 31 + 7);
+  for (const side of sides) {
+    const line = [];
+    for (let i = 0; i < s.length; i++) { const a = s[Math.max(0, i - 1)], b = s[Math.min(s.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; line.push([s[i][0] - (dy / L) * off * side, s[i][1] + (dx / L) * off * side]); }
+    if (A[e.a].line) { // fences and walls follow the edge in pieces
+      const step = A[e.a].line * 10, pts = [line[0]]; let acc = 0;
+      for (let i = 1; i < line.length; i++) { acc += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]); if (acc >= step) { pts.push(line[i]); acc = 0; } }
+      for (const it of lineSegments(pts, e.a)) { it.pathId = p.id; map.items.push(it); }
+    } else { // single things every `gap` feet, a little uneven
+      let acc = e.gap / 2;
+      for (let i = 1; i < line.length; i++) { acc += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]); if (acc >= e.gap) { acc = 0; const nat = A[e.a].natural; const it = makeItem(e.a, line[i][0] + (nat ? (r() - 0.5) * 2 : 0), line[i][1] + (nat ? (r() - 0.5) * 2 : 0), { rot: nat ? r() * 360 : 0, s: nat ? 0.85 + r() * 0.3 : 1, v: Math.floor(r() * A[e.a].versions.length) }); it.pathId = p.id; map.items.push(it); } }
+    }
+  }
+}
+function addPath(pts, preset, edge) { const p = { id: pid++, pts, bands: preset.bands.map((b) => ({ ...b })), soft: preset.soft, edge: edge || { a: "", gap: 15, side: "both" } }; map.paths.push(p); edgeItems(p); return p; }
+
+// ---------------------------------------------------------------- history (everything can be undone)
+const undoStack = [], redoStack = [];
+function snapshot(withTerrain) {
+  let t = null;
+  if (withTerrain) { t = document.createElement("canvas"); t.width = terrain.width; t.height = terrain.height; t.getContext("2d").drawImage(terrain, 0, 0); }
+  return { items: JSON.stringify(map.items), paths: JSON.stringify(map.paths), w: map.w, h: map.h, grid: map.grid, tpx: TPX, t };
+}
+function remember(withTerrain = false) {
+  if (withTerrain) terrainDirty = true;
+  undoStack.push(snapshot(withTerrain)); if (undoStack.length > 60) undoStack.shift(); redoStack.length = 0;
+  // big maps: keep at most ~120 million pixels of ground copies (older steps are dropped)
+  let px = 0; for (let i = undoStack.length - 1; i >= 0; i--) { const t = undoStack[i].t; if (t) { px += t.width * t.height; if (px > 120e6) { undoStack.splice(0, i + 1); break; } } }
+  syncButtons();
+}
+function restore(s) {
+  map.items = JSON.parse(s.items); map.paths = JSON.parse(s.paths); map.grid = s.grid;
+  if (s.t) { terrainDirty = true; map.w = s.w; map.h = s.h; terrain = s.t; tg = terrain.getContext("2d"); TPX = s.tpx ?? TPX; if (pathsCanvas.width !== terrain.width || pathsCanvas.height !== terrain.height) { pathsCanvas.width = terrain.width; pathsCanvas.height = terrain.height; } }
+  map.w = s.w; map.h = s.h; syncGrid();
+  selection = new Set([...selection].filter((u) => map.items.some((i) => i.uid === u))); if (selPath && !pathById(selPath)) selPath = null;
+  drawPaths(); panel(); save();
+}
+function undo() { const s = undoStack.pop(); if (!s) return; redoStack.push(snapshot(!!s.t)); restore(s); toast("Undone"); syncButtons(); }
+function redo() { const s = redoStack.pop(); if (!s) return; undoStack.push(snapshot(!!s.t)); restore(s); toast("Redone"); syncButtons(); }
+function syncButtons() { $("undo").disabled = !undoStack.length; $("redo").disabled = !redoStack.length; }
+
+// ---------------------------------------------------------------- view
+const cv = $("view"), ctx = cv.getContext("2d");
+let view = { x: 0, y: 0, z: 0.5 }; // screen = world*PXFT*z + (x, y)
+let dirty = true, dpr = 1;
+function resize() { dpr = window.devicePixelRatio || 1; const r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); dirty = true; }
+new ResizeObserver(resize).observe($("stage"));
+const toWorld = (sx, sy) => [(sx - view.x) / (PXFT * view.z), (sy - view.y) / (PXFT * view.z)];
+function fitZoom() { const r = cv.getBoundingClientRect(); return Math.min((r.width - 40) / (map.w * 5 * PXFT), (r.height - 40) / (map.h * 5 * PXFT)); }
+function fit() { const r = cv.getBoundingClientRect(); const W = map.w * 5 * PXFT, H = map.h * 5 * PXFT; view.z = fitZoom(); view.x = (r.width - W * view.z) / 2; view.y = (r.height - H * view.z) / 2; dirty = true; zoomLabel(); }
+function zoomAt(f, sx, sy) { lastZoom = performance.now(); const [wx, wy] = toWorld(sx, sy); view.z = clamp(view.z * f, Math.min(0.05, fitZoom() * 0.5), 4); view.x = sx - wx * PXFT * view.z; view.y = sy - wy * PXFT * view.z; dirty = true; zoomLabel(); }
+function zoomLabel() { $("zoomPct").textContent = Math.round(view.z * 100) + "%"; }
+
+let showGrid = true, snap = true;
+const show = { ground: true, low: true, high: true, terrain: true };
+const locked = { ground: false, low: false, high: false, terrain: false };
+
+function drawItem(g, it, glow) {
+  const as = A[it.a]; if (!as) return;
+  const { s, rest } = spriteFor(it); const im = img(s.f); if (!im.complete) return;
+  g.save(); g.translate(it.x * PXFT, it.y * PXFT);
+  if (it.sx && it.sx !== 1) { g.rotate((it.rot * Math.PI) / 180); g.scale(it.sx, 1); g.rotate((-(it.rot - rest) * Math.PI) / 180); } // a line piece stretched along its line
+  else { g.rotate((rest * Math.PI) / 180); g.scale(it.s, it.s); }
+  if (glow) { g.shadowColor = "rgba(240,201,119,.95)"; g.shadowBlur = 14; }
+  g.drawImage(im, -s.ax, -s.ay);
+  g.restore();
+}
+function drawGrid(g, W, H, lw, screen = 1) {
+  const step = map.grid * PXFT; if (step * screen < 5) return; // too dense to see
+  g.strokeStyle = "rgba(20,15,10,.28)"; g.lineWidth = lw; g.beginPath();
+  for (let x = 0; x <= W + 0.1; x += step) { g.moveTo(x, 0); g.lineTo(x, H); }
+  for (let y = 0; y <= H + 0.1; y += step) { g.moveTo(0, y); g.lineTo(W, y); }
+  g.stroke();
+}
+/** The map as a picture: ground, paths, items (and the grid), at `scale` × 14 px per foot. */
+function drawMap(g, scale, opts = {}) {
+  const W = map.w * 5 * PXFT, H = map.h * 5 * PXFT;
+  g.save(); g.scale(scale, scale);
+  if (show.terrain || opts.all) { g.drawImage(terrain, 0, 0, W, H); g.drawImage(pathsCanvas, 0, 0, W, H); }
+  g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip();
+  const c = opts.clip, m = 1000; // only what's on screen (with a margin for big pictures)
+  for (const it of itemsSorted()) {
+    if (!(show[it.layer] || opts.all)) continue;
+    if (c) { const x = it.x * PXFT, y = it.y * PXFT; if (x < c[0] - m || y < c[1] - m || x > c[2] + m || y > c[3] + m) continue; }
+    drawItem(g, it, !opts.all && !opts.noGlow && selection.has(it.uid));
+  }
+  g.restore();
+  if (opts.grid) drawGrid(g, W, H, opts.gridLine ?? 1, (opts.screen ?? 1) * scale);
+  g.restore();
+}
+let contentVer = 0, mapCache = null, lastZoom = 0;
+const touched = () => { contentVer++; dirty = true; }; // anything on the map changed
+function cachedMap() {
+  const W = map.w * 5 * PXFT, H = map.h * 5 * PXFT, want = view.z * dpr; // device pixels per map pixel
+  if (map.items.length < 400 || W * want > 8192 || H * want > 8192) return null; // small maps, or zoomed in: live is quick
+  if (mapCache && mapCache.ver === contentVer && mapCache.scale >= want * 0.9 && mapCache.scale <= want * 2.2) return mapCache;
+  // still zooming: keep showing the old picture (a little soft), redraw once the wheel stops
+  if (mapCache && mapCache.ver === contentVer && performance.now() - lastZoom < 250) { clearTimeout(cachedMap.t); cachedMap.t = setTimeout(() => { dirty = true; }, 260); return mapCache; }
+  const sc = Math.min(want * 1.4, 8192 / Math.max(W, H));
+  const c = mapCache?.canvas || document.createElement("canvas"); c.width = Math.ceil(W * sc); c.height = Math.ceil(H * sc);
+  const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; drawMap(g, sc, { noGlow: true });
+  mapCache = { canvas: c, ver: contentVer, scale: sc }; return mapCache;
+}
+function render() {
+  if (!dirty) return; dirty = false;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#0b0907"; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(dpr * view.z, 0, 0, dpr * view.z, dpr * view.x, dpr * view.y);
+  const W = map.w * 5 * PXFT, H = map.h * 5 * PXFT;
+  ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 30 / view.z; ctx.fillStyle = "#222"; ctx.fillRect(0, 0, W, H); ctx.shadowBlur = 0;
+  ctx.imageSmoothingQuality = "high";
+  const vr = cv.getBoundingClientRect(), cm = !dragging && cachedMap();
+  if (cm) { ctx.drawImage(cm.canvas, 0, 0, W, H); for (const it of selItems()) drawItem(ctx, it, true); if (showGrid) drawGrid(ctx, W, H, 1 / view.z, view.z); }
+  else drawMap(ctx, 1, { grid: showGrid, gridLine: 1 / view.z, screen: view.z, clip: [-view.x / view.z, -view.y / view.z, (vr.width - view.x) / view.z, (vr.height - view.y) / view.z] });
+  overlay();
+}
+function loop() { render(); requestAnimationFrame(loop); }
+
+// ---------------------------------------------------------------- tools
+const TOOLS = [
+  { id: "select", name: "Select", key: "V", icon: "M5 3l14 8-6 2-2 6z" },
+  { id: "place", name: "Place", key: "P", icon: "M12 5v14M5 12h14" },
+  { id: "paint", name: "Ground", key: "B", icon: "M4 20c2 0 4-1 4-4l9-9 3 3-9 9c-3 0-4 2-4 4zM15 5l4 4" },
+  { id: "path", name: "Path", key: "W", icon: "M4 20c4-2 4-8 8-8s4-6 8-8" },
+  { id: "scatter", name: "Scatter", key: "S", icon: "M5 6h.01M12 4h.01M18 7h.01M7 13h.01M14 11h.01M19 15h.01M9 19h.01M16 19h.01" },
+  { id: "line", name: "Line", key: "L", icon: "M4 18L20 6M4 18h.01M20 6h.01M9 14.3v.01M14 10.5v.01" },
+  { id: "erase", name: "Erase", key: "X", icon: "M19 20H8l-5-5 10-10 8 8-6 7M10 10l6 6" },
+  { id: "measure", name: "Ruler", key: "M", icon: "M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2" },
+  { id: "pan", name: "Move view", key: "H", icon: "M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" },
+];
+let tool = "place";
+function setTool(t) { tool = t; lineDraft = null; pathDraft = null; ruler = null; renderRail(); panel(); dirty = true; }
+function renderRail() {
+  $("rail").innerHTML = "";
+  for (const t of TOOLS) {
+    const b = document.createElement("button"); b.className = "tool" + (tool === t.id ? " on" : ""); b.title = `${t.name} (${t.key})`;
+    b.innerHTML = `<kbd class="tk" aria-hidden="true">${t.key}</kbd><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${t.icon}"/></svg>${t.name}`;
+    b.onclick = () => setTool(t.id); $("rail").appendChild(b);
+  }
+}
+
+// state for tools
+let current = "oak", currentV = 0, ghostRot = 0, ghostS = 1, natural = true;
+// The scatter mix: each entry a thing (and which version, -1 = any) with its share.
+let mix = [{ a: "oak", v: -1, w: 50 }, { a: "pine", v: -1, w: 30 }, { a: "bush", v: -1, w: 20 }];
+let brush = { mat: "dirt", size: 10, hard: 0.35 }, scatter = { size: 30, density: 50 };
+let lineAsset = "fence", lineDraft = null, ruler = null, pathDraft = null, pathPreset = 2;
+let recent = [];
+let selection = new Set(), selPath = null;
+let mouse = { sx: 0, sy: 0, wx: 0, wy: 0, in: false };
+
+function useAsset(id, v = 0) {
+  current = id; currentV = v; recent = [id, ...recent.filter((r) => r !== id)].slice(0, 8);
+  natural = A[id].natural; if (A[id].line) lineAsset = id;
+  panel(); dirty = true;
+}
+
+// ---------------------------------------------------------------- left panel (changes with the tool)
+let groupFilter = "All", query = "";
+function assetBrowser(onPick, opts = {}) {
+  const wrap = document.createElement("div"); wrap.style.cssText = "display:flex;flex-direction:column;gap:10px";
+  const s = document.createElement("input"); s.className = "search"; s.placeholder = "Search: oak, barrel, fence…"; s.value = query; s.setAttribute("aria-label", "Search items");
+  wrap.appendChild(s);
+  const groups = ["All", ...new Set(Object.values(A).filter((a) => !opts.only || opts.only(a)).map((a) => a.group))];
+  if (!groups.includes(groupFilter)) groupFilter = "All";
+  const chips = document.createElement("div"); chips.className = "chips";
+  for (const gname of groups) { const c = document.createElement("button"); c.className = "chip" + (groupFilter === gname ? " on" : ""); c.textContent = gname; c.onclick = () => { groupFilter = gname; panel(); }; chips.appendChild(c); }
+  wrap.appendChild(chips);
+  if (recent.length && !opts.only) {
+    const l = document.createElement("p"); l.className = "lab"; l.textContent = "Recent"; wrap.appendChild(l);
+    const r = document.createElement("div"); r.className = "grid"; for (const id of recent.slice(0, 6)) r.appendChild(tileFor(id, onPick, opts)); wrap.appendChild(r);
+  }
+  const grid = document.createElement("div"); grid.className = "grid";
+  const fill = () => {
+    grid.innerHTML = "";
+    const q = s.value.trim().toLowerCase();
+    const list = Object.values(A).filter((a) => (!opts.only || opts.only(a)) && (groupFilter === "All" || a.group === groupFilter) && (!q || (a.name + " " + a.group).toLowerCase().includes(q)));
+    for (const a of list) grid.appendChild(tileFor(a.id, onPick, opts));
+    if (!list.length) grid.innerHTML = '<p class="empty">Nothing by that name.</p>';
+  };
+  s.oninput = () => { query = s.value; fill(); };
+  fill();
+  const l2 = document.createElement("p"); l2.className = "lab"; l2.textContent = groupFilter === "All" ? "Everything" : groupFilter; wrap.appendChild(l2);
+  wrap.appendChild(grid); return wrap;
+}
+function tileFor(id, onPick, opts) {
+  const a = A[id]; const t = document.createElement("button"); t.className = "tile";
+  if (opts.isOn?.(id)) t.classList.add("on"); if (opts.inMix?.(id)) t.classList.add("mix");
+  t.title = a.name + (a.versions.length > 1 ? ` · ${a.versions.length} versions` : "");
+  t.innerHTML = `<img alt="" src="${a.versions[0].rots[0].f}"><span>${a.name}</span>`;
+  t.onclick = (e) => onPick(id, e); return t;
+}
+function section(title) { const s = document.createElement("div"); s.style.cssText = "display:flex;flex-direction:column;gap:8px"; if (title) { const l = document.createElement("p"); l.className = "lab"; l.textContent = title; s.appendChild(l); } return s; }
+function rangeRow(label, min, max, val, on, fmt = (v) => v, step = 1) {
+  const r = document.createElement("div"); r.className = "row";
+  r.innerHTML = `<label>${label}</label><input type="range" min="${min}" max="${max}" step="${step}" value="${val}"><span style="min-width:44px;text-align:right;color:#f0c977">${fmt(val)}</span>`;
+  const inp = r.querySelector("input"), out = r.querySelector("span"); inp.setAttribute("aria-label", label);
+  inp.oninput = () => { on(+inp.value); out.textContent = fmt(+inp.value); touched(); };
+  return r;
+}
+/** A slider whose drag is one undo step and saves when let go. */
+function undoableRange(label, min, max, val, on, fmt, step) { const row = rangeRow(label, min, max, val, on, fmt, step); const inp = row.querySelector("input"); inp.addEventListener("pointerdown", () => remember()); inp.addEventListener("keydown", () => remember()); inp.addEventListener("change", save); return row; }
+function checkRow(label, val, on) { const l = document.createElement("label"); l.className = "check"; l.innerHTML = `<input type="checkbox" ${val ? "checked" : ""}> ${label}`; l.querySelector("input").onchange = (e) => on(e.target.checked); return l; }
+function note(text) { const p = document.createElement("p"); p.className = "empty"; p.textContent = text; return p; }
+function matStrip(bands, soft) { // a little picture of a path's bands, for the presets
+  const c = document.createElement("canvas"); c.width = 200; c.height = 26; const g = c.getContext("2d");
+  g.fillStyle = g.createPattern(MAT.grass.tile, "repeat"); g.fillRect(0, 0, 200, 26);
+  const wMax = Math.max(...bands.map((b) => b.w));
+  for (const b of bands) { const h = Math.max(3, (b.w / Math.max(wMax, 20)) * 24); g.fillStyle = g.createPattern(MAT[b.mat].tile, "repeat"); g.fillRect(0, 13 - h / 2, 200, h); }
+  return c;
+}
+
+function panel() {
+  const side = $("side"); side.innerHTML = "";
+  if (tool === "place" || tool === "select") {
+    const s = section(tool === "place" ? "Place an item" : "Items");
+    s.appendChild(assetBrowser((id) => { useAsset(id); if (tool !== "place") setTool("place"); }, { isOn: (id) => id === current }));
+    side.appendChild(s);
+    const o = section("Placing");
+    o.appendChild(checkRow("Natural variety: each one gets its own turn, size and version", natural, (v) => { natural = v; }));
+    if (A[current]?.versions.length > 1) o.appendChild(versionPicker(current, currentV, (v) => { currentV = v; natural = false; panel(); }));
+    side.appendChild(o);
+  } else if (tool === "paint") {
+    const s = section("Paint the ground");
+    const m = document.createElement("div"); m.className = "mats";
+    MATS.forEach((mt, i) => { const b = document.createElement("button"); b.className = "mat" + (brush.mat === mt.id ? " on" : ""); const c = document.createElement("canvas"); c.width = c.height = 28; c.getContext("2d").drawImage(mt.tile, 0, 0, 96, 96, 0, 0, 28, 28); b.appendChild(c); b.append(mt.name); if (i < 10) { const k = document.createElement("kbd"); k.textContent = (i + 1) % 10; b.appendChild(k); } b.onclick = () => { brush.mat = mt.id; panel(); }; m.appendChild(b); });
+    s.appendChild(m);
+    s.appendChild(rangeRow("Brush size", 2, 60, brush.size, (v) => (brush.size = v), (v) => v + " ft"));
+    s.appendChild(rangeRow("Soft edge", 0, 100, Math.round((1 - brush.hard) * 100), (v) => (brush.hard = 1 - v / 100), (v) => v + "%"));
+    s.appendChild(note("Hold Shift and drag for a hard-edged rectangle (rooms, yards)."));
+    const f = document.createElement("button"); f.className = "btn"; f.textContent = "Fill the whole map with " + MAT[brush.mat].name.toLowerCase();
+    f.onclick = () => { remember(true); fillAll(brush.mat); dirty = true; save(); };
+    s.appendChild(f); side.appendChild(s);
+  } else if (tool === "path") {
+    const s = section("Draw a path");
+    s.appendChild(note("Click points along the way (or drag to draw freely), double-click or Enter to finish. Afterwards select it to change its bands, widths and edges, or drag its points."));
+    const pr = document.createElement("div"); pr.className = "presets";
+    PATH_PRESETS.forEach((p, i) => { const b = document.createElement("button"); b.className = "preset" + (pathPreset === i ? " on" : ""); b.appendChild(matStrip(p.bands, p.soft)); b.append(p.name); b.onclick = () => { pathPreset = i; panel(); }; pr.appendChild(b); });
+    s.appendChild(pr); side.appendChild(s);
+  } else if (tool === "scatter") {
+    const s = section("Scatter a mix");
+    s.appendChild(note("Paint over the map: the mix spreads out without piling up. Set each thing's share in the list."));
+    s.appendChild(rangeRow("Brush size", 5, 80, scatter.size, (v) => (scatter.size = v), (v) => v + " ft"));
+    s.appendChild(rangeRow("How thick", 5, 100, scatter.density, (v) => (scatter.density = v), (v) => v + "%"));
+    s.appendChild(mixBox());
+    const presets = document.createElement("div"); presets.className = "chips";
+    for (const [n, list] of [["Forest", [["oak", 45], ["pine", 25], ["birch", 15], ["bush", 15]]], ["Pine wood", [["pine", 75], ["rock", 15], ["stump", 10]]], ["Rocky", [["rock", 60], ["bush", 25], ["grass", 15]]], ["Meadow", [["flowers", 50], ["grass", 35], ["bush", 15]]], ["Swamp", [["willow", 30], ["reeds", 40], ["deadtree", 15], ["log", 15]]], ["Hamlet", [["cottage", 20], ["house", 10], ["oak", 50], ["haystack", 20]]]]) {
+      const c = document.createElement("button"); c.className = "chip"; c.textContent = n; c.onclick = () => { mix = list.filter(([a]) => A[a]).map(([a, w]) => ({ a, v: -1, w })); panel(); }; presets.appendChild(c);
+    }
+    s.appendChild(section("Ready mixes")); s.appendChild(presets);
+    const add = section("Add to the mix"); add.appendChild(assetBrowser((id) => { mix.push({ a: id, v: -1, w: 20 }); panel(); }, { only: (a) => !a.line, inMix: (id) => mix.some((m) => m.a === id) })); s.appendChild(add);
+    side.appendChild(s);
+  } else if (tool === "line") {
+    const s = section("Draw a line of…");
+    s.appendChild(note("Click to set points, double-click or Enter to finish, Esc to stop. Each piece turns to follow the line. With Snap on, points sit on grid corners (good for walls)."));
+    s.appendChild(assetBrowser((id) => { lineAsset = id; panel(); }, { only: (a) => !!a.line, isOn: (id) => id === lineAsset }));
+    side.appendChild(s);
+  } else if (tool === "erase") {
+    const s = section("Erase items");
+    s.appendChild(rangeRow("Brush size", 2, 60, scatter.size, (v) => (scatter.size = v), (v) => v + " ft"));
+    s.appendChild(note("Paint over items to remove them. Locked layers stay. To paint the ground back, use the Ground tool."));
+    side.appendChild(s);
+  } else if (tool === "measure") {
+    const s = section("Ruler"); s.appendChild(note("Drag to measure. Shows feet in a straight line and how many squares a creature moves (diagonals count as one square).")); side.appendChild(s);
+  } else {
+    const s = section("Move the view"); s.appendChild(note("Drag to move around. Any time: hold Space and drag, or drag with the right mouse button. Scroll to zoom.")); side.appendChild(s);
+  }
+  rightPanel(); hint();
+}
+/** The scatter mix, folded open: each thing with its version and its share as a bar. */
+function mixBox() {
+  const d = document.createElement("details"); d.className = "mixbox"; d.open = true;
+  const total = mix.reduce((s, m) => s + m.w, 0) || 1;
+  d.innerHTML = `<summary>In the mix · ${mix.length} ${mix.length === 1 ? "thing" : "things"}</summary>`;
+  if (!mix.length) d.appendChild(Object.assign(note("Empty. Add things below, or pick a ready mix."), { style: "padding:8px 12px" }));
+  mix.forEach((m, i) => {
+    const as = A[m.a]; if (!as) return;
+    const row = document.createElement("div"); row.className = "mixrow";
+    const src = as.versions[Math.max(0, m.v)].rots[0].f;
+    row.innerHTML = `<div class="th"><img alt="" src="${src}"></div><div class="nm"><span>${as.name}</span><div class="bar"><input type="range" min="0" max="100" value="${m.w}" aria-label="Share of ${as.name}"><span class="pct">${Math.round((m.w / total) * 100)}%</span></div></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end"><button class="x" title="Take out of the mix" aria-label="Take ${as.name} out">×</button></div>`;
+    if (as.versions.length > 1) {
+      const sel = document.createElement("select"); sel.setAttribute("aria-label", "Version");
+      sel.innerHTML = `<option value="-1">Any version</option>` + as.versions.map((v, k) => `<option value="${k}" ${m.v === k ? "selected" : ""}>${v.label ? v.label[0].toUpperCase() + v.label.slice(1) : "Version " + (k + 1)}</option>`).join("");
+      sel.onchange = () => { m.v = +sel.value; panel(); }; row.querySelector(".nm").appendChild(sel);
+      const dup = document.createElement("button"); dup.className = "x"; dup.textContent = "+"; dup.title = "Add another version of it"; dup.onclick = () => { mix.splice(i + 1, 0, { a: m.a, v: -1, w: m.w }); panel(); };
+      row.lastElementChild.appendChild(dup);
+    }
+    const inp = row.querySelector("input"), pct = row.querySelector(".pct");
+    inp.oninput = () => { m.w = +inp.value; const t = mix.reduce((s, x) => s + x.w, 0) || 1; d.querySelectorAll(".mixrow").forEach((r, k) => (r.querySelector(".pct").textContent = Math.round((mix[k].w / t) * 100) + "%")); };
+    row.querySelector(".x").onclick = () => { mix.splice(i, 1); panel(); };
+    d.appendChild(row);
+  });
+  return d;
+}
+function versionPicker(id, cur, on, any) {
+  const w = section("Version"); const v = document.createElement("div"); v.className = "vers";
+  if (any) { const b = document.createElement("button"); b.className = "any" + (cur === -1 ? " on" : ""); b.textContent = "Any"; b.onclick = () => on(-1); v.appendChild(b); }
+  A[id].versions.forEach((ver, i) => { const b = document.createElement("button"); b.className = i === cur ? "on" : ""; b.title = ver.label || `Version ${i + 1}`; b.innerHTML = `<img alt="" src="${ver.rots[0].f}">`; b.onclick = () => on(i); v.appendChild(b); });
+  w.appendChild(v); return w;
+}
+
+// ---------------------------------------------------------------- right panel: selection / path + layers + map
+function rightPanel() {
+  const r = $("right"); r.innerHTML = "";
+  const sel = map.items.filter((i) => selection.has(i.uid));
+  const p = selPath && pathById(selPath);
+  if (p) r.appendChild(pathEditor(p));
+  else {
+    const s = section(sel.length > 1 ? `${sel.length} selected` : "Selected");
+    if (!sel.length) s.appendChild(note(tool === "select" ? "Click an item or a path, or drag around several items." : "Nothing. Press V and click an item or a path."));
+    else {
+      if (sel.length === 1) {
+        const it = sel[0]; const h = document.createElement("p"); h.className = "sel-name"; h.textContent = A[it.a].name; s.appendChild(h);
+        if (it.pathId) s.appendChild(note("Part of a path's edge: it is made again when the path changes."));
+        if (A[it.a].versions.length > 1) s.appendChild(versionPicker(it.a, it.v, (v) => { remember(); it.v = v; dirty = true; save(); rightPanel(); }));
+        s.appendChild(undoableRange("Turn", 0, 359, Math.round(((it.rot % 360) + 360) % 360), (v) => { it.rot = v; }, (v) => v + "°"));
+      }
+      // size works on one or many: all selected take the slider's size
+      const avg = sel.reduce((t, i) => t + i.s, 0) / sel.length;
+      s.appendChild(undoableRange(sel.length > 1 ? "Size (all)" : "Size", 25, 300, Math.round(avg * 100), (v) => { for (const i of sel) i.s = v / 100; }, (v) => v + "%", 5));
+      const row = document.createElement("div"); row.className = "chips";
+      const act = (label, fn, title) => { const b = document.createElement("button"); b.className = "btn mini"; b.textContent = label; b.title = title || ""; b.onclick = fn; row.appendChild(b); };
+      act("Smaller", () => resizeSel(1 / 1.1), "["); act("Bigger", () => resizeSel(1.1), "]");
+      act("⟲ 45°", () => rotateSel(-45), "Q"); act("⟳ 45°", () => rotateSel(45), "R");
+      act("Duplicate", duplicateSel, "Ctrl+D"); act("Another version", shuffleVersion, "T");
+      act("To front", () => order(1), "Page Up"); act("To back", () => order(-1), "Page Down");
+      act("Delete", deleteSel, "Delete");
+      s.appendChild(row);
+    }
+    r.appendChild(s);
+  }
+  const L = section("Layers"); L.classList.add("layers");
+  for (const [k, n] of [["high", LAYER_NAMES.high], ["low", LAYER_NAMES.low], ["ground", LAYER_NAMES.ground], ["terrain", "Ground and paths"]]) {
+    const row = document.createElement("div"); row.className = "row";
+    const name = document.createElement("span"); name.textContent = n; name.style.flex = "1";
+    const eye = document.createElement("button"); eye.className = "btn mini" + (show[k] ? " on" : ""); eye.textContent = show[k] ? "Shown" : "Hidden"; eye.onclick = () => { show[k] = !show[k]; touched(); rightPanel(); };
+    const lock = document.createElement("button"); lock.className = "btn mini" + (locked[k] ? " on" : ""); lock.textContent = locked[k] ? "Locked" : "Lock"; lock.title = "A locked layer can't be selected, erased or painted"; lock.onclick = () => { locked[k] = !locked[k]; rightPanel(); };
+    row.append(name, eye, lock); L.appendChild(row);
+  }
+  r.appendChild(L);
+  const M = section("Map size (feet)");
+  const mrow = document.createElement("div"); mrow.className = "row";
+  const inp = (v, l) => `<input type="number" min="25" max="3000" step="5" value="${v}" style="width:76px;height:34px;border-radius:8px;border:1px solid var(--line2);background:#0b0907;padding:0 8px" aria-label="${l}">`;
+  mrow.innerHTML = `${inp(map.w * 5, "Width in feet")} × ${inp(map.h * 5, "Height in feet")} <button class="btn mini">Apply</button>`;
+  const [iw, ih] = mrow.querySelectorAll("input");
+  mrow.querySelector("button").onclick = () => { const w = Math.round(clamp(+iw.value || 150, 25, 3000) / 5), h = Math.round(clamp(+ih.value || 100, 25, 3000) / 5); remember(true); map.w = w; map.h = h; newTerrain(w, h, "grass", terrain); fit(); save(); rightPanel(); toast(`Map is now ${w * 5} × ${h * 5} ft`); };
+  M.appendChild(mrow);
+  M.appendChild(note(`${+(map.w * 5 / map.grid).toFixed(1)} × ${+(map.h * 5 / map.grid).toFixed(1)} squares of ${map.grid} ft`));
+  r.appendChild(M);
+  $("count").textContent = map.items.length + " items · " + map.paths.length + " paths";
+}
+/** Everything about the selected path: its bands from the edge in, how soft, and what lines its edges. */
+function pathEditor(p) {
+  const s = section("Path");
+  const h = document.createElement("p"); h.className = "sel-name"; h.textContent = "Path · " + p.pts.length + " points"; s.appendChild(h);
+  s.appendChild(note("Bands from the outside in: each one lies on top of the one before. Drag the gold points on the map to reshape; double-click the path to add a point, Alt+click a point to remove it."));
+  const redraw = () => { drawPaths(); edgeItems(p); save(); };
+  p.bands.forEach((b, i) => {
+    const box = document.createElement("div"); box.className = "band";
+    const top = document.createElement("div"); top.className = "top";
+    const sw = document.createElement("span"); sw.className = "swatch"; sw.style.background = MAT[b.mat].base;
+    const sel = document.createElement("select"); sel.innerHTML = matOptions(b.mat); sel.setAttribute("aria-label", "Ground of this band");
+    sel.onchange = () => { remember(); b.mat = sel.value; redraw(); rightPanel(); };
+    const lab = document.createElement("span"); lab.className = "lab"; lab.textContent = i === 0 ? (p.bands.length > 1 ? "Edges" : "Path") : i === p.bands.length - 1 ? "Middle" : "Band " + (i + 1);
+    top.append(sw, sel);
+    const x = document.createElement("button"); x.className = "x"; x.textContent = "×"; x.title = "Remove this band"; x.disabled = p.bands.length < 2; x.onclick = () => { remember(); p.bands.splice(i, 1); redraw(); rightPanel(); };
+    const col = document.createElement("div"); col.style.cssText = "display:flex;flex-direction:column;gap:6px;min-width:0"; col.append(lab, top, undoableRange("Width", 1, 80, b.w, (v) => { b.w = v; drawPaths(); }, (v) => v + " ft"));
+    col.querySelector("input[type=range]").addEventListener("change", () => edgeItems(p));
+    box.append(col, x); s.appendChild(box);
+  });
+  const add = document.createElement("button"); add.className = "btn mini"; add.textContent = "+ Add a band inside";
+  add.onclick = () => { remember(); const last = p.bands[p.bands.length - 1]; p.bands.push({ mat: last.mat === "cobble" ? "flag" : "cobble", w: Math.max(1, Math.round(last.w * 0.6)) }); redraw(); rightPanel(); };
+  s.appendChild(add);
+  s.appendChild(undoableRange("Soft edges", 0, 100, Math.round(p.soft * 100), (v) => { p.soft = v / 100; drawPaths(); }, (v) => v + "%"));
+  const E = section("Along the edges");
+  const er = document.createElement("div"); er.className = "row";
+  er.innerHTML = `<select aria-label="What lines the edges" style="flex:1">${EDGE_THINGS.filter(([id]) => !id || A[id]).map(([id, n]) => `<option value="${id}" ${p.edge.a === id ? "selected" : ""}>${n}</option>`).join("")}</select><select aria-label="Which side"><option value="both" ${p.edge.side === "both" ? "selected" : ""}>Both sides</option><option value="left" ${p.edge.side === "left" ? "selected" : ""}>Left</option><option value="right" ${p.edge.side === "right" ? "selected" : ""}>Right</option></select>`;
+  const [ea, es] = er.querySelectorAll("select");
+  ea.onchange = () => { remember(); p.edge.a = ea.value; edgeItems(p); save(); rightPanel(); dirty = true; };
+  es.onchange = () => { remember(); p.edge.side = es.value; edgeItems(p); save(); dirty = true; };
+  E.appendChild(er);
+  if (p.edge.a && A[p.edge.a] && !A[p.edge.a].line) { const g = undoableRange("Every", 4, 60, p.edge.gap, (v) => { p.edge.gap = v; }, (v) => v + " ft"); g.querySelector("input").addEventListener("change", () => { edgeItems(p); dirty = true; }); E.appendChild(g); }
+  s.appendChild(E);
+  const row = document.createElement("div"); row.className = "chips";
+  const pres = document.createElement("select"); pres.innerHTML = `<option value="">Make it a…</option>` + PATH_PRESETS.map((x, i) => `<option value="${i}">${x.name}</option>`).join(""); pres.setAttribute("aria-label", "Change to a ready path style");
+  pres.onchange = () => { if (pres.value === "") return; remember(); const x = PATH_PRESETS[+pres.value]; p.bands = x.bands.map((b) => ({ ...b })); p.soft = x.soft; redraw(); rightPanel(); };
+  const del = document.createElement("button"); del.className = "btn mini"; del.textContent = "Delete path"; del.onclick = deletePath;
+  row.append(pres, del); s.appendChild(row);
+  return s;
+}
+
+// ---------------------------------------------------------------- actions on the selection
+const selItems = () => map.items.filter((i) => selection.has(i.uid));
+function rotateSel(d) { const s = selItems(); if (!s.length) { ghostRot = (ghostRot + d + 360) % 360; natural = false; dirty = true; return; } remember(); for (const i of s) i.rot = (i.rot + d + 360) % 360; dirty = true; save(); rightPanel(); }
+function resizeSel(f) { const s = selItems(); if (!s.length) return; remember(); for (const i of s) i.s = clamp(i.s * f, 0.25, 3); dirty = true; save(); rightPanel(); toast(`Size ${Math.round(s[0].s * 100)}%`); }
+function duplicateSel() { const s = selItems(); if (!s.length) return; remember(); const copies = s.map((i) => ({ ...i, uid: uid++, x: i.x + 5, y: i.y + 5, z: zTop++, pathId: undefined })); map.items.push(...copies); selection = new Set(copies.map((c) => c.uid)); dirty = true; save(); rightPanel(); toast(`Duplicated ${copies.length}`); }
+function deleteSel() { if (selPath && !selection.size) return deletePath(); if (!selection.size) return; remember(); const n = selection.size; map.items = map.items.filter((i) => !selection.has(i.uid)); selection.clear(); dirty = true; save(); rightPanel(); toast(`Deleted ${n}`); }
+function deletePath() { const p = selPath && pathById(selPath); if (!p) return; remember(); map.items = map.items.filter((i) => i.pathId !== p.id); map.paths = map.paths.filter((x) => x !== p); selPath = null; drawPaths(); save(); rightPanel(); toast("Path deleted"); }
+function shuffleVersion() { const s = selItems(); if (!s.length) { const n = A[current].versions.length; currentV = (currentV + 1) % n; natural = false; panel(); dirty = true; return; } remember(); for (const i of s) i.v = (i.v + 1) % A[i.a].versions.length; dirty = true; save(); rightPanel(); }
+function order(d) { const s = selItems(); if (!s.length) return; remember(); for (const i of s) i.z = d > 0 ? zTop++ : -(zTop++); dirty = true; save(); }
+let clipboard = [];
+function copySel() { clipboard = selItems().map((i) => ({ ...i })); if (clipboard.length) toast(`Copied ${clipboard.length}`); }
+function paste() { if (!clipboard.length) return; remember(); const cx = clipboard.reduce((s, i) => s + i.x, 0) / clipboard.length, cy = clipboard.reduce((s, i) => s + i.y, 0) / clipboard.length; const items = clipboard.map((i) => ({ ...i, uid: uid++, x: i.x - cx + mouse.wx, y: i.y - cy + mouse.wy, z: zTop++, pathId: undefined })); map.items.push(...items); selection = new Set(items.map((i) => i.uid)); dirty = true; save(); rightPanel(); toast(`Pasted ${items.length}`); }
+
+// ---------------------------------------------------------------- hit testing
+function hit(wx, wy) {
+  const list = itemsSorted();
+  for (let n = list.length - 1; n >= 0; n--) { const it = list[n];
+    if (!show[it.layer] || locked[it.layer]) continue;
+    const { s, rest } = spriteFor(it); const a = alphaOf(s.f);
+    const dx = (wx - it.x) * PXFT, dy = (wy - it.y) * PXFT, r = (-rest * Math.PI) / 180, sc = it.sx && it.sx !== 1 ? 1 : it.s;
+    const lx = (dx * Math.cos(r) - dy * Math.sin(r)) / sc + s.ax, ly = (dx * Math.sin(r) + dy * Math.cos(r)) / sc + s.ay;
+    if (lx < 0 || ly < 0 || lx >= s.w || ly >= s.h) continue;
+    if (!a) return it;
+    if (a.d[(Math.floor(ly) * a.w + Math.floor(lx)) * 4 + 3] > 200) return it;
+  }
+  return null;
+}
+function footprint(it) { const { s } = spriteFor(it); return (Math.min(s.w, s.h) / PXFT) * 0.38 * (it.s || 1); } // rough radius in feet
+const snapV = (v, step = map.grid / 2) => Math.round(v / step) * step;
+const linePoint = (x, y) => (snap && !keys.Alt ? [snapV(x, map.grid), snapV(y, map.grid)] : [x, y]);
+
+// ---------------------------------------------------------------- placing, painting, scattering
+function placeAt(wx, wy, free) {
+  const as = A[current]; if (!as) return;
+  const x = snap && !free ? snapV(wx) : wx, y = snap && !free ? snapV(wy) : wy;
+  const opts = natural ? { rot: RND() * 360, s: ghostS * (0.85 + RND() * 0.3), v: Math.floor(RND() * as.versions.length) } : { rot: ghostRot, s: ghostS, v: currentV };
+  const it = makeItem(current, x, y, opts); map.items.push(it); dirty = true; return it;
+}
+function stamp(mat, x, y, r, hard) { // paint a soft round patch of a ground at (x, y) feet, radius r feet
+  if (locked.terrain) return;
+  const R = Math.max(2, r * TPX), px = x * TPX, py = y * TPX, D = Math.ceil(R * 2);
+  const c = stamp.c || (stamp.c = document.createElement("canvas")); c.width = c.height = D; const g = c.getContext("2d");
+  g.fillStyle = pat(g, mat, px - R, py - R); g.fillRect(0, 0, D, D);
+  g.globalCompositeOperation = "destination-in";
+  const grd = g.createRadialGradient(R, R, R * clamp(hard, 0, 0.98), R, R, R); grd.addColorStop(0, "rgba(0,0,0,1)"); grd.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = grd; g.fillRect(0, 0, D, D); g.globalCompositeOperation = "source-over";
+  tg.drawImage(c, px - R, py - R); touched();
+}
+function rectFill(mat, x0, y0, x1, y1) { // a hard-edged rectangle of a ground (rooms, yards)
+  if (locked.terrain) return;
+  tg.fillStyle = pat(tg, mat); tg.fillRect(Math.min(x0, x1) * TPX, Math.min(y0, y1) * TPX, Math.abs(x1 - x0) * TPX, Math.abs(y1 - y0) * TPX); touched();
+}
+function paintLine(mat, x0, y0, x1, y1, r, hard) { const d = Math.hypot(x1 - x0, y1 - y0), step = Math.max(0.5, r * 0.3), n = Math.max(1, Math.ceil(d / step)); for (let i = 1; i <= n; i++) stamp(mat, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, r, hard); }
+function pickFromMix(r = RND) { const live = mix.filter((m) => A[m.a] && m.w > 0), t = live.reduce((s, m) => s + m.w, 0); let x = r() * t; for (const m of live) { x -= m.w; if (x <= 0) return m; } return live[live.length - 1]; }
+function scatterAt(wx, wy) {
+  if (!mix.some((m) => A[m.a] && m.w > 0)) { toast("The mix is empty"); return; }
+  const R = scatter.size / 2, tries = Math.ceil(((R * R * Math.PI) / 120) * (scatter.density / 100) * 3) + 1;
+  for (let t = 0; t < tries; t++) {
+    const a = RND() * 6.283, d = Math.sqrt(RND()) * R, x = wx + Math.cos(a) * d, y = wy + Math.sin(a) * d;
+    if (x < 0 || y < 0 || x > map.w * 5 || y > map.h * 5) continue;
+    if (RND() > scatter.density / 100) continue;
+    const m = pickFromMix(), as = A[m.a];
+    // natural things take any turn and size; buildings and props are only turned by quarter turns
+    const it = makeItem(m.a, x, y, { rot: as.natural ? RND() * 360 : Math.floor(RND() * 4) * 90, s: as.natural ? 0.85 + RND() * 0.3 : 1, v: m.v >= 0 ? m.v : Math.floor(RND() * as.versions.length) });
+    const rad = footprint(it);
+    if (map.items.some((o) => (o.layer === it.layer || it.layer === "high") && Math.hypot(o.x - x, o.y - y) < (rad + footprint(o)) * 0.8)) continue;
+    map.items.push(it);
+  }
+  dirty = true;
+}
+function eraseAt(wx, wy) { const R = scatter.size / 2; const before = map.items.length; map.items = map.items.filter((i) => locked[i.layer] || !show[i.layer] || Math.hypot(i.x - wx, i.y - wy) > R); if (map.items.length !== before) dirty = true; }
+function lineSegments(pts, id) {
+  const as = A[id], L = as.line * 10, out = [];
+  for (let k = 1; k < pts.length; k++) {
+    const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], d = Math.hypot(x1 - x0, y1 - y0); if (d < 0.5) continue;
+    const n = Math.max(1, Math.round(d / L)), ang = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI, sc = d / n / L;
+    // n pieces fill the stretch; each is stretched a little along the line so they meet end to end
+    for (let i = 0; i < n; i++) { const it = makeItem(id, x0 + ((x1 - x0) * (i + 0.5)) / n, y0 + ((y1 - y0) * (i + 0.5)) / n, { rot: ang, v: Math.floor(RND() * as.versions.length) }); if (Math.abs(sc - 1) > 0.02) it.sx = sc; out.push(it); }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- tool overlay (drawn in world space)
+let rotHandle = null;
+function overlay() {
+  const z = view.z;
+  if (tool === "place" && mouse.in && A[current] && !dragging) {
+    const free = keys.Alt, x = snap && !free ? snapV(mouse.wx) : mouse.wx, y = snap && !free ? snapV(mouse.wy) : mouse.wy;
+    ctx.globalAlpha = 0.7; drawItem(ctx, { a: current, v: currentV, x, y, rot: ghostRot, s: ghostS }); ctx.globalAlpha = 1;
+  }
+  if ((tool === "paint" || tool === "scatter" || tool === "erase") && mouse.in && dragging?.kind !== "rect") {
+    const r = (tool === "paint" ? brush.size : scatter.size) / 2;
+    ctx.strokeStyle = tool === "erase" ? "#e5555f" : "#f0c977"; ctx.lineWidth = 2 / z; ctx.setLineDash([6 / z, 5 / z]);
+    ctx.beginPath(); ctx.arc(mouse.wx * PXFT, mouse.wy * PXFT, r * PXFT, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (tool === "line" && lineDraft) {
+    const pts = [...lineDraft, linePoint(mouse.wx, mouse.wy)];
+    ctx.globalAlpha = 0.65; for (const it of lineSegments(pts, lineAsset)) drawItem(ctx, it); ctx.globalAlpha = 1; // a preview: not on the map yet
+    ctx.strokeStyle = "#f0c977"; ctx.lineWidth = 2 / z; ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x * PXFT, y * PXFT) : ctx.moveTo(x * PXFT, y * PXFT))); ctx.stroke();
+    for (const [x, y] of lineDraft) dot(x, y, 6);
+  }
+  if ((tool === "line" && !lineDraft) && mouse.in) { const [x, y] = linePoint(mouse.wx, mouse.wy); ctx.strokeStyle = "#f0c977"; ctx.lineWidth = 2 / z; ctx.beginPath(); ctx.arc(x * PXFT, y * PXFT, 6 / z, 0, 7); ctx.stroke(); }
+  if (tool === "path" && pathDraft) {
+    const pts = [...pathDraft, [mouse.wx, mouse.wy]], pre = PATH_PRESETS[pathPreset], w = Math.max(...pre.bands.map((b) => b.w));
+    ctx.save(); ctx.globalAlpha = 0.45; ctx.strokeStyle = MAT[pre.bands[pre.bands.length - 1].mat].base; ctx.lineWidth = w * PXFT; ctx.lineCap = ctx.lineJoin = "round";
+    ctx.beginPath(); smooth(pts).forEach(([x, y], i) => (i ? ctx.lineTo(x * PXFT, y * PXFT) : ctx.moveTo(x * PXFT, y * PXFT))); ctx.stroke(); ctx.restore();
+    for (const [x, y] of pathDraft) dot(x, y, 5);
+  }
+  if (selPath && (tool === "select" || tool === "path")) { const p = pathById(selPath); if (p) { ctx.strokeStyle = "#f0c977"; ctx.lineWidth = 1.5 / z; ctx.setLineDash([5 / z, 4 / z]); ctx.beginPath(); smooth(p.pts).forEach(([x, y], i) => (i ? ctx.lineTo(x * PXFT, y * PXFT) : ctx.moveTo(x * PXFT, y * PXFT))); ctx.stroke(); ctx.setLineDash([]); for (const [x, y] of p.pts) dot(x, y, 7); } }
+  if (ruler) {
+    const [x0, y0] = ruler.a, [x1, y1] = ruler.b; ctx.strokeStyle = "#f0c977"; ctx.lineWidth = 3 / z; ctx.beginPath(); ctx.moveTo(x0 * PXFT, y0 * PXFT); ctx.lineTo(x1 * PXFT, y1 * PXFT); ctx.stroke();
+    const ft = Math.hypot(x1 - x0, y1 - y0), sq = Math.max(Math.round(Math.abs(x1 - x0) / map.grid), Math.round(Math.abs(y1 - y0) / map.grid));
+    const label = `${Math.round(ft)} ft · ${sq} squares (${+(sq * map.grid).toFixed(1)} ft of movement)`;
+    ctx.font = `${13 / z}px Inter, sans-serif`; const tw = ctx.measureText(label).width;
+    const lx = x1 * PXFT + 14 / z, ly = y1 * PXFT - 14 / z; ctx.fillStyle = "rgba(28,24,21,.92)"; ctx.fillRect(lx - 6 / z, ly - 16 / z, tw + 12 / z, 24 / z); ctx.fillStyle = "#f0c977"; ctx.fillText(label, lx, ly);
+  }
+  if (dragging?.kind === "rect") { const [x0, y0] = dragging.a, [x1, y1] = dragging.b; ctx.save(); ctx.globalAlpha = 0.6; ctx.scale(PXFT / TPX, PXFT / TPX); ctx.fillStyle = pat(ctx, brush.mat); ctx.fillRect(Math.min(x0, x1) * TPX, Math.min(y0, y1) * TPX, Math.abs(x1 - x0) * TPX, Math.abs(y1 - y0) * TPX); ctx.restore(); ctx.strokeStyle = "#f0c977"; ctx.lineWidth = 2 / z; ctx.strokeRect(Math.min(x0, x1) * PXFT, Math.min(y0, y1) * PXFT, Math.abs(x1 - x0) * PXFT, Math.abs(y1 - y0) * PXFT); }
+  if (boxSel) { ctx.strokeStyle = "#f0c977"; ctx.fillStyle = "rgba(240,201,119,.1)"; ctx.lineWidth = 1.5 / z; const [x0, y0] = boxSel.a, [x1, y1] = boxSel.b; ctx.fillRect(x0 * PXFT, y0 * PXFT, (x1 - x0) * PXFT, (y1 - y0) * PXFT); ctx.strokeRect(x0 * PXFT, y0 * PXFT, (x1 - x0) * PXFT, (y1 - y0) * PXFT); }
+  rotHandle = null;
+  if (tool === "select" && selection.size === 1) { // the turning handle
+    const it = selItems()[0]; if (it) { const r = footprint(it) + 6, a = ((it.rot - 90) * Math.PI) / 180, hx = it.x + Math.cos(a) * r, hy = it.y + Math.sin(a) * r;
+      ctx.strokeStyle = "#f0c977"; ctx.lineWidth = 2 / z; ctx.beginPath(); ctx.moveTo(it.x * PXFT, it.y * PXFT); ctx.lineTo(hx * PXFT, hy * PXFT); ctx.stroke(); dot(hx, hy, 9); rotHandle = [hx, hy]; }
+  }
+}
+function dot(x, y, r) { ctx.fillStyle = "#1c1815"; ctx.strokeStyle = "#f0c977"; ctx.lineWidth = 2 / view.z; ctx.beginPath(); ctx.arc(x * PXFT, y * PXFT, r / view.z, 0, 7); ctx.fill(); ctx.stroke(); }
+
+// ---------------------------------------------------------------- pointer
+const keys = {};
+let dragging = null, boxSel = null, panning = null, lastPaint = null;
+cv.addEventListener("contextmenu", (e) => e.preventDefault());
+cv.addEventListener("pointerenter", () => { mouse.in = true; });
+cv.addEventListener("pointerleave", () => { mouse.in = false; dirty = true; });
+function pointHandle(wx, wy) { const p = selPath && pathById(selPath); if (!p) return -1; return p.pts.findIndex(([x, y]) => Math.hypot(x - wx, y - wy) * PXFT * view.z < 12); }
+cv.addEventListener("pointerdown", (e) => {
+  cv.setPointerCapture(e.pointerId);
+  const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, [wx, wy] = toWorld(sx, sy);
+  if (e.button === 1 || e.button === 2 || keys[" "] || tool === "pan") { panning = { sx, sy, vx: view.x, vy: view.y }; return; }
+  if ((tool === "select" || tool === "path") && !pathDraft) { // the selected path's points: drag to move, Alt+click to remove
+    const k = pointHandle(wx, wy);
+    if (k >= 0) { const p = pathById(selPath); remember(); if (e.altKey && p.pts.length > 2) { p.pts.splice(k, 1); drawPaths(); edgeItems(p); save(); rightPanel(); return; } dragging = { kind: "point", k }; return; }
+  }
+  if (e.altKey && tool !== "line" && tool !== "path") { const it = hit(wx, wy); if (it) { useAsset(it.a, it.v); ghostRot = it.rot; natural = false; setTool("place"); toast(`Picked: ${A[it.a].name}`); return; } }
+  if (tool === "select") {
+    if (rotHandle && Math.hypot(wx - rotHandle[0], wy - rotHandle[1]) * PXFT * view.z < 14) { remember(); dragging = { kind: "rotate" }; return; }
+    const it = hit(wx, wy);
+    if (it) { selPath = null; if (e.shiftKey) { selection.has(it.uid) ? selection.delete(it.uid) : selection.add(it.uid); } else if (!selection.has(it.uid)) selection = new Set([it.uid]);
+      remember(); dragging = { kind: "move", wx, wy, start: selItems().map((i) => [i, i.x, i.y]) }; }
+    else { const p = !locked.terrain && pathHit(wx, wy); if (p && !e.shiftKey) { selection.clear(); selPath = p.id; }
+      else { if (!e.shiftKey) { selection.clear(); selPath = null; } boxSel = { a: [wx, wy], b: [wx, wy] }; } }
+    rightPanel(); dirty = true; return;
+  }
+  if (tool === "place") { remember(); placeAt(wx, wy, e.altKey); dragging = { kind: "stamp", last: [wx, wy] }; save(); rightPanel(); return; }
+  if (tool === "paint" && e.shiftKey) { const p = snap && !e.altKey ? [snapV(wx, map.grid), snapV(wy, map.grid)] : [wx, wy]; dragging = { kind: "rect", a: p, b: p }; return; }
+  if (tool === "paint") { remember(true); stamp(brush.mat, wx, wy, brush.size / 2, brush.hard); lastPaint = [wx, wy]; dragging = { kind: "paint" }; return; }
+  if (tool === "path") { if (!pathDraft) { pathDraft = [[wx, wy]]; selPath = null; rightPanel(); } else { const last = pathDraft[pathDraft.length - 1]; if (Math.hypot(wx - last[0], wy - last[1]) < 1) return finishPath(); pathDraft.push([wx, wy]); } dragging = { kind: "freehand", last: [wx, wy] }; dirty = true; return; }
+  if (tool === "scatter") { remember(); scatterAt(wx, wy); lastPaint = [wx, wy]; dragging = { kind: "scatter" }; return; }
+  if (tool === "erase") { remember(); eraseAt(wx, wy); dragging = { kind: "erase" }; return; }
+  if (tool === "line") { const p = linePoint(wx, wy); if (!lineDraft) lineDraft = [p]; else { const last = lineDraft[lineDraft.length - 1]; if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.5) finishLine(); else lineDraft.push(p); } dirty = true; return; }
+  if (tool === "measure") { ruler = { a: [wx, wy], b: [wx, wy] }; dragging = { kind: "ruler" }; return; }
+});
+cv.addEventListener("pointermove", (e) => {
+  const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, [wx, wy] = toWorld(sx, sy);
+  mouse = { sx, sy, wx, wy, in: true };
+  $("pos").textContent = `Square ${Math.floor(wx / map.grid) + 1}, ${Math.floor(wy / map.grid) + 1} · ${Math.round(wx)} ft, ${Math.round(wy)} ft`;
+  if (panning) { view.x = panning.vx + sx - panning.sx; view.y = panning.vy + sy - panning.sy; dirty = true; return; }
+  if (dragging?.kind === "move") { let dx = wx - dragging.wx, dy = wy - dragging.wy; if (snap && !e.altKey) { dx = snapV(dx); dy = snapV(dy); } for (const [i, x, y] of dragging.start) { i.x = x + dx; i.y = y + dy; } }
+  if (dragging?.kind === "rotate") { const it = selItems()[0]; let a = (Math.atan2(wy - it.y, wx - it.x) * 180) / Math.PI + 90; if (!e.altKey) a = Math.round(a / 15) * 15; it.rot = (a + 360) % 360; }
+  if (dragging?.kind === "point") { const p = pathById(selPath); p.pts[dragging.k] = [wx, wy]; drawPaths(); }
+  if (dragging?.kind === "freehand" && Math.hypot(wx - dragging.last[0], wy - dragging.last[1]) > 6) { pathDraft.push([wx, wy]); dragging.last = [wx, wy]; dragging.drew = true; }
+  if (dragging?.kind === "stamp" && e.shiftKey && A[current]) { const d = Math.hypot(wx - dragging.last[0], wy - dragging.last[1]); const gap = footprint({ a: current, v: 0, rot: 0, s: 1 }) * 2; if (d > gap) { placeAt(wx, wy, true); dragging.last = [wx, wy]; } }
+  if (dragging?.kind === "paint") { paintLine(brush.mat, lastPaint[0], lastPaint[1], wx, wy, brush.size / 2, brush.hard); lastPaint = [wx, wy]; }
+  if (dragging?.kind === "rect") dragging.b = snap && !e.altKey ? [snapV(wx, map.grid), snapV(wy, map.grid)] : [wx, wy];
+  if (dragging?.kind === "scatter" && Math.hypot(wx - lastPaint[0], wy - lastPaint[1]) > scatter.size * 0.35) { scatterAt(wx, wy); lastPaint = [wx, wy]; }
+  if (dragging?.kind === "erase") eraseAt(wx, wy);
+  if (dragging?.kind === "ruler") ruler.b = [wx, wy];
+  if (boxSel) boxSel.b = [wx, wy];
+  dirty = true;
+});
+cv.addEventListener("pointerup", () => {
+  if (dragging) contentVer++;
+  if (boxSel) { const [x0, y0] = boxSel.a, [x1, y1] = boxSel.b, ax = Math.min(x0, x1), bx = Math.max(x0, x1), ay = Math.min(y0, y1), by = Math.max(y0, y1); for (const i of map.items) if (show[i.layer] && !locked[i.layer] && i.x >= ax && i.x <= bx && i.y >= ay && i.y <= by) selection.add(i.uid); boxSel = null; rightPanel(); }
+  if (dragging?.kind === "rect") { remember(true); rectFill(brush.mat, dragging.a[0], dragging.a[1], dragging.b[0], dragging.b[1]); }
+  if (dragging?.kind === "point") { const p = pathById(selPath); edgeItems(p); }
+  if (dragging?.kind === "freehand" && dragging.drew) finishPath(); // drew freely: the path ends where the mouse was let go
+  if (dragging && !["ruler", "freehand"].includes(dragging.kind)) { save(); rightPanel(); }
+  if (dragging?.kind === "move" && dragging.start.every(([i, x, y]) => i.x === x && i.y === y)) undoStack.pop(), syncButtons();
+  dragging = null; panning = null; dirty = true;
+});
+cv.addEventListener("dblclick", (e) => {
+  if (tool === "line") return finishLine();
+  if (tool === "path" && pathDraft) return finishPath();
+  if (tool === "select" && selPath) { // a new point on the selected path, where it was double-clicked
+    const r = cv.getBoundingClientRect(), [wx, wy] = toWorld(e.clientX - r.left, e.clientY - r.top), p = pathById(selPath);
+    let best = 0, bd = Infinity; for (let k = 1; k < p.pts.length; k++) { const [ax, ay] = p.pts[k - 1], [bx, by] = p.pts[k], t = clamp(((wx - ax) * (bx - ax) + (wy - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2 || 1), 0, 1), d = Math.hypot(ax + (bx - ax) * t - wx, ay + (by - ay) * t - wy); if (d < bd) { bd = d; best = k; } }
+    remember(); p.pts.splice(best, 0, [wx, wy]); drawPaths(); edgeItems(p); save(); rightPanel();
+  }
+});
+let wheelT = 0, wheelSave = 0;
+cv.addEventListener("wheel", (e) => {
+  e.preventDefault(); const r = cv.getBoundingClientRect();
+  const d = e.deltaY || e.deltaX; // with Shift held, Windows browsers report the wheel as sideways
+  if (!d) return;
+  if (e.altKey && !selection.size && tool === "place") { // Alt + scroll: the item about to be placed gets bigger / smaller
+    ghostS = clamp(ghostS * (d < 0 ? 1.08 : 1 / 1.08), 0.25, 3); if (Math.abs(ghostS - 1) < 0.03) ghostS = 1;
+    clearTimeout(wheelSave); wheelSave = setTimeout(() => toast(`Placing at ${Math.round(ghostS * 100)} % size`), 200); dirty = true; return;
+  }
+  if (selection.size && !e.ctrlKey && !e.metaKey) { // the selected items: scroll or Alt + scroll = bigger / smaller, Shift + scroll = turn
+    if (performance.now() - wheelT > 700) remember(); wheelT = performance.now();
+    for (const i of selItems()) { if (e.shiftKey) i.rot = (i.rot + (d < 0 ? -15 : 15) + 360) % 360; else i.s = clamp(i.s * (d < 0 ? 1.08 : 1 / 1.08), 0.25, 3); }
+    touched(); clearTimeout(wheelSave); wheelSave = setTimeout(() => { save(); rightPanel(); }, 250); return;
+  }
+  if (e.shiftKey && tool === "place") { ghostRot = (ghostRot + (d < 0 ? -15 : 15) + 360) % 360; natural = false; dirty = true; return; }
+  zoomAt(d < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+function finishLine() { if (lineDraft && lineDraft.length > 1) { remember(); const items = lineSegments(lineDraft, lineAsset); map.items.push(...items); save(); rightPanel(); toast(`${items.length} pieces placed`); } lineDraft = null; dirty = true; }
+function finishPath() {
+  if (pathDraft && pathDraft.length > 1) { remember(); const pts = pathDraft.length > 12 ? pathDraft.filter((_, i) => i % 2 === 0 || i === pathDraft.length - 1) : pathDraft; const p = addPath(pts, PATH_PRESETS[pathPreset]); drawPaths(); selPath = p.id; selection.clear(); save(); toast("Path drawn: change its bands and edges on the right"); }
+  pathDraft = null; dragging = null; rightPanel(); dirty = true;
+}
+
+// ---------------------------------------------------------------- keyboard
+/** The key pressed, by its place on the keyboard: shortcuts then work in any keyboard language (Greek too). */
+function keyOf(e) {
+  const c = e.code || "";
+  if (c.startsWith("Key")) return c.slice(3).toLowerCase();
+  if (c.startsWith("Digit")) return c.slice(5);
+  const m = { BracketLeft: "[", BracketRight: "]", Slash: e.shiftKey ? "?" : "/", Equal: "=", Minus: "-", NumpadAdd: "+", NumpadSubtract: "-", Escape: "escape", Enter: "enter", NumpadEnter: "enter", Delete: "delete", Backspace: "backspace", PageUp: "pageup", PageDown: "pagedown", ArrowLeft: "arrowleft", ArrowRight: "arrowright", ArrowUp: "arrowup", ArrowDown: "arrowdown", F1: "?" };
+  return m[c] ?? e.key.toLowerCase();
+}
+window.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey) { // the browser's own Ctrl+S / O / E: ours instead, wherever the focus is
+    const k = keyOf(e);
+    if (k === "s") { e.preventDefault(); saveFile(); return; }
+    if (k === "o") { e.preventDefault(); $("loadInput").click(); return; }
+    if (k === "e") { e.preventDefault(); if (!document.querySelector(".modal.open")) $("exportBtn").click(); return; }
+  }
+  if (document.querySelector(".modal.open")) { if (e.key === "Escape") document.querySelectorAll(".modal.open").forEach((m) => m.id !== "newMap" || started ? m.classList.remove("open") : 0); return; }
+  if ((e.target.tagName === "INPUT" && !["range", "checkbox"].includes(e.target.type)) || e.target.tagName === "SELECT") return;
+  keys[e.key] = true; if (e.key === "Alt") { keys.Alt = true; e.preventDefault(); dirty = true; }
+  const k = keyOf(e), ctrl = e.ctrlKey || e.metaKey;
+  if (ctrl && k === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (ctrl && k === "y") { e.preventDefault(); redo(); return; }
+  if (ctrl && k === "d") { e.preventDefault(); duplicateSel(); return; }
+  if (ctrl && k === "c") { copySel(); return; }
+  if (ctrl && k === "v") { paste(); return; }
+  if (ctrl && k === "a") { e.preventDefault(); selection = new Set(map.items.filter((i) => show[i.layer] && !locked[i.layer]).map((i) => i.uid)); setTool("select"); return; }
+  if (ctrl) return;
+  const t = TOOLS.find((t) => t.key.toLowerCase() === k); if (t) { setTool(t.id); return; }
+  if (k === "r") rotateSel(e.shiftKey ? 15 : 45);
+  else if (k === "q") rotateSel(e.shiftKey ? -15 : -45);
+  else if (k === "t") shuffleVersion();
+  else if (k === "g") toggleGrid();
+  else if (k === "f") fit();
+  else if (k === "delete" || k === "backspace") deleteSel();
+  else if (k === "escape") { if (lineDraft) lineDraft = null; else if (pathDraft) pathDraft = null; else { selection.clear(); selPath = null; } ruler = null; rightPanel(); dirty = true; }
+  else if (k === "enter" && lineDraft) finishLine();
+  else if (k === "enter" && pathDraft) finishPath();
+  else if (k === "[" || k === "]") { // selected items: smaller / bigger; brushes: smaller / bigger
+    if (selection.size && (tool === "select" || tool === "place")) resizeSel(k === "]" ? 1.1 : 1 / 1.1);
+    else { const d = k === "]" ? 2 : -2; if (tool === "paint") brush.size = clamp(brush.size + d, 2, 60); else scatter.size = clamp(scatter.size + d * 2, 2, 80); panel(); dirty = true; }
+  }
+  else if (k === "?" || e.key === "?") $("help").classList.add("open");
+  else if (k === "n" && !EMBED) openNew();
+  else if (k === "+" || k === "=") zoomAt(1.2, cv.clientWidth / 2, cv.clientHeight / 2);
+  else if (k === "-") zoomAt(1 / 1.2, cv.clientWidth / 2, cv.clientHeight / 2);
+  else if (k.startsWith("arrow") && selection.size) { e.preventDefault(); const st = e.shiftKey ? 5 : 1, s = selItems(); if (!e.repeat) remember(); for (const i of s) { if (k === "arrowleft") i.x -= st; if (k === "arrowright") i.x += st; if (k === "arrowup") i.y -= st; if (k === "arrowdown") i.y += st; } dirty = true; save(); }
+  else if (k === "pageup") order(1); else if (k === "pagedown") order(-1);
+  else if (tool === "paint" && /^[0-9]$/.test(k)) { const m = MATS[(+k + 9) % 10]; if (m) { brush.mat = m.id; panel(); } }
+});
+window.addEventListener("keyup", (e) => { keys[e.key] = false; if (e.key === "Alt") { keys.Alt = false; dirty = true; } });
+
+// ---------------------------------------------------------------- hints, help, toast
+function hint() {
+  const H = {
+    select: "Click an item or a path · drag to move · scroll on selected items: bigger / smaller, <kbd>Shift</kbd>+scroll: turn · Shift+click adds · drag on empty ground to box-select · <kbd>T</kbd> another version · <kbd>Ctrl</kbd>+scroll zooms",
+    place: "Click to place · hold <kbd>Shift</kbd> and drag to place a row · <kbd>Shift</kbd>+scroll or <kbd>R</kbd>/<kbd>Q</kbd> turns it · <kbd>Alt</kbd>+scroll: its size · <kbd>T</kbd> another version · hold <kbd>Alt</kbd> to place off the grid · <kbd>Alt</kbd>+click an item to pick it",
+    paint: "Drag to paint · <kbd>Shift</kbd>+drag paints a rectangle · <kbd>[</kbd> <kbd>]</kbd> brush size · <kbd>1</kbd>–<kbd>0</kbd> switch ground",
+    path: "Click points or drag freely · double-click or <kbd>Enter</kbd> to finish · <kbd>Esc</kbd> cancels · select a path to change its bands and edges",
+    scatter: "Drag over the map to scatter the mix · <kbd>[</kbd> <kbd>]</kbd> brush size",
+    line: "Click points · double-click or <kbd>Enter</kbd> to finish · <kbd>Esc</kbd> cancels · <kbd>Alt</kbd> ignores the grid",
+    erase: "Drag over items to remove them · <kbd>[</kbd> <kbd>]</kbd> brush size",
+    measure: "Drag to measure distance",
+    pan: "Drag to move the view · scroll to zoom",
+  };
+  $("hint").innerHTML = H[tool] + " · <kbd>?</kbd> all shortcuts";
+}
+const SHORTCUTS = [["V", "Select"], ["P", "Place"], ["B", "Ground (paint)"], ["W", "Path"], ["S", "Scatter"], ["L", "Line (fences, walls)"], ["X", "Erase"], ["M", "Ruler"], ["H", "Move the view"], ...(EMBED ? [] : [["N", "New map"]]), ["Scroll or Alt + scroll on selected items", "Bigger / smaller; with Shift: turn"], ["Alt + scroll while placing", "The item to place: bigger / smaller"], ["Ctrl + scroll", "Zoom (always)"], ["R / Q", "Turn 45° (with Shift: 15°)"], ["[ ]", "Selected items smaller / bigger; with a brush: brush size"], ["Ctrl + S / Ctrl + O / Ctrl + E", "Save as a file / open a file / export the picture"], ["T", "Another version of the item"], ["Alt + click", "Pick an item from the map to place more of it"], ["Alt (held)", "Place or move off the grid"], ["Shift + drag (Place)", "Place a row as you drag"], ["Shift + drag (Ground)", "Paint a rectangle with hard edges"], ["Double-click a selected path", "Add a point there (Alt + click a point removes it)"], ["Ctrl + Z / Ctrl + Shift + Z", "Undo / redo (painting too)"], ["Ctrl + D", "Duplicate"], ["Ctrl + C / Ctrl + V", "Copy / paste at the pointer"], ["Ctrl + A", "Select everything not locked"], ["Arrows", "Nudge 1 ft (Shift: 5 ft)"], ["Delete", "Delete the selection or the selected path"], ["Page Up / Down", "Bring to front / send back"], ["1 – 0", "Switch ground (Ground tool)"], ["G", "Grid on or off"], ["F", "Fit the map in view"], ["Space + drag, right drag", "Move the view"], ["Scroll", "Zoom at the pointer"], ["Esc", "Stop a line or path, clear the selection"], ["? or F1", "These shortcuts"]];
+$("helpTable").innerHTML = SHORTCUTS.map(([k, d]) => `<tr><td>${k.split(" / ").map((x) => x.split(" + ").map((y) => `<kbd>${y}</kbd>`).join(" + ")).join(" / ")}</td><td>${d}</td></tr>`).join("");
+$("helpBtn").onclick = () => $("help").classList.add("open"); $("helpClose").onclick = () => $("help").classList.remove("open");
+$("help").onclick = (e) => { if (e.target.id === "help") $("help").classList.remove("open"); };
+let toastT; function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 1800); }
+function openMenu(anchor, entries) {
+  document.querySelectorAll(".menu").forEach((m) => m.remove());
+  const m = document.createElement("div"); m.className = "menu"; const r = anchor.getBoundingClientRect(); m.style.left = Math.min(r.left, innerWidth - 260) + "px"; m.style.top = r.bottom + 6 + "px";
+  for (const [label, sub, fn] of entries) { const b = document.createElement("button"); b.innerHTML = `<span>${label}</span><small>${sub || ""}</small>`; b.onclick = () => { m.remove(); fn(); }; m.appendChild(b); }
+  document.body.appendChild(m); setTimeout(() => document.addEventListener("click", function off(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener("click", off); } }), 0);
+}
+
+// ---------------------------------------------------------------- ready maps: building blocks
+// Ready maps are rules + a random seed (no AI). Everything they make is ordinary ground, paths and items.
+let Wf = 0, Hf = 0;            // the map being built, in feet
+let hash = null, pathHash = null; // spacing grids while building: nothing lands on anything else, or on a road
+const HC = 40;
+function hashAdd(it) { if (!hash) return; const k = Math.floor(it.x / HC) + "," + Math.floor(it.y / HC); let a = hash.get(k); if (!a) hash.set(k, (a = [])); a.push([it, footprint(it)]); }
+function clashes(it, rad, f = 0.8) {
+  if (!hash) return false;
+  const cx = Math.floor(it.x / HC), cy = Math.floor(it.y / HC);
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [o, ro] of hash.get(cx + i + "," + (cy + j)) || []) {
+    const meet = o.layer === it.layer || (it.layer === "high" && o.layer !== "ground") || (o.layer === "high" && it.layer !== "ground");
+    if (meet && Math.hypot(o.x - it.x, o.y - it.y) < (rad + ro) * f) return true;
+  }
+  return false;
+}
+function crowded(x, y, R) { if (!hash) return false; const n = Math.ceil(R / HC); const cx = Math.floor(x / HC), cy = Math.floor(y / HC); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const [o] of hash.get(cx + i + "," + (cy + j)) || []) if (o.layer === "high" && Math.hypot(o.x - x, o.y - y) < R) return true; return false; }
+function onPath(x, y, pad = 0) {
+  if (!pathHash) { pathHash = new Map(); for (const p of map.paths) { const w = Math.max(...p.bands.map((b) => b.w)) / 2; smooth(p.pts).forEach(([a, b], i) => { if (i % 2) return; const k = Math.floor(a / 60) + "," + Math.floor(b / 60); if (!pathHash.has(k)) pathHash.set(k, []); pathHash.get(k).push([a, b, w]); }); } }
+  const cx = Math.floor(x / 60), cy = Math.floor(y / 60);
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b, w] of pathHash.get(cx + i + "," + (cy + j)) || []) if (Math.hypot(a - x, b - y) < w + pad) return true;
+  return false;
+}
+const road = (pts, preset, edge) => { const p = addPath(pts, typeof preset === "number" ? PATH_PRESETS[preset] : preset, edge); pathHash = null; p.edge && (p.edge.a) && map.items.filter((i) => i.pathId === p.id).forEach(hashAdd); return p; };
+/** Put a thing on the map being built, unless it would land on something else, on a road, or where `avoid` says. */
+function place(id, x, y, rot, r, o = {}) {
+  if (!A[id] || x < 0 || y < 0 || x > Wf || y > Hf) return null;
+  const it = makeItem(id, x, y, { rot, s: o.s ?? 1, v: o.v ?? (r ? Math.floor(r() * A[id].versions.length) : 0) });
+  const rad = footprint(it);
+  if (!o.force && (clashes(it, rad, o.gap ?? 0.8) || (!o.road && onPath(x, y, rad * 0.6)) || (o.avoid && o.avoid(x, y)))) return null;
+  map.items.push(it); hashAdd(it); return it;
+}
+const put = (id, x, y, rot = 0, r, o = {}) => place(id, x, y, rot, r, { force: true, ...o });
+function lineOf(id, pts) { for (const it of lineSegments(pts, id)) { map.items.push(it); hashAdd(it); } }
+const natRot = (id, r) => (A[id]?.natural ? r() * 360 : Math.floor(r() * 4) * 90);
+/** Natural things wherever weight(x, y) says (0–1), never piled up, never on roads. */
+function spread(ids, weight, density, r, o = {}) {
+  ids = ids.filter((i) => A[i]); if (!ids.length) return;
+  const n = ((Wf * Hf) / 40) * density;
+  for (let t = 0; t < n; t++) {
+    const x = r() * Wf, y = r() * Hf; if (r() > weight(x, y)) continue;
+    const id = ids[Math.floor(r() * ids.length)], nat = A[id].natural;
+    place(id, x, y, natRot(id, r), r, { s: nat ? 0.85 + r() * 0.3 : 1, avoid: o.avoid });
+  }
+}
+/** A few things in a circle. */
+function around(ids, cx, cy, R, n, r, o = {}) { ids = ids.filter((i) => A[i]); if (!ids.length) return; for (let t = 0; t < n; t++) { const a = r() * 6.283, d = Math.sqrt(r()) * R, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d, id = ids[Math.floor(r() * ids.length)]; place(id, x, y, natRot(id, r), r, { s: A[id].natural ? 0.85 + r() * 0.3 : 1, avoid: o.avoid, gap: o.gap, road: o.road }); } }
+function fillAll(mat) { tg.fillStyle = pat(tg, mat); tg.fillRect(0, 0, terrain.width, terrain.height); touched(); }
+/** A wobbly closed outline round (cx, cy). */
+function noisyLoop(cx, cy, rx, ry, rough, r, n = 56) { const ph = [r() * 6, r() * 6, r() * 6]; const pts = []; for (let i = 0; i < n; i++) { const a = (i / n) * 6.283, k = 1 + rough * (0.6 * Math.sin(a * 3 + ph[0]) + 0.3 * Math.sin(a * 7 + ph[1]) + 0.15 * Math.sin(a * 13 + ph[2])); pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]); } return pts; }
+const scaleLoop = (pts, cx, cy, k) => pts.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]);
+function inLoop(pts, x, y) { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; }
+/** A ground over a closed shape, its edge softened by `soft` feet. */
+function fillShape(mat, pts, soft = 6) {
+  if (locked.terrain) return;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const pad = soft * 2 + 2, bx = Math.max(0, Math.floor((x0 - pad) * TPX)), by = Math.max(0, Math.floor((y0 - pad) * TPX));
+  const bw = Math.min(terrain.width, Math.ceil((x1 + pad) * TPX)) - bx, bh = Math.min(terrain.height, Math.ceil((y1 + pad) * TPX)) - by; if (bw <= 0 || bh <= 0) return;
+  const c = document.createElement("canvas"); c.width = bw; c.height = bh; const g = c.getContext("2d");
+  g.filter = soft > 0 ? `blur(${Math.max(0.5, soft * TPX * 0.5).toFixed(1)}px)` : "none";
+  g.fillStyle = "#fff"; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x * TPX - bx, y * TPX - by) : g.moveTo(x * TPX - bx, y * TPX - by))); g.closePath(); g.fill();
+  g.filter = "none"; g.globalCompositeOperation = "source-in"; g.fillStyle = pat(g, mat, bx, by); g.fillRect(0, 0, bw, bh);
+  tg.drawImage(c, bx, by); touched();
+}
+/** The sea along one edge: beach, shallows, deep water. Returns inSea(x, y, pad) and shore(t, off). */
+function sea(edge, depth, r, amp = 30, shoreMat = "sand") {
+  const ph = [r() * 6, r() * 6, r() * 6], L = edge === "south" || edge === "north" ? Wf : Hf;
+  const d = (t) => depth + amp * (0.6 * Math.sin(t / 170 + ph[0]) + 0.3 * Math.sin(t / 61 + ph[1]) + 0.15 * Math.sin(t / 23 + ph[2]));
+  const P = (t, a) => (edge === "south" ? [t, Hf - a] : edge === "north" ? [t, a] : edge === "east" ? [Wf - a, t] : [a, t]);
+  const band = (off) => { const pts = []; for (let t = -60; t <= L + 60; t += 12) pts.push(P(t, d(t) + off)); pts.push(P(L + 60, -120), P(-60, -120)); return pts; };
+  fillShape(shoreMat, band(30), 10); fillShape("shallow", band(4), 8); fillShape("water", band(-16), 10);
+  const across = (x, y) => (edge === "south" ? [x, Hf - y] : edge === "north" ? [x, y] : edge === "east" ? [y, Wf - x] : [y, x]);
+  return { inSea: (x, y, pad = 0) => { const [t, a] = across(x, y); return a < d(t) + pad; }, shore: (t, off = 0) => P(t, d(t) + off), L };
+}
+/** A lake: shore, shallows, deep middle; reeds round it. Returns inside(x, y). */
+function lake(cx, cy, rx, ry, r, o = {}) {
+  const base = noisyLoop(cx, cy, rx, ry, 0.18, r);
+  fillShape(o.shore || "sand", scaleLoop(base, cx, cy, 1.14), 8); fillShape("shallow", base, 6); fillShape(o.deep || "water", scaleLoop(base, cx, cy, 0.76), 10);
+  if (o.reeds !== false) for (let i = 0; i < base.length; i++) if (r() < 0.45) { const [x, y] = scaleLoop([base[i]], cx, cy, 1.02 + r() * 0.06)[0]; place("reeds", x, y, r() * 360, r); }
+  const outer = scaleLoop(base, cx, cy, 1.18);
+  return { inside: (x, y) => inLoop(outer, x, y), base };
+}
+/** A mountain or rocky hill: rocky ground, snow on top, big boulders, trees round the foot. Returns inside(x, y). */
+function mountain(cx, cy, rx, ry, r, o = {}) {
+  const base = noisyLoop(cx, cy, rx, ry, 0.28, r);
+  fillShape(o.ground || "rock", scaleLoop(base, cx, cy, 1.08), 18);
+  if (o.snow !== false) fillShape("snow", noisyLoop(cx, cy, rx * 0.5, ry * 0.5, 0.35, r), 14);
+  const n = Math.round((rx * ry) / (o.sparse ? 1100 : 420));
+  for (let i = 0; i < n; i++) { const a = r() * 6.283, d = Math.sqrt(r()), x = cx + Math.cos(a) * rx * d, y = cy + Math.sin(a) * ry * d; place("rock", x, y, r() * 360, r, { s: 1.3 + (1 - d) * 2.4 + r() * 0.5, gap: 0.55, road: true }); }
+  if (o.trees !== false) for (let i = 0; i < base.length * 3; i++) { const [x, y] = base[Math.floor(r() * base.length)], k = 1.02 + r() * 0.2; place(r() < 0.8 ? "pine" : "deadtree", cx + (x - cx) * k, cy + (y - cy) * k, r() * 360, r, { s: 0.9 + r() * 0.3 }); }
+  const outer = scaleLoop(base, cx, cy, 1.12);
+  return { inside: (x, y) => inLoop(outer, x, y) };
+}
+/** Patchwork fields: ploughed, meadow, grass; some fenced or hedged, haystacks. */
+function fields(x0, y0, x1, y1, r, o = {}) {
+  const cw = o.cell || 70;
+  for (let x = x0; x < x1 - 20; x += cw) for (let y = y0; y < y1 - 20; y += cw * 0.8) {
+    const w = Math.min(cw - 6, x1 - x - 6), h = Math.min(cw * 0.8 - 6, y1 - y - 6); if (w < 20 || h < 20) continue;
+    const mx = x + w / 2, my = y + h / 2;
+    if ((o.avoid && o.avoid(mx, my)) || onPath(mx, my, Math.max(w, h) * 0.45) || crowded(mx, my, Math.max(w, h) * 0.7)) continue;
+    const kind = r(); rectFill(kind < 0.4 ? "dirt" : kind < 0.7 ? "meadow" : "grass", x, y, x + w, y + h);
+    if (kind < 0.4) { tg.fillStyle = "rgba(60,40,20,.22)"; for (let yy = y + 3; yy < y + h; yy += 5) tg.fillRect(x * TPX, yy * TPX, w * TPX, Math.max(1, TPX * 0.8)); }
+    if (r() < (o.fence ?? 0.4)) lineOf(r() < 0.5 ? "fence" : "hedge", [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y + 8]]);
+    if (kind >= 0.4 && kind < 0.7 && r() < 0.5) for (let i = 0; i < 3; i++) place("haystack", x + 8 + r() * (w - 16), y + 8 + r() * (h - 16), 0, r);
+  }
+}
+const faceRot = (fx, fy) => ((Math.atan2(-fx, fy) * 180) / Math.PI + 360) % 360; // the turn that points a door (south at 0°) along (fx, fy)
+/** A town or village: a square, streets out from it, houses on both sides facing the street, a wall with gates. */
+function town(cx, cy, o, r) {
+  const R = o.R ?? 120, sq = o.sq ?? 16, kinds = o.kinds ?? ["cottage", "house", "townhouse"], spacing = o.spacing ?? 30;
+  stamp(o.square ?? "cobble", cx, cy, sq, 0.5);
+  const arms = o.arms ?? Array.from({ length: o.n ?? 4 }, (_, i) => (i / (o.n ?? 4)) * 6.283 + (o.n ? r() * 0.6 : 0));
+  const ends = arms.map((a, i) => (o.to && o.to[i]) || [cx + Math.cos(a) * R * 1.2, cy + Math.sin(a) * R * 1.2]);
+  ends.forEach(([ex, ey]) => { const mx = (cx + ex) / 2 + (r() - 0.5) * R * 0.1, my = (cy + ey) / 2 + (r() - 0.5) * R * 0.1; road([[cx, cy], [mx, my], [ex, ey]], o.road ?? 2, o.lamps ? { a: "lamppost", gap: 45, side: "both" } : undefined); });
+  ends.forEach(([ex, ey]) => {
+    const D = Math.hypot(ex - cx, ey - cy), L = Math.min(R, D), dx = (ex - cx) / D, dy = (ey - cy) / D;
+    for (let d = sq + 16; d < L; d += spacing * (0.85 + r() * 0.4)) for (const side of [-1, 1]) for (let row = 0; row < (o.rows ?? 1); row++) {
+      const nx = -dy * side, ny = dx * side, off = (o.setback ?? 22) + row * 38 + r() * 4;
+      place(kinds[Math.floor(r() * kinds.length)], cx + dx * d + nx * off, cy + dy * d + ny * off, faceRot(-nx, -ny), r, { avoid: o.avoid, gap: 0.95 });
+    }
+  });
+  const ring = (id, rad) => { for (let t = 0; t < 16; t++) { const a = r() * 6.283; if (place(id, cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, faceRot(-Math.cos(a), -Math.sin(a)), r, { avoid: o.avoid, gap: 0.95 })) return; } };
+  if (o.church) ring("church", sq + 42);
+  if (o.inn) ring("inn", sq + 36);
+  if (o.manor) ring("manor", sq + 55);
+  put(o.centre ?? "well", cx, cy, 0, r);
+  for (let i = 0; i < (o.market ?? 0); i++) { const a = (i / o.market) * 6.283 + 0.4; place("stall", cx + Math.cos(a) * (sq - 5), cy + Math.sin(a) * (sq - 5), faceRot(-Math.cos(a), -Math.sin(a)), r, { road: true, gap: 0.5 }); }
+  around(["barrel", "crates", "sacks", "crate", "cart"], cx, cy, R * 0.9, (R * R) / 500, r, { avoid: o.avoid });
+  around(o.trees ?? ["oak", "bush", "birch"], cx, cy, R * 1.05, (R * R) / 320, r, { avoid: o.avoid });
+  if (o.wall) { // a wall round the town, gates where the streets leave, towers on it
+    const WR = R + 20, piece = A[o.wall].line * 10, n = Math.ceil((6.283 * WR) / piece), gate = 24 / WR, gates = ends.map(([ex, ey]) => Math.atan2(ey - cy, ex - cx));
+    let run = []; const flush = () => { if (run.length > 1) lineOf(o.wall, run); run = []; };
+    for (let i = 0; i <= n; i++) { const a = (i / n) * 6.283, near = gates.some((g) => Math.abs((((a - g) % 6.283) + 9.425) % 6.283 - 3.1416) < gate); const p = [cx + Math.cos(a) * WR, cy + Math.sin(a) * WR]; if (near || (o.broken && r() < o.broken)) flush(); else run.push(p); }
+    flush();
+    for (let k = 0; k < (o.towers ?? 0); k++) { const a = (k / o.towers) * 6.283 + 0.35; put("watchtower", cx + Math.cos(a) * WR, cy + Math.sin(a) * WR, 0, r); }
+  }
+  return { cx, cy, R, inside: (x, y, pad = 0) => Math.hypot(x - cx, y - cy) < R + 30 + pad };
+}
+/** A broken ring of wall pieces (ruins, palisades). */
+function wallRing(id, cx, cy, rx, ry, r, gapAt = null, broken = 0) { const piece = A[id].line * 10, n = Math.ceil((6.283 * Math.max(rx, ry)) / piece); let run = []; const flush = () => { if (run.length > 1) lineOf(id, run); run = []; }; for (let i = 0; i <= n; i++) { const a = (i / n) * 6.283, gap = gapAt != null && Math.abs((((a - gapAt) % 6.283) + 9.425) % 6.283 - 3.1416) < 0.22; if (gap || r() < broken) flush(); else run.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); } flush(); }
+const wavy = (k) => (x, y) => Math.sin(x / (180 * k) + 1.3) * Math.cos(y / (150 * k) + 0.4) + 0.35 * Math.sin((x + y) / (70 * k));
+
+// ---------------------------------------------------------------- the ready maps (size: small, medium, large)
+const SIZES = { small: ["Small", "one scene for a fight, about 150–250 ft"], medium: ["Medium", "a place to explore: a town, a coast, a pass; about 400–700 ft"], large: ["Large", "a whole session's land: towns, villages, mountains, sea; about 2,000 ft"] };
+const SCENES = {
+  // ---------- small
+  clearing: { size: "small", name: "Forest clearing", desc: "trees thin out toward a sunny middle", ft: [150, 100], make: (W, H, r) => {
+    fillAll("grass"); for (let i = 0; i < 14; i++) stamp("meadow", W / 2 + (r() - 0.5) * W * 0.3, H / 2 + (r() - 0.5) * H * 0.3, 8 + r() * 10, 0.2);
+    road([[-5, H * (0.3 + r() * 0.4)], [W / 2, H / 2 + (r() - 0.5) * 10], [W + 5, H * (0.3 + r() * 0.4)]], 0);
+    const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.28;
+    spread(["oak", "pine", "birch", "bush"], (x, y) => { const d = Math.hypot((x - cx) / (W / 2), (y - cy) / (H / 2)); return d < 0.55 ? 0 : Math.min(1, (d - 0.55) * 2.2); }, 0.9, r);
+    spread(["flowers", "grass", "rock", "stump", "log"], (x, y) => (Math.hypot(x - cx, y - cy) < R ? 0.25 : 0.05), 0.5, r);
+  } },
+  village: { size: "small", name: "Village crossroads", desc: "houses along two roads, a well in the square", ft: [220, 160], make: (W, H, r) => {
+    fillAll("grass"); const cx = W / 2 + (r() - 0.5) * 10, cy = H / 2 + (r() - 0.5) * 10;
+    town(cx, cy, { R: 120, sq: 14, kinds: ["cottage", "house", "townhouse", "inn", "barn"], spacing: 32, road: 1, to: [[W + 5, cy], [cx, H + 5], [-5, cy], [cx, -5]], market: 2 }, r);
+    lineOf("fence", [[8, 8], [cx - 40, 8]]); lineOf("fence", [[cx + 40, H - 8], [W - 8, H - 8]]);
+    spread(["oak", "bush", "flowers", "haystack"], () => 0.15, 0.6, r);
+  } },
+  camp: { size: "small", name: "Roadside camp", desc: "tents around a fire, a cart by the road", ft: [150, 110], make: (W, H, r) => {
+    fillAll("grass"); road([[-5, H * 0.8], [W * 0.5, H * 0.75], [W + 5, H * 0.85]], 0);
+    const cx = W * 0.5, cy = H * 0.45; for (let i = 0; i < 10; i++) stamp("dirt", cx + (r() - 0.5) * 20, cy + (r() - 0.5) * 16, 6, 0.1);
+    put("campfire", cx, cy); for (let i = 0; i < 4; i++) { const a = (i / 4) * 6.283 + r(); put("tent", cx + Math.cos(a) * 20, cy + Math.sin(a) * 18, (a * 180) / Math.PI + 90, r); }
+    for (let i = 0; i < 3; i++) { const a = (i / 3) * 6.283 + 0.6; put("log", cx + Math.cos(a) * 8, cy + Math.sin(a) * 7, (a * 180) / Math.PI + 90, r); }
+    put("cart", cx + 30, H * 0.72, 80, r); put("crates", cx - 26, cy + 6, r() * 90, r); put("barrel", cx - 22, cy + 12, 0, r); put("sacks", cx + 22, cy - 10, 0, r);
+    spread(["pine", "oak", "bush", "rock"], (x, y) => (Math.hypot((x - cx) / W, (y - cy) / H) < 0.3 ? 0 : 0.5), 0.7, r);
+  } },
+  graveyard: { size: "small", name: "Graveyard", desc: "rows of graves inside a low wall", ft: [150, 120], make: (W, H, r) => {
+    fillAll("grass"); stamp("dirt", W / 2, H / 2, 6, 0.4); road([[W / 2, H + 5], [W / 2, 14]], 0);
+    const m = 12; lineOf("lowwall", [[m, m], [W - m, m], [W - m, H - m], [W / 2 + 5, H - m]]); lineOf("lowwall", [[W / 2 - 5, H - m], [m, H - m], [m, m]]);
+    for (let y = m + 10; y < H - m - 8; y += 9) for (let x = m + 10; x < W - m - 8; x += 9) { if (Math.abs(x - W / 2) < 6) continue; if (r() < 0.75) put(r() < 0.6 ? "gravestone" : "gravestone2", x + (r() - 0.5) * 2, y + (r() - 0.5) * 2, (r() - 0.5) * 16, r); }
+    put("statue", W / 2, m + 12); spread(["deadtree", "bush", "grass"], (x, y) => (x < m || y < m || x > W - m || y > H - m ? 0.4 : 0.03), 0.6, r);
+  } },
+  river: { size: "small", name: "River crossing", desc: "a river with a wooden bridge and reeds", ft: [170, 110], make: (W, H, r) => {
+    fillAll("grass"); const ph = r() * 3, pts = []; for (let x = -10; x <= W + 10; x += 25) pts.push([x, H / 2 + Math.sin(x / 40 + ph) * 12]);
+    road(pts, 6, { a: "reeds", gap: 14, side: "both" }); const bx = W * 0.47, by = H / 2 + Math.sin(bx / 40 + ph) * 12;
+    road([[bx - 2, -5], [bx, by - 22]], 0); road([[bx, by + 22], [bx + 2, H + 5]], 0); put("bridge", bx, by, 0);
+    put("boat", W * 0.7, H / 2 + Math.sin((W * 0.7) / 40 + ph) * 12, 70, r);
+    spread(["willow", "oak", "bush", "rock", "flowers"], (x, y) => (Math.abs(y - (H / 2 + Math.sin(x / 40 + ph) * 12)) < 26 ? 0 : 0.3), 0.6, r);
+  } },
+  tavern: { size: "small", name: "Tavern interior", desc: "stone walls, tables, a bar of barrels", ft: [130, 90], make: (W, H, r) => {
+    fillAll("grass"); const x0 = 10, y0 = 10, x1 = Math.min(W - 10, 110), y1 = Math.min(H - 10, 70);
+    stamp("dirt", (x0 + x1) / 2, y1 + 6, 10, 0.2); rectFill("flag", x0 - 1, y0 - 1, x1 + 1, y1 + 1); rectFill("planks", x0 + 1, y0 + 1, x1 - 1, y1 - 1);
+    lineOf("wall", [[x0, y0], [x1, y0], [x1, y1], [x0 + 25, y1]]); lineOf("door", [[x0 + 20, y1], [x0 + 25, y1]]); lineOf("wall", [[x0 + 20, y1], [x0, y1], [x0, y0]]);
+    for (let i = 0; i < 6; i++) put("barrel", x1 - 6, y0 + 6 + i * 4.5, 0, r);
+    put("table", x1 - 14, y0 + 18, 90, r);
+    for (let tx = x0 + 15; tx < x1 - 25; tx += 18) for (let ty = y0 + 14; ty < y1 - 10; ty += 18) { put(r() < 0.5 ? "table" : "roundtable", tx, ty, 0, r); for (const [dx, dy, rot] of [[-5, 0, 270], [5, 0, 90], [0, -4, 0], [0, 4, 180]]) if (r() < 0.75) put("chair", tx + dx, ty + dy, rot, r); }
+    put("bookshelf", x0 + 6, y0 + 3, 0, r); put("chest", x0 + 14, y0 + 3, 0, r); put("brazier", x1 - 4, y1 - 4); put("crates", x1 - 8, y1 - 8, 0, r);
+    spread(["oak", "bush", "flowers"], (x, y) => (x > x0 - 8 && x < x1 + 8 && y > y0 - 8 && y < y1 + 14 ? 0 : 0.3), 0.6, r);
+  } },
+  farmstead: { size: "small", name: "Farmstead", desc: "a farmhouse and barn, fenced yard, fields", ft: [200, 150], make: (W, H, r) => {
+    fillAll("grass"); const yx = W * 0.72, yy = H * 0.45;
+    road([[W + 5, yy + 30], [yx + 10, yy + 28], [yx - 10, yy]], 0);
+    rectFill("dirt", yx - 30, yy - 30, yx + 28, yy + 26);
+    put("cottage", yx - 12, yy - 16, 0, r); put("barn", yx + 16, yy - 12, 90, r); put("well", yx - 18, yy + 12); put("cart", yx + 10, yy + 14, 30, r);
+    for (let i = 0; i < 4; i++) put("haystack", yx + 32 + r() * 10, yy - 30 + i * 14, 0, r);
+    lineOf("fence", [[yx - 34, yy - 34], [yx + 32, yy - 34], [yx + 32, yy + 30], [yx + 14, yy + 30]]); lineOf("fence", [[yx - 2, yy + 30], [yx - 34, yy + 30], [yx - 34, yy - 34]]);
+    around(["barrel", "sacks", "crate"], yx, yy, 24, 8, r);
+    fields(10, 10, W * 0.55, H - 10, r, { cell: 48, fence: 0.8 });
+    spread(["oak", "bush"], (x, y) => (x > W * 0.56 && Math.hypot(x - yx, y - yy) > 50 ? 0.25 : 0), 0.6, r);
+  } },
+  market: { size: "small", name: "Market square", desc: "stalls under a statue, town houses all round", ft: [160, 120], make: (W, H, r) => {
+    fillAll("cobble");
+    road([[-5, H / 2], [W + 5, H / 2]], 2); road([[W / 2, -5], [W / 2, H + 5]], 2);
+    for (let x = 14; x < W - 10; x += 26) { if (Math.abs(x - W / 2) < 18) continue; put("townhouse", x, 12, 0, r); put("townhouse", x, H - 12, 180, r); }
+    for (let y = 36; y < H - 30; y += 26) { if (Math.abs(y - H / 2) < 18) continue; put("townhouse", 12, y, 270, r); put("townhouse", W - 12, y, 90, r); }
+    put("statue", W / 2, H / 2);
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) for (let i = 0; i < 3; i++) place("stall", W / 2 + sx * (22 + i * 11), H / 2 + sy * 18, sy < 0 ? 0 : 180, r, { road: true, gap: 0.5 });
+    for (const [x, y] of [[30, 30], [W - 30, 30], [30, H - 30], [W - 30, H - 30]]) put("lamppost", x, y);
+    around(["barrel", "crates", "sacks", "cart", "bench"], W / 2, H / 2, 55, 30, r, { road: true });
+  } },
+  swamp: { size: "small", name: "Witch's swamp hut", desc: "a hut on a mud island among pools and willows", ft: [150, 110], make: (W, H, r) => {
+    fillAll("forest"); const pools = [];
+    for (let i = 0; i < 9; i++) { const x = r() * W, y = r() * H; if (Math.hypot(x - W / 2, y - H / 2) < 30) continue; const p = noisyLoop(x, y, 10 + r() * 16, 8 + r() * 12, 0.3, r); fillShape("shallow", p, 4); pools.push(scaleLoop(p, x, y, 1.2)); }
+    const inPool = (x, y) => pools.some((p) => inLoop(p, x, y));
+    fillShape("dirt", noisyLoop(W / 2, H / 2, 22, 18, 0.2, r), 6);
+    put("hut", W / 2, H / 2, r() * 360, r); put("cauldron", W / 2 + 14, H / 2 + 6); put("campfire", W / 2 + 14, H / 2 + 14); put("sacks", W / 2 - 14, H / 2 + 8, 0, r); put("log", W / 2 - 4, H / 2 + 18, 20, r);
+    for (let t = 0; t < 7; t++) put("rock", W / 2 + 22 + t * 9, H / 2 + 20 + Math.sin(t) * 6, r() * 360, r, { s: 0.5 }); // stepping stones
+    spread(["reeds"], (x, y) => (inPool(x, y) ? 0.7 : 0.03), 0.8, r);
+    spread(["willow", "deadtree", "bush", "log"], (x, y) => (inPool(x, y) || Math.hypot(x - W / 2, y - H / 2) < 30 ? 0 : 0.5), 0.6, r);
+  } },
+  dock: { size: "small", name: "Lakeside fishing dock", desc: "a pier into the lake, boats, fishers' huts", ft: [170, 120], make: (W, H, r) => {
+    fillAll("grass"); const L = lake(W / 2, H * 0.12, W * 0.62, H * 0.5, r);
+    const shoreY = H * 0.12 + H * 0.5 * 0.95;
+    for (let k = 0; k < 2; k++) put("bridge", W / 2, shoreY - 12 - k * 20, 0); // the pier
+    put("boat", W / 2 - 12, shoreY - 30, 10, r); put("boat", W / 2 + 12, shoreY - 40, -15, r);
+    road([[W / 2, shoreY + 2], [W / 2 + 8, H * 0.8], [W / 2 + 4, H + 5]], 4);
+    for (const x of [W * 0.2, W * 0.36, W * 0.66, W * 0.82]) place(r() < 0.5 ? "hut" : "cottage", x, shoreY + 22 + r() * 8, 180, r, { avoid: L.inside });
+    put("campfire", W * 0.3, H * 0.86); around(["barrel", "sacks", "crates"], W / 2, shoreY + 8, 22, 10, r, { avoid: L.inside });
+    spread(["oak", "willow", "bush"], (x, y) => (y > shoreY + 40 ? 0.35 : 0), 0.6, r, { avoid: L.inside });
+  } },
+
+  // ---------- medium
+  walledtown: { size: "medium", name: "Walled town", desc: "stone walls, four gates, a market square and church", ft: [620, 500], make: (W, H, r) => {
+    fillAll("grass"); const cx = W / 2, cy = H / 2;
+    const T = town(cx, cy, { R: 170, sq: 24, kinds: ["townhouse", "house", "townhouse", "inn"], rows: 2, spacing: 28, road: 2, to: [[W + 5, cy], [cx, H + 5], [-5, cy], [cx, -5]], wall: "wall", towers: 8, church: true, inn: true, manor: true, market: 6, centre: "statue", lamps: true }, r);
+    fields(5, 5, W - 5, H - 5, r, { cell: 60, fence: 0.5, avoid: (x, y) => T.inside(x, y, 20) });
+    spread(["oak", "bush"], (x, y) => (T.inside(x, y, 20) ? 0 : 0.08), 0.5, r);
+  } },
+  mill: { size: "medium", name: "Mill by the river", desc: "a windmill on a knoll, a village by a bridge, fields", ft: [520, 400], make: (W, H, r) => {
+    fillAll("grass"); const pts = [[-20, H * 0.25], [W * 0.35, H * 0.4], [W * 0.6, H * 0.55], [W + 20, H * 0.75]];
+    road(pts, 6, { a: "reeds", gap: 18, side: "both" });
+    road([[W * 0.48, -5], [W * 0.47, H * 0.4], [W * 0.5, H + 5]], 1); put("bridge", W * 0.475, H * 0.47, 0, r, { s: 2 });
+    fillShape("meadow", noisyLoop(W * 0.78, H * 0.28, 50, 40, 0.2, r), 12); put("windmill", W * 0.78, H * 0.28);
+    town(W * 0.3, H * 0.75, { R: 70, sq: 12, kinds: ["cottage", "house", "barn"], spacing: 32, road: 1, n: 3 }, r);
+    fields(W * 0.55, H * 0.62, W - 5, H - 5, r, { cell: 55, fence: 0.6 }); fields(5, 5, W * 0.4, H * 0.3, r, { cell: 55, fence: 0.5 });
+    put("boat", W * 0.66, H * 0.6, 40, r); spread(["oak", "willow", "bush"], () => 0.1, 0.5, r);
+  } },
+  monastery: { size: "medium", name: "Hilltop monastery", desc: "a walled cloister on a rocky hill, a winding path up", ft: [460, 460], make: (W, H, r) => {
+    fillAll("grass"); const cx = W / 2, cy = H * 0.45;
+    fillShape("rock", noisyLoop(cx, cy, 150, 140, 0.25, r), 20); fillShape("meadow", noisyLoop(cx, cy, 90, 80, 0.15, r), 10);
+    road([[cx, cy + 50], [cx + 60, cy + 110], [cx - 40, cy + 170], [cx + 10, H + 5]], 3);
+    rectFill("flag", cx - 50, cy - 40, cx + 50, cy + 40);
+    lineOf("lowwall", [[cx - 60, cy - 50], [cx + 60, cy - 50], [cx + 60, cy + 50], [cx + 6, cy + 50]]); lineOf("lowwall", [[cx - 6, cy + 50], [cx - 60, cy + 50], [cx - 60, cy - 50]]);
+    put("church", cx, cy - 18, 0, r); put("longhouse", cx - 40, cy + 8, 90, r); put("longhouse", cx + 40, cy + 8, 270, r); put("well", cx, cy + 24);
+    for (let y = cy + 58; y < cy + 90; y += 8) for (let x = cx - 60; x < cx - 20; x += 9) put("flowers", x, y, 0, r);
+    for (let y = cy - 90; y < cy - 60; y += 9) for (let x = cx + 20; x < cx + 70; x += 9) if (r() < 0.7) put("gravestone", x, y, 0, r);
+    for (let i = 0; i < 40; i++) { const a = r() * 6.283, d = 100 + r() * 60; place("rock", cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.95, r() * 360, r, { s: 1 + r() * 1.5 }); }
+    spread(["oak", "pine", "bush"], (x, y) => (Math.hypot(x - cx, y - cy) < 170 ? 0 : 0.55), 0.6, r);
+  } },
+  ruinedkeep: { size: "medium", name: "Ruined keep in the woods", desc: "a broken keep in a clearing, squatters' camp, deep forest", ft: [520, 400], make: (W, H, r) => {
+    fillAll("forest"); const cx = W * 0.55, cy = H * 0.45;
+    fillShape("meadow", noisyLoop(cx, cy, 110, 85, 0.25, r), 14); fillShape("dirt", noisyLoop(cx, cy, 45, 40, 0.3, r), 8);
+    road([[cx, cy + 40], [W * 0.4, H * 0.8], [W * 0.3, H + 5]], 0);
+    put("keep", cx, cy, 0, r); wallRing("wall", cx, cy, 70, 58, r, Math.PI / 2, 0.35);
+    for (let i = 0; i < 25; i++) { const a = r() * 6.283, d = 50 + r() * 30; place("rock", cx + Math.cos(a) * d, cy + Math.sin(a) * d, r() * 360, r, { s: 0.6 + r() * 0.6 }); }
+    put("campfire", cx - 70, cy + 40); put("tent", cx - 90, cy + 25, 60, r); put("tent", cx - 55, cy + 62, 150, r); put("crates", cx - 80, cy + 55, 0, r);
+    spread(["deadtree", "bush", "grass"], (x, y) => (Math.hypot(x - cx, y - cy) < 100 ? 0.12 : 0), 0.6, r);
+    spread(["oak", "pine", "birch", "bush"], (x, y) => (Math.hypot((x - cx) / 1.3, y - cy) < 95 ? 0 : 0.95), 0.9, r);
+  } },
+  fishing: { size: "medium", name: "Fishing village on the coast", desc: "a sandy road above the beach, piers, boats, a lighthouse", ft: [540, 360], make: (W, H, r) => {
+    fillAll("grass"); const s = sea("south", 120, r, 25);
+    const rp = []; for (let t = -10; t <= W + 10; t += 40) rp.push(s.shore(t, 70)); road(rp, 4);
+    for (let t = 20; t < W - 20; t += 30 + r() * 12) { const [x, y] = s.shore(t, 100); place(["hut", "cottage", "longhouse"][Math.floor(r() * 3)], x, y, 0, r); }
+    for (const t of [W * 0.25, W * 0.5, W * 0.72]) { for (let k = 0; k < 3; k++) { const [x, y] = s.shore(t, 20 - k * 20); put("bridge", x, y, 0); } const [bx, by] = s.shore(t + 14, -30); put("boat", bx, by, r() * 40 - 20, r); }
+    const [lx, ly] = s.shore(W * 0.92, 10); fillShape("rock", noisyLoop(lx, ly, 30, 24, 0.3, r), 8); put("watchtower", lx, ly);
+    for (let t = 30; t < W; t += 60) { const [x, y] = s.shore(t, 50); around(["barrel", "sacks", "crates"], x, y, 10, 2, r); }
+    spread(["oak", "bush", "flowers"], (x, y) => (s.inSea(x, y, 130) ? 0 : 0.25), 0.6, r);
+  } },
+  caravan: { size: "medium", name: "Caravan crossroads", desc: "a big inn where two trade roads meet, wagons and tents", ft: [460, 360], make: (W, H, r) => {
+    fillAll("grass"); const cx = W * 0.5, cy = H * 0.5;
+    road([[-5, cy], [W + 5, cy + 10]], 1); road([[cx, -5], [cx - 10, H + 5]], 1);
+    fillShape("dirt", noisyLoop(cx + 60, cy - 60, 70, 50, 0.2, r), 10);
+    put("inn", cx + 45, cy - 48, 0, r); put("barn", cx + 100, cy - 70, 90, r); put("longhouse", cx + 40, cy - 105, 90, r); put("well", cx + 75, cy - 30);
+    lineOf("fence", [[cx + 120, cy - 30], [cx + 170, cy - 30], [cx + 170, cy - 110], [cx + 120, cy - 110], [cx + 120, cy - 40]]);
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.283; place("cart", cx - 70 + Math.cos(a) * 34, cy + 70 + Math.sin(a) * 26, (a * 180) / Math.PI, r); }
+    put("campfire", cx - 70, cy + 70); for (let i = 0; i < 5; i++) place("tent", cx - 140 + r() * 60, cy + 40 + r() * 70, r() * 360, r);
+    for (let i = 0; i < 4; i++) place("stall", cx + 30 + i * 13, cy + 26, 180, r);
+    spread(["oak", "bush", "rock"], (x, y) => (Math.hypot(x - cx, y - cy) < 150 ? 0.02 : 0.25), 0.6, r);
+  } },
+  logging: { size: "medium", name: "Logging camp", desc: "a clearing of stumps and log piles in a pine forest", ft: [520, 400], make: (W, H, r) => {
+    fillAll("forest"); const cx = W * 0.45, cy = H * 0.5;
+    fillShape("dirt", noisyLoop(cx, cy, 120, 90, 0.3, r), 14);
+    const sp = [[W + 10, H * 0.15], [W * 0.75, H * 0.4], [W * 0.8, H * 0.7], [W * 0.7, H + 10]]; road(sp, 5);
+    road([[cx, cy], [cx - 60, H * 0.85], [cx - 90, H + 5]], 0); road([[cx, cy], [W * 0.74, H * 0.45]], 0);
+    put("longhouse", cx - 30, cy - 40, 90, r); put("barn", cx + 40, cy - 45, 0, r); put("campfire", cx, cy + 10);
+    for (let i = 0; i < 4; i++) place("tent", cx - 60 + i * 26, cy + 45, 0, r);
+    for (let k = 0; k < 6; k++) for (let i = 0; i < 4; i++) put("log", cx + 60 + i * 4, cy - 10 + k * 7, 0, r);
+    spread(["stump", "log", "grass"], (x, y) => (Math.hypot((x - cx) / 1.3, y - cy) < 90 ? 0.4 : 0), 0.8, r);
+    spread(["pine", "pine", "birch", "bush"], (x, y) => (Math.hypot((x - cx) / 1.3, y - cy) < 100 ? 0 : 0.95), 0.9, r);
+  } },
+  pass: { size: "medium", name: "Snowy mountain pass", desc: "a trail between two peaks, a frozen lake, an outpost", ft: [420, 620], make: (W, H, r) => {
+    fillAll("snow"); const M1 = mountain(W * 0.08, H * 0.45, 140, 260, r), M2 = mountain(W * 0.95, H * 0.5, 130, 270, r);
+    road([[W * 0.5, H + 5], [W * 0.45, H * 0.7], [W * 0.56, H * 0.45], [W * 0.48, H * 0.2], [W * 0.52, -5]], 7);
+    const L = lake(W * 0.55, H * 0.82, 50, 30, r, { shore: "snow", deep: "shallow", reeds: false });
+    const ox = W * 0.47, oy = H * 0.3; rectFill("dirt", ox - 30, oy - 25, ox + 30, oy + 25);
+    lineOf("lowwall", [[ox - 34, oy - 30], [ox + 34, oy - 30], [ox + 34, oy + 30], [ox + 6, oy + 30]]); lineOf("lowwall", [[ox - 6, oy + 30], [ox - 34, oy + 30], [ox - 34, oy - 30]]);
+    put("watchtower", ox + 16, oy - 12); put("tent", ox - 14, oy - 10, 0, r); put("campfire", ox - 10, oy + 12); put("crates", ox + 18, oy + 14, 0, r);
+    const avoid = (x, y) => M1.inside(x, y) || M2.inside(x, y) || L.inside(x, y);
+    spread(["pine", "pine", "deadtree", "rock"], () => 0.35, 0.6, r, { avoid });
+  } },
+  oasis: { size: "medium", name: "Desert oasis", desc: "palms round a pool, a caravan camp, old ruins", ft: [500, 400], make: (W, H, r) => {
+    fillAll("sand"); for (let i = 0; i < 18; i++) fillShape("dirt", noisyLoop(r() * W, r() * H, 20 + r() * 40, 10 + r() * 20, 0.4, r), 20);
+    const cx = W * 0.5, cy = H * 0.45, L = lake(cx, cy, 60, 42, r, { shore: "meadow" });
+    for (let i = 0; i < 18; i++) { const a = (i / 18) * 6.283 + r() * 0.2, d = 85 + r() * 25; place("palm", cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.8, r() * 360, r); }
+    road([[-5, H * 0.8], [cx, H * 0.72], [W + 5, H * 0.78]], 4);
+    for (let i = 0; i < 6; i++) place("tent", cx - 120 + r() * 100, cy + 70 + r() * 40, r() * 360, r, { avoid: L.inside });
+    for (let i = 0; i < 4; i++) place("stall", cx + 40 + i * 14, cy + 80, 0, r); put("campfire", cx - 60, cy + 90); around(["crates", "sacks", "cart", "barrel"], cx - 40, cy + 90, 40, 12, r);
+    const rx = W * 0.82, ry = H * 0.22; wallRing("lowwall", rx, ry, 40, 30, r, null, 0.45); put("statue", rx, ry); for (let i = 0; i < 12; i++) place("rock", rx + (r() - 0.5) * 80, ry + (r() - 0.5) * 60, r() * 360, r, { s: 0.6 + r() });
+    mountain(W * 0.1, H * 0.15, 60, 45, r, { snow: false, trees: false, sparse: true });
+  } },
+  hideout: { size: "medium", name: "Bandit hideout", desc: "a palisade camp tucked between rocky hills", ft: [460, 400], make: (W, H, r) => {
+    fillAll("grass"); const M = [mountain(W * 0.15, H * 0.3, 110, 90, r, { snow: false, sparse: true }), mountain(W * 0.85, H * 0.35, 100, 110, r, { snow: false, sparse: true }), mountain(W * 0.5, H * 0.05, 160, 60, r, { snow: false, sparse: true })];
+    const cx = W * 0.5, cy = H * 0.5; fillShape("dirt", noisyLoop(cx, cy, 80, 65, 0.2, r), 12);
+    road([[cx, cy + 66], [cx + 20, H * 0.8], [cx - 10, H + 5]], 0);
+    wallRing("woodwall", cx, cy, 78, 64, r, Math.PI / 2, 0);
+    put("watchtower", cx + 50, cy - 40, 0, r, { v: 1 }); put("campfire", cx, cy);
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.283 + 0.5; put("tent", cx + Math.cos(a) * 40, cy + Math.sin(a) * 30, (a * 180) / Math.PI + 90, r); }
+    put("cart", cx - 45, cy + 30, 40, r); around(["crates", "barrel", "sacks", "chest"], cx, cy, 55, 14, r);
+    const avoid = (x, y) => M.some((m) => m.inside(x, y)) || Math.hypot(x - cx, y - cy) < 95;
+    spread(["pine", "deadtree", "bush", "rock"], () => 0.4, 0.6, r, { avoid });
+  } },
+
+  // ---------- large
+  valley: { size: "large", name: "The valley", desc: "a walled city on a river, three villages, mountains north, the sea south", ft: [2400, 1600], make: (W, H, r) => {
+    fillAll("grass"); const s = sea("south", 230, r, 40);
+    const mts = [mountain(W * 0.18, 150, 330, 170, r), mountain(W * 0.5, 100, 380, 150, r), mountain(W * 0.82, 160, 340, 180, r)];
+    const cx = W * 0.52, cy = H * 0.52;
+    road([[W * 0.47, 240], [W * 0.5, H * 0.33], [cx - 40, cy], [W * 0.56, H * 0.72], [W * 0.6, H - 215]], 6, { a: "reeds", gap: 40, side: "both" }); // ends at the shore
+    const vill = [[W * 0.2, H * 0.47], [W * 0.82, H * 0.45], [W * 0.3, H * 0.74]];
+    for (const [vx, vy] of vill) road([[cx, cy], [(cx + vx) / 2 + (r() - 0.5) * 120, (cy + vy) / 2 + (r() - 0.5) * 80], [vx, vy]], 1);
+    road([[cx, cy], [W * 0.7, H * 0.7], [W * 0.76, H - 250]], 1);
+    const avoid = (x, y) => s.inSea(x, y, 15) || mts.some((m) => m.inside(x, y));
+    const nearTowns = (x, y) => Math.hypot(x - cx, y - cy) < 260 || vill.some(([vx, vy]) => Math.hypot(x - vx, y - vy) < 130);
+    for (const [vx, vy] of vill) fields(vx - 260, vy - 150, vx + 260, vy + 170, r, { cell: 80, fence: 0.2, avoid: (x, y) => avoid(x, y) || Math.hypot(x - vx, y - vy) < 120 || Math.hypot(x - cx, y - cy) < 260 });
+    town(cx, cy, { R: 190, sq: 26, kinds: ["townhouse", "house", "townhouse", "inn", "manor"], rows: 2, spacing: 30, road: 2, arms: [0, Math.PI / 2, Math.PI, -Math.PI / 2], wall: "wall", towers: 8, church: true, inn: true, manor: true, market: 8, centre: "statue", lamps: true, avoid }, r);
+    put("bridge", cx - 40, cy, 90, r, { s: 2.2 });
+    vill.forEach(([vx, vy]) => town(vx, vy, { R: 95, sq: 14, kinds: ["cottage", "house", "barn", "longhouse"], spacing: 34, road: 1, n: 3, trees: ["oak", "bush"], avoid }, r));
+    for (let t = 120; t < W - 120; t += 150 + r() * 80) { const [x, y] = s.shore(t, 45); place("hut", x, y, 180, r, { avoid: (a, b) => s.inSea(a, b, 10) }); if (r() < 0.6) { const [bx, by] = s.shore(t + 20, -25); put("boat", bx, by, r() * 360, r); } }
+    const n = wavy(1);
+    spread(["oak", "pine", "birch", "bush"], (x, y) => (nearTowns(x, y) ? 0 : n(x, y) > 0.35 ? 0.9 : 0.03), 0.5, r, { avoid });
+    spread(["pine", "rock"], (x, y) => (y < 420 ? 0.4 : 0), 0.25, r, { avoid: (x, y) => s.inSea(x, y, 10) });
+  } },
+  islands: { size: "large", name: "Island chain", desc: "a port town on the big island, palm isles, a lighthouse, a ruin", ft: [2400, 1600], make: (W, H, r) => {
+    fillAll("water"); const isl = [[W * 0.32, H * 0.5, 420, 300], [W * 0.72, H * 0.3, 200, 140], [W * 0.78, H * 0.75, 170, 120], [W * 0.1, H * 0.15, 110, 80], [W * 0.55, H * 0.85, 120, 70], [W * 0.92, H * 0.1, 80, 60]];
+    const loops = isl.map(([x, y, rx, ry]) => { const b = noisyLoop(x, y, rx, ry, 0.25, r); fillShape("shallow", scaleLoop(b, x, y, 1.25), 14); fillShape("sand", scaleLoop(b, x, y, 1.08), 8); fillShape("grass", b, 10); return b; });
+    const onIsle = (k, x, y) => inLoop(loops[k], x, y), anyIsle = (x, y) => loops.some((b) => inLoop(b, x, y));
+    const [mx, my] = isl[0];
+    town(mx + 120, my + 120, { R: 130, sq: 18, kinds: ["townhouse", "house", "cottage", "inn"], spacing: 30, road: 2, n: 4, church: true, inn: true, market: 4, avoid: (x, y) => !onIsle(0, x, y) }, r);
+    for (let k = 0; k < 4; k++) put("bridge", mx + 120 + 90 + k * 20, my + 260, 90); for (let i = 0; i < 6; i++) put("boat", mx + 200 + r() * 160, my + 280 + r() * 80, r() * 360, r);
+    mountain(mx - 150, my - 80, 130, 100, r, { snow: false });
+    road([[mx + 120, my + 120], [mx - 60, my + 40], [mx - 200, my + 120]], 0);
+    put("watchtower", isl[5][0], isl[5][1]); put("campfire", isl[5][0] + 20, isl[5][1] + 20);
+    const [kx, ky] = isl[1]; put("keep", kx, ky); wallRing("lowwall", kx, ky, 70, 55, r, null, 0.4);
+    for (const k of [2, 3, 4]) { put("hut", isl[k][0], isl[k][1], r() * 360, r); put("campfire", isl[k][0] + 18, isl[k][1] + 10); }
+    spread(["palm", "palm", "bush"], (x, y) => (anyIsle(x, y) && !onIsle(0, x, y) ? 0.5 : 0), 0.6, r);
+    spread(["oak", "palm", "bush", "pine"], (x, y) => (onIsle(0, x, y) && Math.hypot(x - mx - 120, y - my - 120) > 170 ? 0.6 : 0), 0.6, r);
+    spread(["boat"], (x, y) => (anyIsle(x, y) ? 0 : 0.002), 0.3, r);
+  } },
+  greatforest: { size: "large", name: "The great forest", desc: "hamlets in clearings, a river, a ruined keep, a druids' circle", ft: [2200, 1500], make: (W, H, r) => {
+    fillAll("forest"); road([[-20, H * 0.3], [W * 0.3, H * 0.45], [W * 0.55, H * 0.4], [W * 0.75, H * 0.6], [W + 20, H * 0.55]], 6, { a: "reeds", gap: 50, side: "both" });
+    const cl = [[W * 0.22, H * 0.7, 120], [W * 0.5, H * 0.2, 110], [W * 0.78, H * 0.82, 120], [W * 0.82, H * 0.22, 100], [W * 0.45, H * 0.72, 80]];
+    cl.forEach(([x, y, R]) => fillShape("meadow", noisyLoop(x, y, R * 1.2, R, 0.25, r), 18));
+    for (let i = 1; i < 3; i++) road([cl[i - 1].slice(0, 2), [(cl[i - 1][0] + cl[i][0]) / 2 + 80, (cl[i - 1][1] + cl[i][1]) / 2], cl[i].slice(0, 2)], 0);
+    road([cl[0].slice(0, 2), cl[4].slice(0, 2), cl[2].slice(0, 2)], 0);
+    for (const k of [0, 1, 2]) town(cl[k][0], cl[k][1], { R: 70, sq: 10, kinds: ["cottage", "hut", "longhouse"], spacing: 34, road: 0, n: 3, square: "dirt", trees: ["bush", "flowers"] }, r);
+    const [kx, ky] = cl[3]; put("keep", kx, ky); wallRing("wall", kx, ky, 65, 55, r, 0, 0.4); for (let i = 0; i < 20; i++) place("rock", kx + (r() - 0.5) * 160, ky + (r() - 0.5) * 140, r() * 360, r, { s: 0.6 + r() });
+    const [dx, dy] = cl[4]; for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283; put(i % 3 ? "rock" : "statue", dx + Math.cos(a) * 30, dy + Math.sin(a) * 30, 0, r, { s: i % 3 ? 1.6 : 1 }); } around(["flowers"], dx, dy, 25, 10, r);
+    lake(W * 0.62, H * 0.12, 90, 60, r, { shore: "meadow" });
+    const inClear = (x, y) => cl.some(([cx, cy, R]) => Math.hypot((x - cx) / 1.2, y - cy) < R);
+    spread(["oak", "pine", "birch", "oak", "bush"], (x, y) => (inClear(x, y) ? 0 : 0.92), 0.55, r);
+  } },
+  frontier: { size: "large", name: "Mountain frontier", desc: "a keep guarding a high pass, a mining camp, an alpine lake", ft: [2000, 1600], make: (W, H, r) => {
+    fillAll("grass"); const mts = [mountain(W * 0.25, H * 0.22, 380, 240, r), mountain(W * 0.78, H * 0.25, 360, 260, r), mountain(W * 0.88, H * 0.7, 220, 300, r)];
+    const L = lake(W * 0.52, H * 0.55, 140, 90, r, { shore: "rock" });
+    road([[W * 0.2, H + 5], [W * 0.28, H * 0.78], [W * 0.45, H * 0.72], [W * 0.5, H * 0.38], [W * 0.52, H * 0.1], [W * 0.5, -5]], 7);
+    const kx = W * 0.5, ky = H * 0.3; put("keep", kx, ky); wallRing("wall", kx, ky, 80, 70, r, Math.PI / 2, 0); put("watchtower", kx - 80, ky); put("watchtower", kx + 80, ky);
+    for (let i = 0; i < 6; i++) place("tent", kx - 60 + r() * 120, ky + 90 + r() * 40, 0, r);
+    const mx = W * 0.68, my = H * 0.48; fillShape("dirt", noisyLoop(mx, my, 60, 45, 0.3, r), 10); for (let i = 0; i < 4; i++) place("tent", mx + (r() - 0.5) * 80, my + (r() - 0.5) * 60, r() * 360, r); around(["crates", "cart", "barrel", "sacks", "log"], mx, my, 50, 16, r); put("campfire", mx, my);
+    const avoid = (x, y) => mts.some((m) => m.inside(x, y)) || L.inside(x, y);
+    town(W * 0.24, H * 0.8, { R: 85, sq: 12, kinds: ["longhouse", "cottage", "hut", "barn"], spacing: 34, road: 1, n: 3, avoid }, r);
+    spread(["pine", "pine", "birch", "rock"], (x, y) => (wavy(0.8)(x, y) > 0.1 ? 0.7 : 0.08), 0.45, r, { avoid });
+  } },
+  delta: { size: "large", name: "River delta and marshes", desc: "a river splitting to the sea, marsh pools, a village on stilts, a walled town upriver", ft: [2400, 1600], make: (W, H, r) => {
+    fillAll("grass"); const s = sea("south", 200, r, 35); const fork = [W * 0.5, H * 0.45];
+    road([[W * 0.48, -20], [W * 0.52, H * 0.22], fork], 6);
+    for (const ex of [0.22, 0.5, 0.8]) road([fork, [W * (0.5 + (ex - 0.5) * 0.6), H * 0.65], [W * ex, H - 185]], ex === 0.5 ? 6 : 5, { a: "reeds", gap: 30, side: "both" });
+    const pools = []; for (let i = 0; i < 40; i++) { const x = r() * W, y = H * 0.5 + r() * H * 0.35; if (s.inSea(x, y, 30)) continue; const p = noisyLoop(x, y, 20 + r() * 40, 14 + r() * 26, 0.35, r); fillShape("shallow", p, 8); pools.push(scaleLoop(p, x, y, 1.2)); }
+    const inPool = (x, y) => pools.some((p) => inLoop(p, x, y));
+    const T = town(W * 0.5, H * 0.15, { R: 120, sq: 18, kinds: ["townhouse", "house", "inn"], spacing: 30, road: 2, n: 4, wall: "lowwall", towers: 4, church: true, market: 4 }, r);
+    const [vx, vy] = [W * 0.35, H * 0.72]; fillShape("sand", noisyLoop(vx, vy, 90, 60, 0.3, r), 10);
+    town(vx, vy, { R: 70, sq: 10, kinds: ["hut", "hut", "longhouse"], spacing: 26, road: 4, n: 3, square: "sand", trees: ["willow", "reeds"] }, r);
+    road([[W * 0.5, H * 0.15], [W * 0.42, H * 0.45], [vx, vy]], 1); for (let i = 0; i < 3; i++) put("boat", fork[0] - 30 + i * 22, fork[1] + 10, 90, r);
+    spread(["reeds", "willow"], (x, y) => (inPool(x, y) ? 0.6 : 0), 0.6, r, { avoid: (x, y) => s.inSea(x, y, 10) });
+    spread(["willow", "deadtree", "bush", "reeds", "oak"], (x, y) => (y > H * 0.45 ? 0.3 : 0.12), 0.45, r, { avoid: (x, y) => s.inSea(x, y, 15) || inPool(x, y) || T.inside(x, y) });
+  } },
+  farmland: { size: "large", name: "Farmland and market town", desc: "a patchwork of fields, windmills, farmsteads, a busy market town", ft: [2000, 1400], make: (W, H, r) => {
+    fillAll("grass"); const cx = W * 0.5, cy = H * 0.5;
+    road([[-10, cy - 40], [cx, cy], [W + 10, cy + 60]], 1); road([[cx - 60, -10], [cx, cy], [cx + 40, H + 10]], 1); road([[W * 0.15, -10], [W * 0.2, H * 0.6], [W * 0.1, H + 10]], 0); road([[W * 0.85, -10], [W * 0.78, H * 0.5], [W * 0.88, H + 10]], 0);
+    const T = town(cx, cy, { R: 160, sq: 24, kinds: ["townhouse", "house", "cottage", "inn"], rows: 2, spacing: 30, road: 2, arms: [Math.atan2(-40, -cx), Math.atan2(60, W - cx), Math.atan2(-cy, -60), Math.atan2(H - cy, 40)], church: true, inn: true, market: 10, lamps: true }, r);
+    for (let i = 0; i < 8; i++) { const x = 100 + r() * (W - 200), y = 100 + r() * (H - 200); if (T.inside(x, y, 80)) continue; put("cottage", x, y, Math.floor(r() * 4) * 90, r); put("barn", x + 34, y + 10, 90, r); around(["haystack", "cart"], x + 10, y + 40, 25, 4, r); }
+    for (let i = 0; i < 6; i++) { const x = 80 + r() * (W - 160), y = 80 + r() * (H - 160); if (!T.inside(x, y, 60)) place("windmill", x, y, 0, r); }
+    fields(5, 5, W - 5, H - 5, r, { cell: 95, fence: 0.25, avoid: (x, y) => T.inside(x, y, 30) });
+    for (let k = 0; k < 4; k++) { const ox = 100 + r() * (W - 300), oy = 100 + r() * (H - 300); if (T.inside(ox, oy, 120)) continue; for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) place("oak", ox + i * 30, oy + j * 30, r() * 360, r, { s: 0.7 }); }
+    spread(["oak", "bush"], (x, y) => (wavy(0.6)(x, y) > 0.8 ? 0.5 : 0.01), 0.3, r);
+  } },
+  desert: { size: "large", name: "Desert trade road", desc: "a caravan road between oases, rocky mesas, a walled desert town, old ruins", ft: [2400, 1400], make: (W, H, r) => {
+    fillAll("sand"); for (let i = 0; i < 70; i++) fillShape(r() < 0.6 ? "dirt" : "rock", noisyLoop(r() * W, r() * H, 30 + r() * 90, 15 + r() * 40, 0.4, r), 30);
+    const mts = []; for (let i = 0; i < 6; i++) mts.push(mountain(r() * W, r() < 0.5 ? r() * H * 0.3 : H * 0.7 + r() * H * 0.3, 90 + r() * 120, 60 + r() * 90, r, { snow: false, trees: false, sparse: true }));
+    road([[-10, H * 0.55], [W * 0.25, H * 0.45], [W * 0.5, H * 0.55], [W * 0.75, H * 0.45], [W + 10, H * 0.52]], 4);
+    const oases = [[W * 0.22, H * 0.3], [W * 0.72, H * 0.7]].map(([x, y]) => { const L = lake(x, y, 70, 50, r, { shore: "meadow" }); for (let i = 0; i < 16; i++) { const a = r() * 6.283, d = 90 + r() * 30; place("palm", x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8, r() * 360, r); } for (let i = 0; i < 4; i++) place("tent", x + 110 + r() * 50, y + (r() - 0.5) * 80, r() * 360, r); put("campfire", x + 125, y); return L; });
+    const avoid = (x, y) => mts.some((m) => m.inside(x, y)) || oases.some((o) => o.inside(x, y));
+    town(W * 0.5, H * 0.55, { R: 120, sq: 20, kinds: ["townhouse", "house", "manor"], spacing: 30, road: 4, arms: [0, Math.PI / 2, Math.PI, -Math.PI / 2], wall: "wall", towers: 4, market: 6, centre: "well", square: "flag", trees: ["palm"], avoid }, r);
+    for (const [x, y] of [[W * 0.38, H * 0.2], [W * 0.88, H * 0.25]]) { wallRing("lowwall", x, y, 50, 40, r, null, 0.5); put("statue", x, y); around(["rock"], x, y, 70, 14, r); }
+    for (const t of [0.12, 0.35, 0.62, 0.9]) { const x = W * t, y = H * 0.5 + (r() - 0.5) * 40; around(["cart", "crates", "sacks", "tent"], x, y + 40, 30, 6, r); put("campfire", x, y + 40); }
+    spread(["palm", "rock", "deadtree"], () => 0.04, 0.4, r, { avoid });
+  } },
+  north: { size: "large", name: "The frozen north", desc: "longhouse villages behind palisades, a frozen lake, pine forests, standing stones", ft: [2200, 1500], make: (W, H, r) => {
+    fillAll("snow"); const s = sea("north", 150, r, 35, "rock");
+    const L = lake(W * 0.45, H * 0.6, 220, 130, r, { shore: "snow", deep: "shallow", reeds: false });
+    const mts = [mountain(W * 0.9, H * 0.6, 200, 330, r), mountain(W * 0.1, H * 0.85, 180, 150, r)];
+    const vs = [[W * 0.25, H * 0.35], [W * 0.68, H * 0.32], [W * 0.5, H * 0.88]];
+    road([vs[0], [W * 0.45, H * 0.3], vs[1]], 7); road([vs[0], [W * 0.25, H * 0.65], vs[2]], 7); road([vs[1], [W * 0.7, H * 0.65], vs[2]], 7);
+    const avoid = (x, y) => s.inSea(x, y, 15) || L.inside(x, y) || mts.some((m) => m.inside(x, y));
+    vs.forEach(([x, y]) => town(x, y, { R: 85, sq: 12, kinds: ["longhouse", "longhouse", "hut", "barn"], spacing: 36, road: 7, n: 3, square: "dirt", wall: "woodwall", trees: ["pine"], avoid }, r));
+    const [sx, sy] = [W * 0.47, H * 0.15]; for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.283; put("rock", sx + Math.cos(a) * 35, sy + Math.sin(a) * 35, 0, r, { s: 1.8 }); } put("statue", sx, sy);
+    for (const [x, y] of [[W * 0.15, H * 0.6], [W * 0.8, H * 0.15], [W * 0.62, H * 0.82]]) { put("campfire", x, y); around(["tent", "log", "sacks"], x, y, 30, 6, r); }
+    spread(["pine", "pine", "deadtree", "rock"], (x, y) => (wavy(0.9)(x, y) > 0.2 ? 0.8 : 0.06), 0.5, r, { avoid });
+  } },
+  lakes: { size: "large", name: "Lake country", desc: "a great lake with a keep on its island, villages round the shore, a ring road", ft: [2200, 1600], make: (W, H, r) => {
+    fillAll("grass"); const cx = W * 0.5, cy = H * 0.5, L = lake(cx, cy, 520, 330, r, { shore: "sand" });
+    fillShape("sand", noisyLoop(cx, cy, 90, 60, 0.2, r), 6); fillShape("grass", noisyLoop(cx, cy, 75, 50, 0.2, r), 6); put("keep", cx, cy); put("boat", cx + 90, cy + 50, 30, r);
+    const ring = []; for (let i = 0; i <= 24; i++) { const a = (i / 24) * 6.283; ring.push([cx + Math.cos(a) * 690, cy + Math.sin(a) * 470]); } road(ring, 1);
+    road([[cx + 600, cy - 60], [W * 0.92, cy - 120], [W + 20, cy - 100]], 5);
+    const vs = [0.4, 2.0, 3.4, 4.9].map((a) => [cx + Math.cos(a) * 620, cy + Math.sin(a) * 420, a]);
+    vs.forEach(([x, y, a]) => { town(x, y, { R: 80, sq: 12, kinds: ["cottage", "house", "hut", "barn"], spacing: 32, road: 1, n: 3, avoid: L.inside }, r); const [px, py] = [cx + Math.cos(a) * 520, cy + Math.sin(a) * 330]; for (let k = 0; k < 2; k++) put("bridge", px - Math.cos(a) * k * 20, py - Math.sin(a) * k * 20, (a * 180) / Math.PI + 90); put("boat", px - Math.cos(a) * 40 + 15, py - Math.sin(a) * 40, r() * 360, r); });
+    spread(["oak", "birch", "pine", "bush"], (x, y) => (wavy(1.1)(x, y) > 0.3 ? 0.8 : 0.05), 0.5, r, { avoid: L.inside });
+  } },
+  border: { size: "large", name: "Border war", desc: "two walled towns across a river, army camps, a battlefield, a burnt village", ft: [2400, 1500], make: (W, H, r) => {
+    fillAll("grass"); road([[W * 0.5, -20], [W * 0.46, H * 0.35], [W * 0.54, H * 0.65], [W * 0.5, H + 20]], 6);
+    road([[-10, H * 0.5], [W * 0.22, H * 0.5], [W * 0.5, H * 0.5], [W * 0.78, H * 0.48], [W + 10, H * 0.5]], 1); put("bridge", W * 0.5, H * 0.5, 90, r, { s: 2.2 });
+    for (const x of [0.2, 0.8]) town(W * x, H * 0.5, { R: 140, sq: 20, kinds: ["townhouse", "house", "inn"], rows: 2, spacing: 30, road: 2, arms: [0, Math.PI / 2, Math.PI, -Math.PI / 2], wall: "wall", towers: 6, church: true, market: 4 }, r);
+    for (const side of [-1, 1]) { const ax = W * 0.5 + side * 260, ay = H * 0.3; for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) place("tent", ax + (i - 2) * 40, ay + j * 40, 0, r); for (let i = 0; i < 4; i++) put("campfire", ax + (i - 1.5) * 55, ay + 130); around(["crates", "cart", "barrel", "sacks"], ax, ay + 160, 60, 14, r); }
+    const bx = W * 0.5, by = H * 0.78; for (let i = 0; i < 40; i++) stamp("dirt", bx + (r() - 0.5) * 700, by + (r() - 0.5) * 200, 10 + r() * 25, 0.2);
+    spread(["gravestone", "gravestone2", "deadtree", "log", "rock"], (x, y) => (Math.abs(x - bx) < 350 && Math.abs(y - by) < 110 ? 0.25 : 0), 0.6, r);
+    const vx = W * 0.35, vy = H * 0.15; for (let i = 0; i < 12; i++) stamp("dirt", vx + (r() - 0.5) * 160, vy + (r() - 0.5) * 100, 12 + r() * 10, 0.2); around(["cottage", "house", "rock", "deadtree", "log"], vx, vy, 90, 18, r);
+    spread(["oak", "pine", "bush"], (x, y) => (wavy(0.9)(x, y) > 0.5 ? 0.6 : 0.03), 0.4, r);
+  } },
+};
+/** Build a ready map into the current map (replacing it). Previews use a coarser ground. */
+function buildScene(key, seed, preview) {
+  const sc = SCENES[key], r = rng(seed);
+  map = { w: Math.round(sc.ft[0] / 5), h: Math.round(sc.ft[1] / 5), grid: map?.grid ?? 5, items: [], paths: [] };
+  newTerrain(map.w, map.h, "grass", null, preview ? Math.min(7, 640 / Math.max(sc.ft[0], sc.ft[1])) : undefined);
+  Wf = map.w * 5; Hf = map.h * 5; hash = new Map(); pathHash = null;
+  try { sc.make(Wf, Hf, r); } finally { hash = null; pathHash = null; }
+  drawPaths();
+}
+/** A small picture of a ready map, made without touching the open map. */
+async function scenePreview(key, seed, canvas) {
+  const keep = { map, terrain, tg, pathsCanvas, pg, uid, pid, zTop, TPX };
+  let built;
+  try { buildScene(key, seed, true); built = { map, terrain, tg, pathsCanvas, pg, TPX }; }
+  finally { ({ map, terrain, tg, pathsCanvas, pg, uid, pid, zTop, TPX } = keep); }
+  const srcs = [...new Set(built.map.items.map((i) => spriteFor(i).s.f))];
+  await Promise.all(srcs.map((s) => { const i = img(s); return i.complete && i.naturalWidth ? 0 : i.decode().catch(() => 0); }));
+  const W = built.map.w * 5 * PXFT, H = built.map.h * 5 * PXFT, sc = Math.min(canvas.width / W, canvas.height / H);
+  const g = canvas.getContext("2d"); g.fillStyle = "#2a231d"; g.fillRect(0, 0, canvas.width, canvas.height);
+  const keep2 = { map, terrain, tg, pathsCanvas, pg, TPX };
+  ({ map, terrain, tg, pathsCanvas, pg, TPX } = built);
+  try { g.save(); g.translate((canvas.width - W * sc) / 2, (canvas.height - H * sc) / 2); drawMap(g, sc, { all: true }); g.restore(); }
+  finally { ({ map, terrain, tg, pathsCanvas, pg, TPX } = keep2); }
+  return built.map.items.length;
+}
+
+// ---------------------------------------------------------------- new map: blank, or a ready map to change
+let started = false, previewRound = 0, sizeTab = "small";
+$("blankG").innerHTML = matOptions("grass");
+function openNew() {
+  $("newMap").classList.add("open"); $("newClose").style.display = started || EMBED ? "" : "none";
+  $("newClose").textContent = started ? "Keep my current map" : "Back to the Workshop"; fillStarts();
+}
+async function fillStarts() {
+  const round = ++previewRound, box = $("starts"); box.innerHTML = "";
+  const tabs = $("sizeTabs"); tabs.innerHTML = "";
+  for (const [k, [n]] of Object.entries(SIZES)) { const b = document.createElement("button"); b.className = "chip" + (k === sizeTab ? " on" : ""); b.textContent = `${n} · ${Object.values(SCENES).filter((s) => s.size === k).length}`; b.onclick = () => { sizeTab = k; fillStarts(); }; tabs.appendChild(b); }
+  $("sizeNote").textContent = SIZES[sizeTab][1] + (sizeTab === "large" ? ". Big maps take a few seconds to draw." : ".");
+  const cards = [];
+  for (const [key, sc] of Object.entries(SCENES)) {
+    if (sc.size !== sizeTab) continue;
+    const card = { key, seed: Math.floor(Math.random() * 1e6) };
+    const b = document.createElement("div"); b.className = "card"; b.tabIndex = 0; b.setAttribute("role", "button"); b.setAttribute("aria-label", `Start from ${sc.name}`);
+    b.innerHTML = `<div class="pv"><canvas width="460" height="300"></canvas></div><div class="tx"><strong>${sc.name}</strong><small>${sc.desc}</small></div><div class="ft"><small>${sc.ft[0].toLocaleString()} × ${sc.ft[1].toLocaleString()} ft</small><button class="btn mini" title="Another layout of this map">↻ Another</button></div>`;
+    const cv2 = b.querySelector("canvas");
+    b.onclick = () => useScene(key, card.seed);
+    b.onkeydown = (e) => { if (e.key === "Enter") useScene(key, card.seed); };
+    b.querySelector("button").onclick = (e) => { e.stopPropagation(); card.seed = Math.floor(Math.random() * 1e6); scenePreview(key, card.seed, cv2); };
+    box.appendChild(b); cards.push([card, cv2]);
+  }
+  for (const [card, c] of cards) { if (round !== previewRound) return; await scenePreview(card.key, card.seed, c); await new Promise((res) => setTimeout(res, 0)); }
+}
+function useScene(key, seed) {
+  toast("Drawing " + SCENES[key].name + "…");
+  setTimeout(() => {
+    if (started) remember(true);
+    buildScene(key, seed); selection.clear(); selPath = null; started = true;
+    $("mapName").value = SCENES[key].name; $("newMap").classList.remove("open"); fit(); panel(); save();
+    toast(`${SCENES[key].name} · ${map.items.length.toLocaleString()} items · change anything you like`);
+  }, 30);
+}
+$("blankGo").onclick = () => {
+  const w = Math.round(clamp(+$("blankW").value || 150, 25, 3000) / 5), h = Math.round(clamp(+$("blankH").value || 100, 25, 3000) / 5);
+  if (started) remember(true);
+  map.w = w; map.h = h; map.items = []; map.paths = []; newTerrain(w, h, $("blankG").value); selection.clear(); selPath = null; started = true;
+  $("mapName").value = "Untitled map"; $("newMap").classList.remove("open"); fit(); panel(); save();
+};
+$("newBtn").onclick = openNew; $("newClose").onclick = () => { if (!started && EMBED) return tell({ cf: "back" }); $("newMap").classList.remove("open"); };
+
+// ---------------------------------------------------------------- grid, save, load, export
+function toggleGrid() { showGrid = !showGrid; $("gridBtn").classList.toggle("on", showGrid); dirty = true; }
+$("gridBtn").onclick = toggleGrid;
+// grid square size: a bar over the usual sizes
+const GRID_STEPS = [1, 2.5, 5, 10, 15, 20, 25, 30, 50, 100];
+function syncGrid() { let k = 0; GRID_STEPS.forEach((v, i) => { if (Math.abs(v - map.grid) < Math.abs(GRID_STEPS[k] - map.grid)) k = i; }); $("gridSize").value = k; $("gridLabel").textContent = map.grid + " ft"; }
+$("gridSize").addEventListener("pointerdown", () => remember());
+$("gridSize").addEventListener("keydown", () => remember());
+$("gridSize").oninput = () => { map.grid = GRID_STEPS[+$("gridSize").value]; $("gridLabel").textContent = map.grid + " ft"; dirty = true; };
+$("gridSize").onchange = () => { save(); rightPanel(); toast(`1 square = ${map.grid} ft`); };
+$("snapBtn").onclick = () => { snap = !snap; $("snapBtn").classList.toggle("on", snap); };
+let saveT = null, inFlight = Promise.resolve(), lastThumb = 0, thumbStale = false;
+function serialise(withTerrain = true) {
+  const d = { v: 2, name: $("mapName").value, w: map.w, h: map.h, grid: map.grid, items: map.items, paths: map.paths };
+  if (withTerrain) d.terrain = terrain.toDataURL("image/webp", 0.85);
+  return d;
+}
+function save() { touched(); clearTimeout(saveT); saveT = setTimeout(flushSave, EMBED ? 1200 : 600); rightPanelCount(); thumbStale = true; if (EMBED) status("Not saved yet"); }
+/** Writes the map now: in this browser (demo), or hands it to the app (embedded: the app saves it to the account). */
+function flushSave(thumbNow = false) {
+  clearTimeout(saveT); saveT = null;
+  if (!EMBED) { try { localStorage.setItem("mapbuilder-demo", JSON.stringify(serialise())); } catch (e) {} return inFlight; }
+  const data = serialise(false), withGround = terrainDirty;
+  terrainDirty = false;
+  // a small preview for the Workshop list, at most every 15 s while editing (always when leaving)
+  let thumb;
+  if (thumbNow === true || Date.now() - lastThumb > 15000) { lastThumb = Date.now(); thumbStale = false; thumb = makeThumb(); }
+  inFlight = inFlight.then(async () => {
+    const ground = withGround ? await terrainBlob() : null;
+    status("Saving…");
+    tell({ cf: "save", data, thumb, terrain: ground });
+  });
+  return inFlight;
+}
+/** The painted ground as a picture: WebP, or JPEG where the browser can't make WebP (Safari). */
+function terrainBlob() {
+  return new Promise((res) => terrain.toBlob((b) => (b && b.type === "image/webp" ? res(b) : terrain.toBlob((j) => res(j), "image/jpeg", 0.9)), "image/webp", 0.85));
+}
+function makeThumb() {
+  const W = map.w * 5 * PXFT, H = map.h * 5 * PXFT, sc = Math.min(480 / W, 300 / H);
+  const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(W * sc)); c.height = Math.max(1, Math.round(H * sc));
+  drawMap(c.getContext("2d"), sc, { all: true });
+  const u = c.toDataURL("image/webp", 0.7);
+  return u.startsWith("data:image/webp") ? u : c.toDataURL("image/jpeg", 0.8);
+}
+function rightPanelCount() { $("count").textContent = map.items.length + " items · " + map.paths.length + " paths"; }
+function loadData(d) {
+  map.w = d.w; map.h = d.h; map.grid = d.grid || 5; map.items = (d.items || []).filter((i) => A[i.a]); map.paths = d.paths || []; $("mapName").value = d.name || "Untitled map"; syncGrid();
+  uid = Math.max(1, ...map.items.map((i) => i.uid + 1)); zTop = Math.max(1, ...map.items.map((i) => Math.abs(i.z) + 1)); pid = Math.max(1, ...map.paths.map((p) => p.id + 1));
+  newTerrain(map.w, map.h);
+  if (d.terrain) { const i = new Image(); i.onload = () => { tg.drawImage(i, 0, 0, terrain.width, terrain.height); touched(); }; i.src = d.terrain; }
+  selection.clear(); selPath = null; started = true; terrainDirty = false; fit(); panel();
+}
+$("fileBtn").onclick = (e) => openMenu(e.currentTarget, [
+  ["Save as a file", "Ctrl+S · .json, to open again later", saveFile],
+  ["Open a file…", "Ctrl+O · a map saved from here", () => $("loadInput").click()],
+]);
+$("loadInput").onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { if (started) remember(true); loadData(JSON.parse(t)); terrainDirty = true; save(); toast("Opened " + f.name); }); e.target.value = ""; };
+function saveFile() { const b = new Blob([JSON.stringify(serialise())], { type: "application/json" }); download(URL.createObjectURL(b), ($("mapName").value || "map") + ".json"); }
+function download(url, name) { const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+$("exportBtn").onclick = () => {
+  // full detail (14 px a foot) up to 8192 px a side; bigger maps are shrunk to fit
+  const sc = Math.min(1, 8192 / (Math.max(map.w, map.h) * 5 * PXFT)), W = Math.round(map.w * 5 * PXFT * sc), H = Math.round(map.h * 5 * PXFT * sc), c = document.createElement("canvas"); c.width = W; c.height = H;
+  drawMap(c.getContext("2d"), sc, { grid: showGrid, screen: 1 });
+  try { download(c.toDataURL("image/png"), ($("mapName").value || "map") + ".png"); toast(`Exported ${W.toLocaleString()} × ${H.toLocaleString()} px (${+(PXFT * map.grid * sc).toFixed(1)} px a square${showGrid ? ", with grid" : ""})`); }
+  catch (e) { toast("This browser blocked the export"); }
+};
+$("undo").onclick = undo; $("redo").onclick = redo;
+$("zoomIn").onclick = () => zoomAt(1.2, cv.clientWidth / 2, cv.clientHeight / 2); $("zoomOut").onclick = () => zoomAt(1 / 1.2, cv.clientWidth / 2, cv.clientHeight / 2); $("zoomFit").onclick = fit;
+$("mapName").oninput = save;
+
+// ---------------------------------------------------------------- inside the app (Workshop, ?embed)
+// The app (components/Workshop.tsx) shows this page in a frame and keeps the map in the account:
+// app → page  {cf:"open", data?, terrain?: Blob}  (no data: a new map, the New map choices open)
+//             {cf:"saved"} / {cf:"error", message, ground} / {cf:"flush"} (leaving: save now, answer "flushed")
+// page → app  {cf:"ready"}, {cf:"save", data, thumb?, terrain?: Blob}, {cf:"back"}, {cf:"flushed"}
+function tell(m) { if (EMBED) parent.postMessage(m, location.origin); }
+function status(t, err = false) { const el = $("footNote"); el.textContent = "Beta · " + t; el.classList.toggle("err", err); }
+function startEmbedded() {
+  document.body.classList.add("embed"); $("backBtn").hidden = false; $("betaTag").hidden = false; status("Saved");
+  $("backBtn").onclick = () => tell({ cf: "back" });
+  addEventListener("message", (e) => {
+    if (e.source !== parent || e.origin !== location.origin || !e.data) return;
+    const m = e.data;
+    if (m.cf === "open") {
+      if (m.data) { loadData({ ...m.data, terrain: m.terrain ? URL.createObjectURL(m.terrain) : null }); status("Saved"); }
+      else requestAnimationFrame(() => { fit(); openNew(); });
+    } else if (m.cf === "saved") { if (!saveT) status("Saved"); }
+    else if (m.cf === "error") { if (m.ground) terrainDirty = true; status("Couldn't save: " + m.message, true); }
+    else if (m.cf === "flush") { if (saveT || thumbStale) flushSave(true); inFlight.then(() => tell({ cf: "flushed" })); }
+  });
+  tell({ cf: "ready" });
+}
+
+// ---------------------------------------------------------------- start
+renderRail(); resize(); newTerrain(map.w, map.h);
+let saved = null; try { if (!EMBED) saved = JSON.parse(localStorage.getItem("mapbuilder-demo") || "null"); } catch (e) {}
+if (!window.ASSETS) { $("side").innerHTML = '<p class="empty">The map pictures are missing: run node scripts/mapicons/sprites.mjs</p>'; }
+else if (EMBED) { panel(); startEmbedded(); }
+else if (saved && saved.v === 2) { loadData(saved); toast("Welcome back: your last map is open"); }
+else { panel(); requestAnimationFrame(() => { fit(); openNew(); }); }
+syncButtons(); loop();
+</script>
+</body>
+</html>

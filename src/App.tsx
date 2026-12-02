@@ -30,6 +30,7 @@ import {
 } from "./sessions";
 import { getSystem } from "./systems/registry";
 import { Wiki } from "./components/Wiki";
+import { MapEditor, Workshop } from "./components/Workshop";
 import type { Place } from "./components/MainMenu";
 
 type View =
@@ -39,7 +40,10 @@ type View =
   | { kind: "edit"; id: string; version?: string }
   | { kind: "session"; id: string }
   | { kind: "sessions" }
-  | { kind: "wiki" };
+  | { kind: "wiki" }
+  | { kind: "workshop" }
+  /** A map in the builder; `id` null = a new map (made on its first save). */
+  | { kind: "map"; id: string | null };
 export type SaveState = "saved" | "saving" | "error";
 
 /** Login gate: the login page, or the logged-in account's app. */
@@ -319,8 +323,11 @@ function Account({ session, userId, email, theme, setTheme }: { session: Session
     );
   }
 
-  /** The main menu: My characters · Sessions · Wiki (REQUIREMENTS 4.7). */
-  const go = (p: Place) => setView(p === "characters" ? { kind: "library" } : p === "sessions" ? { kind: "sessions" } : { kind: "wiki" });
+  /** The main menu: My characters · Sessions · Wiki · Workshop (REQUIREMENTS 4.7). */
+  const go = (p: Place) => setView(p === "characters" ? { kind: "library" } : p === "sessions" ? { kind: "sessions" } : p === "workshop" ? { kind: "workshop" } : { kind: "wiki" });
+  if (view.kind === "workshop")
+    return <Workshop theme={theme} onTheme={setTheme} go={go} userId={userId} onOpen={(id) => setView({ kind: "map", id })} />;
+  if (view.kind === "map") return <MapEditor key={view.id ?? "new"} id={view.id} userId={userId} onClose={() => setView({ kind: "workshop" })} />;
   if (view.kind === "wiki")
     return <Wiki lib={lib} theme={theme} onTheme={setTheme} go={go} userId={userId} onSave={upsert} />;
 
