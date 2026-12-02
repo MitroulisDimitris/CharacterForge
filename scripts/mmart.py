@@ -101,12 +101,13 @@ if __name__ == "__main__":
 
 
 def crop_all():
-    """Crop every line of _work/map.txt into reference/monster-art/<slug>.jpg, plus index.html."""
+    """Crop every line of scripts/mmart-data/map.txt into reference/monster-art/<slug>.jpg, plus index.html."""
     doc = pymupdf.open(PDF)
     mm = json.load(open(os.path.join(ROOT, "src/data/mmPages.json")))
     names = {m["slug"]: m["name"] for m in json.load(open(os.path.join(ROOT, "public/srd-monsters.json"), encoding="utf8"))}
     rows = []
-    for line in open(os.path.join(WORK, "map.txt"), encoding="utf8"):
+    # The crop list is kept in the repo (scripts/mmart-data/map.txt); the folder it crops into is git-ignored.
+    for line in open(os.path.join(ROOT, "scripts/mmart-data/map.txt"), encoding="utf8"):
         line = line.split("#")[0].split()
         if not line:
             continue

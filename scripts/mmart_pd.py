@@ -1,7 +1,7 @@
 """Public-domain pictures (Wikimedia Commons) for the SRD animals that have no art in the Monster Manual.
 
 python -I scripts/mmart_pd.py search   -> pd/_cand/<slug>_<n>.jpg thumbnails + pd/_cand/candidates.json
-python -I scripts/mmart_pd.py get      -> downloads the picks in pd/picks.json to pd/<slug>.jpg + pd/sources.json
+python -I scripts/mmart_pd.py get      -> downloads the picks in scripts/mmart-data/pd-picks.json to pd/<slug>.jpg + pd/sources.json
 Only files Commons marks Public domain / CC0 / "No restrictions" are kept. Old natural-history plates and
 paintings are preferred: they suit the book's painted look better than photos.
 """
@@ -110,7 +110,7 @@ def search():
 
 def fetch():
     cands = json.load(open(os.path.join(D, "_cand", "candidates.json")))
-    picks = json.load(open(os.path.join(D, "picks.json")))
+    picks = json.load(open(os.path.join(ROOT, "scripts/mmart-data/pd-picks.json")))  # kept in the repo
     sources = {}
     for slug, i in picks.items():
         # A pick is an index into the animal's own candidates, or [other slug, index] to share one.
@@ -131,6 +131,7 @@ def fetch():
             cv2.imwrite(path, img, [cv2.IMWRITE_JPEG_QUALITY, 90])
         sources[slug] = {"file": os.path.basename(path), **{k: c[k] for k in ("title", "page", "license", "artist", "date")}}
     json.dump(sources, open(os.path.join(D, "sources.json"), "w"), indent=1)
+    json.dump(sources, open(os.path.join(ROOT, "scripts/mmart-data/pd-sources.json"), "w"), indent=1)
     print(len(sources), "saved")
 
 

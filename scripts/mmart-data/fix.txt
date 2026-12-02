@@ -1,0 +1,150 @@
+# Hand fixes after the automatic cleanup (scripts/mmclean.py), user 2026-11-29: "keep only the monster".
+# slug erase x0 y0 x1 y1        paint a rectangle over with the parchment around it
+# slug poly x y x y x y ...     the same for a polygon
+# slug wipe x0 y0 x1 y1         like erase, but also over the monster (erase keeps painted shapes that are
+#                               mostly outside the area, so a rough box doesn't cut into the monster)
+# slug crop x0 y0 x1 y1         keep only this part (done last)
+# Fractions of the picture before cropping. "dragon:<colour>" = every age of that colour.
+
+# --- book pictures ---
+dragon:gold crop 0 0 1 0.72
+dragon:red erase 0 0 0.15 0.45
+dragon:red erase 0 0.66 0.15 1
+dragon:red wipe 0 0.03 0.09 0.21
+dragon:red erase 0.88 0.94 1 1
+azer crop 0 0 1 0.93
+balor erase 0.72 0.58 1 1
+blink-dog poly 0 0.47 0.3 0.47 0.33 0.66 0.5 0.74 0.62 0.8 0.62 1 0 1
+centaur crop 0 0 1 0.98
+chain-devil crop 0 0 0.75 1
+cloud-giant crop 0 0 1 0.9
+cockatrice erase 0.55 0 1 0.22
+death-dog crop 0 0.03 1 1
+deva crop 0 0 1 0.83
+drider crop 0.28 0 1 1
+drow crop 0 0.04 1 1
+dust-mephit crop 0 0 0.8 0.92
+earth-elemental erase 0 0.72 0.26 1
+earth-elemental crop 0 0 1 0.95
+efreeti poly 0.62 0.6 1 0.6 1 1 0.5 1 0.5 0.9 0.62 0.85
+giant-fire-beetle wipe 0.36 0.645 0.68 0.705
+gibbering-mouther crop 0 0 1 0.9
+grick crop 0 0 1 0.95
+griffon erase 0.86 0.76 1 0.9
+guardian-naga crop 0 0 1 0.88
+gynosphinx erase 0.74 0.12 1 0.8
+half-red-dragon-veteran erase 0.86 0 1 0.18
+half-red-dragon-veteran crop 0 0 1 0.96
+harpy crop 0.03 0 1 0.95
+hezrou crop 0 0 0.91 0.94
+hippogriff erase 0.78 0.83 1 1
+homunculus erase 0.05 0.6 0.3 1
+homunculus erase 0.32 0 0.7 0.12
+homunculus erase 0.5 0.87 1 1
+hydra erase 0.53 0 1 0.33
+hydra erase 0.33 0 0.45 0.03
+hydra wipe 0 0.84 0.08 0.96
+ice-devil crop 0 0 1 0.94
+lamia erase 0 0 0.2 0.35
+lamia erase 0.2 0 0.35 0.1
+lamia erase 0.9 0 1 0.5
+lich erase 0.82 0 1 0.35
+magmin erase 0 0 1 0.06
+magmin erase 0.65 0 1 0.25
+magmin erase 0.84 0.74 1 1
+marilith erase 0.8 0.78 0.9 0.95
+marilith crop 0 0 0.9 1
+mastiff crop 0.35 0 1 0.92
+merfolk crop 0 0 0.88 1
+minotaur poly 0.62 0 1 0 1 0.45 0.72 0.45 0.68 0.25 0.62 0.12
+minotaur crop 0 0 1 0.935
+minotaur-skeleton erase 0 0 0.28 0.38
+nightmare erase 0.6 0 1 0.38
+ogre erase 0.9 0 1 0.15
+pegasus erase 0 0 1 0.11
+pegasus erase 0.5 0 0.8 0.21
+phase-spider crop 0 0 1 0.95
+purple-worm crop 0 0 0.53 1
+quasit erase 0 0.58 0.18 1
+rakshasa erase 0 0 0.3 0.28
+remorhaz erase 0.52 0.12 0.8 0.33
+remorhaz crop 0 0 0.86 0.6
+roper erase 0.08 0 0.42 0.24
+roper crop 0 0 1 0.8
+sahuagin erase 0 0 0.55 0.36
+salamander erase 0 0 0.22 0.33
+salamander erase 0 0.35 0.15 1
+sea-hag crop 0.27 0 1 0.94
+shambling-mound crop 0 0 1 0.92
+spirit-naga crop 0 0 1 0.96
+steam-mephit wipe 0.33 0.15 0.62 0.21
+stone-giant crop 0 0 1 0.97
+storm-giant crop 0 0 1 0.97
+swarm-of-bats crop 0 0.17 1 1
+tarrasque erase 0.62 0 1 0.22
+vampire erase 0 0 0.36 0.13
+vampire erase 0 0.62 0.13 0.68
+vampire erase 0.25 0.75 0.55 0.79
+vampire crop 0 0 1 0.82
+vampire-spawn crop 0.26 0 0.86 1
+water-elemental crop 0.03 0 1 1
+weretiger poly 0.82 0.35 1 0.35 1 0.92 0.68 0.92 0.68 0.7 0.76 0.62 0.8 0.5
+wereboar crop 0 0 1 0.7
+wererat crop 0 0 1 0.88
+werewolf erase 0.5 0.53 1 1
+will-o-wisp crop 0 0 1 0.88
+worg crop 0 0 1 0.9
+wyvern erase 0 0.56 0.27 0.86
+wyvern crop 0 0 1 0.97
+xorn erase 0.62 0 1 0.13
+xorn erase 0.08 0.1 0.32 0.24
+xorn erase 0.72 0.32 0.85 0.56
+xorn erase 0.84 0.5 1 0.78
+xorn crop 0.05 0 1 1
+zombie erase 0 0 0.45 0.18
+
+# --- public-domain plates: captions, plate numbers, frames ---
+ape crop 0 0.05 1 0.93
+baboon crop 0 0 1 0.86
+bat crop 0 0.06 1 0.84
+black-bear crop 0 0 1 0.88
+blood-hawk crop 0.04 0.04 0.96 0.95
+brown-bear crop 0.02 0.02 0.98 0.93
+constrictor-snake crop 0 0.07 1 0.91
+crab crop 0 0.09 1 0.94
+crocodile crop 0.04 0.04 0.96 0.83
+deer crop 0.08 0.08 0.92 0.86
+elk crop 0 0 1 0.9
+frog crop 0 0.06 1 0.9
+giant-bat crop 0 0 1 0.95
+giant-constrictor-snake crop 0 0.1 1 0.86
+giant-frog crop 0 0.05 1 0.77
+giant-goat crop 0 0.07 1 0.88
+giant-hyena crop 0 0.07 1 0.84
+giant-owl crop 0 0.07 1 1
+giant-rat crop 0 0.08 1 0.82
+giant-rat-diseased crop 0 0 1 0.92
+giant-vulture crop 0 0 1 0.88
+giant-weasel wipe 0.8 0.22 0.95 0.31
+giant-weasel crop 0 0 1 0.9
+hunter-shark erase 0.68 0 1 0.26
+jackal crop 0 0 1 0.8
+killer-whale crop 0 0.22 1 0.74
+lion crop 0 0 1 0.9
+lizard crop 0 0.06 1 0.82
+panther crop 0 0 1 0.84
+poisonous-snake crop 0 0.06 1 0.9
+polar-bear crop 0 0.07 1 0.84
+raven crop 0 0.04 1 0.86
+rhinoceros crop 0.05 0.05 0.95 0.86
+swarm-of-beetles crop 0 0.03 1 0.84
+swarm-of-centipedes crop 0 0.05 1 1
+swarm-of-insects crop 0 0.08 1 0.95
+swarm-of-poisonous-snakes crop 0 0.05 1 0.88
+swarm-of-quippers crop 0 0 1 0.88
+swarm-of-rats crop 0 0.08 1 0.78
+swarm-of-ravens crop 0.03 0.07 0.97 0.9
+vulture crop 0 0 1 0.88
+weasel crop 0.04 0.04 0.96 0.9
+kobold erase 0 0.05 1 0.31
+kobold erase 0 0.3 0.25 0.62

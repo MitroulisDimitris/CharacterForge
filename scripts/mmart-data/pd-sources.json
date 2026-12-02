@@ -1,0 +1,546 @@
+{
+ "ape": {
+  "file": "ape.jpg",
+  "title": "File:A hand-book to the primates (Plate XLI) (6901566470).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:A_hand-book_to_the_primates_(Plate_XLI)_(6901566470).jpg",
+  "license": "Public domain",
+  "artist": "Forbes, Henry O.",
+  "date": "1897"
+ },
+ "baboon": {
+  "file": "baboon.jpg",
+  "title": "File:Monkeys (Plate 16) (7048433047).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Monkeys_(Plate_16)_(7048433047).jpg",
+  "license": "Public domain",
+  "artist": "Courier, Paul-Louis; Jardine, William",
+  "date": "1846?]"
+ },
+ "badger": {
+  "file": "badger.jpg",
+  "title": "File:Heubach badger.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Heubach_badger.jpg",
+  "license": "Public domain",
+  "artist": "",
+  "date": ""
+ },
+ "bat": {
+  "file": "bat.jpg",
+  "title": "File:Transactions of the Zoological Society of London (Pl. 6) (8346552802).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Transactions_of_the_Zoological_Society_of_London_(Pl._6)_(8346552802).jpg",
+  "license": "Public domain",
+  "artist": "Zoological Society of London.",
+  "date": "1841"
+ },
+ "black-bear": {
+  "file": "black-bear.jpg",
+  "title": "File:Nature neighbors (Plate 397) (6276951788).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Nature_neighbors_(Plate_397)_(6276951788).jpg",
+  "license": "Public domain",
+  "artist": "Abbott, Gerard Alan.; Banta, Nathaniel Moore; Higley, William Kerr; Schneider, Albert",
+  "date": "1914"
+ },
+ "boar": {
+  "file": "boar.jpg",
+  "title": "File:EB1911 - Painting - Plate II - Fig. 4.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:EB1911_-_Painting_-_Plate_II_-_Fig._4.jpg",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "date": "1911-01-01"
+ },
+ "brown-bear": {
+  "file": "brown-bear.jpg",
+  "title": "File:The Cabinet of natural history and American rural sports (1830) (14592237948).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Cabinet_of_natural_history_and_American_rural_sports_(1830)_(14592237948).jpg",
+  "license": "No restrictions",
+  "artist": "Internet Archive Book Images",
+  "date": "1830"
+ },
+ "camel": {
+  "file": "camel.jpg",
+  "title": "File:The wonders of the animal kingdom (Plate 46) (8073885421).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_wonders_of_the_animal_kingdom_(Plate_46)_(8073885421).jpg",
+  "license": "Public domain",
+  "artist": "Huish, Robert",
+  "date": "1830"
+ },
+ "constrictor-snake": {
+  "file": "constrictor-snake.jpg",
+  "title": "File:Natural history of the animal kingdom for the use of young people (Plate I) (5974408847).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Natural_history_of_the_animal_kingdom_for_the_use_of_young_people_(Plate_I)_(5974408847).jpg",
+  "license": "Public domain",
+  "artist": "Kirby, W. F.; Schubert, Gotthilf Heinrich von; Society for Promoting Christian Knowledge (Great Britain).",
+  "date": "1889"
+ },
+ "crab": {
+  "file": "crab.jpg",
+  "title": "File:The cyclopaedia; or, Universal dictionary of arts, sciences, and literature. Plates (1820) (20199223644).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_cyclopaedia;_or,_Universal_dictionary_of_arts,_sciences,_and_literature._Plates_(1820)_(20199223644).jpg",
+  "license": "No restrictions",
+  "artist": "Rees, Abraham, 1743-1825",
+  "date": "1820"
+ },
+ "crocodile": {
+  "file": "crocodile.jpg",
+  "title": "File:Wild life of the world (Plate 4) (9135253170).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Wild_life_of_the_world_(Plate_4)_(9135253170).jpg",
+  "license": "Public domain",
+  "artist": "Lydekker, Richard",
+  "date": "1916"
+ },
+ "deer": {
+  "file": "deer.jpg",
+  "title": "File:Wild beasts and their ways (Plate 26) (6505691301).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Wild_beasts_and_their_ways_(Plate_26)_(6505691301).jpg",
+  "license": "Public domain",
+  "artist": "Baker, Samuel White",
+  "date": "1890"
+ },
+ "draft-horse": {
+  "file": "draft-horse.jpg",
+  "title": "File:The breeds of live stock, and the principles of heredity (1887) (14781139805).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_breeds_of_live_stock,_and_the_principles_of_heredity_(1887)_(14781139805).jpg",
+  "license": "No restrictions",
+  "artist": "Sanders, James Harvey, 1832-1899. [from old catalog]",
+  "date": "1887"
+ },
+ "eagle": {
+  "file": "eagle.jpg",
+  "title": "File:Thornburn Archibald A Golden Eagle.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Thornburn_Archibald_A_Golden_Eagle.jpg",
+  "license": "Public domain",
+  "artist": "Archibald Thorburn",
+  "date": "1916date QS:P571,+1916-00-00T00:00:00Z/9"
+ },
+ "elephant": {
+  "file": "elephant.jpg",
+  "title": "File:Afrikanischer Elefant-painting.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Afrikanischer_Elefant-painting.jpg",
+  "license": "Public domain",
+  "artist": "Friedrich Wilhelm Kuhnert",
+  "date": "1927"
+ },
+ "elk": {
+  "file": "elk.jpg",
+  "title": "File:The wonders of the animal kingdom (Plate 22) (8073863628).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_wonders_of_the_animal_kingdom_(Plate_22)_(8073863628).jpg",
+  "license": "Public domain",
+  "artist": "Huish, Robert",
+  "date": "1830"
+ },
+ "frog": {
+  "file": "frog.jpg",
+  "title": "File:The tailless batrachians of Europe (Pl. XX) (8164094713).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_tailless_batrachians_of_Europe_(Pl._XX)_(8164094713).jpg",
+  "license": "Public domain",
+  "artist": "Boulenger, George Albert",
+  "date": "1898"
+ },
+ "jackal": {
+  "file": "jackal.jpg",
+  "title": "File:Dogs, jackals, wolves, and foxes (Plate X) (5987838091).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dogs,_jackals,_wolves,_and_foxes_(Plate_X)_(5987838091).jpg",
+  "license": "Public domain",
+  "artist": "Mivart, St. George Jackson",
+  "date": "1890"
+ },
+ "killer-whale": {
+  "file": "killer-whale.jpg",
+  "title": "File:A book of whales (Plate XXI) (6002012355).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:A_book_of_whales_(Plate_XXI)_(6002012355).jpg",
+  "license": "Public domain",
+  "artist": "Beddard, Frank E.",
+  "date": "1900"
+ },
+ "lion": {
+  "file": "lion.jpg",
+  "title": "File:A handbook to the carnivora (9600384376).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:A_handbook_to_the_carnivora_(9600384376).jpg",
+  "license": "Public domain",
+  "artist": "Lydekker, Richard",
+  "date": "1896"
+ },
+ "lizard": {
+  "file": "lizard.jpg",
+  "title": "File:Bilder-Atlas zur wissenschaftlich-popul\u00e4ren Naturgeschichte der Wirbelthiere (Plate (16)) BHL4024157.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bilder-Atlas_zur_wissenschaftlich-popul%C3%A4ren_Naturgeschichte_der_Wirbelthiere_(Plate_(16))_BHL4024157.jpg",
+  "license": "Public domain",
+  "artist": "Fitzinger, Leopold Joseph",
+  "date": ""
+ },
+ "mammoth": {
+  "file": "mammoth.jpg",
+  "title": "File:Benjamin Waterhouse Hawkins - Attack in Pleistocene England - PP338 - Princeton University Art Museum.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Benjamin_Waterhouse_Hawkins_-_Attack_in_Pleistocene_England_-_PP338_-_Princeton_University_Art_Museum.jpg",
+  "license": "Public domain",
+  "artist": "Benjamin Waterhouse Hawkins",
+  "date": ""
+ },
+ "octopus": {
+  "file": "octopus.jpg",
+  "title": "File:Octopusvulgaris.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Octopusvulgaris.jpg",
+  "license": "Public domain",
+  "artist": "Ernst Haeckel",
+  "date": "1904"
+ },
+ "owl": {
+  "file": "owl.jpg",
+  "title": "File:Bubo bengalensis Gould.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bubo_bengalensis_Gould.jpg",
+  "license": "Public domain",
+  "artist": "Elizabeth Gould",
+  "date": "1832"
+ },
+ "panther": {
+  "file": "panther.jpg",
+  "title": "File:The animal kingdom (Plate VIII) (6129693689).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_animal_kingdom_(Plate_VIII)_(6129693689).jpg",
+  "license": "Public domain",
+  "artist": "Craig, Hugh",
+  "date": "1897"
+ },
+ "poisonous-snake": {
+  "file": "poisonous-snake.jpg",
+  "title": "File:Die Reptilien und Amphibien mitteleuropas (1912) (20319872824).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Die_Reptilien_und_Amphibien_mitteleuropas_(1912)_(20319872824).jpg",
+  "license": "No restrictions",
+  "artist": "Sternfeld, Richard, 1884-",
+  "date": "1912"
+ },
+ "polar-bear": {
+  "file": "polar-bear.jpg",
+  "title": "File:Die S\u00e4ugthiere in Abbildungen nach der Natur, mit Beschreibungen (Plate CXLI*) (8557380060).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Die_S%C3%A4ugthiere_in_Abbildungen_nach_der_Natur,_mit_Beschreibungen_(Plate_CXLI*)_(8557380060).jpg",
+  "license": "Public domain",
+  "artist": "Johann Eberhard Ihle / Johann Carl Bock",
+  "date": "[1774]-1855."
+ },
+ "pony": {
+  "file": "pony.jpg",
+  "title": "File:James Stewart - Shetland Pony - B1981.25.2219 - Yale Center for British Art.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:James_Stewart_-_Shetland_Pony_-_B1981.25.2219_-_Yale_Center_for_British_Art.jpg",
+  "license": "CC0",
+  "artist": "James Stewart",
+  "date": "1837"
+ },
+ "raven": {
+  "file": "raven.jpg",
+  "title": "File:Histoire naturelle des oiseaux d'Afrique (10170826103).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Histoire_naturelle_des_oiseaux_d%27Afrique_(10170826103).jpg",
+  "license": "Public domain",
+  "artist": "Le Vaillant, Fran\u00e7ois",
+  "date": "1799"
+ },
+ "rhinoceros": {
+  "file": "rhinoceros.jpg",
+  "title": "File:The wild beasts of the world (Plate 4) (8116021437).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_wild_beasts_of_the_world_(Plate_4)_(8116021437).jpg",
+  "license": "Public domain",
+  "artist": "Finn, Frank",
+  "date": "1909"
+ },
+ "saber-toothed-tiger": {
+  "file": "saber-toothed-tiger.jpg",
+  "title": "File:The American Museum journal (c1900-(1918)) (18160079935).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_American_Museum_journal_(c1900-(1918))_(18160079935).jpg",
+  "license": "No restrictions",
+  "artist": "Internet Archive Book Images",
+  "date": "1914"
+ },
+ "tiger": {
+  "file": "tiger.jpg",
+  "title": "File:Richard Friese - Koningstijger met gedode nijlgau-antilope - 0456 - Rijksmuseum Twenthe.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Richard_Friese_-_Koningstijger_met_gedode_nijlgau-antilope_-_0456_-_Rijksmuseum_Twenthe.jpg",
+  "license": "Public domain",
+  "artist": "Richard Friese",
+  "date": "1889"
+ },
+ "vulture": {
+  "file": "vulture.jpg",
+  "title": "File:The wonders of the animal kingdom (Plate 13) (8073858012).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_wonders_of_the_animal_kingdom_(Plate_13)_(8073858012).jpg",
+  "license": "Public domain",
+  "artist": "Huish, Robert",
+  "date": "1830"
+ },
+ "weasel": {
+  "file": "weasel.jpg",
+  "title": "File:Squirrels and other fur-bearers (Plate 9) (6285658157).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Squirrels_and_other_fur-bearers_(Plate_9)_(6285658157).jpg",
+  "license": "Public domain",
+  "artist": "Burroughs, John",
+  "date": "1909"
+ },
+ "dire-wolf": {
+  "file": "dire-wolf.jpg",
+  "title": "File:Canis dirus.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Canis_dirus.jpg",
+  "license": "Public domain",
+  "artist": "Charles Robert Knight",
+  "date": "1921"
+ },
+ "hunter-shark": {
+  "file": "hunter-shark.jpg",
+  "title": "File:Ichthyologie; ou, Histoire naturelle des poissons (Plate 119) (7064460675).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ichthyologie;_ou,_Histoire_naturelle_des_poissons_(Plate_119)_(7064460675).jpg",
+  "license": "Public domain",
+  "artist": "Bloch, Marcus Elieser",
+  "date": "1796"
+ },
+ "blood-hawk": {
+  "file": "blood-hawk.jpg",
+  "title": "File:Lewin-3 - Goshawk - 1789.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lewin-3_-_Goshawk_-_1789.jpg",
+  "license": "Public domain",
+  "artist": "William Lewin (1747-1795) and Sons (Thomas, Thomas William and John William)",
+  "date": "1789"
+ },
+ "flying-snake": {
+  "file": "flying-snake.jpg",
+  "title": "File:Dryophiops rubescens Hardwicke.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dryophiops_rubescens_Hardwicke.jpg",
+  "license": "Public domain",
+  "artist": "Thomas Hardwicke",
+  "date": "between 1833 and 1834date QS:P,+1833-00-"
+ },
+ "giant-centipede": {
+  "file": "giant-centipede.jpg",
+  "title": "File:The naturalist's miscellany, or Coloured figures of natural objects (Plate 9) (7780957862).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_naturalist%27s_miscellany,_or_Coloured_figures_of_natural_objects_(Plate_9)_(7780957862).jpg",
+  "license": "Public domain",
+  "artist": "Leach, William Elford; McMillan, Buchanan; Nodder, Elizabeth; Nodder, Frederick Polydore; Nodder, R. P.; Shaw, George",
+  "date": "1790"
+ },
+ "giant-wasp": {
+  "file": "giant-wasp.jpg",
+  "title": "File:Eumenes Field book of insects (6244371650).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Eumenes_Field_book_of_insects_(6244371650).jpg",
+  "license": "Public domain",
+  "artist": "Edna Libby Beutenm\u00fcller",
+  "date": "1918"
+ },
+ "giant-toad": {
+  "file": "giant-toad.jpg",
+  "title": "File:Die Reptilien und Amphibien mitteleuropas (1912) (20949880031).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Die_Reptilien_und_Amphibien_mitteleuropas_(1912)_(20949880031).jpg",
+  "license": "No restrictions",
+  "artist": "Sternfeld, Richard, 1884-",
+  "date": "1912"
+ },
+ "giant-weasel": {
+  "file": "giant-weasel.jpg",
+  "title": "File:General zoology, or Systematic natural history (Plate 99) (6302820942).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:General_zoology,_or_Systematic_natural_history_(Plate_99)_(6302820942).jpg",
+  "license": "Public domain",
+  "artist": "Griffith; Heath, Charles; Shaw, George; Stephens, James Francis",
+  "date": "1800"
+ },
+ "giant-hyena": {
+  "file": "giant-hyena.jpg",
+  "title": "File:The book of the animal kingdom (Plate V) (7335338496).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_book_of_the_animal_kingdom_(Plate_V)_(7335338496).jpg",
+  "license": "Public domain",
+  "artist": "Westell, William Percival",
+  "date": "1910"
+ },
+ "giant-octopus": {
+  "file": "giant-octopus.jpg",
+  "title": "File:Enteroctopus dofleini2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Enteroctopus_dofleini2.jpg",
+  "license": "Public domain",
+  "artist": "A. Pollock",
+  "date": "1886"
+ },
+ "giant-elk": {
+  "file": "giant-elk.jpg",
+  "title": "File:Benjamin Waterhouse Hawkins Deer and palaeolithic hunter.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Benjamin_Waterhouse_Hawkins_Deer_and_palaeolithic_hunter.jpg",
+  "license": "Public domain",
+  "artist": "Benjamin Waterhouse Hawkins",
+  "date": "by 1894date QS:P571,+1894-00-00T00:00:00"
+ },
+ "giant-goat": {
+  "file": "giant-goat.jpg",
+  "title": "File:Die S\u00e4ugthiere in Abbildungen nach der Natur, mit Beschreibungen (Plate CCLXXXI C) (7257630366).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Die_S%C3%A4ugthiere_in_Abbildungen_nach_der_Natur,_mit_Beschreibungen_(Plate_CCLXXXI_C)_(7257630366).jpg",
+  "license": "Public domain",
+  "artist": "Goldfuss, Georg August; Schreber, Johann Christian Daniel; Wagner, Andreas Johann",
+  "date": "between 1774 and 1846date QS:P,+1500-00-"
+ },
+ "giant-lizard": {
+  "file": "giant-lizard.jpg",
+  "title": "File:SLNSW 797146 f 06 Variegated lizard.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:SLNSW_797146_f_06_Variegated_lizard.jpg",
+  "license": "Public domain",
+  "artist": "Stone, Sarah, ca. 1760-1844 (Catton, Charles, 1756-1819)",
+  "date": "ca. 1789 - 1790"
+ },
+ "giant-rat": {
+  "file": "giant-rat.jpg",
+  "title": "File:Die S\u00e4ugthiere in Abbildungen nach der Natur, mit Beschreibungen (Plate CLXXVIII) (8610003034).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Die_S%C3%A4ugthiere_in_Abbildungen_nach_der_Natur,_mit_Beschreibungen_(Plate_CLXXVIII)_(8610003034).jpg",
+  "license": "Public domain",
+  "artist": "Goldfuss, Georg August; Schreber, Johann Christian Daniel; Wagner, Andreas Johann",
+  "date": "[1774]-1855."
+ },
+ "giant-scorpion": {
+  "file": "giant-scorpion.jpg",
+  "title": "File:Koch 1836 Die Arachniden fig. 175 Buthus afer (wide crop).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Koch_1836_Die_Arachniden_fig._175_Buthus_afer_(wide_crop).jpg",
+  "license": "Public domain",
+  "artist": "Carl Ludwig Koch",
+  "date": "1836"
+ },
+ "giant-badger": {
+  "file": "giant-badger.jpg",
+  "title": "File:Heubach badger.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Heubach_badger.jpg",
+  "license": "Public domain",
+  "artist": "",
+  "date": ""
+ },
+ "giant-bat": {
+  "file": "giant-bat.jpg",
+  "title": "File:Mammaliatheirva00figu orig 0552.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Mammaliatheirva00figu_orig_0552.png",
+  "license": "Public domain",
+  "artist": "Albin Mesnel",
+  "date": "1870"
+ },
+ "giant-boar": {
+  "file": "giant-boar.jpg",
+  "title": "File:EB1911 - Painting - Plate II - Fig. 4.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:EB1911_-_Painting_-_Plate_II_-_Fig._4.jpg",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "date": "1911-01-01"
+ },
+ "giant-ape": {
+  "file": "giant-ape.jpg",
+  "title": "File:Handbook to the Primates Plate 40.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Handbook_to_the_Primates_Plate_40.jpg",
+  "license": "Public domain",
+  "artist": "Henry Ogg Forbes (1851-1932). Species Plates by John Gerrard Keulemans (1842\u20131912).",
+  "date": "1897"
+ },
+ "giant-crab": {
+  "file": "giant-crab.jpg",
+  "title": "File:PSM V05 D204 Common crab of europe.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:PSM_V05_D204_Common_crab_of_europe.jpg",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "date": "1874"
+ },
+ "giant-crocodile": {
+  "file": "giant-crocodile.jpg",
+  "title": "File:Zoology of Egypt (1898) (14761892336).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Zoology_of_Egypt_(1898)_(14761892336).jpg",
+  "license": "No restrictions",
+  "artist": "Internet Archive Book Images",
+  "date": "1898"
+ },
+ "giant-frog": {
+  "file": "giant-frog.jpg",
+  "title": "File:Gemeinn\u00fczzige Naturgeschichte des Thierreichs (Amph- II. B) (5988316480).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gemeinn%C3%BCzzige_Naturgeschichte_des_Thierreichs_(Amph-_II._B)_(5988316480).jpg",
+  "license": "Public domain",
+  "artist": "Borowski, Georg Heinrich; Herbst, Johann Friedrich Wilhelm; Sotzmann, Daniel Friedrich",
+  "date": "1783"
+ },
+ "giant-owl": {
+  "file": "giant-owl.jpg",
+  "title": "File:Amgueddfa Cymru - The Tawny Owl - 86684.jpeg",
+  "page": "https://commons.wikimedia.org/wiki/File:Amgueddfa_Cymru_-_The_Tawny_Owl_-_86684.jpeg",
+  "license": "CC0",
+  "artist": "Peter Mazell / After Peter Paillou",
+  "date": "1766date QS:P571,+1766-00-00T00:00:00Z/9"
+ },
+ "giant-constrictor-snake": {
+  "file": "giant-constrictor-snake.jpg",
+  "title": "File:Illustrations of the zoology of South Africa (6263859488).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Illustrations_of_the_zoology_of_South_Africa_(6263859488).jpg",
+  "license": "Public domain",
+  "artist": "Cape of Good Hope Association for Exploring Central Africa.; Curtis, Charles M.; Day &amp; Haghe; Ford, G. H.; Great Bri",
+  "date": "between 1838 and 1849date QS:P,+1850-00-"
+ },
+ "giant-vulture": {
+  "file": "giant-vulture.jpg",
+  "title": "File:Black or Cinerous Vulture ornithologyofstr00irbyrich 0168.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Black_or_Cinerous_Vulture_ornithologyofstr00irbyrich_0168.jpg",
+  "license": "Public domain",
+  "artist": "unknown but in old book by Lt Col L Howard  Irby",
+  "date": "26 November 2012, 17:20:32"
+ },
+ "giant-rat-diseased": {
+  "file": "giant-rat-diseased.jpg",
+  "title": "File:Mammaliatheirva00figu orig 0462.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Mammaliatheirva00figu_orig_0462.png",
+  "license": "Public domain",
+  "artist": "Albin Mesnel",
+  "date": "1870"
+ },
+ "swarm-of-rats": {
+  "file": "swarm-of-rats.jpg",
+  "title": "File:The quadrupeds of North America (Plate XXIII) (6260948468).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_quadrupeds_of_North_America_(Plate_XXIII)_(6260948468).jpg",
+  "license": "Public domain",
+  "artist": "Audubon, John James; Audubon, John Woodhouse; Bachman, John",
+  "date": "1851"
+ },
+ "swarm-of-ravens": {
+  "file": "swarm-of-ravens.jpg",
+  "title": "File:The Cabinet of natural history and American rural sports (1830) (14592300029).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Cabinet_of_natural_history_and_American_rural_sports_(1830)_(14592300029).jpg",
+  "license": "No restrictions",
+  "artist": "Internet Archive Book Images",
+  "date": "1830"
+ },
+ "swarm-of-beetles": {
+  "file": "swarm-of-beetles.jpg",
+  "title": "File:Georgiy Jacobson - Beetles Russia and Western Europe - plate 31.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Georgiy_Jacobson_-_Beetles_Russia_and_Western_Europe_-_plate_31.jpg",
+  "license": "Public domain",
+  "artist": "see in description",
+  "date": "between 1905 and 1915date QS:P,+1950-00-"
+ },
+ "swarm-of-centipedes": {
+  "file": "swarm-of-centipedes.jpg",
+  "title": "File:Pocock 1894 plate XXI.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Pocock_1894_plate_XXI.png",
+  "license": "Public domain",
+  "artist": "R. I. Pocock",
+  "date": "1894"
+ },
+ "swarm-of-insects": {
+  "file": "swarm-of-insects.jpg",
+  "title": "File:Illustrations of zoology (Plate 76) (6053350820).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Illustrations_of_zoology_(Plate_76)_(6053350820).jpg",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "date": "1851"
+ },
+ "swarm-of-poisonous-snakes": {
+  "file": "swarm-of-poisonous-snakes.jpg",
+  "title": "File:Animal coloration (Plate I) (7042620053).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Animal_coloration_(Plate_I)_(7042620053).jpg",
+  "license": "Public domain",
+  "artist": "Beddard, Frank E.",
+  "date": "1892"
+ },
+ "swarm-of-quippers": {
+  "file": "swarm-of-quippers.jpg",
+  "title": "File:FMIB 38614 Serrasalmo piranha.jpeg",
+  "page": "https://commons.wikimedia.org/wiki/File:FMIB_38614_Serrasalmo_piranha.jpeg",
+  "license": "Public domain",
+  "artist": "Robert Hermann Schomburgk",
+  "date": "1852date QS:P571,+1852-00-00T00:00:00Z/9"
+ },
+ "swarm-of-spiders": {
+  "file": "swarm-of-spiders.jpg",
+  "title": "File:Haeckel Arachnida.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeckel_Arachnida.jpg",
+  "license": "Public domain",
+  "artist": "Ernst Haeckel",
+  "date": "1904"
+ }
+}
