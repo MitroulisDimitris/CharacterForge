@@ -31,6 +31,24 @@ How it's wired:
   `scripts/qa-workshop-views.mjs`: Dark skin, phone list). Not tested: Safari/Firefox (Safari saves the ground as
   JPEG), building on phones (the list shows a tip to use a computer).
 
+**2026-12-03 (feedback round, Workshop):**
+- Ground the user paints over a path covers it. `cover` (half the ground's detail) records how much of the paths is
+  painted over (stamp ∩ the uncut paths, `pathsRaw`), and `drawPaths` cuts it out of the paths. A new path clears
+  its footprint (`uncover`). It is saved as `data.cover` (PNG data URL) and restored by undo (`snapshot(t, c)`).
+  Only the user's painting (`asUser`) covers; ready-map generators don't.
+- Brush sample: while a Ground / Scatter / Erase slider (or the mix shares, or `[ ]`) moves, the middle of the view
+  shows the brush for 1.5 s (`peekBrush`, `drawPeek`). Scatter shows a full brush of the mix in grey
+  (`scatterSample`, the same `scatterInto` as real scattering). "How thick" became "Density".
+- The ⋯ menu on map cards was clipped by the card's `overflow: hidden`.
+- After the Chrome QA run (user's picks): "Fill the whole map" respects the Lock; locked layers say so when fill,
+  paint, select or erase meets them (`lockedNote`, at most every 2.5 s); Duplicate puts the copies just right of the
+  selection (`besideOffset`; left at the map's edge); Esc finishes a line or path instead of dropping it; the builder
+  sends `dirty` on a change so the app asks before a reload or close until the save is handed over. Not changed (the
+  user couldn't reproduce or decided): Shift + scroll (turns only for them), the right panel overflow, the Feedback
+  button over the Layers, speed on large maps (later). Check: `node scripts/qa-workshop-fixes.mjs`.
+- `sprites.mjs --app` now empties `public/map-builder/` instead of deleting it: Windows refuses to delete a folder
+  that some program has open.
+
 Before that, the demo page was the product. Last rounds of work, all tested in
 headless Chrome without errors and reported to the user:
 

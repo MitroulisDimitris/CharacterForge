@@ -56,9 +56,18 @@ const PAGE = () => fs.copyFileSync(path.join(HERE, "builder.html"), path.join(OU
 if (process.argv.includes("--page")) { fs.mkdirSync(path.join(OUT, ".."), { recursive: true }); PAGE(); console.log("page copied"); process.exit(0); }
 // The app's copy (Workshop, beta): served files, so the page reads pictures by address (assets.js), not inlined.
 const APP_DIR = path.join(ROOT, "public/map-builder");
+// Empties a folder (on Windows a folder some program has open can't be removed, but its contents can).
+const emptyDir = (dir) => {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (!e.isDirectory()) { fs.rmSync(p, { force: true }); continue; }
+    emptyDir(p);
+    try { fs.rmdirSync(p); } catch {}
+  }
+};
 const APP = () => {
-  fs.rmSync(APP_DIR, { recursive: true, force: true });
   fs.mkdirSync(APP_DIR, { recursive: true });
+  emptyDir(APP_DIR);
   const page = fs.readFileSync(path.join(HERE, "builder.html"), "utf8").replace('<script src="assets-inline.js"></script>', '<script src="assets.js"></script>');
   if (!page.includes('<script src="assets.js">')) throw new Error("builder.html: the assets script tag changed");
   fs.writeFileSync(path.join(APP_DIR, "index.html"), page);

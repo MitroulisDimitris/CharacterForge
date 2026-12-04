@@ -11098,7 +11098,6 @@ button.sess-tr:focus-visible {
   display: flex;
   flex-direction: column;
   border-radius: 16px;
-  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
@@ -11125,6 +11124,8 @@ button.sess-tr:focus-visible {
   background: var(--surface-2);
   color: var(--muted);
   border-bottom: 1px solid var(--border);
+  border-radius: 15px 15px 0 0;
+  overflow: hidden;
 }
 .map-thumb img {
   width: 100%;

@@ -156,6 +156,7 @@ const MapIcon = () => (
 type FromBuilder =
   | { cf: "ready" }
   | { cf: "save"; data: MapData; thumb?: string; terrain?: Blob | null }
+  | { cf: "dirty" }
   | { cf: "back" }
   | { cf: "flushed" };
 
@@ -169,6 +170,8 @@ export function MapEditor({ id, userId, onClose }: { id: string | null; userId: 
   const ground = useRef<string | null>(null);
   const chain = useRef<Promise<void>>(Promise.resolve());
   const pending = useRef(0);
+  // a change the builder hasn't handed over yet (it waits a moment so typing and dragging make one save)
+  const unsaved = useRef(false);
   const leaving = useRef(false);
   const [state, setState] = useState<"loading" | "ready" | string>("loading");
   const closeRef = useRef(onClose);
@@ -216,7 +219,9 @@ export function MapEditor({ id, userId, onClose }: { id: string | null; userId: 
         } catch (err) {
           setState(errText(err));
         }
-      } else if (m?.cf === "save") {
+      } else if (m?.cf === "dirty") unsaved.current = true;
+      else if (m?.cf === "save") {
+        unsaved.current = false;
         pending.current++;
         chain.current = chain.current.then(async () => {
           try {
@@ -233,7 +238,10 @@ export function MapEditor({ id, userId, onClose }: { id: string | null; userId: 
       } else if (m?.cf === "back") leave();
     };
     const warn = (e: BeforeUnloadEvent) => {
-      if (pending.current > 0) e.preventDefault();
+      if (pending.current > 0 || unsaved.current) {
+        e.preventDefault();
+        e.returnValue = ""; // older Safari and Chrome ask only when this is set
+      }
     };
     window.addEventListener("message", onMsg);
     window.addEventListener("beforeunload", warn);

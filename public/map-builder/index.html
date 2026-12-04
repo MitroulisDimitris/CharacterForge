@@ -252,7 +252,13 @@ const matOptions = (cur) => MATS.map((m) => `<option value="${m.id}" ${m.id === 
 
 // ---------------------------------------------------------------- the map
 let map = { w: 30, h: 20, grid: 5, items: [], paths: [] };
-let terrain, tg, pathsCanvas, pg;
+// Paths are drawn from their data over the ground. Ground the user paints over a path afterwards covers it: `cover`
+// (half the ground's detail) holds how much of the paths is painted over, and is cut out of the paths each time
+// they're drawn. A new path lies on top again (its footprint is cleared from the cover).
+let terrain, tg, pathsCanvas, pg, cover, cg, coverUsed = false, coverVer = 0;
+let pathsRaw, prg; // the paths before the cover is cut out (the cover's size)
+const CS = 0.5;
+let covering = false; // true while the user paints (not while a ready map is made)
 function newTerrain(w, h, fill = "grass", keep, tpx) {
   const old = TPX; TPX = tpx ?? tpxFor(w, h);
   const c = document.createElement("canvas"); c.width = Math.round(w * 5 * TPX); c.height = Math.round(h * 5 * TPX);
@@ -260,9 +266,27 @@ function newTerrain(w, h, fill = "grass", keep, tpx) {
   g.fillStyle = pat(g, fill); g.fillRect(0, 0, c.width, c.height);
   if (keep) g.drawImage(keep, 0, 0, keep.width * (TPX / old), keep.height * (TPX / old));
   terrain = c; tg = g; terrainDirty = true;
+  const oldCover = cover;
+  cover = document.createElement("canvas"); cover.width = Math.ceil(c.width * CS); cover.height = Math.ceil(c.height * CS); cg = cover.getContext("2d"); coverVer++;
+  if (keep && oldCover && coverUsed) cg.drawImage(oldCover, 0, 0, oldCover.width * (TPX / old), oldCover.height * (TPX / old)); else coverUsed = false;
   pathsCanvas = document.createElement("canvas"); pathsCanvas.width = c.width; pathsCanvas.height = c.height; pg = pathsCanvas.getContext("2d");
+  pathsRaw = document.createElement("canvas"); prg = pathsRaw.getContext("2d");
   drawPaths();
 }
+const coverTmp = document.createElement("canvas"), ctg = coverTmp.getContext("2d");
+/** The user painted `c` (its alpha) at ground pixel (x, y): where it lies on a path, the path is covered. */
+function coverWith(c, x, y) {
+  if (!covering || !map.paths.length) return;
+  coverTmp.width = c.width; coverTmp.height = c.height;
+  ctg.drawImage(c, 0, 0); ctg.globalCompositeOperation = "destination-in"; ctg.drawImage(pathsRaw, -x, -y, pathsRaw.width / CS, pathsRaw.height / CS); ctg.globalCompositeOperation = "source-over";
+  cg.drawImage(coverTmp, x * CS, y * CS, c.width * CS, c.height * CS); coverUsed = true; coverVer++;
+  pg.globalCompositeOperation = "destination-out"; pg.drawImage(c, x, y); pg.globalCompositeOperation = "source-over";
+}
+/** A path just drawn lies on top of the ground painted before. */
+function uncover(p) { if (!coverUsed) return; cg.save(); cg.globalCompositeOperation = "destination-out"; cg.scale(CS, CS); drawPath(cg, p); cg.restore(); coverVer++; }
+const asUser = (f) => { covering = true; try { f(); } finally { covering = false; } };
+let coverCache = { ver: -1, url: null };
+function coverURL() { if (coverCache.ver !== coverVer) coverCache = { ver: coverVer, url: cover.toDataURL("image/png") }; return coverCache.url; }
 let uid = 1, pid = 1, zTop = 1;
 let sortedSrc = null, sortedKey = "", sortedArr = [];
 function itemsSorted() { // the drawing order; treat the result as read-only
@@ -314,7 +338,12 @@ function drawPath(g, p) {
     g.drawImage(bandTmp, bx, by);
   }
 }
-function drawPaths() { if (!pg) return; pg.clearRect(0, 0, pathsCanvas.width, pathsCanvas.height); for (const p of map.paths) drawPath(pg, p); touched(); }
+function drawPaths() {
+  if (!pg) return; pg.clearRect(0, 0, pathsCanvas.width, pathsCanvas.height); for (const p of map.paths) drawPath(pg, p);
+  pathsRaw.width = cover.width; pathsRaw.height = cover.height; prg.drawImage(pathsCanvas, 0, 0, cover.width, cover.height);
+  if (coverUsed && map.paths.length) { pg.globalCompositeOperation = "destination-out"; pg.drawImage(cover, 0, 0, cover.width / CS, cover.height / CS); pg.globalCompositeOperation = "source-over"; }
+  touched();
+}
 function pathById(id) { return map.paths.find((p) => p.id === id); }
 function pathHit(wx, wy) {
   for (const p of map.paths.slice().reverse()) { const w = Math.max(...p.bands.map((b) => b.w)) / 2 + 1; for (const [x, y] of smooth(p.pts)) if (Math.hypot(x - wx, y - wy) < w) return p; }
@@ -343,27 +372,28 @@ function addPath(pts, preset, edge) { const p = { id: pid++, pts, bands: preset.
 
 // ---------------------------------------------------------------- history (everything can be undone)
 const undoStack = [], redoStack = [];
-function snapshot(withTerrain) {
-  let t = null;
-  if (withTerrain) { t = document.createElement("canvas"); t.width = terrain.width; t.height = terrain.height; t.getContext("2d").drawImage(terrain, 0, 0); }
-  return { items: JSON.stringify(map.items), paths: JSON.stringify(map.paths), w: map.w, h: map.h, grid: map.grid, tpx: TPX, t };
+const copyCanvas = (src) => { const c = document.createElement("canvas"); c.width = src.width; c.height = src.height; c.getContext("2d").drawImage(src, 0, 0); return c; };
+function snapshot(withTerrain, withCover = withTerrain) {
+  const t = withTerrain ? copyCanvas(terrain) : null, c = withCover ? copyCanvas(cover) : null;
+  return { items: JSON.stringify(map.items), paths: JSON.stringify(map.paths), w: map.w, h: map.h, grid: map.grid, tpx: TPX, t, c, cu: coverUsed };
 }
-function remember(withTerrain = false) {
+function remember(withTerrain = false, withCover = withTerrain) {
   if (withTerrain) terrainDirty = true;
-  undoStack.push(snapshot(withTerrain)); if (undoStack.length > 60) undoStack.shift(); redoStack.length = 0;
+  undoStack.push(snapshot(withTerrain, withCover)); if (undoStack.length > 60) undoStack.shift(); redoStack.length = 0;
   // big maps: keep at most ~120 million pixels of ground copies (older steps are dropped)
-  let px = 0; for (let i = undoStack.length - 1; i >= 0; i--) { const t = undoStack[i].t; if (t) { px += t.width * t.height; if (px > 120e6) { undoStack.splice(0, i + 1); break; } } }
+  let px = 0; for (let i = undoStack.length - 1; i >= 0; i--) { const { t, c } = undoStack[i]; px += (t ? t.width * t.height : 0) + (c ? c.width * c.height : 0); if (px > 120e6) { undoStack.splice(0, i + 1); break; } }
   syncButtons();
 }
 function restore(s) {
   map.items = JSON.parse(s.items); map.paths = JSON.parse(s.paths); map.grid = s.grid;
   if (s.t) { terrainDirty = true; map.w = s.w; map.h = s.h; terrain = s.t; tg = terrain.getContext("2d"); TPX = s.tpx ?? TPX; if (pathsCanvas.width !== terrain.width || pathsCanvas.height !== terrain.height) { pathsCanvas.width = terrain.width; pathsCanvas.height = terrain.height; } }
+  if (s.c) { cover = s.c; cg = cover.getContext("2d"); coverUsed = s.cu; coverVer++; }
   map.w = s.w; map.h = s.h; syncGrid();
   selection = new Set([...selection].filter((u) => map.items.some((i) => i.uid === u))); if (selPath && !pathById(selPath)) selPath = null;
   drawPaths(); panel(); save();
 }
-function undo() { const s = undoStack.pop(); if (!s) return; redoStack.push(snapshot(!!s.t)); restore(s); toast("Undone"); syncButtons(); }
-function redo() { const s = redoStack.pop(); if (!s) return; undoStack.push(snapshot(!!s.t)); restore(s); toast("Redone"); syncButtons(); }
+function undo() { const s = undoStack.pop(); if (!s) return; redoStack.push(snapshot(!!s.t, !!s.c)); restore(s); toast("Undone"); syncButtons(); }
+function redo() { const s = redoStack.pop(); if (!s) return; undoStack.push(snapshot(!!s.t, !!s.c)); restore(s); toast("Redone"); syncButtons(); }
 function syncButtons() { $("undo").disabled = !undoStack.length; $("redo").disabled = !redoStack.length; }
 
 // ---------------------------------------------------------------- view
@@ -551,23 +581,23 @@ function panel() {
     const m = document.createElement("div"); m.className = "mats";
     MATS.forEach((mt, i) => { const b = document.createElement("button"); b.className = "mat" + (brush.mat === mt.id ? " on" : ""); const c = document.createElement("canvas"); c.width = c.height = 28; c.getContext("2d").drawImage(mt.tile, 0, 0, 96, 96, 0, 0, 28, 28); b.appendChild(c); b.append(mt.name); if (i < 10) { const k = document.createElement("kbd"); k.textContent = (i + 1) % 10; b.appendChild(k); } b.onclick = () => { brush.mat = mt.id; panel(); }; m.appendChild(b); });
     s.appendChild(m);
-    s.appendChild(rangeRow("Brush size", 2, 60, brush.size, (v) => (brush.size = v), (v) => v + " ft"));
-    s.appendChild(rangeRow("Soft edge", 0, 100, Math.round((1 - brush.hard) * 100), (v) => (brush.hard = 1 - v / 100), (v) => v + "%"));
+    s.appendChild(rangeRow("Brush size", 2, 60, brush.size, (v) => { brush.size = v; peekBrush(); }, (v) => v + " ft"));
+    s.appendChild(rangeRow("Soft edge", 0, 100, Math.round((1 - brush.hard) * 100), (v) => { brush.hard = 1 - v / 100; peekBrush(); }, (v) => v + "%"));
     s.appendChild(note("Hold Shift and drag for a hard-edged rectangle (rooms, yards)."));
     const f = document.createElement("button"); f.className = "btn"; f.textContent = "Fill the whole map with " + MAT[brush.mat].name.toLowerCase();
-    f.onclick = () => { remember(true); fillAll(brush.mat); dirty = true; save(); };
+    f.onclick = () => { if (locked.terrain) return lockedNote("terrain"); remember(true); asUser(() => fillAll(brush.mat)); dirty = true; save(); };
     s.appendChild(f); side.appendChild(s);
   } else if (tool === "path") {
     const s = section("Draw a path");
-    s.appendChild(note("Click points along the way (or drag to draw freely), double-click or Enter to finish. Afterwards select it to change its bands, widths and edges, or drag its points."));
+    s.appendChild(note("Click points along the way (or drag to draw freely); double-click, Enter or Esc to finish. Afterwards select it to change its bands, widths and edges, or drag its points."));
     const pr = document.createElement("div"); pr.className = "presets";
     PATH_PRESETS.forEach((p, i) => { const b = document.createElement("button"); b.className = "preset" + (pathPreset === i ? " on" : ""); b.appendChild(matStrip(p.bands, p.soft)); b.append(p.name); b.onclick = () => { pathPreset = i; panel(); }; pr.appendChild(b); });
     s.appendChild(pr); side.appendChild(s);
   } else if (tool === "scatter") {
     const s = section("Scatter a mix");
     s.appendChild(note("Paint over the map: the mix spreads out without piling up. Set each thing's share in the list."));
-    s.appendChild(rangeRow("Brush size", 5, 80, scatter.size, (v) => (scatter.size = v), (v) => v + " ft"));
-    s.appendChild(rangeRow("How thick", 5, 100, scatter.density, (v) => (scatter.density = v), (v) => v + "%"));
+    s.appendChild(rangeRow("Brush size", 5, 80, scatter.size, (v) => { scatter.size = v; peekBrush(); }, (v) => v + " ft"));
+    s.appendChild(rangeRow("Density", 5, 100, scatter.density, (v) => { scatter.density = v; peekBrush(); }, (v) => v + "%"));
     s.appendChild(mixBox());
     const presets = document.createElement("div"); presets.className = "chips";
     for (const [n, list] of [["Forest", [["oak", 45], ["pine", 25], ["birch", 15], ["bush", 15]]], ["Pine wood", [["pine", 75], ["rock", 15], ["stump", 10]]], ["Rocky", [["rock", 60], ["bush", 25], ["grass", 15]]], ["Meadow", [["flowers", 50], ["grass", 35], ["bush", 15]]], ["Swamp", [["willow", 30], ["reeds", 40], ["deadtree", 15], ["log", 15]]], ["Hamlet", [["cottage", 20], ["house", 10], ["oak", 50], ["haystack", 20]]]]) {
@@ -578,12 +608,12 @@ function panel() {
     side.appendChild(s);
   } else if (tool === "line") {
     const s = section("Draw a line of…");
-    s.appendChild(note("Click to set points, double-click or Enter to finish, Esc to stop. Each piece turns to follow the line. With Snap on, points sit on grid corners (good for walls)."));
+    s.appendChild(note("Click to set points; double-click, Enter or Esc to finish (Ctrl+Z takes it back). Each piece turns to follow the line. With Snap on, points sit on grid corners (good for walls)."));
     s.appendChild(assetBrowser((id) => { lineAsset = id; panel(); }, { only: (a) => !!a.line, isOn: (id) => id === lineAsset }));
     side.appendChild(s);
   } else if (tool === "erase") {
     const s = section("Erase items");
-    s.appendChild(rangeRow("Brush size", 2, 60, scatter.size, (v) => (scatter.size = v), (v) => v + " ft"));
+    s.appendChild(rangeRow("Brush size", 2, 60, scatter.size, (v) => { scatter.size = v; peekBrush(); }, (v) => v + " ft"));
     s.appendChild(note("Paint over items to remove them. Locked layers stay. To paint the ground back, use the Ground tool."));
     side.appendChild(s);
   } else if (tool === "measure") {
@@ -612,7 +642,7 @@ function mixBox() {
       row.lastElementChild.appendChild(dup);
     }
     const inp = row.querySelector("input"), pct = row.querySelector(".pct");
-    inp.oninput = () => { m.w = +inp.value; const t = mix.reduce((s, x) => s + x.w, 0) || 1; d.querySelectorAll(".mixrow").forEach((r, k) => (r.querySelector(".pct").textContent = Math.round((mix[k].w / t) * 100) + "%")); };
+    inp.oninput = () => { m.w = +inp.value; peekBrush(); const t = mix.reduce((s, x) => s + x.w, 0) || 1; d.querySelectorAll(".mixrow").forEach((r, k) => (r.querySelector(".pct").textContent = Math.round((mix[k].w / t) * 100) + "%")); };
     row.querySelector(".x").onclick = () => { mix.splice(i, 1); panel(); };
     d.appendChild(row);
   });
@@ -719,7 +749,14 @@ function pathEditor(p) {
 const selItems = () => map.items.filter((i) => selection.has(i.uid));
 function rotateSel(d) { const s = selItems(); if (!s.length) { ghostRot = (ghostRot + d + 360) % 360; natural = false; dirty = true; return; } remember(); for (const i of s) i.rot = (i.rot + d + 360) % 360; dirty = true; save(); rightPanel(); }
 function resizeSel(f) { const s = selItems(); if (!s.length) return; remember(); for (const i of s) i.s = clamp(i.s * f, 0.25, 3); dirty = true; save(); rightPanel(); toast(`Size ${Math.round(s[0].s * 100)}%`); }
-function duplicateSel() { const s = selItems(); if (!s.length) return; remember(); const copies = s.map((i) => ({ ...i, uid: uid++, x: i.x + 5, y: i.y + 5, z: zTop++, pathId: undefined })); map.items.push(...copies); selection = new Set(copies.map((c) => c.uid)); dirty = true; save(); rightPanel(); toast(`Duplicated ${copies.length}`); }
+/** Where copies go: just right of the selection (left if that's off the map), whole squares when Snap is on. */
+function besideOffset(s) {
+  let x0 = Infinity, x1 = -Infinity; for (const i of s) { const r = footprint(i); x0 = Math.min(x0, i.x - r); x1 = Math.max(x1, i.x + r); }
+  let dx = x1 - x0 + map.grid; if (snap) dx = Math.ceil(dx / map.grid) * map.grid;
+  if (x1 + dx > map.w * 5 && x0 - dx >= 0) dx = -dx;
+  return dx;
+}
+function duplicateSel() { const s = selItems(); if (!s.length) return; remember(); const dx = besideOffset(s); const copies = s.map((i) => ({ ...i, uid: uid++, x: i.x + dx, z: zTop++, pathId: undefined })); map.items.push(...copies); selection = new Set(copies.map((c) => c.uid)); dirty = true; save(); rightPanel(); toast(`Duplicated ${copies.length}`); }
 function deleteSel() { if (selPath && !selection.size) return deletePath(); if (!selection.size) return; remember(); const n = selection.size; map.items = map.items.filter((i) => !selection.has(i.uid)); selection.clear(); dirty = true; save(); rightPanel(); toast(`Deleted ${n}`); }
 function deletePath() { const p = selPath && pathById(selPath); if (!p) return; remember(); map.items = map.items.filter((i) => i.pathId !== p.id); map.paths = map.paths.filter((x) => x !== p); selPath = null; drawPaths(); save(); rightPanel(); toast("Path deleted"); }
 function shuffleVersion() { const s = selItems(); if (!s.length) { const n = A[current].versions.length; currentV = (currentV + 1) % n; natural = false; panel(); dirty = true; return; } remember(); for (const i of s) i.v = (i.v + 1) % A[i.a].versions.length; dirty = true; save(); rightPanel(); }
@@ -729,10 +766,10 @@ function copySel() { clipboard = selItems().map((i) => ({ ...i })); if (clipboar
 function paste() { if (!clipboard.length) return; remember(); const cx = clipboard.reduce((s, i) => s + i.x, 0) / clipboard.length, cy = clipboard.reduce((s, i) => s + i.y, 0) / clipboard.length; const items = clipboard.map((i) => ({ ...i, uid: uid++, x: i.x - cx + mouse.wx, y: i.y - cy + mouse.wy, z: zTop++, pathId: undefined })); map.items.push(...items); selection = new Set(items.map((i) => i.uid)); dirty = true; save(); rightPanel(); toast(`Pasted ${items.length}`); }
 
 // ---------------------------------------------------------------- hit testing
-function hit(wx, wy) {
+function hit(wx, wy, withLocked = false) {
   const list = itemsSorted();
   for (let n = list.length - 1; n >= 0; n--) { const it = list[n];
-    if (!show[it.layer] || locked[it.layer]) continue;
+    if (!show[it.layer] || (locked[it.layer] && !withLocked)) continue;
     const { s, rest } = spriteFor(it); const a = alphaOf(s.f);
     const dx = (wx - it.x) * PXFT, dy = (wy - it.y) * PXFT, r = (-rest * Math.PI) / 180, sc = it.sx && it.sx !== 1 ? 1 : it.s;
     const lx = (dx * Math.cos(r) - dy * Math.sin(r)) / sc + s.ax, ly = (dx * Math.sin(r) + dy * Math.cos(r)) / sc + s.ay;
@@ -755,37 +792,49 @@ function placeAt(wx, wy, free) {
 }
 function stamp(mat, x, y, r, hard) { // paint a soft round patch of a ground at (x, y) feet, radius r feet
   if (locked.terrain) return;
-  const R = Math.max(2, r * TPX), px = x * TPX, py = y * TPX, D = Math.ceil(R * 2);
-  const c = stamp.c || (stamp.c = document.createElement("canvas")); c.width = c.height = D; const g = c.getContext("2d");
-  g.fillStyle = pat(g, mat, px - R, py - R); g.fillRect(0, 0, D, D);
+  const R = Math.max(2, r * TPX), px = x * TPX, py = y * TPX;
+  const c = brushDab(stamp.c || (stamp.c = document.createElement("canvas")), mat, R, hard, px - R, py - R);
+  tg.drawImage(c, px - R, py - R); coverWith(c, px - R, py - R); touched();
+}
+/** A round patch of a ground, `R` ground pixels across the middle, fading out from `hard` of the way. */
+function brushDab(c, mat, R, hard, ox, oy) {
+  const D = Math.ceil(R * 2); c.width = c.height = D; const g = c.getContext("2d");
+  g.fillStyle = pat(g, mat, ox, oy); g.fillRect(0, 0, D, D);
   g.globalCompositeOperation = "destination-in";
   const grd = g.createRadialGradient(R, R, R * clamp(hard, 0, 0.98), R, R, R); grd.addColorStop(0, "rgba(0,0,0,1)"); grd.addColorStop(1, "rgba(0,0,0,0)");
   g.fillStyle = grd; g.fillRect(0, 0, D, D); g.globalCompositeOperation = "source-over";
-  tg.drawImage(c, px - R, py - R); touched();
+  return c;
 }
 function rectFill(mat, x0, y0, x1, y1) { // a hard-edged rectangle of a ground (rooms, yards)
   if (locked.terrain) return;
-  tg.fillStyle = pat(tg, mat); tg.fillRect(Math.min(x0, x1) * TPX, Math.min(y0, y1) * TPX, Math.abs(x1 - x0) * TPX, Math.abs(y1 - y0) * TPX); touched();
+  const x = Math.min(x0, x1) * TPX, y = Math.min(y0, y1) * TPX, w = Math.abs(x1 - x0) * TPX, h = Math.abs(y1 - y0) * TPX;
+  tg.fillStyle = pat(tg, mat); tg.fillRect(x, y, w, h);
+  if (covering && map.paths.length && w >= 1 && h >= 1) { const c = document.createElement("canvas"); c.width = Math.ceil(w); c.height = Math.ceil(h); const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); coverWith(c, x, y); }
+  touched();
 }
 function paintLine(mat, x0, y0, x1, y1, r, hard) { const d = Math.hypot(x1 - x0, y1 - y0), step = Math.max(0.5, r * 0.3), n = Math.max(1, Math.ceil(d / step)); for (let i = 1; i <= n; i++) stamp(mat, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, r, hard); }
 function pickFromMix(r = RND) { const live = mix.filter((m) => A[m.a] && m.w > 0), t = live.reduce((s, m) => s + m.w, 0); let x = r() * t; for (const m of live) { x -= m.w; if (x <= 0) return m; } return live[live.length - 1]; }
 function scatterAt(wx, wy) {
   if (!mix.some((m) => A[m.a] && m.w > 0)) { toast("The mix is empty"); return; }
-  const R = scatter.size / 2, tries = Math.ceil(((R * R * Math.PI) / 120) * (scatter.density / 100) * 3) + 1;
-  for (let t = 0; t < tries; t++) {
-    const a = RND() * 6.283, d = Math.sqrt(RND()) * R, x = wx + Math.cos(a) * d, y = wy + Math.sin(a) * d;
-    if (x < 0 || y < 0 || x > map.w * 5 || y > map.h * 5) continue;
-    if (RND() > scatter.density / 100) continue;
-    const m = pickFromMix(), as = A[m.a];
-    // natural things take any turn and size; buildings and props are only turned by quarter turns
-    const it = makeItem(m.a, x, y, { rot: as.natural ? RND() * 360 : Math.floor(RND() * 4) * 90, s: as.natural ? 0.85 + RND() * 0.3 : 1, v: m.v >= 0 ? m.v : Math.floor(RND() * as.versions.length) });
-    const rad = footprint(it);
-    if (map.items.some((o) => (o.layer === it.layer || it.layer === "high") && Math.hypot(o.x - x, o.y - y) < (rad + footprint(o)) * 0.8)) continue;
-    map.items.push(it);
-  }
+  scatterInto(map.items, wx, wy, RND, (x, y) => x >= 0 && y >= 0 && x <= map.w * 5 && y <= map.h * 5);
   dirty = true;
 }
-function eraseAt(wx, wy) { const R = scatter.size / 2; const before = map.items.length; map.items = map.items.filter((i) => locked[i.layer] || !show[i.layer] || Math.hypot(i.x - wx, i.y - wy) > R); if (map.items.length !== before) dirty = true; }
+/** One dab of the scatter brush into `list` (the map, or the brush sample). */
+function scatterInto(list, wx, wy, rand, inside) {
+  const R = scatter.size / 2, tries = Math.ceil(((R * R * Math.PI) / 120) * (scatter.density / 100) * 3) + 1;
+  for (let t = 0; t < tries; t++) {
+    const a = rand() * 6.283, d = Math.sqrt(rand()) * R, x = wx + Math.cos(a) * d, y = wy + Math.sin(a) * d;
+    if (!inside(x, y)) continue;
+    if (rand() > scatter.density / 100) continue;
+    const m = pickFromMix(rand), as = A[m.a];
+    // natural things take any turn and size; buildings and props are only turned by quarter turns
+    const it = makeItem(m.a, x, y, { rot: as.natural ? rand() * 360 : Math.floor(rand() * 4) * 90, s: as.natural ? 0.85 + rand() * 0.3 : 1, v: m.v >= 0 ? m.v : Math.floor(rand() * as.versions.length) });
+    const rad = footprint(it);
+    if (list.some((o) => (o.layer === it.layer || it.layer === "high") && Math.hypot(o.x - x, o.y - y) < (rad + footprint(o)) * 0.8)) continue;
+    list.push(it);
+  }
+}
+function eraseAt(wx, wy) { const R = scatter.size / 2; const lk = map.items.find((i) => locked[i.layer] && show[i.layer] && Math.hypot(i.x - wx, i.y - wy) <= R); if (lk) lockedNote(lk.layer); const before = map.items.length; map.items = map.items.filter((i) => locked[i.layer] || !show[i.layer] || Math.hypot(i.x - wx, i.y - wy) > R); if (map.items.length !== before) dirty = true; }
 function lineSegments(pts, id) {
   const as = A[id], L = as.line * 10, out = [];
   for (let k = 1; k < pts.length; k++) {
@@ -799,8 +848,58 @@ function lineSegments(pts, id) {
 
 // ---------------------------------------------------------------- tool overlay (drawn in world space)
 let rotHandle = null;
+// ---------------------------------------------------------------- brush sample: while a brush slider moves, the middle of the view shows what it paints
+let peekUntil = 0, peekSample = null;
+function peekBrush() { peekUntil = performance.now() + 1500; dirty = true; }
+/** The scatter brush's result over one full circle, in grey (each thing's own shape), cached until something changes. */
+function scatterSample() {
+  const key = [scatter.size, scatter.density, JSON.stringify(mix)].join("|");
+  if (peekSample?.key === key && peekSample.done) return peekSample;
+  const R = scatter.size / 2, list = [], r = rng(scatter.size * 13 + scatter.density), keepIds = [uid, zTop];
+  if (mix.some((m) => A[m.a] && m.w > 0)) {
+    const step = scatter.size * 0.35; // as when dragging over the map
+    for (let y = -R; y <= R; y += step) for (let x = -R; x <= R; x += step) if (Math.hypot(x, y) <= R) scatterInto(list, x, y, r, (px, py) => Math.hypot(px, py) <= R);
+  }
+  [uid, zTop] = keepIds;
+  // big enough for every thing whole (a tree near the edge reaches past the circle)
+  const m = Math.max(2, ...list.map((it) => { const { s } = spriteFor(it); return Math.hypot(it.x, it.y) + (Math.hypot(s.w, s.h) / PXFT) * (it.s || 1) * 0.5 - R; }));
+  const sc = Math.min(1, 900 / ((2 * R + 2 * m) * PXFT)), size = Math.ceil((2 * R + 2 * m) * PXFT * sc);
+  const c = document.createElement("canvas"); c.width = c.height = size; const g = c.getContext("2d");
+  g.scale(sc, sc); g.translate((R + m) * PXFT, (R + m) * PXFT);
+  let done = true;
+  for (const it of list.sort((a, b) => LAYERS.indexOf(a.layer) - LAYERS.indexOf(b.layer))) { if (!img(spriteFor(it).s.f).complete) done = false; drawItem(g, it); }
+  // grey, keeping each thing's shading; soft shadows stay a faint dark, near-clear pixels go
+  try {
+    const im = g.getImageData(0, 0, size, size), d = im.data;
+    for (let k = 0; k < d.length; k += 4) {
+      const al = d[k + 3]; if (al < 40) { d[k + 3] = 0; continue; }
+      if (al >= 200) { const v = 95 + 0.55 * (0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2]); d[k] = v + 4; d[k + 1] = v + 2; d[k + 2] = v; d[k + 3] = 235; }
+      else { d[k] = 20; d[k + 1] = 17; d[k + 2] = 14; d[k + 3] = al * 0.5; }
+    }
+    g.putImageData(im, 0, 0);
+  } catch (e) {}
+  peekSample = { key, done, c, half: (R + m) * PXFT, n: list.length }; return peekSample;
+}
+function drawPeek() {
+  const left = peekUntil - performance.now(); if (left < -60) return; dirty = true; if (left <= 0) return;
+  const a = Math.min(1, left / 350), z = view.z, vr = cv.getBoundingClientRect();
+  const cx = (vr.width / 2 - view.x) / z, cy = (vr.height / 2 - view.y) / z; // the middle of the view, in map pixels
+  const r = (tool === "paint" ? brush.size : scatter.size) / 2 * PXFT;
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.fillStyle = "rgba(11,9,7,.45)"; ctx.beginPath(); ctx.arc(cx, cy, r + 10 / z, 0, 7); ctx.fill(); // a dark ring so the sample reads on any ground
+  if (tool === "paint") {
+    const R = Math.max(2, (brush.size / 2) * TPX), dab = brushDab(drawPeek.c || (drawPeek.c = document.createElement("canvas")), brush.mat, R, brush.hard, (cx / PXFT) * TPX - R, (cy / PXFT) * TPX - R);
+    ctx.drawImage(dab, cx - r, cy - r, 2 * r, 2 * r);
+  } else if (tool === "scatter") {
+    const s = scatterSample(); ctx.drawImage(s.c, cx - s.half, cy - s.half, 2 * s.half, 2 * s.half);
+  }
+  ctx.strokeStyle = tool === "erase" ? "#e5555f" : "#f0c977"; ctx.lineWidth = 2 / z; ctx.setLineDash([6 / z, 5 / z]);
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore();
+}
 function overlay() {
   const z = view.z;
+  drawPeek();
   if (tool === "place" && mouse.in && A[current] && !dragging) {
     const free = keys.Alt, x = snap && !free ? snapV(mouse.wx) : mouse.wx, y = snap && !free ? snapV(mouse.wy) : mouse.wy;
     ctx.globalAlpha = 0.7; drawItem(ctx, { a: current, v: currentV, x, y, rot: ghostRot, s: ghostS }); ctx.globalAlpha = 1;
@@ -863,12 +962,14 @@ cv.addEventListener("pointerdown", (e) => {
     if (it) { selPath = null; if (e.shiftKey) { selection.has(it.uid) ? selection.delete(it.uid) : selection.add(it.uid); } else if (!selection.has(it.uid)) selection = new Set([it.uid]);
       remember(); dragging = { kind: "move", wx, wy, start: selItems().map((i) => [i, i.x, i.y]) }; }
     else { const p = !locked.terrain && pathHit(wx, wy); if (p && !e.shiftKey) { selection.clear(); selPath = p.id; }
-      else { if (!e.shiftKey) { selection.clear(); selPath = null; } boxSel = { a: [wx, wy], b: [wx, wy] }; } }
+      else { const lk = hit(wx, wy, true); if (lk) lockedNote(lk.layer); else if (locked.terrain && pathHit(wx, wy)) lockedNote("terrain");
+        if (!e.shiftKey) { selection.clear(); selPath = null; } boxSel = { a: [wx, wy], b: [wx, wy] }; } }
     rightPanel(); dirty = true; return;
   }
   if (tool === "place") { remember(); placeAt(wx, wy, e.altKey); dragging = { kind: "stamp", last: [wx, wy] }; save(); rightPanel(); return; }
+  if (tool === "paint" && locked.terrain) { lockedNote("terrain"); return; }
   if (tool === "paint" && e.shiftKey) { const p = snap && !e.altKey ? [snapV(wx, map.grid), snapV(wy, map.grid)] : [wx, wy]; dragging = { kind: "rect", a: p, b: p }; return; }
-  if (tool === "paint") { remember(true); stamp(brush.mat, wx, wy, brush.size / 2, brush.hard); lastPaint = [wx, wy]; dragging = { kind: "paint" }; return; }
+  if (tool === "paint") { remember(true); asUser(() => stamp(brush.mat, wx, wy, brush.size / 2, brush.hard)); lastPaint = [wx, wy]; dragging = { kind: "paint" }; return; }
   if (tool === "path") { if (!pathDraft) { pathDraft = [[wx, wy]]; selPath = null; rightPanel(); } else { const last = pathDraft[pathDraft.length - 1]; if (Math.hypot(wx - last[0], wy - last[1]) < 1) return finishPath(); pathDraft.push([wx, wy]); } dragging = { kind: "freehand", last: [wx, wy] }; dirty = true; return; }
   if (tool === "scatter") { remember(); scatterAt(wx, wy); lastPaint = [wx, wy]; dragging = { kind: "scatter" }; return; }
   if (tool === "erase") { remember(); eraseAt(wx, wy); dragging = { kind: "erase" }; return; }
@@ -885,7 +986,7 @@ cv.addEventListener("pointermove", (e) => {
   if (dragging?.kind === "point") { const p = pathById(selPath); p.pts[dragging.k] = [wx, wy]; drawPaths(); }
   if (dragging?.kind === "freehand" && Math.hypot(wx - dragging.last[0], wy - dragging.last[1]) > 6) { pathDraft.push([wx, wy]); dragging.last = [wx, wy]; dragging.drew = true; }
   if (dragging?.kind === "stamp" && e.shiftKey && A[current]) { const d = Math.hypot(wx - dragging.last[0], wy - dragging.last[1]); const gap = footprint({ a: current, v: 0, rot: 0, s: 1 }) * 2; if (d > gap) { placeAt(wx, wy, true); dragging.last = [wx, wy]; } }
-  if (dragging?.kind === "paint") { paintLine(brush.mat, lastPaint[0], lastPaint[1], wx, wy, brush.size / 2, brush.hard); lastPaint = [wx, wy]; }
+  if (dragging?.kind === "paint") { asUser(() => paintLine(brush.mat, lastPaint[0], lastPaint[1], wx, wy, brush.size / 2, brush.hard)); lastPaint = [wx, wy]; }
   if (dragging?.kind === "rect") dragging.b = snap && !e.altKey ? [snapV(wx, map.grid), snapV(wy, map.grid)] : [wx, wy];
   if (dragging?.kind === "scatter" && Math.hypot(wx - lastPaint[0], wy - lastPaint[1]) > scatter.size * 0.35) { scatterAt(wx, wy); lastPaint = [wx, wy]; }
   if (dragging?.kind === "erase") eraseAt(wx, wy);
@@ -896,7 +997,7 @@ cv.addEventListener("pointermove", (e) => {
 cv.addEventListener("pointerup", () => {
   if (dragging) contentVer++;
   if (boxSel) { const [x0, y0] = boxSel.a, [x1, y1] = boxSel.b, ax = Math.min(x0, x1), bx = Math.max(x0, x1), ay = Math.min(y0, y1), by = Math.max(y0, y1); for (const i of map.items) if (show[i.layer] && !locked[i.layer] && i.x >= ax && i.x <= bx && i.y >= ay && i.y <= by) selection.add(i.uid); boxSel = null; rightPanel(); }
-  if (dragging?.kind === "rect") { remember(true); rectFill(brush.mat, dragging.a[0], dragging.a[1], dragging.b[0], dragging.b[1]); }
+  if (dragging?.kind === "rect") { remember(true); asUser(() => rectFill(brush.mat, dragging.a[0], dragging.a[1], dragging.b[0], dragging.b[1])); }
   if (dragging?.kind === "point") { const p = pathById(selPath); edgeItems(p); }
   if (dragging?.kind === "freehand" && dragging.drew) finishPath(); // drew freely: the path ends where the mouse was let go
   if (dragging && !["ruler", "freehand"].includes(dragging.kind)) { save(); rightPanel(); }
@@ -931,7 +1032,7 @@ cv.addEventListener("wheel", (e) => {
 }, { passive: false });
 function finishLine() { if (lineDraft && lineDraft.length > 1) { remember(); const items = lineSegments(lineDraft, lineAsset); map.items.push(...items); save(); rightPanel(); toast(`${items.length} pieces placed`); } lineDraft = null; dirty = true; }
 function finishPath() {
-  if (pathDraft && pathDraft.length > 1) { remember(); const pts = pathDraft.length > 12 ? pathDraft.filter((_, i) => i % 2 === 0 || i === pathDraft.length - 1) : pathDraft; const p = addPath(pts, PATH_PRESETS[pathPreset]); drawPaths(); selPath = p.id; selection.clear(); save(); toast("Path drawn: change its bands and edges on the right"); }
+  if (pathDraft && pathDraft.length > 1) { remember(false, coverUsed); const pts = pathDraft.length > 12 ? pathDraft.filter((_, i) => i % 2 === 0 || i === pathDraft.length - 1) : pathDraft; const p = addPath(pts, PATH_PRESETS[pathPreset]); uncover(p); drawPaths(); selPath = p.id; selection.clear(); save(); toast("Path drawn: change its bands and edges on the right"); }
   pathDraft = null; dragging = null; rightPanel(); dirty = true;
 }
 
@@ -969,12 +1070,12 @@ window.addEventListener("keydown", (e) => {
   else if (k === "g") toggleGrid();
   else if (k === "f") fit();
   else if (k === "delete" || k === "backspace") deleteSel();
-  else if (k === "escape") { if (lineDraft) lineDraft = null; else if (pathDraft) pathDraft = null; else { selection.clear(); selPath = null; } ruler = null; rightPanel(); dirty = true; }
+  else if (k === "escape") { if (lineDraft) finishLine(); else if (pathDraft) finishPath(); else { selection.clear(); selPath = null; } ruler = null; rightPanel(); dirty = true; }
   else if (k === "enter" && lineDraft) finishLine();
   else if (k === "enter" && pathDraft) finishPath();
   else if (k === "[" || k === "]") { // selected items: smaller / bigger; brushes: smaller / bigger
     if (selection.size && (tool === "select" || tool === "place")) resizeSel(k === "]" ? 1.1 : 1 / 1.1);
-    else { const d = k === "]" ? 2 : -2; if (tool === "paint") brush.size = clamp(brush.size + d, 2, 60); else scatter.size = clamp(scatter.size + d * 2, 2, 80); panel(); dirty = true; }
+    else { const d = k === "]" ? 2 : -2; if (tool === "paint") brush.size = clamp(brush.size + d, 2, 60); else scatter.size = clamp(scatter.size + d * 2, 2, 80); panel(); if (!mouse.in) peekBrush(); dirty = true; }
   }
   else if (k === "?" || e.key === "?") $("help").classList.add("open");
   else if (k === "n" && !EMBED) openNew();
@@ -992,19 +1093,25 @@ function hint() {
     select: "Click an item or a path · drag to move · scroll on selected items: bigger / smaller, <kbd>Shift</kbd>+scroll: turn · Shift+click adds · drag on empty ground to box-select · <kbd>T</kbd> another version · <kbd>Ctrl</kbd>+scroll zooms",
     place: "Click to place · hold <kbd>Shift</kbd> and drag to place a row · <kbd>Shift</kbd>+scroll or <kbd>R</kbd>/<kbd>Q</kbd> turns it · <kbd>Alt</kbd>+scroll: its size · <kbd>T</kbd> another version · hold <kbd>Alt</kbd> to place off the grid · <kbd>Alt</kbd>+click an item to pick it",
     paint: "Drag to paint · <kbd>Shift</kbd>+drag paints a rectangle · <kbd>[</kbd> <kbd>]</kbd> brush size · <kbd>1</kbd>–<kbd>0</kbd> switch ground",
-    path: "Click points or drag freely · double-click or <kbd>Enter</kbd> to finish · <kbd>Esc</kbd> cancels · select a path to change its bands and edges",
+    path: "Click points or drag freely · double-click, <kbd>Enter</kbd> or <kbd>Esc</kbd> to finish · select a path to change its bands and edges",
     scatter: "Drag over the map to scatter the mix · <kbd>[</kbd> <kbd>]</kbd> brush size",
-    line: "Click points · double-click or <kbd>Enter</kbd> to finish · <kbd>Esc</kbd> cancels · <kbd>Alt</kbd> ignores the grid",
+    line: "Click points · double-click, <kbd>Enter</kbd> or <kbd>Esc</kbd> to finish · <kbd>Alt</kbd> ignores the grid",
     erase: "Drag over items to remove them · <kbd>[</kbd> <kbd>]</kbd> brush size",
     measure: "Drag to measure distance",
     pan: "Drag to move the view · scroll to zoom",
   };
   $("hint").innerHTML = H[tool] + " · <kbd>?</kbd> all shortcuts";
 }
-const SHORTCUTS = [["V", "Select"], ["P", "Place"], ["B", "Ground (paint)"], ["W", "Path"], ["S", "Scatter"], ["L", "Line (fences, walls)"], ["X", "Erase"], ["M", "Ruler"], ["H", "Move the view"], ...(EMBED ? [] : [["N", "New map"]]), ["Scroll or Alt + scroll on selected items", "Bigger / smaller; with Shift: turn"], ["Alt + scroll while placing", "The item to place: bigger / smaller"], ["Ctrl + scroll", "Zoom (always)"], ["R / Q", "Turn 45° (with Shift: 15°)"], ["[ ]", "Selected items smaller / bigger; with a brush: brush size"], ["Ctrl + S / Ctrl + O / Ctrl + E", "Save as a file / open a file / export the picture"], ["T", "Another version of the item"], ["Alt + click", "Pick an item from the map to place more of it"], ["Alt (held)", "Place or move off the grid"], ["Shift + drag (Place)", "Place a row as you drag"], ["Shift + drag (Ground)", "Paint a rectangle with hard edges"], ["Double-click a selected path", "Add a point there (Alt + click a point removes it)"], ["Ctrl + Z / Ctrl + Shift + Z", "Undo / redo (painting too)"], ["Ctrl + D", "Duplicate"], ["Ctrl + C / Ctrl + V", "Copy / paste at the pointer"], ["Ctrl + A", "Select everything not locked"], ["Arrows", "Nudge 1 ft (Shift: 5 ft)"], ["Delete", "Delete the selection or the selected path"], ["Page Up / Down", "Bring to front / send back"], ["1 – 0", "Switch ground (Ground tool)"], ["G", "Grid on or off"], ["F", "Fit the map in view"], ["Space + drag, right drag", "Move the view"], ["Scroll", "Zoom at the pointer"], ["Esc", "Stop a line or path, clear the selection"], ["? or F1", "These shortcuts"]];
+const SHORTCUTS = [["V", "Select"], ["P", "Place"], ["B", "Ground (paint)"], ["W", "Path"], ["S", "Scatter"], ["L", "Line (fences, walls)"], ["X", "Erase"], ["M", "Ruler"], ["H", "Move the view"], ...(EMBED ? [] : [["N", "New map"]]), ["Scroll or Alt + scroll on selected items", "Bigger / smaller; with Shift: turn"], ["Alt + scroll while placing", "The item to place: bigger / smaller"], ["Ctrl + scroll", "Zoom (always)"], ["R / Q", "Turn 45° (with Shift: 15°)"], ["[ ]", "Selected items smaller / bigger; with a brush: brush size"], ["Ctrl + S / Ctrl + O / Ctrl + E", "Save as a file / open a file / export the picture"], ["T", "Another version of the item"], ["Alt + click", "Pick an item from the map to place more of it"], ["Alt (held)", "Place or move off the grid"], ["Shift + drag (Place)", "Place a row as you drag"], ["Shift + drag (Ground)", "Paint a rectangle with hard edges"], ["Double-click a selected path", "Add a point there (Alt + click a point removes it)"], ["Ctrl + Z / Ctrl + Shift + Z", "Undo / redo (painting too)"], ["Ctrl + D", "Duplicate"], ["Ctrl + C / Ctrl + V", "Copy / paste at the pointer"], ["Ctrl + A", "Select everything not locked"], ["Arrows", "Nudge 1 ft (Shift: 5 ft)"], ["Delete", "Delete the selection or the selected path"], ["Page Up / Down", "Bring to front / send back"], ["1 – 0", "Switch ground (Ground tool)"], ["G", "Grid on or off"], ["F", "Fit the map in view"], ["Space + drag, right drag", "Move the view"], ["Scroll", "Zoom at the pointer"], ["Esc", "Finish a line or path, clear the selection"], ["? or F1", "These shortcuts"]];
 $("helpTable").innerHTML = SHORTCUTS.map(([k, d]) => `<tr><td>${k.split(" / ").map((x) => x.split(" + ").map((y) => `<kbd>${y}</kbd>`).join(" + ")).join(" / ")}</td><td>${d}</td></tr>`).join("");
 $("helpBtn").onclick = () => $("help").classList.add("open"); $("helpClose").onclick = () => $("help").classList.remove("open");
 $("help").onclick = (e) => { if (e.target.id === "help") $("help").classList.remove("open"); };
+/** Says a layer is locked (at most every few seconds, so a drag doesn't repeat it). */
+let lockSaid = -Infinity;
+function lockedNote(layer) {
+  if (performance.now() - lockSaid < 2500) return; lockSaid = performance.now();
+  toast(`${layer === "terrain" ? "Ground and paths" : LAYER_NAMES[layer]} is locked · unlock it under Layers`);
+}
 let toastT; function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 1800); }
 function openMenu(anchor, entries) {
   document.querySelectorAll(".menu").forEach((m) => m.remove());
@@ -1059,7 +1166,12 @@ function spread(ids, weight, density, r, o = {}) {
 }
 /** A few things in a circle. */
 function around(ids, cx, cy, R, n, r, o = {}) { ids = ids.filter((i) => A[i]); if (!ids.length) return; for (let t = 0; t < n; t++) { const a = r() * 6.283, d = Math.sqrt(r()) * R, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d, id = ids[Math.floor(r() * ids.length)]; place(id, x, y, natRot(id, r), r, { s: A[id].natural ? 0.85 + r() * 0.3 : 1, avoid: o.avoid, gap: o.gap, road: o.road }); } }
-function fillAll(mat) { tg.fillStyle = pat(tg, mat); tg.fillRect(0, 0, terrain.width, terrain.height); touched(); }
+function fillAll(mat) {
+  if (covering && locked.terrain) return;
+  tg.fillStyle = pat(tg, mat); tg.fillRect(0, 0, terrain.width, terrain.height);
+  if (covering && map.paths.length) { cg.fillStyle = "#fff"; cg.fillRect(0, 0, cover.width, cover.height); coverUsed = true; coverVer++; pg.clearRect(0, 0, pathsCanvas.width, pathsCanvas.height); }
+  touched();
+}
 /** A wobbly closed outline round (cx, cy). */
 function noisyLoop(cx, cy, rx, ry, rough, r, n = 56) { const ph = [r() * 6, r() * 6, r() * 6]; const pts = []; for (let i = 0; i < n; i++) { const a = (i / n) * 6.283, k = 1 + rough * (0.6 * Math.sin(a * 3 + ph[0]) + 0.3 * Math.sin(a * 7 + ph[1]) + 0.15 * Math.sin(a * 13 + ph[2])); pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]); } return pts; }
 const scaleLoop = (pts, cx, cy, k) => pts.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]);
@@ -1482,10 +1594,10 @@ function buildScene(key, seed, preview) {
 }
 /** A small picture of a ready map, made without touching the open map. */
 async function scenePreview(key, seed, canvas) {
-  const keep = { map, terrain, tg, pathsCanvas, pg, uid, pid, zTop, TPX };
+  const keep = { map, terrain, tg, pathsCanvas, pg, pathsRaw, prg, cover, cg, coverUsed, uid, pid, zTop, TPX };
   let built;
   try { buildScene(key, seed, true); built = { map, terrain, tg, pathsCanvas, pg, TPX }; }
-  finally { ({ map, terrain, tg, pathsCanvas, pg, uid, pid, zTop, TPX } = keep); }
+  finally { ({ map, terrain, tg, pathsCanvas, pg, pathsRaw, prg, cover, cg, coverUsed, uid, pid, zTop, TPX } = keep); coverVer++; }
   const srcs = [...new Set(built.map.items.map((i) => spriteFor(i).s.f))];
   await Promise.all(srcs.map((s) => { const i = img(s); return i.complete && i.naturalWidth ? 0 : i.decode().catch(() => 0); }));
   const W = built.map.w * 5 * PXFT, H = built.map.h * 5 * PXFT, sc = Math.min(canvas.width / W, canvas.height / H);
@@ -1555,9 +1667,10 @@ let saveT = null, inFlight = Promise.resolve(), lastThumb = 0, thumbStale = fals
 function serialise(withTerrain = true) {
   const d = { v: 2, name: $("mapName").value, w: map.w, h: map.h, grid: map.grid, items: map.items, paths: map.paths };
   if (withTerrain) d.terrain = terrain.toDataURL("image/webp", 0.85);
+  if (coverUsed) d.cover = coverURL(); // where painted ground lies over the paths
   return d;
 }
-function save() { touched(); clearTimeout(saveT); saveT = setTimeout(flushSave, EMBED ? 1200 : 600); rightPanelCount(); thumbStale = true; if (EMBED) status("Not saved yet"); }
+function save() { touched(); if (!saveT) tell({ cf: "dirty" }); clearTimeout(saveT); saveT = setTimeout(flushSave, EMBED ? 1200 : 600); rightPanelCount(); thumbStale = true; if (EMBED) status("Not saved yet"); }
 /** Writes the map now: in this browser (demo), or hands it to the app (embedded: the app saves it to the account). */
 function flushSave(thumbNow = false) {
   clearTimeout(saveT); saveT = null;
@@ -1591,6 +1704,7 @@ function loadData(d) {
   uid = Math.max(1, ...map.items.map((i) => i.uid + 1)); zTop = Math.max(1, ...map.items.map((i) => Math.abs(i.z) + 1)); pid = Math.max(1, ...map.paths.map((p) => p.id + 1));
   newTerrain(map.w, map.h);
   if (d.terrain) { const i = new Image(); i.onload = () => { tg.drawImage(i, 0, 0, terrain.width, terrain.height); touched(); }; i.src = d.terrain; }
+  if (d.cover) { const i = new Image(), c = cover; i.onload = () => { if (cover !== c) return; cg.drawImage(i, 0, 0, cover.width, cover.height); coverUsed = true; coverVer++; drawPaths(); }; i.src = d.cover; }
   selection.clear(); selPath = null; started = true; terrainDirty = false; fit(); panel();
 }
 $("fileBtn").onclick = (e) => openMenu(e.currentTarget, [
@@ -1615,7 +1729,8 @@ $("mapName").oninput = save;
 // The app (components/Workshop.tsx) shows this page in a frame and keeps the map in the account:
 // app → page  {cf:"open", data?, terrain?: Blob}  (no data: a new map, the New map choices open)
 //             {cf:"saved"} / {cf:"error", message, ground} / {cf:"flush"} (leaving: save now, answer "flushed")
-// page → app  {cf:"ready"}, {cf:"save", data, thumb?, terrain?: Blob}, {cf:"back"}, {cf:"flushed"}
+// page → app  {cf:"ready"}, {cf:"dirty"} (a change, its save follows shortly), {cf:"save", data, thumb?, terrain?: Blob},
+//             {cf:"back"}, {cf:"flushed"}
 function tell(m) { if (EMBED) parent.postMessage(m, location.origin); }
 function status(t, err = false) { const el = $("footNote"); el.textContent = "Beta · " + t; el.classList.toggle("err", err); }
 function startEmbedded() {
