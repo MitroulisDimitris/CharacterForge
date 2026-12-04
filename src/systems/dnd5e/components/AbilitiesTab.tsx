@@ -1,8 +1,8 @@
-import { ABILITIES, ABILITY_NAMES, signed, type Ability } from "../data/core";
+import { ABILITIES, ABILITY_NAMES, signed, type Ability, type SkillId } from "../data/core";
 import type { FeatId } from "../data/feats";
 import { featIn, inBooks } from "../rules";
 import type { TabProps } from "../../types";
-import { asiPatch, asiPick, type AbilityMethod, type AsiPick, type Character } from "../character";
+import { asiPatch, asiPick, emptyBonusFeat, type AbilityMethod, type AsiPick, type BonusFeat, type Character } from "../character";
 import { POINT_BUY_BUDGET, POINT_BUY_COST, STANDARD_ARRAY, asiSection, type Derived } from "../derive";
 import { asiLevels } from "../data2014/tables";
 import { FeatChoicesEditor } from "./FeatChoicesEditor";
@@ -260,6 +260,79 @@ export function AbilitiesTab({ c, d, set, books }: TabProps<Character, Derived>)
             </Card>
           );
         })}
+      <BonusFeats c={c} d={d} set={set} books={books} takenSkills={takenSkills} />
     </div>
+  );
+}
+
+/** Extra feats the DM gives (user, 2026-12-04): the player adds or removes slots and picks each feat. */
+function BonusFeats({ c, d, set, books, takenSkills }: TabProps<Character, Derived> & { takenSkills: SkillId[] }) {
+  const R = d.rules;
+  const list = c.bonusFeats ?? [];
+  const put = (i: number, patch: Partial<BonusFeat>) => set({ bonusFeats: list.map((b, j) => (j === i ? { ...b, ...patch } : b)) });
+  const add = () => set({ bonusFeats: [...list, emptyBonusFeat()] });
+  const remove = () => {
+    const last = list[list.length - 1];
+    if (last?.feat && !confirm(`Remove the bonus feat ${featIn(R, last.feat).name}?`)) return;
+    set({ bonusFeats: list.slice(0, -1) });
+  };
+  if (!list.length)
+    return (
+      <div className="row-actions" data-todo="bonus-feats">
+        <button type="button" className="link" onClick={add}>
+          + Add a bonus feat
+        </button>
+        <span className="muted">An extra feat your DM gives you.</span>
+      </div>
+    );
+  const chosen = list.filter((b) => b.feat).length;
+  return (
+    <Card
+      todo="bonus-feats"
+      title="Bonus feats"
+      aside={
+        <span className="bonus-feat-count">
+          <span className={`counter ${chosen < list.length ? "under" : "ok"}`}>
+            {chosen} of {list.length} chosen
+          </span>
+          <span className="stepper">
+            <button type="button" onClick={remove} aria-label="One bonus feat less">
+              −
+            </button>
+            <span>{list.length}</span>
+            <button type="button" onClick={add} disabled={list.length >= 10} aria-label="One bonus feat more">
+              +
+            </button>
+          </span>
+        </span>
+      }
+    >
+      <p className="muted">Extra feats your DM gives, on top of the ones from your class.</p>
+      {list.map((b, i) => {
+        const feat = b.feat ? featIn(R, b.feat) : null;
+        return (
+          <fieldset key={i} className="plain bonus-feat">
+            <Field label={list.length > 1 ? `Bonus feat ${i + 1}` : "Bonus feat"} hint={feat?.text}>
+              <Select<FeatId | "">
+                value={b.feat}
+                options={[
+                  { value: "", label: "Choose a feat…" },
+                  ...R.level4Feats
+                    .filter((f) => f.id !== "asi" && inBooks(books, f.book))
+                    .map((f) => ({ value: f.id, label: `${f.name}${f.plusOne?.includes(d.cls.recommended[0]) && f.plusOne.length < 6 ? ` ★ good for ${d.cls.name}` : ""}` })),
+                ]}
+                onChange={(f) => put(i, { feat: f })}
+              />
+            </Field>
+            {feat?.plusOne && (
+              <Field label="+1 to">
+                <Select<Ability> value={feat.plusOne.includes(b.plusOne) ? b.plusOne : feat.plusOne[0]} options={feat.plusOne.map((a) => ({ value: a, label: ABILITY_NAMES[a] }))} onChange={(plusOne) => put(i, { plusOne })} />
+              </Field>
+            )}
+            {b.feat && <FeatChoicesEditor feat={b.feat} value={b.choices} onChange={(choices) => put(i, { choices })} takenSkills={takenSkills} edition={c.edition} />}
+          </fieldset>
+        );
+      })}
+    </Card>
   );
 }

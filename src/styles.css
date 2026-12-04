@@ -11180,3 +11180,74 @@ button.sess-tr:focus-visible {
     display: block;
   }
 }
+
+/* Inspiration (user, 2026-12-04): filled gold star = you have it. */
+.inspiration-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: 0.5rem 0 0;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: default;
+}
+button.inspiration-pill {
+  cursor: pointer;
+}
+.inspiration-pill.on {
+  border-color: var(--gold, #d4a64a);
+  color: var(--gold, #d4a64a);
+  background: var(--gold-soft);
+}
+.inspiration-pill .muted {
+  font-size: 0.8rem;
+}
+.bonus-feat-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.bonus-feat + .bonus-feat {
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+
+/* Bonus feats in sessions (user, 2026-12-04). */
+.feat-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--warn, #e0a33a);
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+.feat-warn svg {
+  flex: none;
+}
+.party-extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 0.85rem;
+}
+.insp-chip {
+  color: var(--gold);
+  font-weight: 600;
+}
+.session-feats {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.feat-stepper button {
+  min-width: 44px;
+  min-height: 44px;
+}

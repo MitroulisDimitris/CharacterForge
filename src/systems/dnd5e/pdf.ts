@@ -83,7 +83,7 @@ function pageMain(s: Sheet, c: Character, d: Derived, credits: string) {
     d.resistances.length ? `Resistances: ${d.resistances.join(", ")}` : "",
     d.immunities.length ? `Immunities: ${d.immunities.join(", ")}` : "",
     d.species.savingThrowNote ?? "",
-    `${d.cls.sorcery ? `Sorcery Points: ${d.sorceryPoints} · ` : ""}${c.edition === "2024" ? "Heroic Inspiration: [  ]" : "Inspiration: [  ]"}`,
+    `${d.cls.sorcery ? `Sorcery Points: ${d.sorceryPoints} · ` : ""}${c.edition === "2024" ? "Heroic Inspiration" : "Inspiration"}: [${c.inspiration ? "x" : "  "}]`,
   ]
     .filter(Boolean)
     .join("\n");

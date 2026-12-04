@@ -397,6 +397,10 @@ function Account({ session, userId, email, theme, setTheme }: { session: Session
         onTheme={setTheme}
         levelReady={levelReady}
         onKeepLevel={pending ? () => dropAward(pending.m.id) : undefined}
+        bonusFeatRules={(seat ? [seat] : following).flatMap((m) => {
+          const allowed = sessions.find((s) => s.id === m.session_id)?.bonus_feats;
+          return allowed === undefined ? [] : [{ session: sessionName(m.session_id), allowed }];
+        })}
         versions={
           versions.length
             ? {

@@ -16,6 +16,7 @@ import { RollScope } from "./Dice";
 import { JustChanged } from "./JustChanged";
 import { VersionPicker, VersionStrip, type VersionsProp } from "./Versions";
 import { skinOf } from "../skins";
+import { featsWord } from "../sessions";
 import type { SaveState } from "../App";
 
 /** The Progression tab (when the rule set has one): the class as a tree, where level-ups play. */
@@ -37,7 +38,10 @@ export function Editor({
   levelReady,
   onKeepLevel,
   versions,
+  bonusFeatRules,
 }: {
+  /** Bonus feats each of the character's sessions gives (user, 2026-12-04): fewer = a to-do, more = a note. */
+  bonusFeatRules?: { session: string; allowed: number }[];
   rec: StoredCharacter;
   theme: Theme;
   save: SaveState;
@@ -113,7 +117,19 @@ export function Editor({
   }, [rec.id, rec.system, rec.books, char, pending, tab, d]);
 
   const waiting = useMemo(() => openUnlocks(system, char, rec.books, pending), [system, char, rec.books, pending]);
-  const { todos, notes } = useMemo(() => buildTodos(d.warnings as Warning[], waiting), [d, waiting]);
+  const todoWarnings = useMemo(() => {
+    const base = d.warnings as Warning[];
+    const count = system.bonusFeats?.(char);
+    if (!count || !bonusFeatRules?.length) return base;
+    const extra: Warning[] = [];
+    const short = bonusFeatRules.filter((r) => r.allowed > count.chosen).sort((a, b) => b.allowed - a.allowed)[0];
+    if (short)
+      extra.push({ level: "warn", tab: "abilities", section: "bonus-feats", text: `Bonus feats: choose ${short.allowed - count.chosen} more (${count.chosen} of ${short.allowed}, ${short.session}).` });
+    for (const r of bonusFeatRules)
+      if (count.slots > r.allowed) extra.push({ level: "info", tab: "abilities", section: "bonus-feats", text: `${r.session} gives ${featsWord(r.allowed)}; this character has ${count.slots}.` });
+    return [...(short ? base.filter((w) => !w.text.startsWith("Bonus feats: choose")) : base), ...extra];
+  }, [d, system, char, bonusFeatRules]);
+  const { todos, notes } = useMemo(() => buildTodos(todoWarnings, waiting), [todoWarnings, waiting]);
 
   // Clicking a to-do: open its tab, then scroll to the section and make it glow.
   const bodyRef = useRef<HTMLDivElement>(null);

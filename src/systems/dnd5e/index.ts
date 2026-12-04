@@ -2,7 +2,7 @@
 import type { GameSystem, TableCard } from "../types";
 import { resources5e } from "./resources";
 import { diffDerived } from "./preview";
-import { blankCharacter, defaultCharacter, freshCharacter2014, normalizeCharacter, type Character } from "./character";
+import { blankCharacter, bonusFeatCount, defaultCharacter, freshCharacter2014, normalizeCharacter, type Character } from "./character";
 import { RULES, classOf } from "./rules";
 import { CREATION_STEPS_2014 } from "./creation";
 import { deriveCharacter, type Derived } from "./derive";
@@ -80,6 +80,7 @@ export const dnd2024: GameSystem<Character, Derived> = {
   progression: progression5e,
   resources: resources5e,
   tableCard: tableCard5e,
+  bonusFeats: bonusFeatCount,
   concentrationSpells: (_c, d) => [...new Set(d.spellRows.filter((r) => r.spell?.concentration).map((r) => r.name))].sort(),
   describeChange: (a, b) => diffDerived(a, b),
   buildPdf: async (c, d) => (await import("./pdf")).buildPdf(c, d, CREDITS_2024),
@@ -121,6 +122,7 @@ export const dnd2014: GameSystem<Character, Derived> = {
   progression: progression5e,
   resources: resources5e,
   tableCard: tableCard5e,
+  bonusFeats: bonusFeatCount,
   concentrationSpells: (_c, d) => [...new Set(d.spellRows.filter((r) => r.spell?.concentration).map((r) => r.name))].sort(),
   describeChange: (a, b) => diffDerived(a, b),
   buildPdf: async (c, d) => (await import("./pdf")).buildPdf(c, d, CREDITS_2014),

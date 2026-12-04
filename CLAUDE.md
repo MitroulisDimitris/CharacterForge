@@ -183,6 +183,12 @@ it would log them out. Use the test account (`CF_TEST_EMAIL` / `CF_TEST_PASSWORD
   `data2014/classes.ts`, also 7th/9th subclass spells); 4th/5th spells `data2014/spells45.ts`. Tests `levels610.test.ts`,
   `levels10golden.test.ts`, `tables2014.test.ts`, `spells45.test.ts`; browser `scripts/qa-classes610.mjs`, `qa-tree610.mjs`.
   Book extract: `python scripts/levels610extract.py` → `reference/books/levels6-10.md` (OCR: confirm on the page image).
+- Inspiration + bonus feats (2026-12-04, user): `Character.inspiration` / `bonusFeats` (`BonusFeat`, `bonusFeatCount` in
+  `dnd5e/character.ts`; on the character, not in `play`, so session copies and the DM see them). Bonus feats join the feat list in
+  derive (`FeatEntry.bonus`, section `bonus-feats`); UI `BonusFeats` in `AbilitiesTab.tsx`, `Inspiration` in `Summary.tsx`.
+  Sessions: `sessions.bonus_feats` (migration `20261204_bonus_feats.sql`; reads fall back without it), `featGap` in `sessions.ts`,
+  `GameSystem.bonusFeats`; DM stepper / `FeatWarn` in `Party.tsx`, join note in `JoinDialog`, the to-do from `bonusFeatRules`
+  (App → Editor). Browser check: `node scripts/qa-bonusfeats.mjs`.
 - Typo-tolerant search (2026-11-29): use `searchList` / `searchFilter` / `findRanges` from `src/search.ts` for any
   new search box (exact matches first, else the closest typo matches; first field = the name ranks first).
 - Monster spells (2026-11-21, REQUIREMENTS 4.9): parsing + builds + the book check in `src/monsterSpells.ts`,

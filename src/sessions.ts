@@ -19,6 +19,8 @@ export interface SessionInfo {
   created_at: string;
   /** The level the session plays at (set by the DM); null = not set. */
   level: number | null;
+  /** Bonus feats every character gets (set by the DM; user, 2026-12-04). Missing before 20261204_bonus_feats.sql ran. */
+  bonus_feats?: number;
 }
 
 /** My seat in a session: the session copy of one of my characters. */
@@ -64,6 +66,7 @@ export interface Preview {
   is_host: boolean;
   my_character: string | null;
   level: number | null;
+  bonus_feats?: number;
 }
 
 export interface RosterRow {
@@ -74,7 +77,11 @@ export interface RosterRow {
   joined_at: string;
 }
 
-const SESSION_COLS = "id, host_id, name, system, books, joining_locked, status, created_at, level";
+const BASE_SESSION_COLS: string = "id, host_id, name, system, books, joining_locked, status, created_at, level";
+// `bonus_feats` exists once supabase/migrations/20261204_bonus_feats.sql has run; until then reads fall back without it.
+let hasBonusCol = true;
+const sessionCols = () => (hasBonusCol ? `${BASE_SESSION_COLS}, bonus_feats` : BASE_SESSION_COLS);
+const missingCol = (e: { code?: string } | null) => e?.code === "42703" || e?.code === "PGRST204";
 const BASE_MEMBER_COLS = "id, session_id, character_id, books, data, pending, summary, joined_at, updated_at, live, level_award";
 // `version` exists once supabase/migrations/20261124_session_versions.sql has run; until then the
 // select falls back to the columns without it (Postgres error 42703 = no such column).
@@ -142,25 +149,54 @@ export async function loadOverview(): Promise<Overview[]> {
 }
 
 export async function loadSessions(): Promise<SessionInfo[]> {
-  const { data, error } = await supabase.from("sessions").select(SESSION_COLS).order("created_at", { ascending: false });
+  // (two loads can run at once: each retries on its own when it asked for the missing column)
+  const cols: string = sessionCols();
+  let { data, error } = await supabase.from("sessions").select(cols).order("created_at", { ascending: false });
+  if (missingCol(error) && cols !== BASE_SESSION_COLS) {
+    hasBonusCol = false;
+    ({ data, error } = await supabase.from("sessions").select(BASE_SESSION_COLS).order("created_at", { ascending: false }));
+  }
   if (error) throw error;
-  return data as SessionInfo[];
+  return data as unknown as SessionInfo[];
 }
 
 export async function loadMemberships(userId: string): Promise<Membership[]> {
   return selectMembers<Membership>((cols) => supabase.from("session_members").select(cols).eq("user_id", userId));
 }
 
-export async function createSession(name: string, system: SystemId, books: string[], level: number | null = null): Promise<SessionInfo> {
-  const { data, error } = await supabase.from("sessions").insert({ name, system, books, level }).select(SESSION_COLS).single();
+export async function createSession(name: string, system: SystemId, books: string[], level: number | null = null, bonusFeats = 0): Promise<SessionInfo> {
+  const cols: string = sessionCols();
+  const row = { name, system, books, level, ...(bonusFeats && cols !== BASE_SESSION_COLS ? { bonus_feats: bonusFeats } : {}) };
+  let { data, error } = await supabase.from("sessions").insert(row).select(cols).single();
+  if (missingCol(error) && cols !== BASE_SESSION_COLS) {
+    hasBonusCol = false;
+    ({ data, error } = await supabase.from("sessions").insert({ name, system, books, level }).select(BASE_SESSION_COLS).single());
+  }
   if (error) throw error;
-  return data as SessionInfo;
+  return data as unknown as SessionInfo;
 }
 
-export async function updateSession(id: string, patch: Partial<Pick<SessionInfo, "name" | "books" | "joining_locked" | "status" | "level">>): Promise<void> {
+export async function updateSession(id: string, patch: Partial<Pick<SessionInfo, "name" | "books" | "joining_locked" | "status" | "level" | "bonus_feats">>): Promise<void> {
   const { error } = await supabase.from("sessions").update(patch).eq("id", id);
+  if (missingCol(error) && "bonus_feats" in patch) throw new Error("Bonus feats need a database update first (supabase/migrations/20261204_bonus_feats.sql).");
   if (error) throw error;
 }
+
+/** A character's bonus feats against what a session gives (user, 2026-12-04). Null when the rules have no feats. */
+export function featGap(system: SystemId, data: unknown, allowed: number | undefined): { slots: number; chosen: number; allowed: number; over: boolean; short: boolean } | null {
+  const sys = getSystem(system);
+  // undefined: the session has no setting yet (database not updated)
+  if (!sys?.bonusFeats || allowed === undefined) return null;
+  try {
+    const { slots, chosen } = sys.bonusFeats(sys.normalize(data));
+    const a = allowed;
+    return { slots, chosen, allowed: a, over: slots > a, short: chosen < a };
+  } catch {
+    return null;
+  }
+}
+/** "1 bonus feat", "2 bonus feats". */
+export const featsWord = (n: number) => `${n} bonus feat${n === 1 ? "" : "s"}`;
 
 export async function deleteSession(id: string): Promise<void> {
   const { error } = await supabase.from("sessions").delete().eq("id", id);

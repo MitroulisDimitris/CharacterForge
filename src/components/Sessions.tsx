@@ -9,6 +9,8 @@ import {
   codeComplete,
   createSession,
   deleteSession,
+  featGap,
+  featsWord,
   inviteLink,
   joinBlocker,
   joinSession,
@@ -35,7 +37,7 @@ import { Crest, MoreMenu } from "./Hero";
 import { DrawerHead, DrawerScrim, MainNav, MenuButton, type Place } from "./MainMenu";
 import { Lookup } from "./Lookup";
 import { EncountersTab } from "./Encounters";
-import { cardOf, LiveView, MemberView, OnlyYou, PartyTab } from "./Party";
+import { cardOf, FeatStepper, FeatWarn, LiveView, MemberView, OnlyYou, PartyTab } from "./Party";
 import type { Live } from "../live";
 import { NotesTab } from "./NotesTabs";
 import { HostRolls, PlayerTable, useTableRolls } from "./TableDice";
@@ -155,6 +157,7 @@ export function HostDialog({ onClose, onCreated, onOpen }: { onClose: () => void
   const [system, setSystem] = useState<AnySystem>(first);
   const [books, setBooks] = useState<string[]>(first.books.map((b) => b.id));
   const [level, setLevel] = useState(1);
+  const [bonusFeats, setBonusFeats] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [made, setMade] = useState<{ id: string; code: string } | null>(null);
@@ -164,7 +167,7 @@ export function HostDialog({ onClose, onCreated, onOpen }: { onClose: () => void
     setBusy(true);
     setError("");
     try {
-      const s = await createSession(name.trim(), system.id, normalizeBooks(system, books), Math.min(level, system.maxLevel));
+      const s = await createSession(name.trim(), system.id, normalizeBooks(system, books), Math.min(level, system.maxLevel), system.bonusFeats ? bonusFeats : 0);
       const code = await sessionCode(s.id);
       setMade({ id: s.id, code });
       onCreated();
@@ -232,6 +235,13 @@ export function HostDialog({ onClose, onCreated, onOpen }: { onClose: () => void
           <LevelSelect max={system.maxLevel} value={Math.min(level, system.maxLevel)} onChange={setLevel} />
           <small className="auth-hint">The level the party plays at. A player joining with another level gets a suggestion to change it.</small>
         </label>
+        {system.bonusFeats && (
+          <div className="auth-field">
+            <span>Bonus feats</span>
+            <FeatStepper value={bonusFeats} onChange={setBonusFeats} />
+            <small className="auth-hint">Extra feats every character gets, on top of their class's. Players joining with another number get a suggestion to change it.</small>
+          </div>
+        )}
         <div className="auth-field">
           <span>Allowed books</span>
           <BookChecklist system={system} books={books} onChange={setBooks} />
@@ -456,7 +466,9 @@ export function JoinDialog({
             const target = preview.level;
             const copyName = `${s.name} (${preview.name})`;
             const levelNote = target && target !== lvl;
-            if (!elsewhere.length && !levelNote) return null;
+            const gap = featGap(rec.system, rec.data, preview.bonus_feats);
+            const featNote = gap && (gap.over || gap.slots < gap.allowed || gap.short);
+            if (!elsewhere.length && !levelNote && !featNote) return null;
             return (
               <div className="join-how">
                 {elsewhere.length > 0 && (
@@ -481,6 +493,13 @@ export function JoinDialog({
                     {target > lvl
                       ? `This session plays at level ${target}; ${s.name} is level ${lvl}. After joining you'll get a “Level up to ${target}” to-do, with the choices to make.`
                       : `This session plays at level ${target}; ${s.name} is level ${lvl}. After joining you'll get a suggestion to lower it to ${target}.`}
+                  </p>
+                )}
+                {featNote && gap && (
+                  <p className="join-level" role="note">
+                    {gap.over
+                      ? `This session gives ${featsWord(gap.allowed)}; ${s.name} has ${gap.slots}. You can still join: remove the extra on the Abilities tab, or keep it if your DM agrees.`
+                      : `This session gives every character ${featsWord(gap.allowed)}; ${s.name} has ${gap.chosen} chosen. After joining you'll get a to-do to choose ${gap.allowed - gap.chosen === 1 ? "it" : "them"}.`}
                   </p>
                 )}
               </div>
@@ -745,6 +764,10 @@ export function SessionPage({
                   Level {r.summary.level ?? "?"} · {r.summary.identity ?? ""}
                 </span>
                 <span className="roster-player">{mine ? "You" : r.display_name || "A player"}</span>
+                {mine && membership && (() => {
+                  const gap = featGap(session.system, membership.data, session.bonus_feats);
+                  return gap?.over ? <FeatWarn slots={gap.slots} allowed={gap.allowed} /> : null;
+                })()}
               </div>
               {mine && membership && (
                 <button type="button" className="btn small" onClick={() => onOpenSheet(membership.character_id, membership.id)}>
@@ -842,7 +865,7 @@ export function SessionPage({
               onChanged={() => setTick((n) => n + 1)}
             />
           ) : (
-            <PartyTab sessionId={session.id} system={session.system} members={members} roster={roster ?? []} onOpen={setViewMember} onChanged={() => setTick((n) => n + 1)} />
+            <PartyTab sessionId={session.id} system={session.system} bonusFeats={session.bonus_feats} members={members} roster={roster ?? []} onOpen={setViewMember} onChanged={() => setTick((n) => n + 1)} />
           ))}
         {hostTab === "encounters" && (
           <EncountersTab sessionId={session.id} system={session.system} hostMembers={members} onPlayersChanged={() => setTick((n) => n + 1)} />
@@ -872,10 +895,23 @@ export function SessionPage({
   const saveName = (name: string) => act(() => updateSession(session.id, { name }));
   const saveLevel = (level: number) => act(() => updateSession(session.id, { level }));
   const levelPick = isHost ? <SessionLevel session={session} max={system?.maxLevel ?? 20} onSave={saveLevel} /> : null;
+  const feats = session.bonus_feats ?? 0;
+  const featPick =
+    system?.bonusFeats && session.bonus_feats !== undefined ? (
+      isHost ? (
+        <span className="session-feats" title="Extra feats every character gets. Players see a to-do when they have fewer and a warning when they have more.">
+          <span className="side-label">Bonus feats</span>
+          <FeatStepper value={feats} onChange={(n) => act(() => updateSession(session.id, { bonus_feats: n }))} />
+        </span>
+      ) : feats > 0 ? (
+        <span className="session-level-text">+{featsWord(feats)}</span>
+      ) : null
+    ) : null;
   const identity = (
     <div className="session-id">
       <SessionName name={session.name} canEdit={isHost} onSave={saveName} />
       {levelPick ?? (session.level ? <span className="session-level-text">Level {session.level}</span> : null)}
+      {featPick}
       <span className="hero-sub">{isHost ? "You host this session" : `You play ${myChar ? charName(myChar) : "here"}`}</span>
       <span className="hero-system" title={`Books: ${books}`}>
         {system?.short} · {session.books.length} book{session.books.length === 1 ? "" : "s"}
@@ -945,6 +981,8 @@ export function SessionPage({
           <span className="identity-sub">
             {levelPick ?? (session.level ? `Level ${session.level} · ` : "")}
             {levelPick ? " · " : ""}
+            {featPick}
+            {featPick ? " · " : ""}
             {isHost ? "You host this session" : `You play ${myChar ? charName(myChar) : "here"}`} · {system?.short} · {books}
           </span>
         </div>

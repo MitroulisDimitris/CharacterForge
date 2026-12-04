@@ -126,6 +126,10 @@ export interface Character {
   level4B: Ability;
   level4PlusOne: Ability;
   level4Choices: FeatChoices;
+  /** Extra feats the DM gives on top of the class's (user, 2026-12-04): one slot each, `feat` "" = not chosen yet. */
+  bonusFeats?: BonusFeat[];
+  /** Inspiration (2014) / Heroic Inspiration (2024): the player has it or not. */
+  inspiration?: boolean;
   /** The Ability Score Improvements after 4th (2014: 8th, and Fighter 6th, Rogue 10th), by level. Missing = not picked yet. */
   laterAsi: Record<string, AsiPick>;
 
@@ -397,6 +401,10 @@ export function normalizeCharacter(raw: unknown, edition: Edition = "2024"): Cha
     humanFeatChoices: { ...emptyFeatChoices(), ...(r.humanFeatChoices ?? {}) },
     bgFeatChoices: { ...emptyFeatChoices(), ...(r.bgFeatChoices ?? {}) },
     level4Choices: { ...emptyFeatChoices(), ...(r.level4Choices ?? {}) },
+    bonusFeats: Array.isArray(r.bonusFeats)
+      ? r.bonusFeats.filter((b) => b && typeof b === "object").map((b) => ({ ...emptyBonusFeat(), ...b, choices: { ...emptyFeatChoices(), ...(b.choices ?? {}) } }))
+      : [],
+    inspiration: r.inspiration === true,
     secrets: Array.isArray(r.secrets) ? r.secrets.filter((x: unknown) => typeof x === "string") : [],
     laterAsi:
       r.laterAsi && typeof r.laterAsi === "object"
@@ -411,6 +419,16 @@ export function normalizeCharacter(raw: unknown, edition: Edition = "2024"): Cha
 }
 
 export type SetChar = (patch: Partial<Character>) => void;
+
+/** One bonus feat slot. */
+export interface BonusFeat {
+  feat: FeatId | "";
+  plusOne: Ability;
+  choices: FeatChoices;
+}
+export const emptyBonusFeat = (): BonusFeat => ({ feat: "", plusOne: "STR", choices: emptyFeatChoices() });
+/** Bonus feat slots and how many have a feat picked. */
+export const bonusFeatCount = (c: { bonusFeats?: BonusFeat[] }) => ({ slots: c.bonusFeats?.length ?? 0, chosen: (c.bonusFeats ?? []).filter((b) => b.feat).length });
 
 /** One Ability Score Improvement: +2 to one ability or +1 to two, or a feat instead. */
 export interface AsiPick {

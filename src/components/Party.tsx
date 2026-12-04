@@ -3,8 +3,8 @@
 // private notes. Also the player's read-only view of that in-play state.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { getSystem } from "../systems/registry";
-import type { TableCard } from "../systems/types";
-import { awardLevel, removeMember, sessionError, setLive, type Membership, type RosterRow } from "../sessions";
+import type { SystemId, TableCard } from "../systems/types";
+import { awardLevel, featGap, featsWord, removeMember, sessionError, setLive, type Membership, type RosterRow } from "../sessions";
 import {
   applyDamage,
   applyHealing,
@@ -35,6 +35,54 @@ export function cardOf(m: Membership, system: string): { card: TableCard | null;
   }
 }
 const signed = (n: number) => (n >= 0 ? `+${n}` : String(n));
+
+/** A small warning triangle with its reason (more bonus feats than the session gives). */
+export function FeatWarn({ slots, allowed }: { slots: number; allowed: number }) {
+  const text = `Has ${featsWord(slots)}; this session gives ${allowed}.`;
+  return (
+    <span className="feat-warn" role="note" title={text}>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 3.5 2.5 20h19z" />
+        <path d="M12 10v4.5M12 17.2v.3" strokeLinecap="round" />
+      </svg>
+      <span>{text}</span>
+    </span>
+  );
+}
+
+/** − n + for the session's bonus feats (0–10). */
+export function FeatStepper({ value, onChange, label = "Bonus feats" }: { value: number; onChange: (n: number) => void; label?: string }) {
+  return (
+    <span className="stepper feat-stepper" role="group" aria-label={label}>
+      <button type="button" onClick={() => onChange(Math.max(0, value - 1))} disabled={value <= 0} aria-label={`${label}: one less`}>
+        −
+      </button>
+      <span aria-live="polite">{value}</span>
+      <button type="button" onClick={() => onChange(Math.min(10, value + 1))} disabled={value >= 10} aria-label={`${label}: one more`}>
+        +
+      </button>
+    </span>
+  );
+}
+
+/** Inspiration and bonus feats of a session copy, for the DM's party card. */
+function PlayerExtras({ m, system, allowed }: { m: Membership; system: string; allowed: number | undefined }) {
+  const gap = featGap(system as SystemId, m.data, allowed);
+  const insp = (m.data as { inspiration?: boolean } | null)?.inspiration === true;
+  if (!gap && !insp) return null;
+  return (
+    <div className="party-extras">
+      {insp && <span className="insp-chip">★ Inspiration</span>}
+      {gap && (gap.slots > 0 || gap.allowed > 0) && !gap.over && (
+        <span className="muted">
+          Bonus feats {gap.chosen} / {gap.allowed}
+          {gap.short ? " · not chosen yet" : ""}
+        </span>
+      )}
+      {gap?.over && <FeatWarn slots={gap.slots} allowed={gap.allowed} />}
+    </div>
+  );
+}
 
 /** HP bar: green → gold → crimson as HP drops. */
 export function HpBar({ live, max }: { live: Live; max: number }) {
@@ -92,9 +140,12 @@ export function PartyTab({
   roster,
   onOpen,
   onChanged,
+  bonusFeats,
 }: {
   sessionId: string;
   system: string;
+  /** Bonus feats the session gives. */
+  bonusFeats?: number;
   members: HostMember[];
   roster: RosterRow[];
   onOpen: (memberId: string) => void;
@@ -177,6 +228,7 @@ export function PartyTab({
                 </>
               )}
               <ConditionChips live={m.live ?? {}} />
+              <PlayerExtras m={m} system={system} allowed={bonusFeats} />
               {m.level_award && m.level_award > level && <span className="award-chip">Level {m.level_award} awarded · waiting for the player</span>}
               <div className="party-actions">
                 <button type="button" className="btn small" onClick={() => onOpen(m.id)}>

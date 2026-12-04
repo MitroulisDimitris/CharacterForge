@@ -182,6 +182,8 @@ export interface GameSystem<C extends BaseCharacter = BaseCharacter, D extends D
   maxLevel: number;
   /** Highest level for this particular character (e.g. a class without level-up support yet). */
   maxLevelFor?: (c: C) => number;
+  /** Bonus feats the DM gives (user, 2026-12-04): the character's slots and how many have a feat picked. Systems without feats leave it out. */
+  bonusFeats?: (c: C) => { slots: number; chosen: number };
   /** Starting points offered by the wizard (empty when the system uses guided creation). */
   templates: Template<C>[];
   /** Guided creation from scratch, replacing templates in the wizard. */
@@ -195,7 +197,7 @@ export interface GameSystem<C extends BaseCharacter = BaseCharacter, D extends D
   Summary: FC<{ c: C; d: D; inSheet?: boolean }>;
   /** The key numbers (AC, speed, initiative...) at the top of the Sheet tab; when set, `Summary`
    *  leaves them out there. */
-  SheetNumbers?: FC<{ c: C; d: D }>;
+  SheetNumbers?: FC<{ c: C; d: D; set?: (patch: Partial<C>) => void }>;
   /** Dice at the table: everything the character can roll, in groups, on a player's session page. */
   TableRolls?: FC<{ c: C; d: D }>;
   /** Pools to track in play (shown as tappable pips with Short/Long rest buttons). */

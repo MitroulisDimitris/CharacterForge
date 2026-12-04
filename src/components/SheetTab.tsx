@@ -32,7 +32,7 @@ export function SheetTab({
   return (
     <>
     {top}
-    {Numbers && <Numbers c={c} d={d} />}
+    {Numbers && <Numbers c={c} d={d} set={set} />}
     {canRoll && (
       <div className="sheet-dice">
         <NextRoll />

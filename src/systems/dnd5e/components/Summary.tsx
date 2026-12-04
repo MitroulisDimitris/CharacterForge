@@ -6,7 +6,7 @@ import { RollChip, useCanRoll, useDice } from "../../../components/Dice";
 import { abilityCheck, attackRolls, classRolls, initiativeRoll, savingThrow, skillCheck, spellAttackRoll } from "../rollSpecs";
 
 /** AC, speed, initiative, proficiency and the spell numbers: the top of the Sheet tab. */
-export function SheetNumbers({ d }: { c: Character; d: Derived }) {
+export function SheetNumbers({ c, d, set }: { c: Character; d: Derived; set?: (patch: Partial<Character>) => void }) {
   const canRoll = useCanRoll();
   const dice = useDice();
   return (
@@ -17,6 +17,7 @@ export function SheetNumbers({ d }: { c: Character; d: Derived }) {
         <Stat label="Initiative" value={signed(d.initiative)} roll={canRoll ? () => dice?.roll(initiativeRoll(d)) : undefined} />
         <Stat label="Prof. Bonus" value={signed(d.pb)} />
       </div>
+      <Inspiration c={c} set={set} />
       {d.caster && (
         <div className="spell-line">
           <span>
@@ -53,6 +54,7 @@ export function Summary({ c, d, inSheet = false }: { c: Character; d: Derived; i
             <Stat label="Speed" value={`${d.speed} ft`} title={d.exhaustion >= 2 ? `${d.baseSpeed} ft without exhaustion` : undefined} />
             <Stat label="Prof. Bonus" value={signed(d.pb)} />
           </div>
+          <Inspiration c={c} />
           <div className="spell-strip">
             <div>
               <span className="muted">Spell DC</span>
@@ -246,6 +248,32 @@ export function Summary({ c, d, inSheet = false }: { c: Character; d: Derived; i
         <dd>{c.languages.join(", ") || "—"}</dd>
       </dl>
     </div>
+  );
+}
+
+const inspirationName = (c: Character) => (c.edition === "2024" ? "Heroic Inspiration" : "Inspiration");
+const INSPIRATION_TIP = "Your DM gives it for good play. Spend it for advantage on one attack roll, saving throw or ability check.";
+
+/** Inspiration: the player has it or not (PHB 2014 p125; 2024: Heroic Inspiration). Read-only without `set` (the DM's view). */
+export function Inspiration({ c, set }: { c: Character; set?: (patch: Partial<Character>) => void }) {
+  const on = !!c.inspiration;
+  const name = inspirationName(c);
+  const star = (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />
+    </svg>
+  );
+  if (!set)
+    return (
+      <p className={`inspiration-pill ${on ? "on" : ""}`} title={INSPIRATION_TIP}>
+        {star} {on ? `Has ${name}` : `No ${name}`}
+      </p>
+    );
+  return (
+    <button type="button" className={`inspiration-pill ${on ? "on" : ""}`} aria-pressed={on} title={INSPIRATION_TIP} onClick={() => set({ inspiration: !on })}>
+      {star} {name}
+      <span className="muted">{on ? "· tap when you spend it" : "· tap when your DM gives it"}</span>
+    </button>
   );
 }
 
