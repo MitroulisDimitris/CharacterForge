@@ -8,6 +8,7 @@ import { CREATION_STEPS_2014 } from "./creation";
 import { deriveCharacter, type Derived } from "./derive";
 import { progression5e } from "./progression";
 import { MAX_LEVEL } from "./data/sorcerer";
+import { TABLE_MAX_LEVEL } from "./data2014/tables";
 import { AbilitiesTab } from "./components/AbilitiesTab";
 import { BackgroundTab } from "./components/BackgroundTab";
 import { ClassTab } from "./components/ClassTab";
@@ -95,13 +96,21 @@ export const dnd2014: GameSystem<Character, Derived> = {
     { id: "XGE", name: "Xanathar's Guide to Everything", abbr: "XGE", note: "More subclasses (e.g. Forge and Grave domains, Celestial and Hexblade patrons, Divine Soul), racial feats, many spells" },
     { id: "TCE", name: "Tasha's Cauldron of Everything", abbr: "TCE", note: "The Artificer, more subclasses, optional class features, custom origin and Custom Lineage, new feats and spells" },
   ],
-  maxLevel: MAX_LEVEL,
+  maxLevel: TABLE_MAX_LEVEL,
   maxLevelFor: (c) => classOf(RULES["2014"], c.cls).maxLevel,
   templates: [],
   creation: { fresh: freshCharacter2014, steps: CREATION_STEPS_2014 },
   normalize: (raw) => {
     const c = normalizeCharacter(raw, "2014");
-    return { ...c, level: Math.min(c.level, classOf(RULES["2014"], c.cls).maxLevel) };
+    const cls = classOf(RULES["2014"], c.cls);
+    const level = Math.min(c.level, cls.maxLevel);
+    // A file without a subclass (or with another class's) would keep the sample character's ("draconic"): use the
+    // class's first subclass once the class has one at this level, else none yet.
+    const given = raw && typeof raw === "object" ? (raw as Partial<Character>).subclass : undefined;
+    const fits = typeof given === "string" && (given === "" || cls.subclasses.some((s) => s.id === given));
+    if (fits) return { ...c, level };
+    const subclass = level >= cls.subclassLevel ? cls.subclasses[0]?.id ?? "" : "";
+    return { ...c, level, subclass, subclassOption: subclass === c.subclass ? c.subclassOption : "" };
   },
   derive: (c, books) => deriveCharacter({ ...c, edition: "2014" }, books),
   tabs: tabs("Race"),

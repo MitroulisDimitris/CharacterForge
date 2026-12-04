@@ -173,7 +173,7 @@ export const getSpell = (name: string) => spellByName.get(name);
 
 export const SORCERER_SPELLS = SPELLS.filter((s) => s.sorcerer);
 
-export const levelLabel = (l: number) => (l === 0 ? "Cantrip" : ["1st", "2nd", "3rd"][l - 1] + " level");
+export const levelLabel = (l: number) => (l === 0 ? "Cantrip" : ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"][l - 1] + " level");
 
 /** Damage shown for a cantrip at a given character level. */
 export function cantripDamage(spell: Spell, charLevel: number): string | undefined {

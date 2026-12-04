@@ -1,19 +1,21 @@
 // Sorcerer (2014 rules: PHB 2014, Xanathar's, Tasha's), levels 1-5. Summaries in our own words.
+import { FULL_SLOTS, TABLES } from "./tables";
 import { mod, type GrantedSpell } from "../data/core";
 import type { LevelFeature, Metamagic, SorcererTable, Subclass } from "../data/sorcerer";
 
 export const SORCERER_2014: SorcererTable = {
+  // columns from the class table (data2014/tables.ts, checked on PHB p100)
   hitDie: 6,
   saves: ["CON", "CHA"],
   skillChoices: { count: 2, from: ["arcana", "deception", "insight", "intimidation", "persuasion", "religion"] },
-  cantrips: [0, 4, 4, 4, 5, 5],
-  spells: [0, 2, 3, 4, 5, 6],
+  cantrips: [...TABLES.sorcerer.cantrips],
+  spells: [...TABLES.sorcerer.known],
   spellsKind: "Known",
-  sorceryPoints: [0, 0, 2, 3, 4, 5],
-  metamagicKnown: [0, 0, 0, 2, 2, 2],
+  sorceryPoints: [...TABLES.sorcerer.points],
+  metamagicKnown: [...TABLES.sorcerer.metamagic],
   metamagicLevel: 3,
   subclassLevel: 1,
-  slots: [[], [2], [3], [4, 2], [4, 3], [4, 3, 2]],
+  slots: FULL_SLOTS.map((r) => [...r]),
 };
 
 export const SORCERER_FEATURES_2014: LevelFeature[] = [

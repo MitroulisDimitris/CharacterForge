@@ -2,8 +2,9 @@ import { ABILITIES, ABILITY_NAMES, signed, type Ability } from "../data/core";
 import type { FeatId } from "../data/feats";
 import { featIn, inBooks } from "../rules";
 import type { TabProps } from "../../types";
-import type { AbilityMethod, Character } from "../character";
-import { POINT_BUY_BUDGET, POINT_BUY_COST, STANDARD_ARRAY, type Derived } from "../derive";
+import { asiPatch, asiPick, type AbilityMethod, type AsiPick, type Character } from "../character";
+import { POINT_BUY_BUDGET, POINT_BUY_COST, STANDARD_ARRAY, asiSection, type Derived } from "../derive";
+import { asiLevels } from "../data2014/tables";
 import { FeatChoicesEditor } from "./FeatChoicesEditor";
 import { assignRoll, baseFromRolls, roll4d6, rollTotal, ROLL_COUNT } from "../rolls";
 import { Card, Field, Segmented, Select } from "../../../components/ui";
@@ -88,7 +89,6 @@ export function AbilitiesTab({ c, d, set, books }: TabProps<Character, Derived>)
   const setBase = (a: Ability, v: number) => set({ base: { ...c.base, [a]: v } });
   const spent = ABILITIES.reduce((s, a) => s + (POINT_BUY_COST[c.base[a]] ?? 0), 0);
   const takenSkills = d.skills.filter((s) => s.proficient).map((s) => s.id);
-  const l4 = featIn(R, c.level4Feat);
 
   const changeMethod = (m: AbilityMethod) => {
     if (m === "standard") set({ abilityMethod: m, base: { STR: 8, DEX: 13, CON: 14, INT: 10, WIS: 12, CHA: 15 } });
@@ -216,47 +216,50 @@ export function AbilitiesTab({ c, d, set, books }: TabProps<Character, Derived>)
         </table>
       </Card>
 
-      {c.level >= 4 && (
-      <Card todo="feat" title="Level 4 feat">
-        <fieldset className="plain">
-          <Field label="Feat" hint={l4.text}>
-            <Select<FeatId> value={c.level4Feat} options={R.level4Feats.filter((f) => inBooks(books, f.book)).map((f) => ({ value: f.id, label: `${f.name}${f.category === "origin" ? " (origin)" : ""}${f.plusOne?.includes(d.cls.recommended[0]) && f.plusOne.length < 6 ? ` ★ good for ${d.cls.name}` : ""}` }))} onChange={(level4Feat) => set({ level4Feat })} />
-          </Field>
-          {c.level4Feat === "asi" && (
-            <div className="grid-3">
-              <Field label="Increase">
-                <Segmented
-                  value={c.level4AsiMode}
-                  options={[
-                    { value: "+2", label: "+2 to one" },
-                    { value: "+1+1", label: "+1 to two" },
-                  ]}
-                  onChange={(level4AsiMode) => set({ level4AsiMode })}
-                />
-              </Field>
-              <Field label={c.level4AsiMode === "+2" ? "+2 to" : "First +1"}>
-                <Select<Ability> value={c.level4A} options={ABILITIES.map((a) => ({ value: a, label: ABILITY_NAMES[a] }))} onChange={(level4A) => set({ level4A })} />
-              </Field>
-              {c.level4AsiMode === "+1+1" && (
-                <Field label="Second +1">
-                  <Select<Ability>
-                    value={c.level4B}
-                    options={ABILITIES.map((a) => ({ value: a, label: ABILITY_NAMES[a], disabled: a === c.level4A }))}
-                    onChange={(level4B) => set({ level4B })}
-                  />
+      {(c.edition === "2014" ? asiLevels(c.cls) : [4])
+        .filter((l) => c.level >= l)
+        .map((l) => {
+          const p = asiPick(c, l, d.cls.recommended);
+          const feat = featIn(R, p.feat);
+          const put = (patch: Partial<AsiPick>) => set(asiPatch(c, l, d.cls.recommended, patch));
+          return (
+            <Card key={l} todo={asiSection(l)} title={`Level ${l} feat`}>
+              <fieldset className="plain">
+                <Field label="Feat" hint={feat.text}>
+                  <Select<FeatId> value={p.feat} options={R.level4Feats.filter((f) => inBooks(books, f.book)).map((f) => ({ value: f.id, label: `${f.name}${f.category === "origin" ? " (origin)" : ""}${f.plusOne?.includes(d.cls.recommended[0]) && f.plusOne.length < 6 ? ` ★ good for ${d.cls.name}` : ""}` }))} onChange={(f) => put({ feat: f })} />
                 </Field>
-              )}
-            </div>
-          )}
-          {l4.plusOne && (
-            <Field label="+1 to">
-              <Select<Ability> value={l4.plusOne.includes(c.level4PlusOne) ? c.level4PlusOne : l4.plusOne[0]} options={l4.plusOne.map((a) => ({ value: a, label: ABILITY_NAMES[a] }))} onChange={(level4PlusOne) => set({ level4PlusOne })} />
-            </Field>
-          )}
-          <FeatChoicesEditor feat={c.level4Feat} value={c.level4Choices} onChange={(level4Choices) => set({ level4Choices })} takenSkills={takenSkills} edition={c.edition} />
-        </fieldset>
-      </Card>
-      )}
+                {p.feat === "asi" && (
+                  <div className="grid-3">
+                    <Field label="Increase">
+                      <Segmented
+                        value={p.mode}
+                        options={[
+                          { value: "+2", label: "+2 to one" },
+                          { value: "+1+1", label: "+1 to two" },
+                        ]}
+                        onChange={(mode) => put({ mode })}
+                      />
+                    </Field>
+                    <Field label={p.mode === "+2" ? "+2 to" : "First +1"}>
+                      <Select<Ability> value={p.a} options={ABILITIES.map((a) => ({ value: a, label: ABILITY_NAMES[a] }))} onChange={(a) => put({ a })} />
+                    </Field>
+                    {p.mode === "+1+1" && (
+                      <Field label="Second +1">
+                        <Select<Ability> value={p.b} options={ABILITIES.map((a) => ({ value: a, label: ABILITY_NAMES[a], disabled: a === p.a }))} onChange={(b) => put({ b })} />
+                      </Field>
+                    )}
+                  </div>
+                )}
+                {feat.plusOne && (
+                  <Field label="+1 to">
+                    <Select<Ability> value={feat.plusOne.includes(p.plusOne) ? p.plusOne : feat.plusOne[0]} options={feat.plusOne.map((a) => ({ value: a, label: ABILITY_NAMES[a] }))} onChange={(plusOne) => put({ plusOne })} />
+                  </Field>
+                )}
+                <FeatChoicesEditor feat={p.feat} value={p.choices} onChange={(choices) => put({ choices })} takenSkills={takenSkills} edition={c.edition} />
+              </fieldset>
+            </Card>
+          );
+        })}
     </div>
   );
 }

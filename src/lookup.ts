@@ -122,8 +122,37 @@ export function bookSpell(a: BookSpell, slug = spellSlug(a.name), full?: FullSpe
   };
 }
 
+/** Book names the SRD files without the wizard's name ("Evard's Black Tentacles" is the SRD's "Black Tentacles"). */
+const SRD_NAME: Record<string, string> = {
+  "Mordenkainen's Private Sanctum": "Private Sanctum",
+  "Mordenkainen's Faithful Hound": "Faithful Hound",
+  "Mordenkainen's Magnificent Mansion": "Magnificent Mansion",
+  "Mordenkainen's Sword": "Arcane Sword",
+  "Tasha's Hideous Laughter": "Hideous Laughter",
+  "Melf's Acid Arrow": "Acid Arrow",
+  "Bigby's Hand": "Arcane Hand",
+  "Evard's Black Tentacles": "Black Tentacles",
+  "Tenser's Floating Disk": "Floating Disk",
+  "Otiluke's Freezing Sphere": "Freezing Sphere",
+  "Otiluke's Resilient Sphere": "Resilient Sphere",
+  "Otto's Irresistible Dance": "Irresistible Dance",
+  "Leomund's Secret Chest": "Secret Chest",
+  "Leomund's Tiny Hut": "Tiny Hut",
+  "Drawmij's Instant Summons": "Instant Summons",
+  "Nystul's Magic Aura": "Arcanist's Magic Aura",
+  "Rary's Telepathic Bond": "Telepathic Bond",
+};
+
 /** The SRD spells plus the 2014 book spells it leaves out. */
-export function withBookSpells(srd: Spell[], book: BookSpell[], texts: SpellTexts = {}): Spell[] {
+export function withBookSpells(srdFile: Spell[], book: BookSpell[], texts: SpellTexts = {}): Spell[] {
+  // An SRD spell with a wizard's name in the book shows under the book's name (its slug, the address, stays).
+  const bookName = Object.fromEntries(Object.entries(SRD_NAME).map(([b, n]) => [n, b]));
+  // The book's own text (public/spell-text-2014.json) where there is one: the SRD file rewords a few spells.
+  const srd = srdFile.map((s) => {
+    const name = bookName[s.name] ?? s.name;
+    const full = texts[name];
+    return full ? { ...s, name, desc: plainText(full), higher_level: full.higher, parts: full.text, book: bookRef(full) } : { ...s, name };
+  });
   const names = new Set(srd.map((s) => s.name.toLowerCase()));
   const slugs = new Set(srd.map((s) => s.slug));
   const extra = book

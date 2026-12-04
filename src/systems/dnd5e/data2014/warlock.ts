@@ -60,6 +60,18 @@ export const INVOCATIONS: Invocation[] = [
   I("undyingServitude", "Undying Servitude", "TCE", "Cast Animate Dead without a spell slot (once per Long Rest).", { level: 5 }),
   I("eldritchMind", "Eldritch Mind", "TCE", "Advantage on CON saves to keep concentration."),
   I("investmentOfTheChainMaster", "Investment of the Chain Master", "TCE", "Your familiar gets flying or swimming speed, magical attacks, uses your save DC, and can attack as a Bonus Action command.", { pact: "chain" }),
+  // Level 7 and 9 prerequisites (PHB p110-111, XGE p56-57, TCE p71)
+  I("bewitchingWhispers", "Bewitching Whispers", "PHB14", "Cast Compulsion once using a warlock spell slot (once per Long Rest).", { level: 7 }),
+  I("dreadfulWord", "Dreadful Word", "PHB14", "Cast Confusion once using a warlock spell slot (once per Long Rest).", { level: 7 }),
+  I("sculptorOfFlesh", "Sculptor of Flesh", "PHB14", "Cast Polymorph once using a warlock spell slot (once per Long Rest).", { level: 7 }),
+  I("ascendantStep", "Ascendant Step", "PHB14", "Cast Levitate on yourself at will, without a slot or material components.", { level: 9 }),
+  I("minionsOfChaos", "Minions of Chaos", "PHB14", "Cast Conjure Elemental once using a warlock spell slot (once per Long Rest).", { level: 9 }),
+  I("otherworldlyLeap", "Otherworldly Leap", "PHB14", "Cast Jump on yourself at will, without a slot or material components.", { level: 9 }),
+  I("whispersOfTheGrave", "Whispers of the Grave", "PHB14", "Cast Speak with Dead at will, without a slot.", { level: 9 }),
+  I("ghostlyGaze", "Ghostly Gaze", "XGE", "Action: see through solid objects to 30 ft (with darkvision there) for 1 minute, concentration (once per Short Rest).", { level: 7 }),
+  I("tricksterEscape", "Trickster's Escape", "XGE", "Cast Freedom of Movement on yourself once without a slot (once per Long Rest).", { level: 7 }),
+  I("relentlessHex", "Relentless Hex", "XGE", "Bonus Action: teleport up to 30 ft to a space within 5 ft of the creature cursed by your Hex or warlock curse, if you can see it.", { level: 7, hex: true }),
+  I("protectionOfTheTalisman", "Protection of the Talisman", "TCE", "When your talisman's wearer fails a saving throw, they can add a d4 (PB times per Long Rest).", { level: 7, pact: "talisman" }),
   I("rebukeOfTheTalisman", "Rebuke of the Talisman", "TCE", "Reaction when the talisman's wearer is hit: the attacker takes PB psychic damage and is pushed 10 ft.", { pact: "talisman" }),
 ];
 
@@ -67,16 +79,26 @@ export interface Infusion {
   id: string;
   name: string;
   text: string;
+  /** Artificer level needed (TCE p20-23). */
+  level?: number;
 }
 
 export const INFUSIONS: Infusion[] = [
   { id: "magicalStrength", name: "Armor of Magical Strength", text: "Armor with 6 charges (regains 1d6 at dawn): spend one to add your INT modifier to a STR check or save, or as a Reaction to avoid being knocked prone." },
-  { id: "arcaneFocus", name: "Enhanced Arcane Focus", text: "A rod, staff or wand: +1 to spell attack rolls and ignores half cover." },
-  { id: "defense", name: "Enhanced Defense", text: "Armor or a shield: +1 AC." },
-  { id: "weapon", name: "Enhanced Weapon", text: "A simple or martial weapon: +1 to attack and damage rolls." },
+  { id: "arcaneFocus", name: "Enhanced Arcane Focus", text: "A rod, staff or wand: +1 to spell attack rolls (+2 from artificer 10th) and ignores half cover." },
+  { id: "defense", name: "Enhanced Defense", text: "Armor or a shield: +1 AC (+2 from artificer 10th)." },
+  { id: "weapon", name: "Enhanced Weapon", text: "A simple or martial weapon: +1 to attack and damage rolls (+2 from artificer 10th)." },
   { id: "homunculus", name: "Homunculus Servant", text: "A gem becomes a tiny homunculus companion that can deliver your touch spells." },
   { id: "mindSharpener", name: "Mind Sharpener", text: "Armor or robes: Reaction to turn a failed concentration save into a success (4 charges)." },
   { id: "repeatingShot", name: "Repeating Shot", text: "An ammunition weapon: +1 to hit and damage, ignores loading, and makes its own ammunition." },
   { id: "replicate", name: "Replicate Magic Item", text: "Make a common magic item such as an alchemy jug, bag of holding, cap of water breathing, goggles of night, rope of climbing, sending stones, wand of magic detection or wand of secrets." },
+  { id: "bootsWindingPath", name: "Boots of the Winding Path", text: "Boots (attunement): Bonus Action, teleport up to 15 ft to a space the wearer occupied this turn.", level: 6 },
+  { id: "radiantWeapon", name: "Radiant Weapon", text: "A weapon (attunement): +1 to hit and damage; Bonus Action to shed light 30 ft; 4 charges (1d4 at dawn): Reaction after being hit, the attacker makes a CON save or is blinded until the end of its next turn.", level: 6 },
+  { id: "repulsionShield", name: "Repulsion Shield", text: "A shield (attunement): +1 AC; 4 charges (1d4 at dawn): Reaction after a melee hit, push the attacker 15 ft.", level: 6 },
+  { id: "resistantArmor", name: "Resistant Armor", text: "Armor (attunement): resistance to one damage type chosen when infused (acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant or thunder).", level: 6 },
+  { id: "spellRefuelingRing", name: "Spell-Refueling Ring", text: "A ring (attunement): Action, recover one spent spell slot of 3rd level or lower (once per dawn).", level: 6 },
+  { id: "replicate6", name: "Replicate Magic Item (6th-level items)", text: "Boots of elvenkind, cloak of elvenkind (attunement), cloak of the manta ray, eyes of charming (attunement), gloves of thievery, lantern of revealing, pipes of haunting or ring of water walking. Learn it again for another item.", level: 6 },
+  { id: "helmOfAwareness", name: "Helm of Awareness", text: "A helmet (attunement): Advantage on initiative, and the wearer can't be surprised while not incapacitated.", level: 10 },
+  { id: "replicate10", name: "Replicate Magic Item (10th-level items)", text: "Boots of striding and springing, boots of the winterlands, bracers of archery, brooch of shielding, cloak of protection, eyes of the eagle, gauntlets of ogre power, gloves of missile snaring, gloves of swimming and climbing, hat of disguise, headband of intellect, helm of telepathy, medallion of thoughts, necklace of adaptation, periapt of wound closure, pipes of the sewers, quiver of Ehlonna (no attunement), ring of jumping, ring of mind shielding, slippers of spider climbing or winged boots (all others need attunement). Learn it again for another item.", level: 10 },
   { id: "returningWeapon", name: "Returning Weapon", text: "A thrown weapon: +1 to hit and damage, and it flies back to your hand." },
 ];

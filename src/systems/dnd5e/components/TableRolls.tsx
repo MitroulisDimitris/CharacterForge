@@ -8,7 +8,7 @@ import type { Character } from "../character";
 import type { Derived } from "../derive";
 import { RollChip } from "../../../components/Dice";
 import { bonusOf, type RollSpec } from "../../../dice/roll";
-import { abilityCheck, attackRolls, classRolls, initiativeRoll, savingThrow, skillCheck, spellAttackRoll, spellDiceBits, spellVia } from "../rollSpecs";
+import { abilityCheck, attackRolls, classRolls, initiativeRoll, savingThrow, skillCheck, spellAttackRoll, spellDamageAdds, spellDiceBits, spellVia } from "../rollSpecs";
 
 type Group = "checks" | "skills" | "attacks" | "spells" | "class";
 const GROUPS: [Group, string][] = [
@@ -84,7 +84,7 @@ function spellRows(c: Character, d: Derived): Row[] {
     const dmg = s.level === 0 ? cantripDamage(s, c.level) : s.damage;
     const half = !!s.save && /half/i.test(s.desc);
     if (dmg)
-      for (const b of spellDiceBits(dmg, { label: name, mod: d.mods[ability], half, via: spellVia(s) }))
+      for (const b of spellDiceBits(dmg, { label: name, mod: d.mods[ability], half, via: spellVia(s), adds: spellDamageAdds(d, s, ability) }))
         if (b.spec) chips.push({ spec: b.spec, text: b.text, label: `Roll ${b.text}${b.spec.unit ? ` ${b.spec.unit}` : ""} for ${name}`, fire: b.fire });
     if (!chips.length) return;
     const lvl = s.level === 0 ? "Cantrip" : `Level ${s.level}`;

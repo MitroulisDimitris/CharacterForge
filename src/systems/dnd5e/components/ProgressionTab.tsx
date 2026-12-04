@@ -119,27 +119,42 @@ export function ProgressionTab({ c, d, set, books, celebrate, onCelebrated, onLe
     if (!celebrate || handled.current === celebrate.n) return;
     handled.current = celebrate.n;
     const level = celebrate.level;
-    const final = level >= maxLevel && STORY_CLASSES.includes(cls);
+    // the big final story belongs to the highest level in the app (user, 2026-12-03)
+    const final = level >= tree.topLevel && STORY_CLASSES.includes(cls);
     const finish = () => {
       setSt({ igniting: false, told: level, ...(final ? { story: level } : { party: level }) });
       onCelebrated?.();
     };
     setSt({ just: level, told: 0, igniting: !reducedMotion(), party: 0, story: 0, justPick: "", sheet: false });
     // the story is told on the tree: make sure it's in sight (phones scroll)
-    cardRef.current?.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
-    const t = window.setTimeout(() => (fxRef.current ? fxRef.current.tell(level, cls, finish) : finish()), 60);
+    // (the tree is taller than the screen from 6 rows: centre the new level's row)
+    const tick = cardRef.current?.querySelector(`[data-tick="${Math.min(level, maxLevel)}"]`);
+    (tick ?? cardRef.current)?.scrollIntoView({ block: tick ? "center" : "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
+    const t = window.setTimeout(() => (fxRef.current ? fxRef.current.tell(Math.min(level, maxLevel), cls, finish) : finish()), 60);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [celebrate?.n]);
+
+  // From 6 rows the tree is taller than a screen and grows upward: on opening, bring the character's level into sight
+  // once (only when it's below the fold).
+  useEffect(() => {
+    if (maxLevel <= 5 || celebrate) return;
+    const tick = cardRef.current?.querySelector(`[data-tick="${lv}"]`);
+    const r = tick?.getBoundingClientRect();
+    if (r && r.bottom > window.innerHeight - 40) tick!.scrollIntoView({ block: "center", behavior: "auto" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ---------- the tree's geometry: one trunk up the middle, steps branching left and right
   const nodesAll = tree.nodes;
   const byId = useMemo(() => Object.fromEntries(nodesAll.map((n) => [n.id, n])), [nodesAll]);
   const W = compact ? Math.max(260, Math.min(cw, 400)) : 700;
-  const H = compact ? 600 : 626;
+  // rows above 5 add one step each (levels 6-10, docs/levels-6-10.md task 19)
+  const STEP = compact ? 92 : 100, extra = Math.max(0, maxLevel - 5) * STEP;
+  const H = (compact ? 600 : 626) + extra;
   const kx = compact ? W / 358 : 1;
   const CX = W / 2;
-  const Y = (r: number) => (compact ? 542 - r * 92 : 572 - r * 100);
+  const Y = (r: number) => (compact ? 542 : 572) + extra - r * STEP;
   const NS = compact ? 46 : 62, RS = compact ? 60 : 84;
   const NEAR = (compact ? 76 : 122) * kx, FAR = (compact ? 140 : 236) * kx;
   const PX: Record<string, number> = { root: CX };
@@ -387,7 +402,7 @@ export function ProgressionTab({ c, d, set, books, celebrate, onCelebrated, onLe
   const name = c.name.trim();
   const storyLine = cls === "sorcerer" ? `The dragon in ${name ? `${name}’s` : "your"} blood wakes a little more.` : cls === "fighter" ? (name ? `${name}’s steel comes off the anvil harder.` : "Your steel comes off the anvil harder.") : name ? `${name} writes a new page into the spellbook.` : "You write a new page into your spellbook.";
 
-  const showLevelUp = !!onLevelUp && lv < maxLevel && (!sidebarLevelUp || !wide);
+  const showLevelUp = !!onLevelUp && tree.charLevel < tree.topLevel && (!sidebarLevelUp || !wide);
   const sheetOpen = !wide && st.sheet;
 
   return (

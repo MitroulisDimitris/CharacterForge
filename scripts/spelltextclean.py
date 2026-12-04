@@ -176,7 +176,24 @@ def apply_fix(e, fx):
 
 
 def srd_entry(s):
-    return [p.strip() for p in re.split(r"\n+", s["desc"]) if p.strip()], s.get("higher_level") or ""
+    """The SRD file's text, with its Markdown made into what SpellParts shows: "| a | b |" rows become a table,
+    "**Lead.** text" becomes "Lead. text" (SpellParts bolds a lead like that), curly apostrophes become straight."""
+    out, table = [], None
+    for line in re.split(r"\n+", s["desc"].replace("’", "'")):
+        line = line.strip()
+        if line.startswith("|"):
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if all(re.fullmatch(r":?-+:?", c) for c in cells):
+                continue
+            if table is None:
+                table = []
+                out.append({"table": table})
+            table.append(cells)
+            continue
+        table = None
+        if line:
+            out.append(re.sub(r"^#+\s*", "", re.sub(r"\*\*(.+?)\*\*", r"\1", line)))
+    return out, s.get("higher_level") or ""
 
 
 # The PHB scan lacks some printed pages (art), so a spell's page = its PDF page + an offset that
@@ -194,19 +211,32 @@ def phb_page(raw_page: int):
     return pdf + off if off is not None else None
 
 
+# The SRD file (Open5e) words these differently from the book: use the book's text (2026-12-03).
+BOOK_NOT_SRD = {"Fire Shield", "Hold Monster", "Creation"}
+SRD_BY_ALIAS = {"Evard's Black Tentacles", "Leomund's Secret Chest", "Mordenkainen's Faithful Hound", "Mordenkainen's Private Sanctum", "Otiluke's Resilient Sphere", "Bigby's Hand", "Rary's Telepathic Bond"}
+
+
 def main():
     raw = json.loads((ROOT / "scripts/out/spelltext-raw.json").read_text(encoding="utf-8"))
     fixes = json.loads((ROOT / "scripts/spelltext-fixes.json").read_text(encoding="utf-8"))
     srd = {s["name"].lower(): s for s in json.loads((ROOT / "public/srd-spells.json").read_text(encoding="utf-8"))}
+    # The SRD drops the wizards' names ("Black Tentacles" for Evard's Black Tentacles): look those up by alias.
+    alias = {book.lower(): srd_name.lower() for srd_name, book in json.loads((ROOT / "scripts/srd-alias.json").read_text(encoding="utf-8")).items()}
+    # Spells the extractor can't find (garbled headings), typed from the page: scripts/spelltext-manual.json.
+    manual = {k: v for k, v in json.loads((ROOT / "scripts/spelltext-manual.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
+    raw = {**raw, **manual}
     out = {}
     for name, e in raw.items():
-        # XGE and TCE pages match the printed numbers; PHB pages go through PHB_OFFSETS.
-        p = phb_page(e["page"]) if e["book"] == "PHB14" else e["page"]
+        # XGE and TCE pages match the printed numbers; PHB pages go through PHB_OFFSETS; hand entries say the printed page.
+        p = e["printed"] if "printed" in e else phb_page(e["page"]) if e["book"] == "PHB14" else e["page"]
         page = {"book": e["book"], "page": p} if p else {"book": e["book"]}
-        s = srd.get(name.lower())
+        # (only for the 4th/5th-level ones: the older spells keep their checked book text)
+        s = None if name in BOOK_NOT_SRD else srd.get(name.lower()) or (srd.get(alias.get(name.lower(), "")) if name in SRD_BY_ALIAS else None)
         if s:  # the SRD 5.1 text is the book's text for these
             text, higher = srd_entry(s)
             out[name] = {**page, "text": text, "higher": higher}
+            if name in fixes:
+                apply_fix(out[name], fixes[name])
             continue
         paras = []
         for p in e["paras"]:
@@ -228,7 +258,7 @@ def main():
         out[name] = entry
         unknown = sorted({w for p in entry["text"] + [entry["higher"]] if isinstance(p, str) for w in WORD.findall(p) if not known(w)})
         if unknown:
-            print(f"{name} ({e['book']} p.{e['page']}): {' '.join(unknown)}")
+            print(f"{name} ({e['book']} p.{e.get('page', e.get('printed'))}): {' '.join(unknown)}")
     # Heading on two lines in the scan: SRD text; page from the user's copy (2026-11-23).
     extra = {"Protection from Evil and Good": ("PHB14", 270)}
     for name, (book, page) in extra.items():

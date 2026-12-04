@@ -1,6 +1,6 @@
 import { ABILITY_NAMES, SKILL_IDS, mod, skillName, type SkillId } from "../data/core";
 import { ARTISAN_TOOLS, MUSICAL_INSTRUMENTS } from "../data/equipment";
-import type { ClassDef } from "../data/classes";
+import { expertiseLimit, type ClassDef } from "../data/classes";
 import { FAVORED_ENEMIES, FAVORED_TERRAINS, stylesFor } from "../data2014/classes";
 import { INFUSIONS, INVOCATIONS, PACT_BOONS } from "../data2014/warlock";
 import type { Character } from "../character";
@@ -14,6 +14,8 @@ import { SubclassPicker } from "./SubclassPicker";
 import { Radar } from "../../../components/Radar";
 import { Card, ChipPicker, Counter, Field, Segmented, Select } from "../../../components/ui";
 import { SKILL_INFO } from "../data/skillInfo";
+import { picksAt } from "../data/sorcerer";
+import { searchFilter } from "../../../search";
 
 /** Everything a class choice resets (picks that belong to the old class). */
 export const classResetPatch = (cls: ClassDef, level: number): Partial<Character> => ({
@@ -29,6 +31,10 @@ export const classResetPatch = (cls: ClassDef, level: number): Partial<Character
   expertise: [],
   favoredEnemy: "",
   favoredTerrain: "",
+  favoredEnemy2: "",
+  favoredTerrain2: "",
+  favoredTerrain3: "",
+  fightingStyle2: "",
   deftExpertise: "",
   classTools: [],
   subclassSkills: [],
@@ -249,7 +255,6 @@ export function ClassTab(props: TabProps<Character, Derived>) {
           </tbody>
         </table>
         </details>
-        {CL.maxLevel < 5 && <p className="muted note">Levels above {CL.maxLevel} for the {CL.name} are coming with level-up support. Until then the character stays at level {CL.maxLevel}.</p>}
       </Card>
 
       <Card todo="class-skills" title={`${CL.name} skills`} aside={<Counter count={c.classSkills.length} max={CL.skills.count} label="Chosen" />}>
@@ -291,6 +296,21 @@ export function ClassTab(props: TabProps<Character, Derived>) {
         </Card>
       )}
 
+      {CL.id === "fighter" && c.subclass === "champion" && c.level >= 10 && (
+        <Card todo="fighting-style-2" title="Additional Fighting Style" aside={<span className="muted">Pick one more</span>}>
+          <div className="option-grid compact">
+            {stylesFor(CL)
+              .filter((s) => inBooks(books, s.book) && s.id !== c.fightingStyle)
+              .map((s) => (
+                <button type="button" key={s.id} className={`option ${c.fightingStyle2 === s.id ? "on" : ""}`} aria-pressed={c.fightingStyle2 === s.id} onClick={() => set({ fightingStyle2: s.id })}>
+                  <strong>{s.name}</strong>
+                  <span>{s.text}</span>
+                </button>
+              ))}
+          </div>
+        </Card>
+      )}
+
       {(c.fightingStyle === "blessedWarrior" || c.fightingStyle === "druidicWarrior") && CL.fightingStyle && c.level >= CL.fightingStyle.level && (
         <Card todo="style-cantrips" title={c.fightingStyle === "blessedWarrior" ? "Blessed Warrior cantrips" : "Druidic Warrior cantrips"} aside={<Counter count={c.styleCantrips.length} max={2} label="Chosen" />}>
           <ChipPicker
@@ -303,20 +323,22 @@ export function ClassTab(props: TabProps<Character, Derived>) {
       )}
 
       {CL.expertise && c.level >= CL.expertise.level && (
-        <Card todo="expertise" title="Expertise" aside={<Counter count={c.expertise.length} max={CL.expertise.count} label="Chosen" />}>
+        <Card todo="expertise" title="Expertise" aside={<Counter count={c.expertise.length} max={expertiseLimit(CL, c.level)} label="Chosen" />}>
           <p className="muted">
-            Double your Proficiency Bonus for {CL.expertise.count} of your skill proficiencies{CL.expertise.thieves ? ", or one skill and thieves' tools" : ""}. Pick your skills first.
+            Double your Proficiency Bonus for {expertiseLimit(CL, c.level)} of your skill proficiencies{CL.expertise.thieves ? " (thieves' tools can be one of them)" : ""}. Pick your skills first.
           </p>
           {c.level >= CL.expertise.level && (
             <ChipPicker
               options={[...proficientSkills.map((s) => ({ value: s as string, label: skillName(s), hint: SKILL_INFO[s] })), ...(CL.expertise.thieves ? [{ value: "thieves", label: "Thieves' Tools" }] : [])]}
               selected={c.expertise}
-              max={CL.expertise.count}
+              max={expertiseLimit(CL, c.level)}
               onChange={(expertise) => set({ expertise })}
             />
           )}
         </Card>
       )}
+
+      {d.secretsLimit > 0 && <SecretsCard c={c} d={d} set={set} books={books} />}
 
       {CL.invocations && (CL.invocations[c.level] ?? 0) > 0 && (
         <Card todo="invocations" title="Eldritch Invocations" aside={<Counter count={c.invocations.length} max={CL.invocations[c.level]} label="Known" />}>
@@ -371,9 +393,9 @@ export function ClassTab(props: TabProps<Character, Derived>) {
             {INFUSIONS.map((x) => {
               const on = c.infusions.includes(x.id);
               return (
-                <button type="button" key={x.id} className={`option ${on ? "on" : ""}`} aria-pressed={on} disabled={c.level < 2 || (!on && c.infusions.length >= CL.infusions![c.level])} onClick={() => set({ infusions: on ? c.infusions.filter((i) => i !== x.id) : [...c.infusions, x.id] })}>
+                <button type="button" key={x.id} className={`option ${on ? "on" : ""}`} aria-pressed={on} disabled={c.level < 2 || (!on && (c.infusions.length >= CL.infusions![c.level] || (!!x.level && c.level < x.level)))} onClick={() => set({ infusions: on ? c.infusions.filter((i) => i !== x.id) : [...c.infusions, x.id] })}>
                   <strong>{x.name}</strong>
-                  <span>{x.text}</span>
+                  <span>{x.text}{x.level ? ` Needs artificer ${x.level}.` : ""}</span>
                 </button>
               );
             })}
@@ -402,6 +424,21 @@ export function ClassTab(props: TabProps<Character, Derived>) {
               <Field label="Favored terrain">
                 <Select value={c.favoredTerrain} options={[{ value: "", label: "Choose…" }, ...FAVORED_TERRAINS.map((e) => ({ value: e, label: e }))]} onChange={(favoredTerrain) => set({ favoredTerrain })} />
               </Field>
+              {c.level >= 6 && (
+                <>
+                  <Field label="Second favored enemy (6th)" hint="And one more language it speaks.">
+                    <Select value={c.favoredEnemy2} options={[{ value: "", label: "Choose…" }, ...FAVORED_ENEMIES.filter((e) => e !== c.favoredEnemy).map((e) => ({ value: e, label: e }))]} onChange={(favoredEnemy2) => set({ favoredEnemy2 })} />
+                  </Field>
+                  <Field label="Second favored terrain (6th)">
+                    <Select value={c.favoredTerrain2} options={[{ value: "", label: "Choose…" }, ...FAVORED_TERRAINS.filter((e) => e !== c.favoredTerrain).map((e) => ({ value: e, label: e }))]} onChange={(favoredTerrain2) => set({ favoredTerrain2 })} />
+                  </Field>
+                </>
+              )}
+              {c.level >= 10 && (
+                <Field label="Third favored terrain (10th)">
+                  <Select value={c.favoredTerrain3} options={[{ value: "", label: "Choose…" }, ...FAVORED_TERRAINS.filter((e) => e !== c.favoredTerrain && e !== c.favoredTerrain2).map((e) => ({ value: e, label: e }))]} onChange={(favoredTerrain3) => set({ favoredTerrain3 })} />
+                </Field>
+              )}
             </div>
           )}
         </Card>
@@ -445,13 +482,13 @@ export function ClassTab(props: TabProps<Character, Derived>) {
           {sub && d.subclassActive && sub.picks && (
             <>
               <h4>
-                {sub.picks.label} <Counter count={c.subclassPicks.length} max={sub.picks.count[c.level] ?? 0} label="Chosen" />
+                {sub.picks.label} <Counter count={c.subclassPicks.length} max={picksAt(sub.picks, c.level)} label="Chosen" />
               </h4>
               <div className="option-grid compact">
                 {sub.picks.options.map((o) => {
                   const on = c.subclassPicks.includes(o.id);
                   return (
-                    <button type="button" key={o.id} className={`option ${on ? "on" : ""}`} aria-pressed={on} disabled={!on && c.subclassPicks.length >= (sub.picks!.count[c.level] ?? 0)} onClick={() => set({ subclassPicks: on ? c.subclassPicks.filter((p) => p !== o.id) : [...c.subclassPicks, o.id] })}>
+                    <button type="button" key={o.id} className={`option ${on ? "on" : ""}`} aria-pressed={on} disabled={!on && (c.subclassPicks.length >= picksAt(sub.picks, c.level) || (!!o.level && c.level < o.level))} onClick={() => set({ subclassPicks: on ? c.subclassPicks.filter((p) => p !== o.id) : [...c.subclassPicks, o.id] })}>
                       <strong>{o.name}</strong>
                       <span>{o.text}</span>
                     </button>
@@ -556,3 +593,47 @@ export function ClassTab(props: TabProps<Character, Derived>) {
   );
 }
 
+/** Magical Secrets: spells from any class's list (of a level the bard can cast, or cantrips), found by search. */
+function SecretsCard({ c, d, set, books }: { c: Character; d: Derived; set: (p: Partial<Character>) => void; books: string[] }) {
+  const R = d.rules;
+  const [q, setQ] = useState("");
+  const maxLevel = d.slots.length;
+  const known = new Set([...c.cantrips, ...c.prepared]);
+  const pool = R.spells.filter((s) => s.level <= maxLevel && inBooks(books, s.book) && (s.sorcerer || (s.lists ?? []).length > 0) && !known.has(s.name));
+  const classesOf = (s: (typeof pool)[number]) =>
+    [...new Set([...(s.sorcerer ? ["Sorcerer"] : []), ...(s.lists ?? []).map((l) => l.split("@")[0])].map((x) => x[0].toUpperCase() + x.slice(1)))].join(", ");
+  const found = q.trim() ? pool.filter(searchFilter(q, pool, (s) => [s.name, s.school, classesOf(s)])).filter((s) => !c.secrets.includes(s.name)).slice(0, 12) : [];
+  const full = c.secrets.length >= d.secretsLimit;
+  return (
+    <Card todo="secrets" title="Magical Secrets" aside={<Counter count={c.secrets.length} max={d.secretsLimit} label="Chosen" />}>
+      <p className="muted">Spells from any class's list, of a level you can cast, or cantrips. They count as bard spells for you.</p>
+      {c.secrets.length > 0 && (
+        <div className="chip-picker">
+          {c.secrets.map((n) => (
+            <button type="button" key={n} className="chip on" aria-pressed="true" title="Remove" onClick={() => set({ secrets: c.secrets.filter((x) => x !== n) })}>
+              {n} ×
+            </button>
+          ))}
+        </div>
+      )}
+      {!full && (
+        <>
+          <input className="search" type="search" value={q} placeholder="Search any class's spells: fireball, counterspell…" aria-label="Search spells for Magical Secrets" onChange={(e) => setQ(e.target.value)} />
+          {found.length > 0 && (
+            <div className="option-grid compact">
+              {found.map((s) => (
+                <button type="button" key={s.name} className="option" onClick={() => (set({ secrets: [...c.secrets, s.name] }), setQ(""))}>
+                  <strong>{s.name}</strong>
+                  <span className="muted">
+                    {s.level === 0 ? "Cantrip" : `${["", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"][s.level]} level`} · {classesOf(s)}
+                  </span>
+                  <span>{s.desc}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </Card>
+  );
+}

@@ -16,17 +16,19 @@ import {
   type SkillId,
 } from "./data/core";
 import type { FeatId } from "./data/feats";
+import { picksAt } from "./data/sorcerer";
 import type { Species } from "./data/species";
 import type { Background } from "./data/backgrounds";
 import { cantripDamage, type Spell } from "./data/spells";
 import { armorByName, weaponByName, type Armor, type ArmorCategory, type Weapon } from "./data/equipment";
 import { MAX_ATTUNED, needsBase, readItem, type ExtraDamage, type ItemEffect } from "./magicItems";
-import { spellLimit } from "./data/classes";
+import { expertiseLimit, spellLimit } from "./data/classes";
 import { FAVORED_ENEMIES, FIGHTING_STYLES, stylesFor } from "./data2014/classes";
 import { INFUSIONS, INVOCATIONS, PACT_BOONS } from "./data2014/warlock";
 import { BACKGROUND_FEATURES } from "./data2014/backgrounds";
 import type { Warning } from "../types";
-import type { Character, FeatChoices, InventoryItem } from "./character";
+import { asiPick, type Character, type FeatChoices, type InventoryItem } from "./character";
+import { asiLevels } from "./data2014/tables";
 import { RULES, classOf, featIn, inBooks, onClassList, type Edition } from "./rules";
 
 export type { Warning };
@@ -34,7 +36,7 @@ export type { Warning };
 export const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
 export const POINT_BUY_COST: Record<number, number> = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
 export const POINT_BUY_BUDGET = 27;
-const ORD = ["0th", "1st", "2nd", "3rd", "4th", "5th"];
+const ORD = ["0th", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"];
 
 /** Every book each edition knows about (used when no list is given, e.g. tests). */
 export const ALL_BOOKS: Record<Edition, string[]> = {
@@ -91,11 +93,23 @@ export interface Attack {
   via?: "ranged" | "melee" | "area";
 }
 
+/** Bard spells from any class: Magical Secrets (2 at 10th, part of Spells Known) and the College of Lore's Additional
+ *  Magical Secrets (2 at 6th, on top). PHB p54-55. */
+export const secretsAt = (cls: string, subclass: string, level: number) => ({
+  fromClass: cls === "bard" && level >= 10 ? 2 : 0,
+  fromLore: cls === "bard" && subclass === "lore" && level >= 6 ? 2 : 0,
+});
+
+/** Where an ASI level's card is on the Abilities tab (4th keeps the old "feat" id). */
+export const asiSection = (level: number) => (level === 4 ? "feat" : `feat-${level}`);
+
 export interface FeatEntry {
   id: FeatId;
   from: string;
   choices: FeatChoices;
   plusOne: Ability;
+  /** Taken at an Ability Score Improvement (4th, 8th…): that level. */
+  asiLevel?: number;
 }
 
 export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edition]) {
@@ -130,12 +144,21 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   const feats: FeatEntry[] = [];
   if (!is2014 && !bg.legacy && bg.feat) feats.push({ id: bg.feat, from: `Background: ${bg.name}`, choices: c.bgFeatChoices, plusOne: "CHA" });
   if (species.originFeat) feats.push({ id: c.humanFeat, from: `${R.speciesWord}: ${species.name}`, choices: c.humanFeatChoices, plusOne: c.humanFeatPlusOne });
-  if (level >= 4) feats.push({ id: c.level4Feat, from: L4, choices: c.level4Choices, plusOne: c.level4PlusOne });
+  // Ability Score Improvements (or feats): 4th for all; 2014 also 8th, Fighter 6th, Rogue 10th (data2014/tables.ts).
+  for (const al of is2014 ? asiLevels(c.cls) : [4]) {
+    if (level < al) continue;
+    const p = asiPick(c, al, CL.recommended);
+    feats.push({ id: p.feat, from: al === 4 ? L4 : `${CL.name} ${al}`, choices: p.choices, plusOne: p.plusOne, asiLevel: al });
+  }
   const hasFeat = (id: FeatId) => feats.some((f) => f.id === id);
-  const featTab = (f: FeatEntry) => (f.from === L4 ? "abilities" : f.from.startsWith("Background") ? "background" : "species");
+  const featTab = (f: FeatEntry) => (f.asiLevel ? "abilities" : f.from.startsWith("Background") ? "background" : "species");
   /** Where a feat's choices are made: the level 4 feat card, the background's origin feat, or the race's choices. */
-  const featSection = (f: FeatEntry) => (f.from === L4 ? "feat" : f.from.startsWith("Background") ? "origin-feat" : "species-choices");
+  const featSection = (f: FeatEntry) => (f.asiLevel ? asiSection(f.asiLevel) : f.from.startsWith("Background") ? "origin-feat" : "species-choices");
   for (const f of feats) bookWarn(`The ${featIn(R, f.id).name} feat`, featIn(R, f.id).book, featTab(f), featSection(f));
+  feats.forEach((f, i) => {
+    if (f.id !== "asi" && f.asiLevel && feats.findIndex((g) => g.id === f.id) < i)
+      warnings.push({ level: "warn", tab: "abilities", section: asiSection(f.asiLevel), text: `${featIn(R, f.id).name} is already taken: pick another feat at level ${f.asiLevel}.` });
+  });
 
   // ---------- ability scores ----------
   const bonuses: Record<Ability, { amount: number; from: string }[]> = { STR: [], DEX: [], CON: [], INT: [], WIS: [], CHA: [] };
@@ -179,11 +202,13 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
 
   for (const f of feats) {
     const feat = featIn(R, f.id);
-    if (f.id === "asi" && f.from === L4) {
-      if (c.level4AsiMode === "+2") addBonus(c.level4A, 2, "Ability Score Improvement");
+    if (f.id === "asi" && f.asiLevel) {
+      const p = asiPick(c, f.asiLevel, CL.recommended);
+      const from = f.asiLevel === 4 ? "Ability Score Improvement" : `Ability Score Improvement (${f.asiLevel})`;
+      if (p.mode === "+2") addBonus(p.a, 2, from);
       else {
-        addBonus(c.level4A, 1, "Ability Score Improvement");
-        addBonus(c.level4B === c.level4A ? ABILITIES.find((a) => a !== c.level4A)! : c.level4B, 1, "Ability Score Improvement");
+        addBonus(p.a, 1, from);
+        addBonus(p.b === p.a ? ABILITIES.find((a) => a !== p.a)! : p.b, 1, from);
       }
     } else if (feat.plusOne) {
       addBonus(feat.plusOne.includes(f.plusOne) ? f.plusOne : feat.plusOne[0], 1, feat.name);
@@ -308,7 +333,8 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
 
   // Expertise (double proficiency).
   const expertise = new Map<string, string>();
-  if (CL.expertise && level >= CL.expertise.level) c.expertise.slice(0, CL.expertise.count).forEach((s) => expertise.set(s, "Expertise"));
+  const expertiseMax = expertiseLimit(CL, level);
+  c.expertise.slice(0, expertiseMax).forEach((s) => expertise.set(s, "Expertise"));
   if (subclassActive && subclass!.expertiseSkills) subclass!.skills?.forEach((s) => expertise.set(s, subclass!.name));
   if (subclassActive && subclass!.skillChoice?.expertise) c.subclassSkills.slice(0, subclass!.skillChoice.count).forEach((s) => expertise.set(s, subclass!.name));
   const deftExplorer = CL.id === "ranger" && c.rangerTasha && books.includes("TCE");
@@ -319,19 +345,25 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   }
 
   const saveProfs = new Set<Ability>(CL.saves);
+  if (subclassActive && subclass!.saveAt && level >= subclass!.saveAt.level) saveProfs.add(subclass!.saveAt.ability);
   for (const f of feats) {
     if (f.id !== "resilient") continue;
     const a = f.plusOne;
     if (saveProfs.has(a)) warnings.push({ level: "warn", tab: featTab(f), section: featSection(f), text: `Resilient (${a}) gives a save you already have. Pick a different ability for full value.` });
     saveProfs.add(a);
   }
-  const saves = ABILITIES.map((a) => ({ ability: a, proficient: saveProfs.has(a), bonus: mods[a] + (saveProfs.has(a) ? pb : 0) + itemSave }));
+  // Paladin's Aura of Protection (6th): + CHA modifier (min +1) to the paladin's own saves too
+  const aura = is2014 && CL.id === "paladin" && level >= 6 ? Math.max(1, mods.CHA) : 0;
+  const saves = ABILITIES.map((a) => ({ ability: a, proficient: saveProfs.has(a), bonus: mods[a] + (saveProfs.has(a) ? pb : 0) + itemSave + aura }));
   // Bard Jack of All Trades: half PB on checks without proficiency (initiative too).
   const jack = CL.id === "bard" && level >= 2 ? Math.floor(pb / 2) : 0;
+  // Champion's Remarkable Athlete (7th): half PB, rounded up, on STR, DEX and CON checks without proficiency.
+  const athlete = subclassActive && subclass!.id === "champion" && level >= 7 ? Math.ceil(pb / 2) : 0;
+  const unskilled = (a: string) => Math.max(jack, ["STR", "DEX", "CON"].includes(a) ? athlete : 0);
   const skills = SKILLS.map((s) => {
     const prof = skillSources.has(s.id);
     const expert = prof && expertise.has(s.id);
-    return { id: s.id, name: s.name, ability: s.ability as Ability, proficient: prof, expert, sources: skillSources.get(s.id) ?? [], bonus: mods[s.ability] + (prof ? pb : jack) + (expert ? pb : 0) + itemCheck };
+    return { id: s.id, name: s.name, ability: s.ability as Ability, proficient: prof, expert, sources: skillSources.get(s.id) ?? [], bonus: mods[s.ability] + (prof ? pb : unskilled(s.ability)) + (expert ? pb : 0) + itemCheck };
   });
   const skillBonus = (id: SkillId) => skills.find((s) => s.id === id)!.bonus;
 
@@ -342,7 +374,7 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   if (is2014) languageLimit += bg.custom ? Math.min(2, Math.max(0, c.bgCustomLanguages)) : (bg.languages ?? 0);
   languageLimit += subclassLanguages.length + classLanguages.length;
   if (subclassActive) languageLimit += subclass!.extraLanguages ?? 0;
-  if (CL.choices?.includes("favoredEnemy") && !deftExplorer) languageLimit += 1;
+  if (CL.choices?.includes("favoredEnemy") && !deftExplorer) languageLimit += level >= 6 ? 2 : 1;
   if (deftExplorer) languageLimit += 2;
   for (const f of feats) languageLimit += featIn(R, f.id).languages ?? 0;
   if (c.languages.length < languageLimit) warnings.push({ level: "info", tab: "skills", section: "languages", text: `You can know ${languageLimit} languages; ${c.languages.length} chosen.` });
@@ -397,7 +429,9 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   const medMax = hasFeat("mediumArmorMaster") ? 3 : 2;
   const styleActive = !!CL.fightingStyle && level >= CL.fightingStyle.level;
   const style = styleActive ? c.fightingStyle : "";
-  const defense = style === "defense" || feats.some((f) => f.id === "fightingInitiate" && f.choices.style === "defense");
+  // Champion 10th: a second style
+  const style2 = styleActive && subclassActive && subclass!.id === "champion" && level >= 10 ? c.fightingStyle2 : "";
+  const defense = style === "defense" || style2 === "defense" || feats.some((f) => f.id === "fightingInitiate" && f.choices.style === "defense");
   type AcOption = { ac: number; note: string; armored: boolean; shieldOk: boolean };
   const acOptions: AcOption[] = [{ ac: 10 + mods.DEX, note: "Unarmored (10 + DEX)", armored: false, shieldOk: true }];
   if (CL.unarmored) acOptions.push({ ac: CL.unarmored.ac(scores), note: CL.unarmored.note, armored: false, shieldOk: CL.unarmored.shieldOk });
@@ -428,7 +462,7 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   if (CL.id === "druid" && owned.some((a) => /mail|plate|chain|splint|breastplate/i.test(a.name))) warnings.push({ level: "info", tab: "equipment", section: "inventory", text: "Druids refuse to wear metal armor; pick hide, leather or padded armor and a wooden shield." });
 
   const initBonus = subclassActive && subclass!.initiativeBonus ? mods[subclass!.initiativeBonus] : 0;
-  const initiative = mods.DEX + (hasFeat("alert") ? (is2014 ? 5 : pb) : 0) + initBonus + jack + itemCheck;
+  const initiative = mods.DEX + (hasFeat("alert") ? (is2014 ? 5 : pb) : 0) + initBonus + unskilled("DEX") + itemCheck;
   const armorWorn: "none" | "light" | "medium" | "heavy" = wornArmor ? (wornArmor.category as "light" | "medium" | "heavy") : "none";
   const classSpeed = CL.speedBonus ? CL.speedBonus(level, armorWorn, shieldUsable && best.shieldOk) : 0;
   const speed = (lineage?.speed ?? species.speed) + (is2014 && hasFeat("mobile") ? 10 : 0) + (hasFeat("squatNimbleness") ? 5 : 0) + classSpeed - (wornArmor?.strength && scores.STR < wornArmor.strength ? 10 : 0);
@@ -450,7 +484,10 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   const slots = SP && level >= SP.startLevel ? SP.slots[level] : [];
   const maxSpellLevel = slots.length;
   const cantripLimit = SP ? (SP.cantrips[level] ?? 0) : 0;
-  const preparedLimit = SP ? spellLimit(SP, level, mods[castAbility]) : 0;
+  // Magical Secrets (bard 10th) are two of the Spells Known: the rest is the bard list.
+  const secrets = secretsAt(is2014 ? CL.id : "", subclassActive ? subclass!.id : "", level);
+  const secretsLimit = secrets.fromClass + secrets.fromLore;
+  const preparedLimit = SP ? spellLimit(SP, level, mods[castAbility]) - secrets.fromClass : 0;
   const spellbookLimit = SP?.spellbook ? SP.spellbook[level] : 0;
   const sorceryPoints = CL.sorcery?.points[level] ?? 0;
   const metamagicLimit = CL.sorcery?.metamagicKnown[level] ?? 0;
@@ -470,6 +507,7 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   const spellRows: SpellRow[] = [];
   c.cantrips.forEach((n) => spellRows.push(casterRow(n, CL.name, "Cantrip", castAbility)));
   c.prepared.forEach((n) => spellRows.push(casterRow(n, CL.name, "Prepared", castAbility)));
+  (c.secrets ?? []).slice(0, secretsLimit).forEach((n) => spellRows.push(casterRow(n, "Magical Secrets", "Always", castAbility)));
   if (subclassActive) {
     const always = is2014 && SP?.label === "Known" ? "known" : "always prepared";
     subclass!.spells
@@ -561,6 +599,16 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
         warnings.push({ level: "error", tab: "spells", section: "your-spells", text: `${n} ${why}.` });
       }
     }
+    // Magical Secrets: any class's spell (allowed books), of a level the bard can cast, or a cantrip.
+    if (secretsLimit && (c.secrets ?? []).length !== secretsLimit)
+      warnings.push({ level: (c.secrets ?? []).length > secretsLimit ? "error" : "warn", tab: "class", section: "secrets", text: `Magical Secrets: ${(c.secrets ?? []).length} of ${secretsLimit} chosen.` });
+    for (const n of (c.secrets ?? []).slice(0, secretsLimit)) {
+      const s = R.getSpell(n);
+      if (!s) warnings.push({ level: "warn", tab: "class", section: "secrets", text: `Magical Secrets: ${n} isn't a spell in this app.` });
+      else if (s.level > maxSpellLevel) warnings.push({ level: "error", tab: "class", section: "secrets", text: `Magical Secrets: ${n} is a ${ORD[s.level]}-level spell; you can cast up to ${ORD[maxSpellLevel]} level.` });
+      else if (!inBooks(books, s.book)) warnings.push({ level: "error", tab: "class", section: "secrets", text: `Magical Secrets: ${n} needs ${BOOK_NAMES[s.book] ?? s.book}, which isn't allowed.` });
+      else if ([...c.cantrips, ...c.prepared].includes(n)) warnings.push({ level: "warn", tab: "class", section: "secrets", text: `Magical Secrets: you already know ${n} as a bard spell; pick another.` });
+    }
   } else if (c.cantrips.length || c.prepared.length) {
     warnings.push({ level: "warn", tab: "spells", section: "your-spells", text: `${CL.name}s don't cast spells at level ${level}; remove the chosen spells.` });
   }
@@ -572,7 +620,7 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
     if (off.length > 1)
       warnings.push({ level: "warn", tab: "spells", section: "your-spells", text: `${subclass!.name}: only one of your spells may be from outside ${subclass!.spellSchools.join(" and ")} at this level (${off.join(", ")}).` });
   }
-  const alwaysNames = new Set(spellRows.filter((r) => r.kind === "Always").map((r) => r.name));
+  const alwaysNames = new Set(spellRows.filter((r) => r.kind === "Always" && r.source !== "Magical Secrets").map((r) => r.name));
   for (const n of [...c.prepared, ...c.cantrips]) if (alwaysNames.has(n)) warnings.push({ level: "warn", tab: "spells", section: "your-spells", text: `${n} is already granted by your subclass; choose another spell.` });
   if (CL.sorcery && level >= metamagicLevel) {
     if (c.metamagic.length !== metamagicLimit)
@@ -599,7 +647,7 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   const kensei = subclass?.picks?.grants === "monkWeapon" ? pickedWeapons : [];
   const monkWeapon = (w: Weapon) =>
     CL.id === "monk" && (w.name === "Shortsword" || kensei.includes(w.name) || (w.simple && !w.ranged && !/Heavy|Two-Handed/.test(w.properties)));
-  const archery = style === "archery" || feats.some((f) => f.id === "fightingInitiate" && f.choices.style === "archery");
+  const archery = style === "archery" || style2 === "archery" || feats.some((f) => f.id === "fightingInitiate" && f.choices.style === "archery");
   const maDie = CL.martialArts ? CL.martialArts(level) : undefined;
   const bowBonus = (w: Weapon) => activeItems.filter((x) => x.e.rangedDamage?.weapons.includes(w.name)).map((x) => ({ label: x.name, value: x.e.rangedDamage!.bonus }));
   for (const x of readItems) {
@@ -661,8 +709,8 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
         const st = FIGHTING_STYLES.find((x) => x.id === c.fightingStyle);
         text = st ? `${st.name}: ${st.text}` : "Not chosen yet.";
       }
-      if (f.name === "Favored Enemy") text = `${c.favoredEnemy || "Not chosen yet"}. ` + text;
-      if (f.name === "Natural Explorer") text = `${c.favoredTerrain || "Not chosen yet"}. ` + text;
+      if (f.name === "Favored Enemy") text = `${[c.favoredEnemy, level >= 6 ? c.favoredEnemy2 : ""].filter(Boolean).join(", ") || "Not chosen yet"}. ` + text;
+      if (f.name === "Natural Explorer") text = `${[c.favoredTerrain, level >= 6 ? c.favoredTerrain2 : "", level >= 10 ? c.favoredTerrain3 : ""].filter(Boolean).join(", ") || "Not chosen yet"}. ` + text;
       if (f.name === "Expertise") text = `${c.expertise.map((e) => (e === "thieves" ? "Thieves' Tools" : skillName(e as SkillId))).join(", ") || "Not chosen yet"}. ` + text;
       if (f.name === "Lay on Hands") text = `Pool: ${5 * level} HP. ` + text;
       if (f.name === "Spellcasting" && SP?.spellbook) text = `Spellbook: ${c.spellbook.length} spells. ` + text;
@@ -670,7 +718,7 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
     });
   if (subclassActive) {
     classFeatures.push({ name: subclass!.name, source: `${CL.name} ${CL.subclassLevel}`, text: subclass!.summary + (subOption ? ` ${subclass!.optionLabel}: ${subOption.name}.` : "") });
-    subclass!.features.filter((f) => f.level <= level).forEach((f) => classFeatures.push(f));
+    subclass!.features.filter((f) => f.level <= level).forEach((f) => classFeatures.push(f.dyn ? { ...f, text: f.dyn(level) + f.text } : f));
     if (subOption?.text) classFeatures.push({ name: `${subclass!.optionLabel}: ${subOption.name}`, source: subclass!.name, text: subOption.text });
     const picks = subclass!.picks;
     if (picks) picks.options.filter((o) => c.subclassPicks.includes(o.id)).forEach((o) => classFeatures.push({ name: o.name, source: picks.label, text: o.text }));
@@ -681,6 +729,9 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
     const boon = PACT_BOONS.find((b) => b.id === c.pactBoon);
     if (boon) classFeatures.push({ name: boon.name, source: "Pact Boon", text: boon.text });
   }
+  if (CL.infusions && level >= 2)
+    for (const x of INFUSIONS.filter((i) => i.level && level < i.level && c.infusions.includes(i.id)))
+      warnings.push({ level: "error", tab: "class", section: "infusions", text: `Infusions: ${x.name} needs artificer level ${x.level}.` });
   if (CL.infusions && level >= 2) INFUSIONS.filter((x) => c.infusions.includes(x.id)).forEach((x) => classFeatures.push({ name: `Infusion: ${x.name}`, source: "Infuse Item", text: x.text }));
   if (CL.sorcery && level >= metamagicLevel)
     metamagicList.filter((m) => c.metamagic.includes(m.id)).forEach((m) => classFeatures.push({ name: `Metamagic: ${m.name}`, source: m.cost, text: m.text }));
@@ -694,8 +745,10 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   for (const f of feats) {
     const feat = featIn(R, f.id);
     let text = feat.text;
-    if (f.id === "asi" && f.from === L4)
-      text = c.level4AsiMode === "+2" ? `+2 ${ABILITY_NAMES[c.level4A]}.` : `+1 ${ABILITY_NAMES[c.level4A]}, +1 ${ABILITY_NAMES[c.level4B]}.`;
+    if (f.id === "asi" && f.asiLevel) {
+      const p = asiPick(c, f.asiLevel, CL.recommended);
+      text = p.mode === "+2" ? `+2 ${ABILITY_NAMES[p.a]}.` : `+1 ${ABILITY_NAMES[p.a]}, +1 ${ABILITY_NAMES[p.b]}.`;
+    }
     else if (feat.plusOne) text = `+1 ${ABILITY_NAMES[feat.plusOne.includes(f.plusOne) ? f.plusOne : feat.plusOne[0]]}. ${text}`;
     if (f.id === "fightingInitiate") {
       const st = FIGHTING_STYLES.find((x) => x.id === f.choices.style);
@@ -731,10 +784,9 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   if (subclassActive && subclass!.skillChoice && c.subclassSkills.length < subclass!.skillChoice.count)
     warnings.push({ level: "warn", tab: "class", section: "subclass", text: `${subclass!.name}: choose ${subclass!.skillChoice.count - c.subclassSkills.length} skill(s).` });
   if (styleActive && !stylesFor(CL).some((s) => s.id === c.fightingStyle && inBooks(books, s.book))) warnings.push({ level: "warn", tab: "class", section: "fighting-style", text: "Choose a Fighting Style." });
-  if (CL.expertise && level >= CL.expertise.level && c.expertise.length < CL.expertise.count)
-    warnings.push({ level: "warn", tab: "class", section: "expertise", text: `Expertise: choose ${CL.expertise.count - c.expertise.length} more.` });
+  if (c.expertise.length < expertiseMax) warnings.push({ level: "warn", tab: "class", section: "expertise", text: `Expertise: choose ${expertiseMax - c.expertise.length} more.` });
   if (subclassActive && subclass!.picks) {
-    const want = subclass!.picks.count[level] ?? 0;
+    const want = picksAt(subclass!.picks, level);
     const have = c.subclassPicks.filter((p) => subclass!.picks!.options.some((o) => o.id === p)).length;
     if (have !== want) warnings.push({ level: have > want ? "error" : "warn", tab: "class", section: "subclass", text: `${subclass!.picks.label}: ${have} of ${want} chosen.` });
     if (subclass!.picks.rule === "meleeAndRanged" && have === 2) {
@@ -761,6 +813,19 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
     warnings.push({ level: c.infusions.length > CL.infusions[level] ? "error" : "warn", tab: "class", section: "infusions", text: `Infusions: ${c.infusions.length} of ${CL.infusions[level]} known.` });
   if (CL.choices?.includes("favoredEnemy") && !tashaRanger && !FAVORED_ENEMIES.includes(c.favoredEnemy)) warnings.push({ level: "warn", tab: "class", section: "ranger", text: "Choose a favored enemy." });
   if (CL.choices?.includes("naturalExplorer") && !tashaRanger && !c.favoredTerrain) warnings.push({ level: "warn", tab: "class", section: "ranger", text: "Choose a favored terrain." });
+  // PHB ranger 6th / 10th: one more favored enemy and terrain (none of them twice)
+  if (CL.choices?.includes("favoredEnemy") && !tashaRanger && level >= 6) {
+    if (!FAVORED_ENEMIES.includes(c.favoredEnemy2) || c.favoredEnemy2 === c.favoredEnemy) warnings.push({ level: "warn", tab: "class", section: "ranger", text: "Choose a second favored enemy (6th level)." });
+    if (!c.favoredTerrain2 || c.favoredTerrain2 === c.favoredTerrain) warnings.push({ level: "warn", tab: "class", section: "ranger", text: "Choose a second favored terrain (6th level)." });
+    if (level >= 10 && (!c.favoredTerrain3 || [c.favoredTerrain, c.favoredTerrain2].includes(c.favoredTerrain3))) warnings.push({ level: "warn", tab: "class", section: "ranger", text: "Choose a third favored terrain (10th level)." });
+  }
+  // Champion 10th: Additional Fighting Style
+  if (style2 !== undefined && subclassActive && subclass!.id === "champion" && level >= 10 && (!c.fightingStyle2 || c.fightingStyle2 === c.fightingStyle))
+    warnings.push({ level: "warn", tab: "class", section: "fighting-style-2", text: "Additional Fighting Style: choose a second style." });
+  // pick options with a level requirement (Rune Knight's Hill and Storm runes, 6th-level disciplines)
+  if (subclassActive && subclass!.picks)
+    for (const o of subclass!.picks.options.filter((x) => x.level && level < x.level && c.subclassPicks.includes(x.id)))
+      warnings.push({ level: "error", tab: "class", section: "subclass", text: `${o.name} needs ${CL.name.toLowerCase()} level ${o.level}.` });
   if (tashaRanger && !c.deftExpertise) warnings.push({ level: "warn", tab: "class", section: "ranger", text: "Deft Explorer: choose a skill for expertise." });
   if (bg.custom) {
     if (c.bgCustomSkills.length < 2) warnings.push({ level: "warn", tab: "background", section: "custom-background", text: `Custom background: choose ${2 - c.bgCustomSkills.length} more skill(s).` });
@@ -836,6 +901,7 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
     maxSpellLevel,
     cantripLimit,
     preparedLimit,
+    secretsLimit,
     spellbookLimit,
     spellsKind: SP?.label ?? "Known",
     expandedSpells,

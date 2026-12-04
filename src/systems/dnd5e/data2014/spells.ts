@@ -1,7 +1,8 @@
-// Spells for the 2014 rules (PHB 2014, Xanathar's, Tasha's), levels 0-3.
+// Spells for the 2014 rules (PHB 2014, Xanathar's, Tasha's), levels 0-5 (4th and 5th: spells45.ts, made by scripts/spells45.py).
 // Reuses the 2024 entries where the spell is effectively the same, with 2014 overrides.
 // Descriptions are short summaries written for this app.
 import { SPELLS as SPELLS_2024, type Spell } from "../data/spells";
+import { LISTS_45, SPELLS_45 } from "./spells45";
 
 const base = new Map(SPELLS_2024.map((s) => [s.name, s]));
 
@@ -656,10 +657,12 @@ export const SPELLS_2014: Spell[] = [
   // ---------------- Other classes' cantrips and 1st-level spells ----------------
   ...OTHER_SPELLS,
   ...OTHER_SPELLS_23,
+  // ---------------- 4th and 5th level ----------------
+  ...SPELLS_45.map((sp) => ({ ...sp })),
 ];
 
 // Attach the class lists.
-for (const [cls, entries] of [...Object.entries(LISTS), ...Object.entries(LISTS_23)]) {
+for (const [cls, entries] of [...Object.entries(LISTS), ...Object.entries(LISTS_23), ...Object.entries(LISTS_45)]) {
   for (const entry of entries) {
     const [name, book] = entry.split("@");
     const sp = SPELLS_2014.find((x) => x.name === name);

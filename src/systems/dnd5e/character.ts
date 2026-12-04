@@ -126,6 +126,8 @@ export interface Character {
   level4B: Ability;
   level4PlusOne: Ability;
   level4Choices: FeatChoices;
+  /** The Ability Score Improvements after 4th (2014: 8th, and Fighter 6th, Rogue 10th), by level. Missing = not picked yet. */
+  laterAsi: Record<string, AsiPick>;
 
   classSkills: SkillId[];
   languages: string[];
@@ -143,6 +145,12 @@ export interface Character {
   expertise: string[];
   favoredEnemy: string;
   favoredTerrain: string;
+  /** Ranger (PHB): another favored enemy at 6th, more favored terrains at 6th and 10th. */
+  favoredEnemy2: string;
+  favoredTerrain2: string;
+  favoredTerrain3: string;
+  /** Champion 10th: Additional Fighting Style. */
+  fightingStyle2: string;
   /** Ranger: use Tasha's Favored Foe and Deft Explorer instead. */
   rangerTasha: boolean;
   /** Deft Explorer (Canny): skill with expertise. */
@@ -164,6 +172,8 @@ export interface Character {
   infusions: string[];
   /** Blessed Warrior / Druidic Warrior fighting style: two cantrips. */
   styleCantrips: string[];
+  /** Bard: spells from any class (Magical Secrets at 10th; College of Lore's Additional Magical Secrets at 6th). */
+  secrets: string[];
 
   // ----- custom background (2014 PHB) -----
   bgCustomSkills: SkillId[];
@@ -277,6 +287,7 @@ export function blankCharacter(edition: Edition): Character {
     level4B: "CON",
     level4PlusOne: "CHA",
     level4Choices: emptyFeatChoices(),
+    laterAsi: {},
     classSkills: [],
     languages: ["Common"],
     extraTools: "",
@@ -288,6 +299,10 @@ export function blankCharacter(edition: Edition): Character {
     expertise: [],
     favoredEnemy: "",
     favoredTerrain: "",
+    favoredEnemy2: "",
+    favoredTerrain2: "",
+    favoredTerrain3: "",
+    fightingStyle2: "",
     rangerTasha: false,
     deftExpertise: "",
     classTools: [],
@@ -299,6 +314,7 @@ export function blankCharacter(edition: Edition): Character {
     tomeCantrips: [],
     infusions: [],
     styleCantrips: [],
+    secrets: [],
     bgCustomSkills: [],
     bgCustomLanguages: 2,
     bgCustomTools: "",
@@ -381,12 +397,40 @@ export function normalizeCharacter(raw: unknown, edition: Edition = "2024"): Cha
     humanFeatChoices: { ...emptyFeatChoices(), ...(r.humanFeatChoices ?? {}) },
     bgFeatChoices: { ...emptyFeatChoices(), ...(r.bgFeatChoices ?? {}) },
     level4Choices: { ...emptyFeatChoices(), ...(r.level4Choices ?? {}) },
+    secrets: Array.isArray(r.secrets) ? r.secrets.filter((x: unknown) => typeof x === "string") : [],
+    laterAsi:
+      r.laterAsi && typeof r.laterAsi === "object"
+        ? Object.fromEntries(Object.entries(r.laterAsi).map(([l, p]) => [l, { ...p, choices: { ...emptyFeatChoices(), ...(p?.choices ?? {}) } }]))
+        : {},
     cls: edition === "2024" ? "sorcerer" : typeof r.cls === "string" ? r.cls : "sorcerer",
     equipPicks: r.equipPicks && typeof r.equipPicks === "object" ? r.equipPicks : {},
     inventory: Array.isArray(r.inventory) ? r.inventory.map((i) => ({ ...i, id: i.id || newId() })) : d.inventory,
-    level: clampLevel(r.level, 5, d.level),
+    level: clampLevel(r.level, edition === "2014" ? 10 : 5, d.level),
     schema: SCHEMA_VERSION,
   };
 }
 
 export type SetChar = (patch: Partial<Character>) => void;
+
+/** One Ability Score Improvement: +2 to one ability or +1 to two, or a feat instead. */
+export interface AsiPick {
+  feat: FeatId;
+  mode: "+2" | "+1+1";
+  a: Ability;
+  b: Ability;
+  plusOne: Ability;
+  choices: FeatChoices;
+}
+
+/** The pick at an ASI level. Level 4 keeps its own fields (older saves); later ones default to +2 to the class's main ability. */
+export function asiPick(c: Character, level: number, recommended: Ability[]): AsiPick {
+  if (level === 4) return { feat: c.level4Feat, mode: c.level4AsiMode, a: c.level4A, b: c.level4B, plusOne: c.level4PlusOne, choices: c.level4Choices };
+  return c.laterAsi?.[level] ?? { feat: "asi", mode: "+2", a: recommended[0], b: recommended[1] ?? recommended[0], plusOne: recommended[0], choices: emptyFeatChoices() };
+}
+
+/** The character patch that changes the pick at an ASI level. */
+export function asiPatch(c: Character, level: number, recommended: Ability[], patch: Partial<AsiPick>): Partial<Character> {
+  const next = { ...asiPick(c, level, recommended), ...patch };
+  if (level === 4) return { level4Feat: next.feat, level4AsiMode: next.mode, level4A: next.a, level4B: next.b, level4PlusOne: next.plusOne, level4Choices: next.choices };
+  return { laterAsi: { ...(c.laterAsi ?? {}), [level]: next } };
+}

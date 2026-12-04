@@ -1,6 +1,6 @@
 // Sorcerer class (2024 rules), levels 1-5, plus the shared types the 2014 data also uses.
 // Text is summarized in our own words.
-import { mod, type AbilityScores, type Feature, type GrantedSpell, type SkillId } from "./core";
+import { mod, type Ability, type AbilityScores, type Feature, type GrantedSpell, type SkillId } from "./core";
 import type { ArmorCategory } from "./equipment";
 
 export const MAX_LEVEL = 5;
@@ -56,12 +56,16 @@ export interface SubclassPicks {
   label: string;
   /** How many picks at each level (index = level). */
   count: number[];
-  options: { id: string; name: string; text: string }[];
+  /** `level`: only from that class level (Rune Knight's Hill and Storm runes at 7th, 6th-level disciplines). */
+  options: { id: string; name: string; text: string; level?: number }[];
   /** The picks are weapons: "weapon" = proficiency; "monkWeapon" = proficiency + counts as a monk weapon (Kensei). */
   grants?: "weapon" | "monkWeapon";
   /** Kensei: one melee and one ranged pick. */
   rule?: "meleeAndRanged";
 }
+
+/** How many subclass picks at a level; past the end of `count` the last value holds. */
+export const picksAt = (p: SubclassPicks | undefined, level: number) => (p ? (p.count[Math.min(level, p.count.length - 1)] ?? 0) : 0);
 
 export interface Subclass {
   id: string;
@@ -72,6 +76,8 @@ export interface Subclass {
   spells: GrantedSpell[];
   optionLabel?: string;
   options?: SubclassOption[];
+  /** A saving throw proficiency from a level (Samurai's Elegant Courtier, Gloom Stalker's Iron Mind: WIS at 7th). */
+  saveAt?: { level: number; ability: Ability };
   /** Extra max HP at a given sorcerer level. */
   hpBonus?: (level: number) => number;
   /** Unarmored AC formula when not wearing armor. */

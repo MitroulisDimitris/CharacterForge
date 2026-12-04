@@ -43,13 +43,19 @@ export interface TreeNode {
   choice?: TreeOption[];
   /** This step shows what the choice `reveal` gave (the subclass's first power). */
   reveal?: string;
+  /** Waits for this choice (a later subclass power before the subclass is picked). */
+  waitsFor?: string;
 }
 
 export interface Tree {
   cls: string;
   look: Look;
   level: number;
+  /** The last row drawn (the class's top level, at most 10). */
   maxLevel: number;
+  /** The class's top level in the app and the character's real level (the final story and Level up follow these). */
+  topLevel: number;
+  charLevel: number;
   nodes: TreeNode[];
   /** What the character picked, by choice node id. */
   picks: Record<string, string[]>;
@@ -83,20 +89,29 @@ const ICON_RULES: [RegExp, IconId][] = [
   [/Primal Awareness/, "paw"], [/Sneak Attack/, "dagger"], [/Thieves/, "mask"], [/Cunning/, "wind"], [/Uncanny/, "shield"],
   [/Font of Magic|Innate Sorcery/, "drop"], [/Pact Magic/, "eye"], [/Invocation/, "eye"], [/Arcane Recovery/, "glass"], [/Spellcasting/, "wand"],
   [/Tinkering|Infuse|Right Tool/, "gear"], [/Ability Score/, "up"], [/Proficiency/, "star"],
+  [/Evasion/, "wind"], [/Aura/, "sun"], [/Indomitable|Purity|Stillness|Nature's Ward/, "shield"], [/Divine Intervention/, "sun"],
+  [/Magical Secrets/, "book"], [/Ki-Empowered/, "fist"], [/Land's Stride|Hide in Plain|Nature's Veil|Roving|Tireless/, "leaf"],
+  [/Flash of Genius|Tool Expertise|Magic Item Adept/, "gear"], [/Countercharm/, "music"], [/Feral Instinct|Brutal/, "axe"],
 ];
 const iconOf = (name: string): IconId => ICON_RULES.find(([re]) => re.test(name))?.[1] ?? "star";
 
 /** New spells by level (the class table's big steps), in short words. */
 const SPELLS: Record<string, [number, string, string][]> = {
-  bard: [[3, "2nd-level spells", "Second-level spells like Heat Metal, Invisibility or Suggestion."], [4, "+1 cantrip", "One more bard cantrip."], [5, "3rd-level spells", "Third-level spells like Hypnotic Pattern or Fear."]],
-  cleric: [[3, "2nd-level spells", "Second-level spells like Spiritual Weapon, Aid or Lesser Restoration."], [4, "+1 cantrip", "One more cleric cantrip."], [5, "3rd-level spells", "Third-level spells like Spirit Guardians and Revivify."]],
-  druid: [[3, "2nd-level spells", "Second-level spells like Moonbeam or Pass without Trace."], [4, "+1 cantrip", "One more druid cantrip."], [5, "3rd-level spells", "Third-level spells like Call Lightning or Conjure Animals."]],
-  sorcerer: [[3, "2nd-level spells", "Second-level spells like Misty Step or Scorching Ray."], [4, "+1 cantrip", "One more cantrip and one more spell known."], [5, "3rd-level spells", "Third-level spells like Fireball and Counterspell."]],
-  wizard: [[3, "2nd-level spells", "Second-level spells like Misty Step or Web."], [4, "+1 cantrip", "One more cantrip, and two more spells in your book."], [5, "3rd-level spells", "Third-level spells like Fireball, Counterspell and Fly."]],
-  warlock: [[3, "2nd-level slots", "Your pact slots become 2nd level: every warlock spell you cast gets stronger."], [4, "+1 cantrip", "One more warlock cantrip."], [5, "3rd-level slots", "Your pact slots become 3rd level, with spells like Hunger of Hadar or Fly."]],
-  paladin: [[5, "2nd-level spells", "Second-level spells like Find Steed, Aid or Magic Weapon."]],
-  ranger: [[5, "2nd-level spells", "Second-level spells like Pass without Trace or Spike Growth."]],
-  artificer: [[5, "2nd-level spells", "Second-level spells like Heat Metal, Web or Enlarge/Reduce."]],
+  bard: [[3, "2nd-level spells", "Second-level spells like Heat Metal, Invisibility or Suggestion."], [4, "+1 cantrip", "One more bard cantrip."], [5, "3rd-level spells", "Third-level spells like Hypnotic Pattern or Fear."],
+    [7, "4th-level spells", "Fourth-level spells like Greater Invisibility, Polymorph or Dimension Door."], [9, "5th-level spells", "Fifth-level spells like Animate Objects, Hold Monster or Mass Cure Wounds."], [10, "+1 cantrip", "One more bard cantrip."]],
+  cleric: [[3, "2nd-level spells", "Second-level spells like Spiritual Weapon, Aid or Lesser Restoration."], [4, "+1 cantrip", "One more cleric cantrip."], [5, "3rd-level spells", "Third-level spells like Spirit Guardians and Revivify."],
+    [7, "4th-level spells", "Fourth-level spells like Banishment, Death Ward or Guardian of Faith."], [9, "5th-level spells", "Fifth-level spells like Raise Dead, Greater Restoration or Flame Strike."], [10, "+1 cantrip", "One more cleric cantrip."]],
+  druid: [[3, "2nd-level spells", "Second-level spells like Moonbeam or Pass without Trace."], [4, "+1 cantrip", "One more druid cantrip."], [5, "3rd-level spells", "Third-level spells like Call Lightning or Conjure Animals."],
+    [7, "4th-level spells", "Fourth-level spells like Polymorph, Ice Storm or Conjure Woodland Beings."], [9, "5th-level spells", "Fifth-level spells like Wall of Stone, Mass Cure Wounds or Tree Stride."], [10, "+1 cantrip", "One more druid cantrip."]],
+  sorcerer: [[3, "2nd-level spells", "Second-level spells like Misty Step or Scorching Ray."], [4, "+1 cantrip", "One more cantrip and one more spell known."], [5, "3rd-level spells", "Third-level spells like Fireball and Counterspell."],
+    [7, "4th-level spells", "Fourth-level spells like Polymorph, Banishment or Greater Invisibility."], [9, "5th-level spells", "Fifth-level spells like Cone of Cold, Hold Monster or Animate Objects."], [10, "+1 cantrip", "One more sorcerer cantrip."]],
+  wizard: [[3, "2nd-level spells", "Second-level spells like Misty Step or Web."], [4, "+1 cantrip", "One more cantrip, and two more spells in your book."], [5, "3rd-level spells", "Third-level spells like Fireball, Counterspell and Fly."],
+    [7, "4th-level spells", "Fourth-level spells like Polymorph, Banishment or Dimension Door."], [9, "5th-level spells", "Fifth-level spells like Wall of Force, Cone of Cold or Animate Objects."], [10, "+1 cantrip", "One more wizard cantrip."]],
+  warlock: [[3, "2nd-level slots", "Your pact slots become 2nd level: every warlock spell you cast gets stronger."], [4, "+1 cantrip", "One more warlock cantrip."], [5, "3rd-level slots", "Your pact slots become 3rd level, with spells like Hunger of Hadar or Fly."],
+    [7, "4th-level slots", "Your pact slots become 4th level, with spells like Banishment or Dimension Door."], [9, "5th-level slots", "Your pact slots become 5th level, with spells like Hold Monster or Scrying."], [10, "+1 cantrip", "One more warlock cantrip."]],
+  paladin: [[5, "2nd-level spells", "Second-level spells like Find Steed, Aid or Magic Weapon."], [9, "3rd-level spells", "Third-level spells like Revivify, Crusader's Mantle or Remove Curse."]],
+  ranger: [[5, "2nd-level spells", "Second-level spells like Pass without Trace or Spike Growth."], [9, "3rd-level spells", "Third-level spells like Conjure Animals, Lightning Arrow or Plant Growth."]],
+  artificer: [[5, "2nd-level spells", "Second-level spells like Heat Metal, Web or Enlarge/Reduce."], [9, "3rd-level spells", "Third-level spells like Fly, Haste or Revivify."]],
 };
 const TIPS: Record<string, string> = {
   Rage: "Rage before you charge in: it lasts a minute.", "Sneak Attack": "Once per turn: you need Advantage, or a friend next to the target.",
@@ -122,7 +137,7 @@ const valid = (ids: string[], opts?: TreeOption[]) => ids.filter((id) => !opts |
 export function buildTree(c: Character, _d: Derived, books: string[]): Tree {
   const CL: ClassDef = classOf(RULES[c.edition], c.cls);
   const look = lookOf(CL.id);
-  const maxLevel = Math.max(1, Math.min(5, CL.maxLevel));
+  const maxLevel = Math.max(1, Math.min(10, CL.maxLevel));
   const level = Math.min(c.level, maxLevel);
   const rows: Record<number, TreeNode[]> = {};
   for (let r = 1; r <= maxLevel; r++) rows[r] = [];
@@ -190,8 +205,31 @@ export function buildTree(c: Character, _d: Derived, books: string[]): Tree {
       { id: "subpow", r, lane: "sub", name: `${look.subLane} power`, icon: "star", text: "", reveal: "sub" },
     );
   }
-  for (const [r, name, text] of SPELLS[CL.id] ?? []) if (r <= maxLevel) rows[r].push({ id: "spl" + r, r, lane: "spl", name, icon: name.startsWith("+") ? "plus" : r === 5 ? "flame" : "book", text });
+  // the subclass's later powers (after the level it's chosen): the picked subclass's, or one step that says a power comes
+  const subNow = c.subclass ? CL.subclasses.find((s) => s.id === c.subclass) : undefined;
+  const allowedSubs = CL.subclasses.filter((s) => inBooks(books, s.book));
+  for (let r = CL.subclassLevel + 1; r <= maxLevel; r++) {
+    if (subNow) {
+      const fs = subNow.features.filter((f) => f.level === r && inBooks(books, f.book) && !/\((damage|temporary HP)\)$/.test(f.name) && !/^Circle Forms \(/.test(f.name));
+      if (!fs.length) continue;
+      rows[r].unshift({ id: `subf${r}`, r, lane: "sub", name: fs.map((f) => f.name).join(" · "), icon: iconOf(fs[0].name) === "star" ? "crown" : iconOf(fs[0].name), text: fs.map((f) => (fs.length > 1 ? `${f.name}: ${f.text}` : f.text)).join(" ") });
+    } else if (allowedSubs.filter((s) => s.features.some((f) => f.level === r)).length * 2 > allowedSubs.length)
+      rows[r].unshift({ id: `subf${r}`, r, lane: "sub", name: `${look.subLane} power`, icon: "crown", text: `A new power from your ${CL.subclassLabel.toLowerCase()}.`, waitsFor: "sub" });
+  }
+  for (const [r, name, text] of SPELLS[CL.id] ?? []) if (r <= maxLevel) rows[r].push({ id: "spl" + r, r, lane: "spl", name, icon: name.startsWith("+") ? "plus" : r === 5 || r === 9 ? "flame" : "book", text });
   if (maxLevel >= 5) rows[5].push({ id: "prof5", r: 5, lane: "gro", name: "Proficiency +3", icon: "star", text: "Your proficiency bonus goes up to +3: attacks, saves and your trained skills all improve." });
+  // more Metamagic / invocations to pick at later levels (the choice step itself sits at the level it's first offered)
+  const grows: [string, number[] | undefined, string, string][] = [
+    ["meta", CL.sorcery?.metamagicKnown, "Metamagic", "Learn one more Metamagic option."],
+    ["inv", CL.invocations, "Eldritch Invocation", "Learn one more Eldritch Invocation."],
+  ];
+  for (const [id, table, label, text] of grows) {
+    const first = Object.values(rows).flat().find((n) => n.id === id)?.r;
+    if (!table || !first) continue;
+    for (let r = first + 1; r <= maxLevel; r++)
+      if ((table[r] ?? 0) > (table[r - 1] ?? 0)) rows[r].push({ id: `${id}+${r}`, r, lane: "cls", name: `+1 ${label}`, icon: "plus", text });
+  }
+  if (maxLevel >= 9) rows[9].push({ id: "prof9", r: 9, lane: "gro", name: "Proficiency +4", icon: "star", text: "Your proficiency bonus goes up to +4: attacks, saves and your trained skills all improve." });
 
   const nodes: TreeNode[] = [
     { id: "root", r: 0, lane: "root", name: CL.name, icon: look.icon, text: `${CL.summary} Everything on this tree grows from here, one row per level.`, tip: "Glowing gold means you have something to choose." },
@@ -214,7 +252,7 @@ export function buildTree(c: Character, _d: Derived, books: string[]): Tree {
   if (byId.meta) picks.meta = valid(c.metamagic, byId.meta.choice);
   if (byId.boon && c.pactBoon) picks.boon = valid([c.pactBoon], byId.boon.choice);
   if (byId.inv) picks.inv = valid(c.invocations, byId.inv.choice);
-  return { cls: CL.id, look, level, maxLevel, nodes, picks };
+  return { cls: CL.id, look, level, maxLevel, topLevel: CL.maxLevel, charLevel: c.level, nodes, picks };
 }
 
 export const picked = (t: Tree, id: string) => {
@@ -226,6 +264,7 @@ export function statusOf(t: Tree, n: TreeNode, level = t.level): Status {
   if (n.id === "root") return "have";
   if (n.r > level) return "later";
   if (n.reveal) return picked(t, n.reveal) ? "have" : "waiting";
+  if (n.waitsFor && t.nodes.some((x) => x.id === n.waitsFor)) return picked(t, n.waitsFor) ? "have" : "waiting";
   if (n.choice && !picked(t, n.id)) return "choose";
   return "have";
 }

@@ -1,0 +1,27 @@
+{
+  "_": "Spells whose heading the scan garbles, so spelltext.py can't find them (2026-12-03, 4th/5th-level spells). spelltextclean.py merges these into the raw extract. `printed` = the printed page (no offset). Text typed from the page: XGE p151 Charm Monster, p164 Shadow of Moil. The two Mordenkainen's spells take the SRD 5.1 text (Faithful Hound, Private Sanctum); only their pages are here (PHB p261, p262).",
+  "Charm Monster": {
+    "book": "XGE",
+    "printed": 151,
+    "level": "4th-level enchantment",
+    "stats": ["Casting Time: 1 action", "Range: 30 feet", "Components: V, S"],
+    "duration": "Duration: 1 hour",
+    "paras": [
+      "You attempt to charm a creature you can see within range. It must make a Wisdom saving throw, and it does so with advantage if you or your companions are fighting it. If it fails the saving throw, it is charmed by you until the spell ends or until you or your companions do anything harmful to it. The charmed creature is friendly to you. When the spell ends, the creature knows it was charmed by you.",
+      "At Higher Levels. When you cast this spell using a spell slot of 5th level or higher, you can target one additional creature for each slot level above 4th. The creatures must be within 30 feet of each other when you target them."
+    ]
+  },
+  "Shadow of Moil": {
+    "book": "XGE",
+    "printed": 164,
+    "level": "4th-level necromancy",
+    "stats": ["Casting Time: 1 action", "Range: Self", "Components: V, S, M (an undead eyeball encased in a gem worth at least 150 gp)"],
+    "duration": "Duration: Concentration, up to 1 minute",
+    "paras": [
+      "Flame-like shadows wreathe your body until the spell ends, causing you to become heavily obscured to others. The shadows turn dim light within 10 feet of you into darkness, and bright light in the same area to dim light.",
+      "Until the spell ends, you have resistance to radiant damage. In addition, whenever a creature within 10 feet of you hits you with an attack, the shadows lash out at that creature, dealing it 2d8 necrotic damage."
+    ]
+  },
+  "Mordenkainen's Faithful Hound": { "book": "PHB14", "printed": 261, "level": "4th-level conjuration", "stats": [], "duration": "", "paras": [] },
+  "Mordenkainen's Private Sanctum": { "book": "PHB14", "printed": 262, "level": "4th-level abjuration", "stats": [], "duration": "", "paras": [] }
+}

@@ -1,0 +1,110 @@
+Arcane Eye|PHB14
+Aura of Life|PHB14
+Aura of Purity|PHB14
+Banishment|PHB14
+Blight|PHB14
+Compulsion|PHB14
+Confusion|PHB14
+Conjure Minor Elementals|PHB14
+Conjure Woodland Beings|PHB14
+Control Water|PHB14
+Death Ward|PHB14
+Dimension Door|PHB14
+Divination|PHB14
+Dominate Beast|PHB14
+Evard's Black Tentacles|PHB14
+Fabricate|PHB14
+Fire Shield|PHB14
+Freedom of Movement|PHB14
+Giant Insect|PHB14
+Grasping Vine|PHB14
+Greater Invisibility|PHB14
+Guardian of Faith|PHB14
+Hallucinatory Terrain|PHB14
+Ice Storm|PHB14
+Leomund's Secret Chest|PHB14
+Locate Creature|PHB14
+Mordenkainen's Faithful Hound|PHB14
+Mordenkainen's Private Sanctum|PHB14
+Otiluke's Resilient Sphere|PHB14
+Phantasmal Killer|PHB14
+Polymorph|PHB14
+Staggering Smite|PHB14
+Stone Shape|PHB14
+Stoneskin|PHB14
+Wall of Fire|PHB14
+Animate Objects|PHB14
+Antilife Shell|PHB14
+Awaken|PHB14
+Banishing Smite|PHB14
+Bigby's Hand|PHB14
+Circle of Power|PHB14
+Cloudkill|PHB14
+Commune|PHB14
+Commune with Nature|PHB14
+Cone of Cold|PHB14
+Conjure Elemental|PHB14
+Conjure Volley|PHB14
+Contact Other Plane|PHB14
+Contagion|PHB14
+Creation|PHB14
+Destructive Wave|PHB14
+Dispel Evil and Good|PHB14
+Dominate Person|PHB14
+Dream|PHB14
+Flame Strike|PHB14
+Geas|PHB14
+Greater Restoration|PHB14
+Hallow|PHB14
+Hold Monster|PHB14
+Insect Plague|PHB14
+Legend Lore|PHB14
+Mass Cure Wounds|PHB14
+Mislead|PHB14
+Modify Memory|PHB14
+Passwall|PHB14
+Planar Binding|PHB14
+Raise Dead|PHB14
+Rary's Telepathic Bond|PHB14
+Reincarnate|PHB14
+Scrying|PHB14
+Seeming|PHB14
+Swift Quiver|PHB14
+Telekinesis|PHB14
+Teleportation Circle|PHB14
+Tree Stride|PHB14
+Wall of Force|PHB14
+Wall of Stone|PHB14
+Charm Monster|XGE
+Elemental Bane|XGE
+Find Greater Steed|XGE
+Guardian of Nature|XGE
+Shadow of Moil|XGE
+Sickening Radiance|XGE
+Storm Sphere|XGE
+Summon Greater Demon|XGE
+Vitriolic Sphere|XGE
+Watery Sphere|XGE
+Control Winds|XGE
+Danse Macabre|XGE
+Dawn|XGE
+Enervation|XGE
+Far Step|XGE
+Holy Weapon|XGE
+Immolation|XGE
+Infernal Calling|XGE
+Maelstrom|XGE
+Negative Energy Flood|XGE
+Skill Empowerment|XGE
+Steel Wind Strike|XGE
+Synaptic Static|XGE
+Transmute Rock|XGE
+Wall of Light|XGE
+Wrath of Nature|XGE
+Summon Aberration|TCE
+Summon Construct|TCE
+Summon Elemental|TCE
+Summon Celestial|TCE
+Lightning Arrow|PHB14
+Conjure Barrage|PHB14
+Blinding Smite|PHB14

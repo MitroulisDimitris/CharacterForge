@@ -50,7 +50,7 @@
   background: linear-gradient(170deg, rgba(255,255,255,0.03), transparent 50%), var(--surface);
   color: var(--text); border: 1px solid var(--border); border-top: 3px solid var(--gold);
 }
-.pt-panel.side { width: 340px; flex: none; border-radius: 16px; box-shadow: 0 18px 40px rgba(0,0,0,0.35); overflow: hidden; max-height: 650px; }
+.pt-panel.side { width: 340px; flex: none; border-radius: 16px; box-shadow: 0 18px 40px rgba(0,0,0,0.35); overflow: hidden; max-height: 650px; max-height: min(650px, calc(100vh - 32px)); align-self: flex-start; position: sticky; top: 16px; }
 .pt-sheet-wrap { position: fixed; inset: 0; z-index: 900; }
 .pt-backdrop { position: absolute; inset: 0; border: 0; padding: 0; background: rgba(0,0,0,0.55); animation: pt-fadein .2s ease both; cursor: default; }
 .pt-panel.sheet {

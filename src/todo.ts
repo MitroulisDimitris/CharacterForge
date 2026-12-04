@@ -65,6 +65,9 @@ const UNLOCK_SECTION: Record<string, string> = {
   picks: "subclass",
   metamagic: "metamagic",
   asi: "feat",
+  secrets: "secrets",
+  ranger: "ranger",
+  style2: "fighting-style-2",
   hp: "hit-points",
 };
 export const unlockSection = (u: Unlock) => u.section ?? UNLOCK_SECTION[u.id.split(":")[1] ?? ""];

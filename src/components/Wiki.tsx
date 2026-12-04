@@ -431,7 +431,7 @@ function EntryBody({ e }: { e: WikiEntry }) {
   if (e.sec === "classes") {
     const c = R.classes.find((x) => x.id === e.id)!;
     const byLevel = new Map<number, { name: string; text: string }[]>();
-    for (const f of c.features.filter((f) => f.level <= 5)) byLevel.set(f.level, [...(byLevel.get(f.level) ?? []), f]);
+    for (const f of c.features.filter((f) => f.level <= c.maxLevel)) byLevel.set(f.level, [...(byLevel.get(f.level) ?? []), f]);
     return (
       <>
         <p className="wiki-lead">{c.summary}</p>
@@ -448,7 +448,7 @@ function EntryBody({ e }: { e: WikiEntry }) {
         <h3>{c.subclassLabel} (level {c.subclassLevel})</h3>
         <Feats items={c.subclasses.map((s) => ({ name: s.name, text: s.summary, sub: refOf(`sub:${c.id}:${s.id}`) ?? bookLabel(s.book) }))} />
         <details className="wiki-levels">
-          <summary>What you get at each level (1–5)</summary>
+          <summary>What you get at each level (1–{c.maxLevel})</summary>
           {[...byLevel].map(([lvl, fs]) => (
             <div key={lvl}>
               <h4>Level {lvl}</h4>

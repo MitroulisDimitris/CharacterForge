@@ -1,7 +1,8 @@
-// What each 2014 class gains at levels 2-5 (level 1 lives in classes.ts), plus the class-wide
+// What each 2014 class gains at levels 2-10 (level 1 lives in classes.ts), plus the class-wide
 // numbers that scale with level. Summaries in our own words.
 import type { LevelFeature } from "../data/sorcerer";
 import type { ClassDef } from "../data/classes";
+import { TABLES } from "./tables";
 
 const F = (cls: string, level: number, name: string, text: string, o: Partial<LevelFeature> = {}): LevelFeature => ({ level, name, source: `${cls} ${level}${o.book === "TCE" ? " (Tasha's optional)" : ""}`, text, ...o });
 const T = (cls: string, level: number, name: string, text: string, o: Partial<LevelFeature> = {}) => F(cls, level, name, text, { book: "TCE", ...o });
@@ -14,7 +15,7 @@ export const RANGER_STYLES = ["archery", "defense", "dueling", "twoWeapon", "bli
 /** Per-class additions: features at 2-5, level-1 feature text that scales, and class numbers. */
 export const LEVELS: Record<string, { features: LevelFeature[]; dyn?: Record<string, (level: number) => string>; extra?: Partial<ClassDef> }> = {
   barbarian: {
-    dyn: { Rage: (l) => `${l >= 3 ? 3 : 2} rages per Long Rest, +2 damage. ` },
+    dyn: { Rage: (l) => `${TABLES.barbarian.rages[l]} rages per Long Rest, +${TABLES.barbarian.rageDamage[l]} damage. ` },
     features: [
       F("Barbarian", 2, "Reckless Attack", "On your first attack of a turn you can attack recklessly: Advantage on STR melee attacks this turn, but attacks against you have Advantage until your next turn."),
       F("Barbarian", 2, "Danger Sense", "Advantage on DEX saves against effects you can see (traps, spells), unless Blinded, Deafened or Incapacitated."),
@@ -23,35 +24,42 @@ export const LEVELS: Record<string, { features: LevelFeature[]; dyn?: Record<str
       ASI("Barbarian"),
       EXTRA("Barbarian"),
       F("Barbarian", 5, "Fast Movement", "+10 ft speed while you aren't wearing heavy armor."),
+      F("Barbarian", 7, "Feral Instinct", "Advantage on initiative rolls. If you're surprised at the start of combat and not incapacitated, you can act normally on your first turn, but only if you enter your rage before doing anything else."),
+      T("Barbarian", 7, "Instinctive Pounce", "As part of the Bonus Action to enter your rage, you can move up to half your speed."),
+      F("Barbarian", 9, "Brutal Critical", "on a critical hit with a melee attack, when you roll the extra damage.", { dyn: (l) => `Roll ${TABLES.barbarian.brutalCriticalDice[l]} additional weapon damage die ` }),
+      T("Barbarian", 10, "Primal Knowledge (10th)", "Proficiency in one more skill from the barbarian list (add it on the Skills tab)."),
     ],
     extra: { speedBonus: (l, armor) => (l >= 5 && armor !== "heavy" ? 10 : 0) },
   },
   bard: {
-    dyn: { "Bardic Inspiration": (l) => `d${l >= 5 ? 8 : 6}${l >= 5 ? ", regained on a Short or Long Rest (Font of Inspiration)" : ""}. ` },
+    dyn: { "Bardic Inspiration": (l) => `d${TABLES.bard.inspirationDie[l]}${l >= 5 ? ", regained on a Short or Long Rest (Font of Inspiration)" : ""}. ` },
     features: [
       F("Bard", 2, "Jack of All Trades", "Add half your Proficiency Bonus (round down) to any ability check that doesn't already include it."),
-      F("Bard", 2, "Song of Rest", "During a Short Rest, allies who spend Hit Dice to heal and hear you perform regain an extra 1d6 HP."),
+      F("Bard", 2, "Song of Rest", "HP for allies who spend Hit Dice to heal during a Short Rest and hear you perform.", { dyn: (l) => `An extra 1d${TABLES.bard.songOfRestDie[l]} ` }),
       T("Bard", 2, "Magical Inspiration", "A creature with your Bardic Inspiration die can add it to one roll of a spell's damage or healing."),
       F("Bard", 3, "Bard College", "Choose your college."),
       F("Bard", 3, "Expertise", "Choose two of your skill proficiencies: your Proficiency Bonus is doubled for them."),
       ASI("Bard"),
       T("Bard", 4, "Bardic Versatility", "At each Ability Score Improvement, you can replace a skill of your Expertise or a bard cantrip."),
       F("Bard", 5, "Font of Inspiration", "You regain all Bardic Inspiration when you finish a Short or Long Rest, and the die becomes a d8."),
+      F("Bard", 6, "Countercharm", "Action: start a performance that lasts until the end of your next turn; you and friendly creatures within 30 ft that can hear you have Advantage on saves against being frightened or charmed. It ends early if you're incapacitated or silenced, or when you end it."),
+      F("Bard", 10, "Expertise (10th)", "Choose two more of your skill proficiencies for Expertise."),
+      F("Bard", 10, "Magical Secrets", "Learn two spells from any class's list, of a level you can cast or cantrips. They count as bard spells and as two of your Spells Known."),
     ],
-    extra: { expertise: { level: 3, count: 2, thieves: false } },
+    extra: { expertise: { level: 3, count: 2, thieves: false, more: { level: 10, count: 2 } } },
   },
   cleric: {
     features: [
-      F("Cleric", 2, "Channel Divinity", "Once per Short or Long Rest, channel divine energy: Turn Undead (undead within 30 ft that fail a WIS save flee for 1 minute) or your domain's option.", { uses: "1 / Short Rest" }),
+      F("Cleric", 2, "Channel Divinity", "Channel divine energy: Turn Undead (undead within 30 ft that fail a WIS save flee for 1 minute) or your domain's option. Uses come back on a Short or Long Rest.", { uses: "1 / Short Rest", dyn: (l) => `${TABLES.cleric.channelDivinity[l] === 2 ? "Twice" : "Once"} per rest. ` }),
       T("Cleric", 2, "Harness Divine Power", "Bonus Action: spend a Channel Divinity to regain a spell slot of up to half your PB (round up).", { uses: "1 / Long Rest" }),
       ASI("Cleric"),
       T("Cleric", 4, "Cantrip Versatility", "At each Ability Score Improvement, you can swap a cleric cantrip."),
-      F("Cleric", 5, "Destroy Undead", "When an undead of CR 1/2 or lower fails its save against your Turn Undead, it's destroyed."),
+      F("Cleric", 5, "Destroy Undead", "When an undead fails its save against your Turn Undead and its CR is low enough, it's destroyed.", { dyn: (l) => `CR ${TABLES.cleric.destroyUndead[l]} or lower. ` }),
     ],
   },
   druid: {
     features: [
-      F("Druid", 2, "Wild Shape", "Action: turn into a beast you've seen (max CR 1/4, no flying or swimming speed; at 4th level CR 1/2, no flying) for up to half your druid level in hours. You use its HP and physical stats and drop back to your form at 0 HP.", { uses: "2 / Short Rest", dyn: (l) => (l >= 4 ? "Max CR 1/2 (no flying). " : "Max CR 1/4 (no flying or swimming). ") }),
+      F("Druid", 2, "Wild Shape", "Action: turn into a beast you've seen (up to the CR above) for up to half your druid level in hours. You use its HP and physical stats and drop back to your form at 0 HP.", { uses: "2 / Short Rest", dyn: (l) => `Max CR ${TABLES.druid.wildShapeCR[l]}${{ noFlyNoSwim: " (no flying or swimming)", noFly: " (no flying)" }[TABLES.druid.wildShapeLimit[l] as string] ?? ""}. ` }),
       F("Druid", 2, "Druid Circle", "Choose your circle."),
       T("Druid", 2, "Wild Companion", "Spend a Wild Shape use to cast Find Familiar without components; the familiar is a fey and lasts half your druid level in hours."),
       ASI("Druid"),
@@ -68,10 +76,10 @@ export const LEVELS: Record<string, { features: LevelFeature[]; dyn?: Record<str
     ],
   },
   monk: {
-    dyn: { "Martial Arts": (l) => `Martial arts die: ${l >= 5 ? "d6" : "d4"}. ` },
+    dyn: { "Martial Arts": (l) => `Martial arts die: d${TABLES.monk.martialArts[l]}. `, "Unarmored Movement": (l) => `+${TABLES.monk.unarmoredMovement[l]} ft. ` },
     features: [
       F("Monk", 2, "Ki", "Ki points equal to your monk level (save DC 8 + PB + WIS), regained on a Short Rest. Flurry of Blows (1 ki: two unarmed strikes as a Bonus Action), Patient Defense (1 ki: Dodge as a Bonus Action), Step of the Wind (1 ki: Disengage or Dash as a Bonus Action, jump twice as far).", { dyn: (l) => `${l} ki points. ` }),
-      F("Monk", 2, "Unarmored Movement", "+10 ft speed while you wear no armor and carry no shield."),
+      F("Monk", 2, "Unarmored Movement", "Extra speed while you wear no armor and carry no shield."),
       T("Monk", 2, "Dedicated Weapon", "After a Short or Long Rest, make one simple or martial weapon you're proficient with (not heavy or special) a monk weapon."),
       F("Monk", 3, "Monastic Tradition", "Choose your tradition."),
       F("Monk", 3, "Deflect Missiles", "Reaction when hit by a ranged weapon attack: reduce the damage by 1d10 + DEX + monk level; if it drops to 0 you can catch it and throw it back for 1 ki."),
@@ -84,8 +92,8 @@ export const LEVELS: Record<string, { features: LevelFeature[]; dyn?: Record<str
       T("Monk", 5, "Focused Aim", "When you miss an attack, spend 1-3 ki to add +2 per ki to the roll."),
     ],
     extra: {
-      speedBonus: (l, armor, shield) => (l >= 2 && armor === "none" && !shield ? 10 : 0),
-      martialArts: (l) => (l >= 5 ? "1d6" : "1d4"),
+      speedBonus: (l, armor, shield) => (armor === "none" && !shield ? TABLES.monk.unarmoredMovement[l] ?? 0 : 0),
+      martialArts: (l) => `1d${TABLES.monk.martialArts[l]}`,
     },
   },
   paladin: {
@@ -134,7 +142,7 @@ export const LEVELS: Record<string, { features: LevelFeature[]; dyn?: Record<str
       ASI("Warlock"),
       T("Warlock", 4, "Eldritch Versatility", "At each Ability Score Improvement, you can swap a warlock cantrip, your Pact Boon option, or (from Tasha's) the Mystic Arcanum."),
     ],
-    extra: { invocations: [0, 0, 2, 2, 2, 3], pactBoonLevel: 3 },
+    extra: { invocations: [...TABLES.warlock.invocations], pactBoonLevel: 3 },
   },
   wizard: {
     features: [
@@ -145,12 +153,12 @@ export const LEVELS: Record<string, { features: LevelFeature[]; dyn?: Record<str
   },
   artificer: {
     features: [
-      F("Artificer", 2, "Infuse Item", "After a Long Rest, infuse nonmagical objects with infusions you know (four at 2nd level), turning them into magic items. Up to two infused items at a time."),
+      F("Artificer", 2, "Infuse Item", "After a Long Rest, infuse nonmagical objects with infusions you know, turning them into magic items.", { dyn: (l) => `${TABLES.artificer.infusionsKnown[l]} infusions known, up to ${TABLES.artificer.infusedItems[l]} infused items at a time. ` }),
       F("Artificer", 3, "Artificer Specialist", "Choose your specialty."),
       F("Artificer", 3, "The Right Tool for the Job", "With thieves' or artisan's tools in hand, spend 1 hour (can be during a rest) to magically create one set of artisan's tools."),
       ASI("Artificer"),
     ],
-    extra: { infusions: [0, 0, 4, 4, 4, 4] },
+    extra: { infusions: [...TABLES.artificer.infusionsKnown] },
   },
   sorcerer: { features: [] },
 };

@@ -3,6 +3,7 @@
 import type { GrantedSpell, SkillId } from "../data/core";
 import type { LevelFeature, Subclass, SubclassPicks } from "../data/sorcerer";
 import { WEAPONS } from "../data/equipment";
+import { TABLES, THIRD_SLOTS } from "./tables";
 
 /** Weapons as pick options (id = weapon name). */
 const weaponOpts = (f: (w: (typeof WEAPONS)[number]) => boolean): SubclassPicks["options"] =>
@@ -14,11 +15,26 @@ const ALL_SKILLS: SkillId[] = ["acrobatics", "animalHandling", "arcana", "athlet
 
 // ---------------------------------------------------------------- Barbarian (3)
 export const BARBARIAN_PATHS: Subclass[] = [
-  S("berserker", "Path of the Berserker", "PHB14", "Pure fury: extra attacks while raging, at the cost of exhaustion.", [F("Berserker", 3, "Frenzy", "While raging you can frenzy: make one melee weapon attack as a Bonus Action each turn. When the rage ends you gain a level of exhaustion.")]),
+  S("berserker", "Path of the Berserker", "PHB14", "Pure fury: extra attacks while raging, at the cost of exhaustion.", [
+    F("Berserker", 6, "Mindless Rage", "You can't be charmed or frightened while raging; such an effect already on you is suspended during the rage."),
+    F("Berserker", 10, "Intimidating Presence", "Action: frighten one creature within 30 ft that can see or hear you until the end of your next turn (WIS save, DC 8 + PB + CHA). Later turns: your action extends it. It ends if the creature ends its turn out of sight or over 60 ft away; on a successful save you can't use this on it for 24 hours."),
+    F("Berserker", 3, "Frenzy", "While raging you can frenzy: make one melee weapon attack as a Bonus Action each turn. When the rage ends you gain a level of exhaustion.")]),
   S("totemWarrior", "Path of the Totem Warrior", "PHB14", "A spirit animal guides you and shapes your rage.", [
     F("Totem Warrior", 3, "Spirit Seeker", "Cast Beast Sense and Speak with Animals as rituals."),
     F("Totem Warrior", 3, "Totem Spirit", "Your totem animal empowers your rage (see your choice)."),
+    F("Totem Warrior", 6, "Aspect of the Beast", "A lasting gift from a totem animal (choose one; it can be your Totem Spirit animal or another)."),
+    F("Totem Warrior", 10, "Spirit Walker", "You can cast Commune with Nature, but only as a ritual; a spirit of your totem animal brings the answers."),
   ], {
+    // PHB p50; the Totem Spirit's elk and tiger come from another book, so Aspect of the Beast offers the PHB's three.
+    picks: {
+      label: "Aspect of the Beast",
+      count: [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1],
+      options: [
+        { id: "aspectBear", name: "Aspect of the Bear", text: "Double carrying capacity (and the most you can push, drag or lift); Advantage on STR checks to push, pull, lift or break things." },
+        { id: "aspectEagle", name: "Aspect of the Eagle", text: "See up to 1 mile away as clearly as 100 ft; dim light doesn't give Disadvantage on WIS (Perception) checks." },
+        { id: "aspectWolf", name: "Aspect of the Wolf", text: "Track creatures while traveling at a fast pace, and move stealthily while traveling at a normal pace." },
+      ],
+    },
     optionLabel: "Totem animal",
     options: [
       { id: "bear", name: "Bear", text: "While raging, resistance to all damage except psychic." },
@@ -28,8 +44,15 @@ export const BARBARIAN_PATHS: Subclass[] = [
       { id: "wolf", name: "Wolf", text: "While raging, your friends have Advantage on melee attacks against hostile creatures within 5 ft of you." },
     ],
   }),
-  S("ancestralGuardian", "Path of the Ancestral Guardian", "XGE", "Ancestor spirits protect your allies from the foe you strike.", [F("Ancestral Guardian", 3, "Ancestral Protectors", "While raging, the first creature you hit each turn has Disadvantage on attacks against anyone but you, and others take half damage from it, until your next turn.")]),
-  S("stormHerald", "Path of the Storm Herald", "XGE", "Your rage becomes a storm aura of desert, sea or tundra.", [F("Storm Herald", 3, "Storm Aura", "While raging, a 10-ft aura: activate it as a Bonus Action for its effect (see your environment).")], {
+  S("ancestralGuardian", "Path of the Ancestral Guardian", "XGE", "Ancestor spirits protect your allies from the foe you strike.", [
+    { ...F("Ancestral Guardian", 6, "Spirit Shield", "damage that another creature you can see within 30 ft takes while you're raging (Reaction)."), dyn: (l: number) => `Reduce by ${l >= 10 ? 3 : 2}d6 the ` },
+    F("Ancestral Guardian", 10, "Consult the Spirits", "Cast Augury or Clairvoyance without a slot or material components (WIS is the ability; Clairvoyance sends an invisible ancestral spirit instead of a sensor).", "1 / Short Rest"),
+    F("Ancestral Guardian", 3, "Ancestral Protectors", "While raging, the first creature you hit each turn has Disadvantage on attacks against anyone but you, and others take half damage from it, until your next turn.")]),
+  S("stormHerald", "Path of the Storm Herald", "XGE", "Your rage becomes a storm aura of desert, sea or tundra.", [
+    { ...F("Storm Herald", 3, "Storm Aura", "While raging, a 10-ft aura: it activates when you rage and again as a Bonus Action on each of your turns (see your environment)."), dyn: (l: number) => `Desert ${l >= 10 ? 4 : l >= 5 ? 3 : 2} fire damage · sea ${l >= 10 ? 2 : 1}d6 lightning · tundra ${l >= 10 ? 4 : l >= 5 ? 3 : 2} temporary HP. ` },
+    F("Storm Herald", 6, "Storm Soul", "Desert: resistance to fire, no harm from extreme heat, and an Action to set a touched flammable object alight. Sea: resistance to lightning, breathe underwater, swim speed 30 ft. Tundra: resistance to cold, no harm from extreme cold, and an Action to freeze a 5-ft cube of water for 1 minute."),
+    F("Storm Herald", 10, "Shielding Storm", "Creatures of your choice in your Storm Aura have your Storm Soul damage resistance."),
+  ], {
     optionLabel: "Environment",
     options: [
       { id: "desert", name: "Desert", text: "Each other creature in the aura takes 2 fire damage." },
@@ -40,11 +63,18 @@ export const BARBARIAN_PATHS: Subclass[] = [
   S("zealot", "Path of the Zealot", "XGE", "Divine fury: extra radiant or necrotic damage, and hard to kill for good.", [
     F("Zealot", 3, "Divine Fury", "While raging, the first creature you hit each turn takes extra 1d6 + half your barbarian level radiant or necrotic damage."),
     F("Zealot", 3, "Warrior of the Gods", "Spells that bring you back from the dead need no material components."),
+    F("Zealot", 6, "Fanatical Focus", "Once per rage, if you fail a saving throw while raging, you can reroll it and must use the new roll."),
+    F("Zealot", 10, "Zealous Presence", "Bonus Action: up to ten other creatures of your choice within 60 ft that can hear you have Advantage on attack rolls and saving throws until the start of your next turn.", "1 / Long Rest"),
   ]),
-  S("beast", "Path of the Beast", "TCE", "Your rage turns you partly beast: bite, claws or tail.", [F("Beast", 3, "Form of the Beast", "When you rage, grow a bite (1d8, heal PB on a hit once per turn when below half HP), claws (1d6, extra attack with them) or a tail (1d8, reach, Reaction +1d8 AC).")]),
+  S("beast", "Path of the Beast", "TCE", "Your rage turns you partly beast: bite, claws or tail.", [
+    F("Beast", 6, "Bestial Soul", "Your natural weapons count as magical. After each short or long rest, choose until the next: swim speed equal to your walking speed and breathe underwater; climb speed equal to your walking speed, ceilings included; or a STR (Athletics) check once per turn to add its total in feet to a jump."),
+    F("Beast", 10, "Infectious Fury", "When you hit with a natural weapon while raging, the target makes a WIS save (DC 8 + CON + PB) or (your choice) uses its reaction to attack another creature you pick, or takes 2d12 psychic damage.", "PB / Long Rest"),
+    F("Beast", 3, "Form of the Beast", "When you rage, grow a bite (1d8, heal PB on a hit once per turn when below half HP), claws (1d6, extra attack with them) or a tail (1d8, reach, Reaction +1d8 AC).")]),
   S("wildMagic", "Path of Wild Magic", "TCE", "Your rage unleashes random magical effects.", [
     F("Wild Magic", 3, "Magic Awareness", "Action: sense spells and magic items within 60 ft until the end of your next turn.", "PB / Long Rest"),
     F("Wild Magic", 3, "Wild Surge", "When you rage, roll on the Wild Magic table for a random effect (shadowy tendrils, teleport, exploding spirit, magic weapon, retribution, protective lights, flowers, bolt of light)."),
+    F("Wild Magic", 6, "Bolstering Magic", "Action: touch a creature (or yourself) for one benefit: for 10 minutes it adds a d3 to attack rolls and ability checks; or it rolls a d3 and regains a spell slot of that level or lower (once per creature per long rest).", "PB / Long Rest"),
+    F("Wild Magic", 10, "Unstable Backlash", "Right after you take damage or fail a saving throw while raging, Reaction: roll on the Wild Magic table; the new effect replaces your current one."),
   ]),
 ];
 
@@ -53,19 +83,23 @@ export const BARD_COLLEGES: Subclass[] = [
   S("lore", "College of Lore", "PHB14", "Masters of knowledge: more skills and words that cut down foes' rolls.", [
     F("Lore", 3, "Bonus Proficiencies", "Proficiency in three skills of your choice."),
     F("Lore", 3, "Cutting Words", "Reaction: spend a Bardic Inspiration to subtract the die from a creature's attack roll, ability check or damage roll."),
+    F("Lore", 6, "Additional Magical Secrets", "Learn two spells from any class's list, of a level you can cast or cantrips. They count as bard spells but not against your Spells Known."),
   ], { skillChoice: { count: 3, from: ALL_SKILLS } }),
   S("valor", "College of Valor", "PHB14", "Warrior-skalds: armor, weapons and inspiration for damage and AC.", [
     F("Valor", 3, "Bonus Proficiencies", "Medium armor, shields and martial weapons."),
     F("Valor", 3, "Combat Inspiration", "A creature with your inspiration can add the die to a weapon damage roll, or to its AC against one attack as a Reaction."),
+    F("Valor", 6, "Extra Attack", "You attack twice, instead of once, when you take the Attack action on your turn."),
   ], { armor: ["medium", "shield"], martial: true }),
   S("glamour", "College of Glamour", "XGE", "Feywild charm: inspire temporary HP and captivate crowds.", [
-    F("Glamour", 3, "Mantle of Inspiration", "Bonus Action, spend a Bardic Inspiration: up to CHA mod creatures within 60 ft gain temporary HP and can use a Reaction to move without provoking."),
+    { ...F("Glamour", 3, "Mantle of Inspiration", "temporary HP for up to CHA mod creatures within 60 ft (Bonus Action, one Bardic Inspiration); each can use a Reaction to move its speed without provoking."), dyn: (l: number) => `${l >= 10 ? 11 : l >= 5 ? 8 : 5} ` },
+    F("Glamour", 6, "Mantle of Majesty", "Bonus Action: cast Command without a slot and take on unearthly beauty for 1 minute (concentration). Meanwhile you can cast Command as a Bonus Action each turn without a slot, and creatures charmed by you fail the save automatically.", "1 / Long Rest"),
     F("Glamour", 3, "Enthralling Performance", "After performing for 1 minute, up to CHA mod listeners make a WIS save or are charmed by you for an hour.", "1 / Short Rest"),
   ]),
   S("swords", "College of Swords", "XGE", "Blade-dancing entertainers with flourishes.", [
     F("Swords", 3, "Bonus Proficiencies", "Medium armor and the scimitar; a weapon you're proficient with can be your spellcasting focus."),
     F("Swords", 3, "Fighting Style", "Dueling or Two-Weapon Fighting (see your choice)."),
     F("Swords", 3, "Blade Flourish", "When you attack, +10 ft speed; on a hit, spend a Bardic Inspiration for a flourish: Defensive (add to AC), Slashing (hit a second creature) or Mobile (push the target)."),
+    F("Swords", 6, "Extra Attack", "You attack twice, instead of once, when you take the Attack action on your turn."),
   ], {
     armor: ["medium"],
     weapons: ["Scimitar"],
@@ -76,16 +110,20 @@ export const BARD_COLLEGES: Subclass[] = [
     ],
   }),
   S("whispers", "College of Whispers", "XGE", "Spies and blackmailers: psychic blades and words of terror.", [
-    F("Whispers", 3, "Psychic Blades", "Once per turn when you hit with a weapon, spend a Bardic Inspiration to deal extra 2d6 psychic damage."),
+    { ...F("Whispers", 3, "Psychic Blades", "psychic damage once per round on your turn when you hit with a weapon (spend a Bardic Inspiration)."), dyn: (l: number) => `Extra ${l >= 10 ? 5 : l >= 5 ? 3 : 2}d6 ` },
     F("Whispers", 3, "Words of Terror", "Talk with a creature alone for 1 minute: it makes a WIS save or is frightened of you or a creature of your choice for an hour.", "1 / Short Rest"),
+    F("Whispers", 6, "Mantle of Whispers", "Reaction when a humanoid dies within 30 ft: capture its shadow (kept until used or a long rest). Action: wear it as a disguise for 1 hour, looking like the dead person and knowing what it would tell a casual acquaintance; seeing through it takes an Insight check against your Deception +5.", "1 / Short Rest"),
   ]),
   S("creation", "College of Creation", "TCE", "The Song of Creation: animate objects and conjure items.", [
     F("Creation", 3, "Mote of Potential", "Your Bardic Inspiration dice create a mote with an extra effect on ability checks (roll twice), attacks (thunder burst) or saves (temporary HP)."),
-    F("Creation", 3, "Performance of Creation", "Action: create a nonmagical item worth up to 20 × bard level GP that lasts PB hours.", "1 / Long Rest"),
+    { ...F("Creation", 3, "Performance of Creation", "Action: create a nonmagical item worth up to 20 × bard level GP that lasts PB hours (again with a 2nd-level or higher slot).", "1 / Long Rest"), dyn: (l: number) => `Up to ${l >= 6 ? "Large" : "Medium"}. ` },
+    F("Creation", 6, "Animating Performance", "Action: animate a Large or smaller nonmagical item within 30 ft for 1 hour (Dancing Item stat block, uses your PB). It acts after you and Dodges unless you command it with a Bonus Action (also when you give Bardic Inspiration). Again with a 3rd-level or higher slot.", "1 / Long Rest"),
   ]),
   S("eloquence", "College of Eloquence", "TCE", "Masters of persuasion whose words weaken enemies.", [
     F("Eloquence", 3, "Silver Tongue", "Treat a d20 roll of 9 or lower as a 10 on Persuasion and Deception checks."),
     F("Eloquence", 3, "Unsettling Words", "Bonus Action: spend a Bardic Inspiration to subtract the die from a creature's next saving throw."),
+    F("Eloquence", 6, "Unfailing Inspiration", "When a creature adds your Bardic Inspiration die to a roll and still fails, it keeps the die."),
+    F("Eloquence", 6, "Universal Speech", "Action: up to CHA mod creatures within 60 ft understand you, whatever language you speak, for 1 hour (again with a spell slot of any level).", "1 / Long Rest"),
   ]),
 ];
 
@@ -161,14 +199,15 @@ const MANEUVERS: SubclassPicks["options"] = [
   ["tacticalAssessment", "Tactical Assessment (Tasha's)", "Add the die to an Investigation, History or Insight check."],
 ].map(([id, name, text]) => ({ id, name, text }));
 
-const THIRD_CASTER = { ability: "INT" as const, label: "Known" as const, list: "wizard", cantrips: [0, 0, 0, 2, 2, 2], table: [0, 0, 0, 3, 4, 4], slots: [[], [], [], [2], [3], [3]], focus: "Arcane focus", startLevel: 3 };
+// Eldritch Knight and Arcane Trickster tables (PHB p75, p98; the Arcane Trickster's Mage Hand is a free extra cantrip).
+const THIRD_CASTER = { ability: "INT" as const, label: "Known" as const, list: "wizard", cantrips: [...TABLES.fighter.eldritchKnight.cantrips], table: [...TABLES.fighter.eldritchKnight.known], slots: THIRD_SLOTS.map((r) => [...r]), focus: "Arcane focus", startLevel: 3 };
 
 export const FIGHTER_ARCHETYPES: Subclass[] = [
   S("champion", "Champion", "PHB14", "Simple, reliable power: more critical hits.", [F("Champion", 3, "Improved Critical", "Your weapon attacks score a critical hit on a 19 or 20.")]),
   S("battleMaster", "Battle Master", "PHB14", "A tactician with combat maneuvers fueled by superiority dice.", [
     F("Battle Master", 3, "Combat Superiority", "Learn three maneuvers; you have four superiority dice (d8), regained on a Short Rest. Save DC 8 + PB + STR or DEX.", "4 d8 / Short Rest"),
     F("Battle Master", 3, "Student of War", "Proficiency with one type of artisan's tools (add it under Other tools)."),
-  ], { picks: { label: "Maneuvers", count: [0, 0, 0, 3, 3, 3], options: MANEUVERS } }),
+  ], { picks: { label: "Maneuvers", count: [...TABLES.fighter.battleMaster.maneuvers], options: MANEUVERS } }),
   S("eldritchKnight", "Eldritch Knight", "PHB14", "A warrior-mage with wizard spells (mostly abjuration and evocation).", [
     F("Eldritch Knight", 3, "Spellcasting", "Intelligence-based wizard spells: two cantrips and three 1st-level spells (all but one must be abjuration or evocation)."),
     F("Eldritch Knight", 3, "Weapon Bond", "Bond with up to two weapons: they can't be disarmed and you can summon one to your hand as a Bonus Action."),
@@ -181,7 +220,7 @@ export const FIGHTER_ARCHETYPES: Subclass[] = [
     cantripOptions: ["Prestidigitation", "Druidcraft"],
     picks: {
       label: "Arcane Shots",
-      count: [0, 0, 0, 2, 2, 2],
+      count: [...TABLES.fighter.arcaneShotOptions],
       options: [
         ["banishing", "Banishing Arrow", "CHA save or banished to the Feywild until the end of its next turn."],
         ["beguiling", "Beguiling Arrow", "+2d6 psychic; WIS save or charmed by an ally of your choice."],
@@ -213,13 +252,18 @@ export const FIGHTER_ARCHETYPES: Subclass[] = [
     languages: ["Giant"],
     picks: {
       label: "Runes",
-      count: [0, 0, 0, 2, 2, 2],
+      count: [...TABLES.fighter.runes],
       options: [
         ["cloud", "Cloud Rune", "Advantage on Sleight of Hand and Deception; Reaction: redirect an attack to another creature."],
         ["fire", "Fire Rune", "Double PB with tools; on a hit, the target takes 2d6 fire per turn and is Restrained (STR save)."],
         ["frost", "Frost Rune", "Advantage on Animal Handling and Intimidation; Bonus Action: +2 to STR and CON checks and saves for 10 minutes."],
         ["stone", "Stone Rune", "Advantage on Insight, darkvision 120 ft; Reaction: charm a creature into a dreamy stupor (WIS save)."],
-      ].map(([id, name, text]) => ({ id, name, text })),
+      ].map(([id, name, text]) => ({ id, name, text }))
+        .concat([
+          // TCE p44-45, 7th level or higher
+          { id: "hill", name: "Hill Rune", text: "Advantage on saves against being poisoned and resistance to poison; Bonus Action: resistance to bludgeoning, piercing and slashing for 1 minute (1 / short rest).", level: 7 },
+          { id: "storm", name: "Storm Rune", text: "Advantage on Arcana and you can't be surprised; Bonus Action: for 1 minute, Reaction to give Advantage or Disadvantage to a roll within 60 ft (1 / short rest).", level: 7 },
+        ] as { id: string; name: string; text: string; level?: number }[]),
     },
   }),
 ];
@@ -231,7 +275,7 @@ export const MONK_TRADITIONS: Subclass[] = [
   S("fourElements", "Way of the Four Elements", "PHB14", "Channel ki into elemental disciplines.", [F("Four Elements", 3, "Disciple of the Elements", "You know Elemental Attunement and one more discipline (more at 6th, 11th, 17th). Spend ki to use them.")], {
     picks: {
       label: "Elemental disciplines",
-      count: [0, 0, 0, 1, 1, 1],
+      count: [0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 2],
       options: [
         ["fangs", "Fangs of the Fire Snake", "1 ki: unarmed strikes reach 10 ft and deal fire; +1 ki for +1d10 fire."],
         ["thunders", "Fist of Four Thunders", "2 ki: cast Thunderwave."],
@@ -240,7 +284,12 @@ export const MONK_TRADITIONS: Subclass[] = [
         ["flowingRiver", "Shape the Flowing River", "1 ki: shape water and ice within 120 ft."],
         ["cinderStrike", "Sweeping Cinder Strike", "2 ki: cast Burning Hands."],
         ["waterWhip", "Water Whip", "2 ki: 3d10 bludgeoning whip, pull or knock Prone (DEX save)."],
-      ].map(([id, name, text]) => ({ id, name, text })),
+      ].map(([id, name, text]) => ({ id, name, text }))
+        .concat([
+          // PHB p81, 6th level required
+          { id: "northWind", name: "Clench of the North Wind", text: "3 ki: cast Hold Person.", level: 6 },
+          { id: "gong", name: "Gong of the Summit", text: "3 ki: cast Shatter.", level: 6 },
+        ] as { id: string; name: string; text: string; level?: number }[]),
     },
   }),
   S("drunkenMaster", "Way of the Drunken Master", "XGE", "Unpredictable, swaying moves.", [
@@ -250,7 +299,7 @@ export const MONK_TRADITIONS: Subclass[] = [
   S("kensei", "Way of the Kensei", "XGE", "Mastery of chosen weapons as an art form.", [F("Kensei", 3, "Path of the Kensei", "Choose two kensei weapons (one melee, one ranged) that count as monk weapons; Agile Parry (+2 AC after an unarmed strike), Kensei's Shot (+1d4 ranged damage), and calligrapher's or painter's supplies.")], {
     picks: {
       label: "Kensei weapons",
-      count: [0, 0, 0, 2, 2, 2],
+      count: [0, 0, 0, 2, 2, 2, 3, 3, 3, 3, 3],
       grants: "monkWeapon",
       rule: "meleeAndRanged",
       options: weaponOpts((w) => w.name === "Longbow" || !/Heavy|Special/.test(w.properties)),
@@ -288,6 +337,16 @@ export const RANGER_ARCHETYPES: Subclass[] = [
       { id: "giantKiller", name: "Giant Killer", text: "Reaction: attack a Large or larger creature within 5 ft that attacks you." },
       { id: "hordeBreaker", name: "Horde Breaker", text: "Once per turn, attack a second creature within 5 ft of the first." },
     ],
+    // PHB p93, 7th level
+    picks: {
+      label: "Defensive Tactics",
+      count: [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+      options: [
+        { id: "escapeHorde", name: "Escape the Horde", text: "Opportunity attacks against you have Disadvantage." },
+        { id: "multiattackDefense", name: "Multiattack Defense", text: "When a creature hits you, +4 AC against its later attacks this turn." },
+        { id: "steelWill", name: "Steel Will", text: "Advantage on saves against being frightened." },
+      ],
+    },
   }),
   S("beastMaster", "Beast Master", "PHB14", "Fight alongside an animal companion.", [F("Beast Master", 3, "Ranger's Companion", "Gain a beast companion (CR 1/4 or lower) that obeys your commands; with Tasha's you can use the Primal Companion (beast of the land, sea or sky) instead.")]),
   S("gloomStalker", "Gloom Stalker", "XGE", "Ambusher of the dark places.", [

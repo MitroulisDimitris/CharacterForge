@@ -9,7 +9,7 @@ import { ResourcePips } from "../../../components/ResourcePips";
 import { resources5e } from "../resources";
 import { PreviewHead, WithPreview, useHover } from "./Preview";
 import { RollChip } from "../../../components/Dice";
-import { spellAttackRoll, spellDiceBits, spellVia } from "../rollSpecs";
+import { spellAttackRoll, spellDamageAdds, spellDiceBits, spellVia } from "../rollSpecs";
 import { bookRef, useSpellTexts, type FullSpellText } from "../../../spellText";
 import { SpellParts } from "../../../components/SpellParts";
 import { searchFilter } from "../../../search";
@@ -180,7 +180,7 @@ function SpellDice({ text, r, d }: { text: string; r: RowInfo; d: Derived }) {
   const half = !!s.save && /half/i.test(s.desc);
   return (
     <>
-      {spellDiceBits(text, { label: r.name, mod: d.mods[r.ability], half, via: spellVia(s) }).map((b, i) =>
+      {spellDiceBits(text, { label: r.name, mod: d.mods[r.ability], half, via: spellVia(s), adds: spellDamageAdds(d, s, r.ability) }).map((b, i) =>
         b.spec ? (
           <RollChip key={i} spec={b.spec} fire={b.fire} label={`Roll ${b.text}${b.spec.unit ? ` ${b.spec.unit}` : ""} for ${r.name}`}>
             {b.text}

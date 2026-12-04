@@ -65,9 +65,9 @@ const variants: { label: string; patch: Partial<Character>; books?: string[] }[]
 
 describe("every To do item lands on its section", () => {
   for (const cls of RULES["2014"].classes) {
-    it(`${cls.name}, levels 1–5`, () => {
+    it(`${cls.name}, levels 1–10`, () => {
       const problems: string[] = [];
-      for (let level = 1; level <= 5; level++) {
+      for (let level = 1; level <= 10; level++) {
         for (const v of variants) {
           const books = v.books ?? (cls.book && cls.book !== "PHB14" ? ALL_BOOKS : ["PHB14", "XGE"]);
           const c: Character = { ...freshCharacter2014(), cls: cls.id, level, ...v.patch };
@@ -85,6 +85,13 @@ describe("every To do item lands on its section", () => {
     problems.push(...check({ ...base, cls: "paladin", level: 2, fightingStyle: "blessedWarrior" } as Character, ALL_BOOKS, "Paladin blessed"));
     problems.push(...check({ ...base, cls: "ranger", level: 3, rangerTasha: true } as unknown as Character, ALL_BOOKS, "Ranger Tasha"));
     problems.push(...check({ ...base, cls: "fighter", level: 4, asiChoice: "feat", feat: "skilled" } as unknown as Character, ALL_BOOKS, "Fighter feat"));
+    // levels 6-10 choices (docs/levels-6-10.md)
+    problems.push(...check({ ...base, cls: "bard", subclass: "lore", level: 10 } as Character, ALL_BOOKS, "Lore bard 10"));
+    problems.push(...check({ ...base, cls: "fighter", subclass: "champion", level: 10 } as Character, ALL_BOOKS, "Champion 10"));
+    problems.push(...check({ ...base, cls: "fighter", subclass: "battleMaster", level: 10 } as Character, ALL_BOOKS, "Battle Master 10"));
+    problems.push(...check({ ...base, cls: "ranger", subclass: "hunter", level: 10 } as Character, ["PHB14", "XGE"], "Hunter 10 (PHB ranger)"));
+    problems.push(...check({ ...base, cls: "monk", subclass: "fourElements", level: 6 } as Character, ALL_BOOKS, "Four Elements 6"));
+    problems.push(...check({ ...base, cls: "rogue", level: 10 } as Character, ALL_BOOKS, "Rogue 10"));
     expect(problems).toEqual([]);
   });
 

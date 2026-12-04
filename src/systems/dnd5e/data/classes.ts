@@ -80,7 +80,7 @@ export interface ClassDef {
   /** Fighting Style: the level it comes at, and which styles the class may take (all if omitted). */
   fightingStyle?: { level: number; styles?: string[] };
   /** Expertise: level, how many, whether thieves' tools can be picked. */
-  expertise?: { level: number; count: number; thieves: boolean };
+  expertise?: { level: number; count: number; thieves: boolean; /** Two more at this level (Rogue 6th, Bard 10th). */ more?: { level: number; count: number } };
   /** Warlock: invocations known by level (index = level), and the level of the Pact Boon. */
   invocations?: number[];
   pactBoonLevel?: number;
@@ -143,6 +143,10 @@ export function sorcererClass(t: SorcererTable, features: LevelFeature[], subcla
     maxLevel: 5,
   };
 }
+
+/** How many Expertise picks a class has at a level (0 before it gets Expertise). */
+export const expertiseLimit = (cls: Pick<ClassDef, "expertise">, level: number) =>
+  !cls.expertise || level < cls.expertise.level ? 0 : cls.expertise.count + (cls.expertise.more && level >= cls.expertise.more.level ? cls.expertise.more.count : 0);
 
 /** Prepared/known limit at a level. */
 export function spellLimit(s: SpellConfig, level: number, abilityMod: number) {

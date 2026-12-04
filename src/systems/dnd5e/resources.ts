@@ -2,6 +2,7 @@
 // sorcery points, and every limited-use feature (user, 2026-11-22: class, subclass and race).
 // The counts come from the features' "uses" text in the rules data (checked against the PHB,
 // XGE and TCE), plus the few whose count grows with level (Rage, Ki, Lay on Hands).
+import { TABLES } from "./data2014/tables";
 import type { ResourcePool } from "../types";
 import type { Character } from "./character";
 import type { Derived } from "./derive";
@@ -33,6 +34,9 @@ export function parseUses(uses: string, pb: number, mods: Record<Ability, number
   return { max: Math.max(0, max), refresh, die: die ? `d${die[1]}` : undefined };
 }
 
+/** Psionic Energy die size (Psi Warrior, Soulknife): d6, d8 from 5th, d10 from 11th (TCE p43, p63). */
+export const psiDie = (level: number) => (level >= 11 ? 10 : level >= 5 ? 8 : 6);
+
 // What the dice are called in the books.
 const DIE_NAMES: Record<string, string> = { "Combat Superiority": "Superiority dice", "Psionic Power": "Psionic Energy dice" };
 
@@ -55,9 +59,21 @@ export function resources5e(_c: Character, d: Derived): ResourcePool[] {
     for (const f of g.items) {
       const id = `f-${slug(f.name)}`;
       // Counts that grow with the class level (the data says them in the feature's text).
-      if (cls === "barbarian" && f.name === "Rage") add(id, "Rage", level >= 3 ? 3 : 2, "long");
+      if (cls === "barbarian" && f.name === "Rage") add(id, "Rage", TABLES.barbarian.rages[level] ?? 2, "long");
+      else if (cls === "cleric" && f.name === "Channel Divinity") add(id, "Channel Divinity", TABLES.cleric.channelDivinity[level] ?? 1, "short");
+      // Harness Divine Power (Tasha's): twice from cleric 6th / paladin 7th (TCE p30, p53).
+      else if (f.name === "Harness Divine Power") add(id, f.name, (cls === "cleric" && level >= 6) || (cls === "paladin" && level >= 7) ? 2 : 1, "long");
       else if (cls === "monk" && f.name === "Ki") add(id, "Ki points", level, "short", "points");
       else if (cls === "paladin" && f.name === "Lay on Hands") add(id, "Lay on Hands (HP)", 5 * level, "long", "points");
+      // Battle Master: 5 dice from 7th, d10 from 10th; Psionic Energy dice: d8 from 5th (PHB p73, TCE p43/p63)
+      else if (f.name === "Combat Superiority" && TABLES.fighter.battleMaster.dice[level]) add(id, `Superiority dice (d${TABLES.fighter.battleMaster.die[level]})`, TABLES.fighter.battleMaster.dice[level], "short", "points");
+      else if (f.name === "Psionic Power") add(id, `Psionic Energy dice (d${psiDie(level)})`, 2 * d.pb, "long", "points");
+      // Invocations cast "once per Long Rest" (Mire the Mind, Sculptor of Flesh…)
+      else if (f.name.startsWith("Invocation: ") && /\(once per (Long|Short) Rest\)/.test(f.text)) add(id, f.name.slice(12), 1, /Short/.test(f.text) ? "short" : "long");
+      // Dice pools that grow with the level (XGE p23, XGE p55); Eldritch Cannon: once free, then a spell slot (TCE p18)
+      else if (cls === "druid" && f.name === "Balm of the Summer Court") add(id, "Balm of the Summer Court (d6)", level, "long", "points");
+      else if (cls === "warlock" && f.name === "Healing Light") add(id, "Healing Light (d6)", 1 + level, "long", "points");
+      else if (f.name === "Eldritch Cannon") add(id, "Eldritch Cannon (free)", 1, "long");
       else if (fromFeats && f.name === "Lucky") add(id, "Luck points", 3, "long");
       else if (f.uses) {
         const u = parseUses(f.uses, d.pb, d.mods);

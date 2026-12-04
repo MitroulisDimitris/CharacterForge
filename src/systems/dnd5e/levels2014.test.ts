@@ -19,10 +19,6 @@ const feat = (c: Character, name: string) => d(c).featureGroups.flatMap((g) => g
 const unlocks = (c: Character, level: number) => progression5e.unlocksAt({ ...c, level }, d({ ...c, level }), level).map((u) => u.id);
 
 describe("2014 classes, levels 2-5", () => {
-  it("every class goes to level 5", () => {
-    for (const k of RULES["2014"].classes) expect(k.maxLevel).toBe(5);
-  });
-
   it("HP uses each class's hit die average", () => {
     // Fighter 5, CON 15 (+2): 10+2 + 4 × (6+2) = 44
     expect(d(build({ cls: "fighter", level: 5 })).hpMax).toBe(44);

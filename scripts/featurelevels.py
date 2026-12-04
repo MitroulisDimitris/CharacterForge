@@ -1,4 +1,4 @@
-"""Check the level of each subclass feature against the books (levels 1-5).
+"""Check the level of each subclass feature against the books (levels 1-10).
 
 Usage: python scripts/featurelevels.py <app2014.json>
 After each feature heading the books state the level ("3rd-level Fey Wanderer feature",

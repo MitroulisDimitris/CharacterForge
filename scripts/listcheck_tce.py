@@ -1,15 +1,16 @@
 import json, sys
 app = {s["name"]: s for s in json.load(open(sys.argv[1], encoding="utf-8"))["spells"]}
-# Tasha's: "Additional <class> spells" (levels 0-3) and the full Artificer list (pp. 12, 27-75).
+# Tasha's: "Additional <class> spells" (levels 0-5; 4th/5th read from the page images 2026-12-03) and the full Artificer
+# list to 3rd level (pp. 12, 27-75; the artificer gets 4th-level slots at 13th, beyond the app's levels).
 TCE = {
- "bard": "Color Spray|Command|Aid|Enlarge/Reduce|Mirror Image|Intellect Fortress|Mass Healing Word|Slow",
- "cleric": "Aura of Vitality|Spirit Shroud",
- "druid": "Protection from Evil and Good|Augury|Continual Flame|Enlarge/Reduce|Summon Beast|Aura of Vitality|Elemental Weapon|Revivify|Summon Fey",
- "paladin": "Gentle Repose|Prayer of Healing|Warding Bond|Spirit Shroud",
- "ranger": "Entangle|Searing Smite|Aid|Enhance Ability|Gust of Wind|Magic Weapon|Summon Beast|Elemental Weapon|Meld into Stone|Revivify|Summon Fey",
- "sorcerer": "Booming Blade|Green-Flame Blade|Lightning Lure|Mind Sliver|Sword Burst|Grease|Tasha's Caustic Brew|Flame Blade|Flaming Sphere|Magic Weapon|Tasha's Mind Whip|Intellect Fortress|Vampiric Touch",
- "warlock": "Booming Blade|Green-Flame Blade|Lightning Lure|Mind Sliver|Sword Burst|Intellect Fortress|Spirit Shroud|Summon Fey|Summon Shadowspawn|Summon Undead",
- "wizard": "Booming Blade|Green-Flame Blade|Lightning Lure|Mind Sliver|Sword Burst|Tasha's Caustic Brew|Augury|Enhance Ability|Tasha's Mind Whip|Intellect Fortress|Speak with Dead|Spirit Shroud|Summon Fey|Summon Shadowspawn|Summon Undead",
+ "bard": "Color Spray|Command|Aid|Enlarge/Reduce|Mirror Image|Intellect Fortress|Mass Healing Word|Slow|Phantasmal Killer|Rary's Telepathic Bond",
+ "cleric": "Aura of Vitality|Spirit Shroud|Aura of Life|Aura of Purity|Summon Celestial",
+ "druid": "Protection from Evil and Good|Augury|Continual Flame|Enlarge/Reduce|Summon Beast|Aura of Vitality|Elemental Weapon|Revivify|Summon Fey|Divination|Fire Shield|Summon Elemental|Cone of Cold",
+ "paladin": "Gentle Repose|Prayer of Healing|Warding Bond|Spirit Shroud|Summon Celestial",
+ "ranger": "Entangle|Searing Smite|Aid|Enhance Ability|Gust of Wind|Magic Weapon|Summon Beast|Elemental Weapon|Meld into Stone|Revivify|Summon Fey|Dominate Beast|Summon Elemental|Greater Restoration",
+ "sorcerer": "Booming Blade|Green-Flame Blade|Lightning Lure|Mind Sliver|Sword Burst|Grease|Tasha's Caustic Brew|Flame Blade|Flaming Sphere|Magic Weapon|Tasha's Mind Whip|Intellect Fortress|Vampiric Touch|Fire Shield|Bigby's Hand",
+ "warlock": "Booming Blade|Green-Flame Blade|Lightning Lure|Mind Sliver|Sword Burst|Intellect Fortress|Spirit Shroud|Summon Fey|Summon Shadowspawn|Summon Undead|Summon Aberration|Mislead|Planar Binding|Teleportation Circle",
+ "wizard": "Booming Blade|Green-Flame Blade|Lightning Lure|Mind Sliver|Sword Burst|Tasha's Caustic Brew|Augury|Enhance Ability|Tasha's Mind Whip|Intellect Fortress|Speak with Dead|Spirit Shroud|Summon Fey|Summon Shadowspawn|Summon Undead|Divination|Summon Aberration|Summon Construct|Summon Elemental",
 }
 ARTIFICER = ("Acid Splash|Booming Blade|Create Bonfire|Dancing Lights|Fire Bolt|Frostbite|Green-Flame Blade|Guidance|Light|Lightning Lure|Mage Hand|Magic Stone|Mending|Message|Poison Spray|Prestidigitation|Ray of Frost|Resistance|Shocking Grasp|Spare the Dying|Sword Burst|Thorn Whip|Thunderclap|"
  "Absorb Elements|Alarm|Catapult|Cure Wounds|Detect Magic|Disguise Self|Expeditious Retreat|Faerie Fire|False Life|Feather Fall|Grease|Identify|Jump|Longstrider|Purify Food and Drink|Sanctuary|Snare|Tasha's Caustic Brew|"
@@ -39,5 +40,5 @@ for n in art:
     if n not in app: out.append(f"artificer: book lists '{n}', app has no such spell")
     elif "artificer" not in app[n]["lists"] and "artificer@TCE" not in app[n]["lists"]: out.append(f"artificer: '{n}' missing from the app's list")
 for n, s in app.items():
-    if any(l.split("@")[0] == "artificer" for l in s["lists"]) and n not in art: out.append(f"artificer: app has '{n}' but the book list doesn't")
+    if any(l.split("@")[0] == "artificer" for l in s["lists"]) and s["level"] <= 3 and n not in art: out.append(f"artificer: app has '{n}' but the book list doesn't")
 print("\n".join(sorted(set(out))) or "No differences.")

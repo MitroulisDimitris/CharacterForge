@@ -2,7 +2,7 @@
 
 Usage: python scripts/subclasscheck.py <app2014.json>
 For each subclass, finds its spell table heading in the book text, takes the text after it, and
-checks every app spell appears there in the row for its class level (1st/2nd/3rd/5th).
+checks every app spell appears there in the row for its class level (1st/2nd/3rd/5th/7th/9th).
 """
 import json, re, sys
 
@@ -26,7 +26,7 @@ def table(book, head):
     hits = [m.start() for m in re.finditer(head, t)]
     # Prefer the occurrence followed by a level column ("1st"/"3rd"/"5th" soon after).
     for h in hits:
-        seg = t[h + len(head): h + len(head) + 700]
+        seg = t[h + len(head): h + len(head) + 1200]
         if re.search(r"(1st|3rd|5th|2nd)", seg[:200]):
             return seg
     return None

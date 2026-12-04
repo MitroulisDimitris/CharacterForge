@@ -2,7 +2,7 @@
 
 What's built and what's next, in order. `[x]` = done and checked, `[ ]` = not done yet.
 Details for each item are in `REQUIREMENTS.md` (section numbers in brackets).
-Last updated: 2026-12-02 (built: the map builder in the app as the Workshop, beta; before that: search that forgives typos everywhere; before that: progression trees for all 13 classes; damage animations; book and page on every Wiki entry; per-session versions; dice at the table).
+Last updated: 2026-12-03 (levels 6–10 done: all 20 tasks, every class and subclass levels up to 10, `docs/levels-6-10.md`; built: the map builder in the app as the Workshop, beta; before that: search that forgives typos everywhere; before that: progression trees for all 13 classes; damage animations; book and page on every Wiki entry; per-session versions; dice at the table).
 
 ---
 
@@ -243,5 +243,37 @@ Tick each one once you've looked at it in the app. Until then they count as buil
 - [ ] **Map builder** — full state, decisions and next steps in `docs/map-builder.md`. Draw or put together battle maps (user, 2026-11-29). Decided with the user 2026-11-29: battle maps AND world maps (separate, not linked); paint on a grid, upload a picture and line a grid up on it, ready rooms (templates); world maps = parchment backdrop painted with a brush and a material (grass, water, mountains…); generator presets Continent / Islands / Region / Wilderness; assets: houses in several styles, many kinds of tree, and any item scattered at random over a drawn area, thick to thin (gradient); grid can be hidden, scale adjustable; first version also has fog (hidden areas), notes pinned on the map (DM-only), monsters placed from an encounter. Maps live in a new account section (working name "Workshop", where ideas will go later too) and can be used in sessions. Mockup: https://claude.ai/artifact/WYm3C3DZRkmu221hY5RszZ. Public-domain map symbols to choose from (2026-11-29): `reference/map-symbols/index.html` (~3000 CC0 symbols: K.M. Alexander's Müller, Myer, Homann, de Fer, Walser, Hyacinth sets, Kenney's Cartography Pack, OpenClipart RPG map symbols; `scripts/mapsym_freesvg.py`, `scripts/mapsym_index.py`); the user marks picks there and pastes the list. The user wanted coloured icons, from above and at an angle, in several styles (2026-11-29): a generator `scripts/mapicons/` (gen.js builds houses, big houses, church, keep, windmill, tower, well, tent, trees, bushes, rocks in 3D with seeded variety; render.mjs draws each from above and at an angle in 4 styles: painted, toon outlined, flat low-poly, ink on parchment, plus a "realistic" style (`real.js`: textures with relief, timber framing, windows with shutters, stone base, soft shadows) drawn for samples so far: cottage, house, manor, church, well, oak, pine; then (user: "lacks character, compared to kenney") Kenney's CC0 3D kits rendered ourselves (`kenney.js`: houses put together from Fantasy Town Kit wall/roof pieces, whole models for windmill, watermill, towers, stalls, carts, fountains, siege engines, crypts, ~15 trees, bushes, rocks; palettes repaint Kenney's palette picture: red tile, thatch, slate, Kenney's own, and a "natural" one by colour for the other kits; Nature Kit materials repainted by name) in 3 views: straight above, tilted (~60°), angle; (2026-11-29, user: "keep painted for now… complete 1 style first") painted battle-map set: 58 items / 111 versions (buildings, trees, nature, props, furniture, fences and walls; new props in gen.js PROPS) drawn from above at true scale (1 square = 5 ft) in 8 turns with correct shadows (`scripts/mapicons/sprites.mjs` → `reference/map-symbols/builder/assets*.js`); demo builder `reference/map-symbols/builder/index.html`: ground brush (10 painted grounds, soft edge, Shift+drag rectangles), place with ghost + natural variety, rotate (R/Q, Shift+wheel, handle), scatter brush with mixes, line tool for fences/walls/doors, eraser brush, ruler (feet + squares), select/box/move/duplicate/copy-paste/nudge/versions/layers with lock, undo/redo incl. painting, 6 generators (forest clearing, village, camp, graveyard, river crossing, tavern) with shuffle, autosave, save/open file, PNG export at 70 px a square; 2026-11-30 (user's notes): no Generate button — New map offers blank or a gallery of ready maps; grid set while editing (on/off + feet per square); path builder (bands from the edge in, soft edges, things along the edges, editable points); resize selected items; scatter mix with share bars and versions; ready maps in Small / Medium / Large (10 each; large = a whole session's land, e.g. a walled city, 3 villages, mountains, sea), big maps up to 3,000 ft; (2026-11-30, user's notes) shortcuts by key position (Greek layout), keys shown on the tools, N / F1 / Ctrl+S / Ctrl+O / Ctrl+E (Ctrl+N impossible in a browser), grid size as a bar, zoom out until any map fits, big-map speed (whole-map picture when zoomed out), scroll or Alt+scroll = size of the selection or the item to place, Shift+scroll = turn. **Stopped here 2026-11-30, waiting on the user's verdict; where we stopped: `docs/map-builder.md` §0**; gallery.py) → `reference/map-symbols/coloured.html`, with ready-made coloured CC0 Kenney packs (`scripts/mapsym_kenney.py`) for comparison
 - [ ] Live playable board: the map shared in a session, tokens for characters and monsters that players and the DM move live (user, 2026-11-29)
 - [ ] Other rule sets (D&D 2024, 3.5, Pathfinder 2e)
-- [ ] Levels 6–20, higher-level spells, multiclassing
+- [x] **Levels 6–10 for all 13 classes** (user, 2026-12-03; all 20 tasks done the same day, not on the live site yet). Every class's progress from the books and the plan: `docs/levels-6-10.md`. Tasks, in order:
+  - [x] 1. (2026-12-03, `data2014/tables.ts` + `tables2014.test.ts`) Class tables for 6–10 confirmed on the page images (slots, spells known, cantrips, ki, rages, sneak attack, invocations, sorcery points, Artificer / Eldritch Knight / Arcane Trickster tables, subclass spell tables)
+  - [x] 2. (2026-12-03, `levels610.test.ts`, `scripts/qa-levels.mjs`) Engine to level 10 (max level, slots, PB +4 at 9, HP, level up / down, session level and Award a level up to 10)
+  - [x] 3. (2026-12-03, 107 spells + 3 missing 3rd-level ones; `spells45.test.ts`, `scripts/qa-spells45.mjs`) 4th- and 5th-level spells (PHB, Xanathar's, Tasha's): data, class lists, full text, Wiki, list checks
+  - [x] 4. (2026-12-03) Shared choices: ASI or feat at 6 / 8 / 10, Expertise, versatility swaps, more spells known, Magical Secrets (any class's list)
+  - [x] 5. Barbarian · [x] 6. Bard · [x] 7. Cleric · [x] 8. Druid · [x] 9. Fighter · [x] 10. Monk · [x] 11. Paladin · [x] 12. Ranger · [x] 13. Rogue · [x] 14. Sorcerer · [x] 15. Warlock · [x] 16. Wizard · [x] 17. Artificer (all 2026-12-03; class features, every subclass, new choices; `data2014/features610.ts`, `levels610.test.ts`, `scripts/qa-classes610.mjs`)
+  - [x] 18. (2026-12-03) In play: trackers and roll chips for everything new
+  - [x] 19. (2026-12-03) Progression tab to 10 (rows 6–10, level-up stories, the final-level story moves from 5 to 10)
+  - [x] 20. (2026-12-03, `levels10golden.test.ts`, `scripts/qa-tree610.mjs`) Book checks, golden tests at level 10, browser round on PC and phone
+- [ ] Levels 11–20, 6th–9th-level spells
+- [ ] **Multiclassing** (user, 2026-12-03; the DM can allow / not allow it per session, default allow). Plan: `docs/multiclassing.md`. Tasks:
+  - [ ] 1. Book tables (Multiclass Spellcaster, prerequisites, proficiencies)
+  - [ ] 2. Data model (`classOrder`, `multi`)
+  - [ ] 3. Engine: HP, Hit Dice, proficiencies, features, special cases, ASIs
+  - [ ] 4. Engine: spellcasting per class, shared slots, pact slots
+  - [ ] 5. Trackers and roll chips per class
+  - [ ] 6. Level up: "Which class?" with prerequisites and preview; level down
+  - [ ] 7. The new class's choices and to-dos
+  - [ ] 8. Class tab, hero, library, roster
+  - [ ] 9. Progression tab: one tree per class
+  - [ ] 10. Session setting: allow / not allow (migration, toggle, level-up filter, join check)
+  - [ ] 11. PDF, Sheet, Wiki rules page
+  - [ ] 12. Golden tests (the book's examples) and a PC + phone round
+- [ ] **The Wiki: everything from the books, filterable by book** (user, 2026-12-03). Plan: `docs/wiki-complete.md`. Tasks:
+  - [ ] 1. Book filter in every Wiki section (All · PHB · XGE · TCE · MM · DMG)
+  - [ ] 2. Spells of 6th–9th level from PHB, Xanathar's and Tasha's, with book text
+  - [ ] 3. The whole Monster Manual (stat blocks checked on the pages, art and pages)
+  - [ ] 4. Items: every DMG magic item; book text for Xanathar's and Tasha's items
+  - [ ] 5. Classes and subclasses to level 20 in the Wiki (book text)
+  - [ ] 6. Races, backgrounds and feats with full book text
+  - [ ] 7. Rules chapters (PHB ch. 7–10, Xanathar's and Tasha's rules, DMG optional rules)
+  - [ ] 8. DM material (DMG traps, diseases, poisons, madness, downtime, treasure; Xanathar's DM tools; Tasha's puzzles, sidekicks)
+  - [ ] 9. Coverage check per book
 - [ ] Natural 1 / natural 20 animations on every d20 roll (attacks, checks, saves), with or without a damage type (user, 2026-11-25). Starting point: the mockup board "How it was dealt" (page "Damage animations"): the 20 slams down with a golden flash, rays and a shine; the 1 drops with a thud, a crack and a sad puff of smoke. The user wants to look at them again first

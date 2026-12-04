@@ -2,11 +2,14 @@
 // Numbers follow the books; feature text is summarized in our own words.
 // Level-ups past 1 for these classes come in a later phase (maxLevel 1).
 import { mod, type GrantedSpell, type SkillId } from "../data/core";
-import { FULL_CASTER_SLOTS, sorcererClass, type ClassDef } from "../data/classes";
+import { sorcererClass, type ClassDef } from "../data/classes";
 import type { KitItem } from "../data/equipment";
 import type { LevelFeature, Subclass } from "../data/sorcerer";
 import { METAMAGIC_2014, SORCERER_2014, SORCERER_FEATURES_2014, SUBCLASSES_2014 } from "./sorcerer";
 import { LEVELS } from "./levels";
+import { ARTIFICER_SLOTS, FULL_SLOTS, HALF_SLOTS, SUBCLASS_SPELLS_7_9, TABLES, TABLE_MAX_LEVEL, asiLevels } from "./tables";
+import { CLASS_610, SAVES_610, SUB_610 } from "./features610";
+import { SPELLS_2014 } from "./spells";
 import { ARTIFICER_SPECIALISTS, BARBARIAN_PATHS, BARD_COLLEGES, DOMAIN_CHANNEL, DRUID_CIRCLES, FIGHTER_ARCHETYPES, MONK_TRADITIONS, PALADIN_OATHS, RANGER_ARCHETYPES, ROGUE_ARCHETYPES, WIZARD_TRADITIONS } from "./subclasses";
 
 const K = (name: string, qty = 1): KitItem => ({ name, qty });
@@ -313,7 +316,7 @@ const bard: ClassDef = {
   subclassLevel: 3,
   subclassLabel: "Bard College",
   subclasses: [],
-  spell: { ability: "CHA", label: "Known", list: "bard", cantrips: [0, 2, 2, 2, 3, 3], table: [0, 4, 5, 6, 7, 8], slots: FULL_CASTER_SLOTS, focus: "Musical instrument", startLevel: 1 },
+  spell: { ability: "CHA", label: "Known", list: "bard", cantrips: [...TABLES.bard.cantrips], table: [...TABLES.bard.known], slots: FULL_SLOTS.map((r) => [...r]), focus: "Musical instrument", startLevel: 1 },
   equipment: {
     choices: [
       { id: "weapon", options: [{ label: "Rapier", items: [K("Rapier")] }, { label: "Longsword", items: [K("Longsword")] }, { label: "Any simple weapon", items: [], pick: { pool: "simple", count: 1 } }] },
@@ -347,7 +350,7 @@ const cleric: ClassDef = {
   subclassLevel: 1,
   subclassLabel: "Divine Domain",
   subclasses: DOMAINS,
-  spell: { ability: "WIS", label: "Prepared", list: "cleric", cantrips: [0, 3, 3, 3, 4, 4], formula: "full", slots: FULL_CASTER_SLOTS, focus: "Holy symbol", startLevel: 1 },
+  spell: { ability: "WIS", label: "Prepared", list: "cleric", cantrips: [...TABLES.cleric.cantrips], formula: "full", slots: FULL_SLOTS.map((r) => [...r]), focus: "Holy symbol", startLevel: 1 },
   equipment: {
     choices: [
       { id: "weapon", options: [{ label: "Mace", items: [K("Mace")] }, { label: "Warhammer (if proficient)", items: [K("Warhammer")], needs: "martial" }] },
@@ -383,7 +386,7 @@ const druid: ClassDef = {
   subclassLevel: 2,
   subclassLabel: "Druid Circle",
   subclasses: [],
-  spell: { ability: "WIS", label: "Prepared", list: "druid", cantrips: [0, 2, 2, 2, 3, 3], formula: "full", slots: FULL_CASTER_SLOTS, focus: "Druidic focus", startLevel: 1 },
+  spell: { ability: "WIS", label: "Prepared", list: "druid", cantrips: [...TABLES.druid.cantrips], formula: "full", slots: FULL_SLOTS.map((r) => [...r]), focus: "Druidic focus", startLevel: 1 },
   equipment: {
     choices: [
       { id: "shield", options: [{ label: "Wooden shield", items: [K("Shield")] }, { label: "Any simple weapon", items: [], pick: { pool: "simple", count: 1 } }] },
@@ -485,7 +488,7 @@ const paladin: ClassDef = {
   subclassLevel: 3,
   subclassLabel: "Sacred Oath",
   subclasses: [],
-  spell: { ability: "CHA", label: "Prepared", list: "paladin", cantrips: [0, 0, 0, 0, 0, 0], formula: "half", slots: [[], [], [2], [3], [3], [4, 2]], focus: "Holy symbol", startLevel: 2 },
+  spell: { ability: "CHA", label: "Prepared", list: "paladin", cantrips: Array(TABLE_MAX_LEVEL + 1).fill(0), formula: "half", slots: HALF_SLOTS.map((r) => [...r]), focus: "Holy symbol", startLevel: 2 },
   equipment: {
     choices: [
       { id: "weapons", options: [{ label: "A martial weapon and a shield", items: [K("Shield")], pick: { pool: "martial", count: 1 } }, { label: "Two martial weapons", items: [], pick: { pool: "martial", count: 2 } }] },
@@ -519,13 +522,13 @@ const ranger: ClassDef = {
   features: [
     F("Ranger", "Favored Enemy", "Choose a type of creature (or two humanoid races). Advantage on Survival checks to track them and on INT checks to recall facts about them, and you learn one language they speak."),
     F("Ranger", "Natural Explorer", "Choose a favored terrain. There you double your Proficiency Bonus on INT and WIS checks about it, difficult terrain doesn't slow your group, you can't get lost by non-magical means, and you forage, track and travel more effectively."),
-    { ...F("Ranger", "Favored Foe", "Replaces Favored Enemy. When you hit a creature, mark it (like concentration, 1 minute): the first hit each turn against it deals an extra 1d4 damage.", "PB / Long Rest", "TCE"), replaces: "Favored Enemy" },
+    { ...F("Ranger", "Favored Foe", "Replaces Favored Enemy. When you hit a creature, mark it (like concentration, 1 minute): the first hit each turn against it deals the extra die of damage.", "PB / Long Rest", "TCE"), replaces: "Favored Enemy", dyn: (l: number) => `Extra die: 1d${l >= 6 ? 6 : 4}. ` },
     { ...F("Ranger", "Deft Explorer", "Replaces Natural Explorer. Canny: choose one skill you're proficient in to gain expertise (double PB), and learn two languages.", undefined, "TCE"), replaces: "Natural Explorer" },
   ],
   subclassLevel: 3,
   subclassLabel: "Ranger Archetype",
   subclasses: [],
-  spell: { ability: "WIS", label: "Known", list: "ranger", cantrips: [0, 0, 0, 0, 0, 0], table: [0, 0, 2, 3, 3, 4], slots: [[], [], [2], [3], [3], [4, 2]], focus: "None (components)", startLevel: 2 },
+  spell: { ability: "WIS", label: "Known", list: "ranger", cantrips: Array(TABLE_MAX_LEVEL + 1).fill(0), table: [...TABLES.ranger.known], slots: HALF_SLOTS.map((r) => [...r]), focus: "None (components)", startLevel: 2 },
   equipment: {
     choices: [
       { id: "armor", options: [{ label: "Scale mail", items: [K("Scale Mail")] }, { label: "Leather armor", items: [K("Leather Armor")] }] },
@@ -553,7 +556,7 @@ const rogue: ClassDef = {
   tools: ["Thieves' Tools"],
   skills: { count: 4, from: ["acrobatics", "athletics", "deception", "insight", "intimidation", "investigation", "perception", "performance", "persuasion", "sleightOfHand", "stealth"] },
   languages: ["Thieves' Cant"],
-  expertise: { level: 1, count: 2, thieves: true },
+  expertise: { level: 1, count: 2, thieves: true, more: { level: 6, count: 2 } },
   features: [
     F("Rogue", "Expertise", "Choose two of your skill proficiencies, or one skill and thieves' tools: your Proficiency Bonus is doubled for them."),
     F("Rogue", "Sneak Attack", "Once per turn, deal an extra 1d6 damage when you hit with a finesse or ranged weapon and you have Advantage, or an ally of the target is within 5 ft of it (and you don't have Disadvantage)."),
@@ -595,7 +598,7 @@ const warlock: ClassDef = {
   subclassLevel: 1,
   subclassLabel: "Otherworldly Patron",
   subclasses: PATRONS,
-  spell: { ability: "CHA", label: "Known", list: "warlock", cantrips: [0, 2, 2, 2, 3, 3], table: [0, 2, 3, 4, 5, 6], slots: [[], [1], [2], [0, 2], [0, 2], [0, 0, 2]], pact: true, focus: "Arcane focus", startLevel: 1 },
+  spell: { ability: "CHA", label: "Known", list: "warlock", cantrips: [...TABLES.warlock.cantrips], table: [...TABLES.warlock.known], slots: TABLES.warlock.pactSlots.map((n, l) => Array.from({ length: TABLES.warlock.pactSlotLevel[l] }, (_, i) => (i === TABLES.warlock.pactSlotLevel[l] - 1 ? n : 0))), pact: true, focus: "Arcane focus", startLevel: 1 },
   equipment: {
     choices: [
       { id: "weapon", options: [{ label: "Light crossbow and 20 bolts", items: [K("Light Crossbow"), K("Crossbow Bolts", 20)] }, { label: "Any simple weapon", items: [], pick: { pool: "simple", count: 1 } }] },
@@ -630,7 +633,7 @@ const wizard: ClassDef = {
   subclassLevel: 2,
   subclassLabel: "Arcane Tradition",
   subclasses: [],
-  spell: { ability: "INT", label: "Prepared", list: "wizard", cantrips: [0, 3, 3, 3, 4, 4], formula: "full", slots: FULL_CASTER_SLOTS, spellbook: [0, 6, 8, 10, 12, 14], focus: "Arcane focus", startLevel: 1 },
+  spell: { ability: "INT", label: "Prepared", list: "wizard", cantrips: [...TABLES.wizard.cantrips], formula: "full", slots: FULL_SLOTS.map((r) => [...r]), spellbook: [...TABLES.wizard.spellbook], focus: "Arcane focus", startLevel: 1 },
   equipment: {
     choices: [
       { id: "weapon", options: [{ label: "Quarterstaff", items: [K("Quarterstaff")] }, { label: "Dagger", items: [K("Dagger")] }] },
@@ -665,7 +668,7 @@ const artificer: ClassDef = {
   subclassLevel: 3,
   subclassLabel: "Artificer Specialist",
   subclasses: [],
-  spell: { ability: "INT", label: "Prepared", list: "artificer", cantrips: [0, 2, 2, 2, 2, 2], formula: "half", slots: [[], [2], [2], [3], [3], [4, 2]], focus: "Thieves' tools or artisan's tools", startLevel: 1 },
+  spell: { ability: "INT", label: "Prepared", list: "artificer", cantrips: [...TABLES.artificer.cantrips], formula: "half", slots: ARTIFICER_SLOTS.map((r) => [...r]), focus: "Thieves' tools or artisan's tools", startLevel: 1 },
   equipment: {
     choices: [
       { id: "simple", options: [{ label: "Any two simple weapons", items: [], pick: { pool: "simple", count: 2 } }] },
@@ -695,12 +698,55 @@ const SUBCLASSES: Record<string, Subclass[]> = {
 // Cleric domains gain their Channel Divinity option at 2nd level.
 DOMAINS.forEach((d) => DOMAIN_CHANNEL[d.id] && d.features.push(DOMAIN_CHANNEL[d.id]));
 
-/** Level 1 definition + levels 2-5 (levels.ts) + subclasses (subclasses.ts). */
+/** The Ability Score Improvements after 4th (8th for everyone; Fighter 6th, Rogue 10th), as features on the list. */
+const laterAsis = (k: ClassDef): LevelFeature[] =>
+  asiLevels(k.id)
+    .filter((l) => l > 4 && l <= TABLE_MAX_LEVEL)
+    .map((level) => ({ level, name: "Ability Score Improvement", source: `${k.name} ${level}`, text: "+2 to one ability or +1 to two (max 20), or take a feat if your DM uses feats." }));
+
+const SPELL_NAME = new Map(SPELLS_2014.map((sp) => [sp.name.toLowerCase(), sp.name]));
+const spellName = (n: string) => {
+  const name = SPELL_NAME.get(n.toLowerCase());
+  if (!name) throw new Error(`Subclass spell table: no spell ${n}`);
+  return name;
+};
+
+/** Subclass spells gained at 7th and 9th level (tables.ts, checked on the pages): always-prepared lists, the Land and
+ *  Genie choices, and warlock patrons' expanded lists (4th-level spells from warlock 7th, 5th from 9th). */
+function withSubclassSpells(cls: string, sub: Subclass): Subclass {
+  const table = SUBCLASS_SPELLS_7_9[cls] ?? {};
+  const add = (rows: Partial<Record<7 | 9, string[]>> | undefined, label: string): GrantedSpell[] =>
+    ([7, 9] as const).flatMap((lvl) => (rows?.[lvl] ?? []).map((n) => ({ spell: spellName(n), minLevel: lvl, source: label })));
+  const label = sub.spells[0]?.source ?? `${sub.name} spell`;
+  const own = table[sub.id];
+  const options = sub.options?.map((o) => {
+    const rows = table[`${sub.id}:${o.id}`];
+    if (!rows) return o;
+    if (cls === "warlock") return { ...o, expanded: [...(o.expanded ?? []), ...([7, 9] as const).flatMap((lvl) => (rows[lvl] ?? []).map((n) => [spellName(n), lvl] as [string, number]))] };
+    return { ...o, spells: [...(o.spells ?? []), ...add(rows, o.spells?.[0]?.source ?? label)] };
+  });
+  if (cls === "warlock")
+    return { ...sub, options, expanded: own ? [...(sub.expanded ?? []), ...([7, 9] as const).flatMap((lvl) => (own[lvl] ?? []).map((n) => [spellName(n), lvl] as [string, number]))] : sub.expanded };
+  return { ...sub, options, spells: [...sub.spells, ...add(own, label)] };
+}
+
+/** Levels 6-10 (features610.ts) and the 7th/9th-level subclass spells. */
+function with610(k: ClassDef): ClassDef {
+  const subs = SUB_610[k.id] ?? {};
+  return {
+    ...k,
+    features: [...k.features, ...(CLASS_610[k.id] ?? [])],
+    subclasses: k.subclasses.map((s) => withSubclassSpells(k.id, { ...s, features: [...s.features, ...(subs[s.id] ?? [])], saveAt: SAVES_610[k.id]?.[s.id] ?? s.saveAt })),
+  };
+}
+
+/** Level 1 definition + levels 2-10 (levels.ts, features610.ts) + subclasses (subclasses.ts). */
 function complete(k: ClassDef): ClassDef {
+  if (k.id === "sorcerer") return with610({ ...k, features: [...k.features, ...laterAsis(k)], maxLevel: TABLE_MAX_LEVEL });
   const L = LEVELS[k.id];
-  if (!L || k.id === "sorcerer") return k;
-  const features = [...k.features, ...L.features].map((f) => (L.dyn?.[f.name] && !f.dyn ? { ...f, dyn: L.dyn[f.name] } : f));
-  return { ...k, ...L.extra, features, subclasses: SUBCLASSES[k.id] ?? k.subclasses, maxLevel: 5 };
+  if (!L) return k;
+  const features = [...k.features, ...L.features, ...laterAsis(k)].map((f) => (L.dyn?.[f.name] && !f.dyn ? { ...f, dyn: L.dyn[f.name] } : f));
+  return with610({ ...k, ...L.extra, features, subclasses: SUBCLASSES[k.id] ?? k.subclasses, maxLevel: TABLE_MAX_LEVEL });
 }
 
 export const CLASSES_2014: ClassDef[] = [barbarian, bard, cleric, druid, fighter, monk, paladin, ranger, rogue, SORCERER_CLASS_2014, warlock, wizard, artificer].map(complete);

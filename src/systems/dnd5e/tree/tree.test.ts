@@ -20,10 +20,12 @@ describe("progression tree", () => {
     for (const k of RULES["2014"].classes) {
       expect(LOOKS[k.id], k.id).toBeTruthy();
       for (const books of [["PHB14"], ALL].filter((b) => b.includes(k.book))) {
-        for (let level = 1; level <= 5; level++) {
+        for (let level = 1; level <= 10; level++) {
           const t = tree(build({ cls: k.id, level }), books);
           expect(t.nodes[0].id).toBe("root");
-          for (let r = 1; r <= 5; r++) expect(t.nodes.filter((n) => n.r === r).length, `${k.id} row ${r}`).toBeLessThanOrEqual(4);
+          expect(t.maxLevel, k.id).toBe(10);
+          for (let r = 1; r <= 10; r++) expect(t.nodes.filter((n) => n.r === r).length, `${k.id} row ${r}`).toBeGreaterThan(0);
+          for (let r = 1; r <= 10; r++) expect(t.nodes.filter((n) => n.r === r).length, `${k.id} row ${r}`).toBeLessThanOrEqual(4);
           const sub = t.nodes.find((n) => n.id === "sub")!;
           expect(sub.r, k.id).toBe(k.subclassLevel);
           expect(sub.choice!.length).toBeGreaterThan(1);
@@ -65,5 +67,21 @@ describe("progression tree", () => {
     expect(t.cls).toBe("sorcerer");
     for (let r = 1; r <= t.maxLevel; r++) expect(t.nodes.filter((n) => n.r === r).length).toBeLessThanOrEqual(4);
     expect(t.nodes.some((n) => n.id === "sub")).toBe(true);
+  });
+
+  it("rows 6-10: the subclass's powers, bigger spells, proficiency +4", () => {
+    const none = tree(build({ cls: "fighter", level: 7 }));
+    const p7 = none.nodes.find((n) => n.id === "subf7")!;
+    expect(p7.name).toBe(`${LOOKS.fighter.subLane} power`);
+    expect(statusOf(none, p7)).toBe("waiting");
+    const champ = tree(build({ cls: "fighter", level: 7, subclass: "champion" }));
+    expect(champ.nodes.find((n) => n.id === "subf7")!.name).toBe("Remarkable Athlete");
+    expect(statusOf(champ, champ.nodes.find((n) => n.id === "subf7")!)).toBe("have");
+    expect(statusOf(champ, champ.nodes.find((n) => n.id === "subf10")!)).toBe("later");
+    const wiz = tree(build({ cls: "wizard", level: 9, subclass: "evocation" }));
+    expect(wiz.nodes.filter((n) => n.r === 9).map((n) => n.name)).toEqual(expect.arrayContaining(["5th-level spells", "Proficiency +4"]));
+    expect(wiz.topLevel).toBe(10);
+    expect(tree(build({ cls: "sorcerer", level: 10, subclass: "draconic" })).nodes.filter((n) => n.r === 10).map((n) => n.name)).toContain("+1 Metamagic");
+    expect(tree(build({ cls: "warlock", level: 9, subclass: "fiend" })).nodes.filter((n) => n.r === 7).map((n) => n.name)).toContain("+1 Eldritch Invocation");
   });
 });
