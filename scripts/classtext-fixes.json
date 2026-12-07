@@ -1,0 +1,721 @@
+{
+ "_about": "Hand fixes for scripts/classtext.py, each checked on the page image (2026-12-05). cut_from: the heading where a section really ends; drop_heads: caption or sidebar headings; drop: paragraphs (their start) that aren't the section's text; replace: [old, new]; ok: check lines that are the book's own printing.",
+ "sub:barbarian:zealot": {
+  "cut_from": "Music 13 the Fruit of the Divine Tree That Vibrates",
+  "replace": [
+   [
+    "equal to M6 +",
+    "equal to 1d6 +"
+   ],
+   [
+    "you don\"t die",
+    "you don't die"
+   ]
+  ]
+ },
+ "sub:druid:shepherd": {
+  "cut_from": "Learning Beast Shapes",
+  "replace": [
+   [
+    "Speech of the Woons",
+    "Speech of the Woods"
+   ],
+   [
+    "In addi‘ tion",
+    "In addition"
+   ],
+   [
+    "though you can Druid or THE CiRCl-E or THE SHEPHERD combine this ability with gifts to curry favor with them um..-)- as you",
+    "though you can combine this ability with gifts to curry favor with them as you"
+   ]
+  ]
+ },
+ "sub:ranger:monsterSlayer": {
+  "cut_from": "Guilty Pleasure",
+  "replace": [
+   [
+    "Slay er's",
+    "Slayer's"
+   ],
+   [
+    "your save automatir cally succeeds",
+    "your save automatically succeeds"
+   ]
+  ],
+  "end_at": "in addition to the attack's normal effects.",
+  "ok": [
+   "[|rangerlevelspell"
+  ]
+ },
+ "sub:wizard:warMagic": {
+  "cut_from": "This Is Your Life",
+  "drop_heads": [
+   "Dom “/q"
+  ],
+  "replace": [
+   [
+    "energy to are from you",
+    "energy to arc from you"
+   ]
+  ]
+ },
+ "sub:monk:sunSoul": {
+  "drop": [
+   "exam vow"
+  ],
+  "replace": [
+   [
+    "this special x. attack",
+    "this special attack"
+   ],
+   [
+    "equals 5 + So 11:. Ami Ninth quot All, this ihuiiiloli LhihS (.3:",
+    "equals 5 + your Wisdom modifier."
+   ]
+  ]
+ },
+ "sub:bard:whispers": {
+  "drop": [
+   ",mM a\""
+  ]
+ },
+ "sub:warlock:genie": {
+  "drop": [
+   "'I' J"
+  ],
+  "ok": [
+   "Genie's Vessel ¶ [1|]st-level"
+  ]
+ },
+ "class:druid": {
+  "replace": [
+   [
+    "Level Max. CR Limitations Example\nNo flying or swimming speed Wolf\n1/2 No flying speed Crocodile\n1 Giant eagle You can stay",
+    "{\"table\": [[\"Level\", \"Max. CR\", \"Limitations\", \"Example\"], [\"2nd\", \"1/4\", \"No flying or swimming speed\", \"Wolf\"], [\"4th\", \"1/2\", \"No flying speed\", \"Crocodile\"], [\"8th\", \"1\", \"—\", \"Giant eagle\"]]}\nYou can stay"
+   ]
+  ],
+  "ok": [
+   "hazel, holly",
+   "alder, ash, birch",
+   "1st-level or 2nd-level slot",
+   "hazel, hol[l|]y"
+  ]
+ },
+ "class:cleric": {
+  "ok": [
+   "1st-level or 2nd-level slot"
+  ],
+  "replace": [
+   [
+    "Cleric Level Destroys Undead of CR\n1/2 or lower 8th 1 or lower 11th 2 or lower 14th 3 or lower 17th 4 or lower",
+    "{\"table\": [[\"Cleric Level\", \"Destroys Undead of CR...\"], [\"5th\", \"1/2 or lower\"], [\"8th\", \"1 or lower\"], [\"11th\", \"2 or lower\"], [\"14th\", \"3 or lower\"], [\"17th\", \"4 or lower\"]]}"
+   ]
+  ]
+ },
+ "sub:sorcerer:draconic": {
+  "replace": [
+   [
+    "Dragon Damage Type Black Acid Blue Lightning Brass Fire Bronze Lightning Copper Acid Cold Fire Green Poison\n{\"head\": \"Red\"}\nFire Silver Cold White Cold You can speak",
+    "{\"table\": [[\"Dragon\", \"Damage Type\"], [\"Black\", \"Acid\"], [\"Blue\", \"Lightning\"], [\"Brass\", \"Fire\"], [\"Bronze\", \"Lightning\"], [\"Copper\", \"Acid\"], [\"Gold\", \"Fire\"], [\"Green\", \"Poison\"], [\"Red\", \"Fire\"], [\"Silver\", \"Cold\"], [\"White\", \"Cold\"]]}\nYou can speak"
+   ]
+  ]
+ },
+ "sub:barbarian:stormHerald": {
+  "replace": [
+   [
+    "to create powStorm heralds",
+    "to create powerful magical effects.\nStorm heralds"
+   ],
+   [
+    "lfyour aura's",
+    "If your aura's"
+   ],
+   [
+    "See. You gain resistance to lightning",
+    "Sea. You gain resistance to lightning"
+   ],
+   [
+    "Barbar- ians",
+    "Barbarians"
+   ]
+  ]
+ },
+ "sub:cleric:forge": {
+  "replace": [
+   [
+    "overrun by ores,",
+    "overrun by orcs,"
+   ],
+   [
+    "the exl Status i][ C\"",
+    "the extra damage increases to 2d8."
+   ]
+  ],
+  "ok": [
+   "increases to 2d8. ¶ [|",
+   "[|1m5sn0ht0m1"
+  ]
+ },
+ "sub:warlock:hexblade": {
+  "replace": [
+   [
+    "(miniYou can't use",
+    "(minimum of 1 hit point).\nYou can't use"
+   ],
+   [
+    "If you later i l \\ \\h‘?:1 -I' {Ill q. I I. I - ‘i I ‘ ' n -. ‘I gain",
+    "If you later gain"
+   ],
+   [
+    "When slolsciit. What q tool haunt! $0 is flour Moral. full 0km}. new l Anal (the UM Nam. Mam: aren't \"(Ginsu/(qr. SH? lit]; final, can}. ii qus swirl, {-1 the creature",
+    "When the creature"
+   ],
+   [
+    "on the d20..",
+    "on the d20."
+   ]
+  ]
+ },
+ "sub:sorcerer:divineSoul": {
+  "replace": [
+   [
+    " Good cure wounds Law bless law Chaos bone Neutrality protectionfrom evil and good",
+    "\n{\"table\": [[\"Affinity\", \"Spell\"], [\"Good\", \"cure wounds\"], [\"Evil\", \"inflict wounds\"], [\"Law\", \"bless\"], [\"Chaos\", \"bane\"], [\"Neutrality\", \"protection from evil and good\"]]}"
+   ]
+  ],
+  "ok": [
+   "{\"table\": [[\"Affinity\""
+  ]
+ },
+ "sub:barbarian:beast": {
+  "replace": [
+   [
+    "d4 Origin One of your parents is a lycanthrope, and you've inherited some of their curse. 2 You are descended from an archdruid and inherited the ability to partially change shape. 3 A fey spirit gifted you with the ability to adopt dif4 An ancient animal spirit dwells within you, allowing you to walk this path.",
+    "{\"table\": [[\"d4\", \"Origin\"], [\"1\", \"One of your parents is a lycanthrope, and you've inherited some of their curse.\"], [\"2\", \"You are descended from an archdruid and inherited the ability to partially change shape.\"], [\"3\", \"A fey spirit gifted you with the ability to adopt different bestial aspects.\"], [\"4\", \"An ancient animal spirit dwells within you, allowing you to walk this path.\"]]}"
+   ]
+  ],
+  "ok": [
+   "[|0rigin0fthebeast"
+  ]
+ },
+ "sub:fighter:arcaneArcher": {
+  "replace": [
+   [
+    "prestidigr'tation",
+    "prestidigitation"
+   ],
+   [
+    "+ your Intelli-'-r I.",
+    "+ your Intelligence modifier."
+   ],
+   [
+    "extra 2(16 poison",
+    "extra 2d6 poison"
+   ],
+   [
+    "bram bles",
+    "brambles"
+   ],
+   [
+    "2-d6 slashing",
+    "2d6 slashing"
+   ]
+  ],
+  "ok": [
+   "your [next turn|]. ¶ The necrotic"
+  ]
+ },
+ "sub:fighter:cavalier": {
+  "drop": [
+   "I\" *1-",
+   "martin?",
+   "1!."
+  ],
+  "ok": [
+   "exchanging repartee"
+  ],
+  "replace": [
+   [
+    "Ferogious Charger",
+    "Ferocious Charger"
+   ]
+  ]
+ },
+ "sub:fighter:samurai": {
+  "replace": [
+   [
+    "accuracy for._ swift strikes. If you take the Attack action on your turn _____ and have advantage on an attack roll against one of _ the targets",
+    "accuracy for swift strikes. If you take the Attack action on your turn and have advantage on an attack roll against one of the targets"
+   ],
+   [
+    "against that target, If.4: as part of the same action. You can do so no more than '1'. -\"‘.\"_._ once per turn.‘",
+    "against that target as part of the same action. You can do so no more than once per turn."
+   ]
+  ]
+ },
+ "sub:paladin:conquest": {
+  "replace": [
+   [
+    "Those who obey it found! Do a [A shall be favored.",
+    "Those who obey it shall be favored."
+   ],
+   [
+    "a grim~warning",
+    "a grim warning"
+   ]
+  ],
+  "ok": [
+   "hell knights-as his most ardent"
+  ]
+ },
+ "sub:barbarian:totemWarrior": {
+  "ok": [
+   "hairy and thickskinned"
+  ]
+ },
+ "sub:cleric:knowledge": {
+  "ok": [
+   "betrayals"
+  ]
+ },
+ "sub:cleric:war": {
+  "ok": [
+   "cowardice eclipsing"
+  ]
+ },
+ "sub:monk:shadow": {
+  "ok": [
+   "shadowdancers",
+   "[|parttelasses]"
+  ]
+ },
+ "class:paladin": {
+  "ok": [
+   "for a [1|]st-level",
+   "Cleansing Tou[c|g]h"
+  ]
+ },
+ "sub:paladin:devotion": {
+  "ok": [
+   "confession and forgiveness",
+   "willfully violates",
+   "[to 30 feet. ¶ Purity of Spirit",
+   "increases [to 30 feet. ¶ Purity of Spirit"
+  ]
+ },
+ "class:rogue": {
+  "ok": [
+   "dialect, jargon"
+  ]
+ },
+ "sub:rogue:assassin": {
+  "ok": [
+   "indiscernible"
+  ],
+  "replace": [
+   [
+    "officiallooking",
+    "official-looking"
+   ],
+   [
+    "in the com bat yet",
+    "in the combat yet"
+   ]
+  ]
+ },
+ "sub:sorcerer:wild": {
+  "ok": [
+   "f[l|]uke"
+  ]
+ },
+ "class:warlock": {
+  "ok": [
+   "gain a [l|i]evel"
+  ]
+ },
+ "sub:wizard:enchantment": {
+  "ok": [
+   "peacemakers"
+  ]
+ },
+ "sub:wizard:evocation": {
+  "ok": [
+   "searing f[l|]ame",
+   "[|partelasses]"
+  ]
+ },
+ "sub:wizard:transmutation": {
+  "ok": [
+   "eminently mutable",
+   "tinkerers and pranksters"
+  ]
+ },
+ "sub:bard:swords": {
+  "ok": [
+   "[next turn|]",
+   "[the target|]",
+   "Inspi[ration die|]"
+  ],
+  "replace": [
+   [
+    "for your hard spells",
+    "for your bard spells"
+   ],
+   [
+    "Bardic Inspi- ration die",
+    "Bardic Inspiration die"
+   ]
+  ]
+ },
+ "sub:monk:drunkenMaster": {
+  "ok": [
+   "a drunkard. A drunken"
+  ]
+ },
+ "sub:paladin:redemption": {
+  "ok": [
+   "[to 30 feet|]"
+  ],
+  "replace": [
+   [
+    "equal to M6 + half",
+    "equal to 1d6 + half"
+   ]
+  ]
+ },
+ "sub:rogue:mastermind": {
+  "ok": [
+   "courtiers, and schemers"
+  ]
+ },
+ "sub:warlock:celestial": {
+  "ok": [
+   "sacred f[l|]ame"
+  ]
+ },
+ "sub:monk:astralSelf": {
+  "ok": [
+   "instructing aspirants",
+   "[tral self to appear"
+  ],
+  "replace": [
+   [
+    "direct y9ur words",
+    "direct your words"
+   ]
+  ]
+ },
+ "sub:bard:creation": {
+  "ok": [
+   "delighted the stones"
+  ]
+ },
+ "sub:druid:stars": {
+  "ok": [
+   "petroglyphs",
+   "[|hawn]"
+  ],
+  "replace": [
+   [
+    "STAR MAP d6 Map Form A scroll covered with depictions of constellations 2 A stone tablet with fine holes drilled through it 3 A speckled owlbear hide, tooled with raised marks 4 A collection of maps bound in an ebony coverS A crystal that projects starry patterns when placed before a light 6 Glass disks that depict constellations",
+    "{\"table\": [[\"d6\", \"Map Form\"], [\"1\", \"A scroll covered with depictions of constellations\"], [\"2\", \"A stone tablet with fine holes drilled through it\"], [\"3\", \"A speckled owlbear hide, tooled with raised marks\"], [\"4\", \"A collection of maps bound in an ebony cover\"], [\"5\", \"A crystal that projects starry patterns when placed before a light\"], [\"6\", \"Glass disks that depict constellations\"]]}"
+   ]
+  ]
+ },
+ "sub:druid:wildfire": {
+  "ok": [
+   "covered in f[l|]ame",
+   "spectral f[l|]ame"
+  ]
+ },
+ "sub:fighter:runeKnight": {
+  "ok": [
+   "dreamy stupor"
+  ],
+  "replace": [
+   [
+    "3rd-level Rune KniSht feature",
+    "3rd-level Rune Knight feature"
+   ],
+   [
+    "Morepver,",
+    "Moreover,"
+   ]
+  ]
+ },
+ "sub:ranger:feyWanderer": {
+  "ok": [
+   "joyful laughter",
+   "cinnamon, lavender",
+   "(minimum of +[l|1])",
+   "[|feywildgifts"
+  ],
+  "replace": [
+   [
+    "d6 Gift Illusory butterflies flutter around you while you take a short or long rest. 2 Fresh, seasonal flowers sprout from your hair each dawn. 3 You faintly smell of cinnamon, lavender, nutmeg, or another comforting herb or spice. 4 Your shadow dances while no one is looking di5 Horns or antlers sprout from your head. 6 Your skin and hair change color to match the season at each dawn.",
+    "{\"table\": [[\"d6\", \"Gift\"], [\"1\", \"Illusory butterflies flutter around you while you take a short or long rest.\"], [\"2\", \"Fresh, seasonal flowers sprout from your hair each dawn.\"], [\"3\", \"You faintly smell of cinnamon, lavender, nutmeg, or another comforting herb or spice.\"], [\"4\", \"Your shadow dances while no one is looking directly at it.\"], [\"5\", \"Horns or antlers sprout from your head.\"], [\"6\", \"Your skin and hair change color to match the season at each dawn.\"]]}"
+   ]
+  ]
+ },
+ "sub:sorcerer:clockwork": {
+  "ok": [
+   "brassy sheen",
+   "[|manifestati0ns0f0rder"
+  ],
+  "replace": [
+   [
+    "greater restoration, wall of force In addition",
+    "In addition"
+   ],
+   [
+    "d6 Manifestation Spectral cogwheels hover behind you. 2 The hands of a clock spin in your eyes.\nYour skin glows with a brassy sheen. Floating equations and geometric objects overlay your body. 5 Your spellcasting focus temporarily takes the form of a Tiny clockwork mechanism. 6 The ticking of gears or ringing of a clock can be heard by you and those affected by your magic.",
+    "{\"table\": [[\"d6\", \"Manifestation\"], [\"1\", \"Spectral cogwheels hover behind you.\"], [\"2\", \"The hands of a clock spin in your eyes.\"], [\"3\", \"Your skin glows with a brassy sheen.\"], [\"4\", \"Floating equations and geometric objects overlay your body.\"], [\"5\", \"Your spellcasting focus temporarily takes the form of a Tiny clockwork mechanism.\"], [\"6\", \"The ticking of gears or ringing of a clock can be heard by you and those affected by your magic.\"]]}"
+   ]
+  ]
+ },
+ "sub:warlock:fathomless": {
+  "ok": [
+   "cosmic floodgates",
+   "[|nikkidawes]"
+  ]
+ },
+ "sub:artificer:armorer": {
+  "ok": [
+   "gemlike node"
+  ]
+ },
+ "sub:artificer:battleSmith": {
+  "ok": [
+   "materiel and personnel",
+   "after [1|l] minute"
+  ],
+  "replace": [
+   [
+    "construct or obREACTION",
+    "construct or object within 5 feet of it.\nREACTION"
+   ]
+  ]
+ },
+ "sub:bard:eloquence": {
+  "ok": [
+   "skeptics and detractors"
+  ]
+ },
+ "sub:druid:spores": {
+  "ok": [
+   "[|kieranyanner"
+  ],
+  "replace": [
+   [
+    "after which time it colIn combat",
+    "after which time it collapses and dies.\nIn combat"
+   ],
+   [
+    "feature is no lonWhenever",
+    "feature is no longer active.\nWhenever"
+   ]
+  ]
+ },
+ "sub:paladin:glory": {
+  "ok": [
+   "[|tieflingpaladin"
+  ],
+  "replace": [
+   [
+    "ChaJJenges Are but Tests",
+    "Challenges Are but Tests"
+   ]
+  ]
+ },
+ "opt:monk": {
+  "ok": [
+   "[|an0rcm0nk"
+  ]
+ },
+ "class:artificer": {
+  "ok": [
+   "1st-or 2nd-level",
+   "component [w|t]hen",
+   "whe[n y|magic]ou",
+   "yo[u c|f]ast it",
+   "ca[s|r]t it",
+   "[|wheny0ucastity0umustbepr0ficient"
+  ]
+ },
+ "sub:wizard:illusion": {
+  "replace": [
+   [
+    "a sem ireality",
+    "a semireality"
+   ]
+  ]
+ },
+ "sub:barbarian:ancestralGuardian": {
+  "replace": [
+   [
+    "Angestral Protectors",
+    "Ancestral Protectors"
+   ]
+  ],
+  "ok": [
+   "fearsome rivals. ¶ [|path0fthe]"
+  ]
+ },
+ "sub:druid:dreams": {
+  "replace": [
+   [
+    "a number of C168 equal",
+    "a number of d6s equal"
+   ],
+   [
+    "The target regains a:",
+    "The target regains a number of hit points equal to the total. The target also gains 1 temporary hit point per die spent."
+   ]
+  ]
+ },
+ "sub:ranger:gloomStalker": {
+  "replace": [
+   [
+    "darkest places: 1 deep under",
+    "darkest places: deep under"
+   ],
+   [
+    "Such i 13 rangers",
+    "Such rangers"
+   ]
+  ]
+ },
+ "sub:rogue:inquisitive": {
+  "replace": [
+   [
+    "on the c120 as an 8",
+    "on the d20 as an 8"
+   ],
+   [
+    "an oppo-l, 1 nent's",
+    "an opponent's"
+   ]
+  ]
+ },
+ "sub:sorcerer:shadow": {
+  "replace": [
+   [
+    "The bound takes 5 force",
+    "The hound takes 5 force"
+   ],
+   [
+    "d6 Quirk I You are always icy cold to the touch.\n2 When you are asleep, you don't appear to breathe (though you must still breathe to survive).\n3 You barely bleed, even when badly injured.\nYour heart beats once per minute. This event sometimes surprises you.\n5 You have trouble remembering that living creatures and corpses should be treated differently.\n6 You blinked. Once. Last week.",
+    "{\"table\": [[\"d6\", \"Quirk\"], [\"1\", \"You are always icy cold to the touch.\"], [\"2\", \"When you are asleep, you don't appear to breathe (though you must still breathe to survive).\"], [\"3\", \"You barely bleed, even when badly injured.\"], [\"4\", \"Your heart beats once per minute. This event sometimes surprises you.\"], [\"5\", \"You have trouble remembering that living creatures and corpses should be treated differently.\"], [\"6\", \"You blinked. Once. Last week.\"]]}"
+   ]
+  ]
+ },
+ "sub:monk:kensei": {
+  "replace": [
+   [
+    "ken~ sei",
+    "kensei"
+   ]
+  ]
+ },
+ "sub:fighter:psiWarrior": {
+  "replace": [
+   [
+    "J8th-level Psi Warrior feature",
+    "18th-level Psi Warrior feature"
+   ]
+  ]
+ },
+ "sub:rogue:phantom": {
+  "replace": [
+   [
+    "able to snatc\\1 a token",
+    "able to snatch a token"
+   ]
+  ]
+ },
+ "sub:sorcerer:aberrant": {
+  "replace": [
+   [
+    "unleash yqur aberrant",
+    "unleash your aberrant"
+   ]
+  ]
+ },
+ "sub:wizard:scribes": {
+  "replace": [
+   [
+    "if the rail's total",
+    "if the roll's total"
+   ]
+  ]
+ },
+ "sub:druid:moon": {
+  "ok": [
+   "foresters, fishers"
+  ]
+ },
+ "sub:ranger:horizonWalker": {
+  "ok": [
+   "reach 1[1|]th level"
+  ]
+ },
+ "sub:artificer:artillerist": {
+  "ok": [
+   "[|hapter1icharacter",
+   "Explosive Cannon ¶ [9|]th-level",
+   "[|chapter1icharacter0pti0ns17"
+  ]
+ },
+ "sub:artificer:alchemist": {
+  "replace": [
+   [
+    "d6 Effect Healing. The drinker regains a number of hit points equal to 2d4 + your Intelligence modifier. 2 Swiftness. The drinker's walking speed increases by 10 feet for 1 hour. Resilience. The drinker gains a +1 bonus to AC for 3 10 minutes. 4 Boldness. The drinker can roll a d4 and add the number rolled to every attack roll and saving throw they make for the next minute. d6 Effect 5 Flight. The drinker gains a flying speed of 10 feet for 10 minutes. Transformation. The drinker's body is transformed 6 as if by the alter self spell. The drinker determines the transformation caused by the spell, the effects of which last for 10 minutes.",
+    "{\"table\": [[\"d6\", \"Effect\"], [\"1\", \"Healing. The drinker regains a number of hit points equal to 2d4 + your Intelligence modifier.\"], [\"2\", \"Swiftness. The drinker's walking speed increases by 10 feet for 1 hour.\"], [\"3\", \"Resilience. The drinker gains a +1 bonus to AC for 10 minutes.\"], [\"4\", \"Boldness. The drinker can roll a d4 and add the number rolled to every attack roll and saving throw they make for the next minute.\"], [\"5\", \"Flight. The drinker gains a flying speed of 10 feet for 10 minutes.\"], [\"6\", \"Transformation. The drinker's body is transformed as if by the alter self spell. The drinker determines the transformation caused by the spell, the effects of which last for 10 minutes.\"]]}"
+   ],
+   [
+    "to an incapaciYou can",
+    "to an incapacitated creature.\nYou can"
+   ]
+  ],
+  "ok": [
+   "[|experimentalelixir"
+  ]
+ },
+ "sub:barbarian:wildMagic": {
+  "replace": [
+   [
+    "the magical efIf the effect",
+    "the magical effect produced.\nIf the effect"
+   ],
+   [
+    "d8 Magical Effect Shadowy tendrils lash around you. Each creature of your choice that you can see within 30 feet of you must succeed on a Constitution saving throw or take 1d12 necrotic damage. You also gain 1d12 temporary hit points. 2 You teleport up to 30 feet to an unoccupied space you can see. Until your rage ends, you can use this effect again on each of your turns as a bonus action. 3 An intangible spirit, which looks like a flumph or a pixie (your choice), appears within 5 feet of one creature of your choice that you can see within 30 feet of you. At the end of the current turn, the spirit explodes, and each creature within 5 feet of it must succeed on a Dexterity saving throw or take 1d6 force damage. Until your rage ends, you can use this effect again, summoning another spirit, on each of your turns as a bonus action. 4 Magic infuses one weapon of your choice that you are holding. Until your rage ends, the weapon's damage type changes to force, and it gains the light and thrown properties, with a normal range of 20 feet and a long range of 60 feet. If the weapon leaves your hand, the weapon reappears in your hand at the end of the current turn. 5 Whenever a creature hits you with an attack roll before your rage ends, that creature takes 1d6 force damage, as magic lashes out in retribution. 6 Until your rage ends, you are surrounded by multicolored, protective lights; you gain a +1 bonus to AC, and while within 10 feet of you, your allies gain the same bonus. 7 Flowers and vines temporarily grow around you; until your rage ends, the ground within 15 feet of you is difficult terrain for your enemies. 8 A bolt of light shoots from your chest. Another creature of your choice that you can see within 30 feet of you must succeed on a Constitution saving throw or take 1d6 radiant damage and be blinded until the start of your next turn. Until your rage ends, you can use this effect again on each of your turns as a bonus action.",
+    "{\"table\": [[\"d8\", \"Magical Effect\"], [\"1\", \"Shadowy tendrils lash around you. Each creature of your choice that you can see within 30 feet of you must succeed on a Constitution saving throw or take 1d12 necrotic damage. You also gain 1d12 temporary hit points.\"], [\"2\", \"You teleport up to 30 feet to an unoccupied space you can see. Until your rage ends, you can use this effect again on each of your turns as a bonus action.\"], [\"3\", \"An intangible spirit, which looks like a flumph or a pixie (your choice), appears within 5 feet of one creature of your choice that you can see within 30 feet of you. At the end of the current turn, the spirit explodes, and each creature within 5 feet of it must succeed on a Dexterity saving throw or take 1d6 force damage. Until your rage ends, you can use this effect again, summoning another spirit, on each of your turns as a bonus action.\"], [\"4\", \"Magic infuses one weapon of your choice that you are holding. Until your rage ends, the weapon's damage type changes to force, and it gains the light and thrown properties, with a normal range of 20 feet and a long range of 60 feet. If the weapon leaves your hand, the weapon reappears in your hand at the end of the current turn.\"], [\"5\", \"Whenever a creature hits you with an attack roll before your rage ends, that creature takes 1d6 force damage, as magic lashes out in retribution.\"], [\"6\", \"Until your rage ends, you are surrounded by multicolored, protective lights; you gain a +1 bonus to AC, and while within 10 feet of you, your allies gain the same bonus.\"], [\"7\", \"Flowers and vines temporarily grow around you; until your rage ends, the ground within 15 feet of you is difficult terrain for your enemies.\"], [\"8\", \"A bolt of light shoots from your chest. Another creature of your choice that you can see within 30 feet of you must succeed on a Constitution saving throw or take 1d6 radiant damage and be blinded until the start of your next turn. Until your rage ends, you can use this effect again on each of your turns as a bonus action.\"]]}"
+   ]
+  ],
+  "ok": [
+   "[|chapter1icharacter0pti0ns25wildmagic"
+  ]
+ },
+ "sub:monk:mercy": {
+  "replace": [
+   [
+    "d6 Mask Appearance Raven 2 Blank and white 3 Crying visage Laughing visage 5 Skull 6 Butterfly",
+    "{\"table\": [[\"d6\", \"Mask Appearance\"], [\"1\", \"Raven\"], [\"2\", \"Blank and white\"], [\"3\", \"Crying visage\"], [\"4\", \"Laughing visage\"], [\"5\", \"Skull\"], [\"6\", \"Butterfly\"]]}"
+   ]
+  ]
+ },
+ "sub:sorcerer:storm": {
+  "replace": [
+   [
+    "the magic of the storm perme~ Storm sorcerers",
+    "the magic of the storm permeates your being.\nStorm sorcerers"
+   ]
+  ]
+ },
+ "opt:ranger": {
+  "ok": [
+   "[|trating0naspell]",
+   "[|valawarenessfeature]"
+  ]
+ }
+}
