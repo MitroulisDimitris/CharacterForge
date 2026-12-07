@@ -1,6 +1,5 @@
 /* ---------- Themes ---------- */
-:root,
-:root[data-theme="dark"] {
+:root {
   --bg: #13100e;
   --bg-glow: radial-gradient(1200px 600px at 10% -10%, rgba(140, 30, 45, 0.18), transparent 60%),
     radial-gradient(900px 500px at 110% 10%, rgba(212, 166, 74, 0.08), transparent 60%);
@@ -1866,10 +1865,10 @@ body:has(.fb-pick-banner) * {
 }
 
 /* ======================================================================
-   Skin: "Hero" (skins.ts). Tokens + the hero layout (data-layout="hero").
+   Skin: "Dark" (skins.ts; called "Hero" until 2026-12-07). Tokens + the hero layout (data-layout="hero").
    Rules for this look: CLAUDE.md, "UI rules".
    ====================================================================== */
-:root[data-theme="hero"] {
+:root[data-theme="dark"] {
   --bg: #110e0c;
   --bg-glow: radial-gradient(900px 600px at 75% 0%, rgba(140, 30, 45, 0.18), transparent 70%),
     repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.015) 0 1px, transparent 1px 14px);
@@ -1894,11 +1893,11 @@ body:has(.fb-pick-banner) * {
   --radius: 12px;
   color-scheme: dark;
 }
-:root[data-theme="hero"] .btn.primary {
+:root[data-theme="dark"] .btn.primary {
   background: linear-gradient(180deg, #e0485e, #a8283a);
   box-shadow: 0 0 18px rgba(224, 72, 94, 0.3);
 }
-:root[data-theme="hero"] .card {
+:root[data-theme="dark"] .card {
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.025), transparent 60%), var(--surface);
 }
 

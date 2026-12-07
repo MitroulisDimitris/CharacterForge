@@ -31,17 +31,17 @@ It's a companion for the whole campaign, not a one-time sheet builder. So, when 
 The user picked style **"D · Hero Sidebar"** for the whole app (mockups: the "Sorcerer Progression
 Tree" canvas artifact, artboards StyleD / AppLibrary / AppSheet / AppCreate).
 
-**Skins** (`src/skins.ts`): Hero, Dark, Parchment, picked from the "Skin" menu; more may be added.
-**Hero is the default** (user, 2026-11-24; `DEFAULT_SKIN`; a saved "dark" counts only if picked by hand, `markThemePicked`).
-A skin = CSS tokens under `:root[data-theme="<id>"]` + a layout (`data-layout`): "classic" (top bar)
-or "hero" (left sidebar: `Editor.tsx` / `Library.tsx` hero branches, `components/Hero.tsx`).
-Creation in Hero uses `CreationStepper`'s `hero` prop (the character taking shape on the left).
+**Skins** (`src/skins.ts`): Dark and Parchment, picked from the "Skin" menu; more may be added.
+**Dark is the default** and is the hero look (user, 2026-12-07: the old "Hero" skin was renamed Dark and the original classic Dark removed; a saved
+"hero" or removed skin falls back to Dark via `skinOf`). A skin = CSS tokens under `:root[data-theme="<id>"]` + a layout (`data-layout`): "classic"
+(top bar) or "hero" (left sidebar: `Editor.tsx` / `Library.tsx` hero branches, `components/Hero.tsx`); Dark uses the hero layout, Parchment the classic one.
+Creation in the hero layout uses `CreationStepper`'s `hero` prop (the character taking shape on the left).
 In-play tracking: systems declare `resources(c, d)` pools (5e: spell slots, pact slots refill on a
 short rest, sorcery points; `systems/dnd5e/resources.ts`); used amounts live in `character.spent`;
 `components/ResourcePips.tsx` shows tappable pips + Short/Long rest (Hero sidebar and 5e Spells tab).
 Warnings on the sheet start folded to one line (`startOpen={false}`).
 Keep Dark and Parchment working when changing screens. New screens follow the rules below in
-every skin; the Hero skin is the reference look.
+every skin; the Dark skin is the reference look.
 
 **Calm first: don't overwhelm the user when we don't need to.**
 1. One main action per screen (the crimson button). Everything else is quieter.

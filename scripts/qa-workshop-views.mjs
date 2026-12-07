@@ -24,7 +24,7 @@ try {
   await toWorkshop();
   await new Promise((r) => setTimeout(r, 1500));
   await page.screenshot({ path: "test-results/workshop/6-dark.png" });
-  await page.select(".skin-pick select", "hero").catch(() => {});
+  await page.select(".skin-pick select", "dark").catch(() => {});
   // phone
   await page.setViewport({ width: 390, height: 800, isMobile: true, hasTouch: true });
   await new Promise((r) => setTimeout(r, 1200));

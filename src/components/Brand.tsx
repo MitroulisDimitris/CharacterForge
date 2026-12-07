@@ -1,4 +1,4 @@
-import { markThemePicked, type Theme } from "../storage";
+import type { Theme } from "../storage";
 import { SKINS } from "../skins";
 
 export function Brand({ onClick }: { onClick?: () => void }) {
@@ -28,7 +28,6 @@ export function SkinPicker({ theme, onChange }: { theme: Theme; onChange: (t: Th
       <select
         value={theme}
         onChange={(e) => {
-          markThemePicked();
           onChange(e.target.value as Theme);
         }}
       >
