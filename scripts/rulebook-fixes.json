@@ -1,0 +1,340 @@
+{
+ "ability-scores": {
+  "replace": [
+   [
+    "{\"head\": \"Ability Scores and Modifiers\"}\nScore Modifier Score Modifier 1 -5 16-17 +3\n{\"head\": \"2-3\"}\n-4 18-19 +4\n{\"head\": \"4-5\"}\n-3 20-21 +5\n{\"head\": \"6-7\"}\n-2 22-23\n{\"head\": \"8-9\"}\n-1 24-25 +7 10-11 +0 26-27 +8 12-13 +1 28-29 +9 14-15 +2 30\n{\"head\": \"+10\"}",
+    "{\"head\": \"Ability Scores and Modifiers\"}\n{\"table\": [[\"Score\", \"Modifier\"], [\"1\", \"−5\"], [\"2–3\", \"−4\"], [\"4–5\", \"−3\"], [\"6–7\", \"−2\"], [\"8–9\", \"−1\"], [\"10–11\", \"+0\"], [\"12–13\", \"+1\"], [\"14–15\", \"+2\"], [\"16–17\", \"+3\"], [\"18–19\", \"+4\"], [\"20–21\", \"+5\"], [\"22–23\", \"+6\"], [\"24–25\", \"+7\"], [\"26–27\", \"+8\"], [\"28–29\", \"+9\"], [\"30\", \"+10\"]]}"
+   ],
+   [
+    "ranging from 5 (for",
+    "ranging from −5 (for"
+   ]
+  ]
+ },
+ "ability-checks": {
+  "replace": [
+   [
+    "Task Difficulty DC Very easy 5 Easy 10 Medium 15 Hard 20 Very hard 25 Nearly impossible 30 To make",
+    "{\"table\": [[\"Task Difficulty\", \"DC\"], [\"Very easy\", \"5\"], [\"Easy\", \"10\"], [\"Medium\", \"15\"], [\"Hard\", \"20\"], [\"Very hard\", \"25\"], [\"Nearly impossible\", \"30\"]]}\nTo make"
+   ],
+   [
+    "Contests _______________________________ Sometimes",
+    "{\"head\": \"Contests\"}\nSometimes"
+   ],
+   [
+    "Skills Each ability",
+    "{\"head\": \"Skills\"}\nEach ability"
+   ],
+   [
+    "Strength Wisdom Athletics AnimalHandling Insight Dexterity Medicine Acrobatics Perception Sleight of Hand Survival Stealth Charisma Intelligence Deception Arcana Intimidation History Performance Investigation Persuasion Nature Religion Sometimes, the DM",
+    "{\"table\": [[\"Ability\", \"Skills\"], [\"Strength\", \"Athletics\"], [\"Dexterity\", \"Acrobatics, Sleight of Hand, Stealth\"], [\"Intelligence\", \"Arcana, History, Investigation, Nature, Religion\"], [\"Wisdom\", \"Animal Handling, Insight, Medicine, Perception, Survival\"], [\"Charisma\", \"Deception, Intimidation, Performance, Persuasion\"]]}\nSometimes, the DM"
+   ],
+   [
+    "Passive Checks A passive check",
+    "{\"head\": \"Passive Checks\"}\nA passive check"
+   ],
+   [
+    "Working Together Sometimes",
+    "{\"head\": \"Working Together\"}\nSometimes"
+   ]
+  ]
+ },
+ "using-each-ability": {
+  "drop": [
+   "Strength"
+  ]
+ },
+ "strength": {
+  "drop_heads": [
+   "Dexterity"
+  ]
+ },
+ "dexterity": {
+  "drop_heads": [
+   "Constitution"
+  ],
+  "replace": [
+   [
+    "\"Armor Glass\"",
+    "\"Armor Class\""
+   ]
+  ]
+ },
+ "constitution": {
+  "drop_heads": [
+   "Intelligence"
+  ]
+ },
+ "intelligence": {
+  "drop": [
+   "Wisdom"
+  ]
+ },
+ "wisdom": {
+  "drop": [
+   "Charisma"
+  ]
+ },
+ "movement": {
+  "replace": [
+   [
+    "Speed Every character",
+    "{\"head\": \"Speed\"}\nEvery character"
+   ],
+   [
+    "mountains lop e -",
+    "mountain slope -"
+   ],
+   [
+    "\"Climbing ,swimming ,and Crawling\"",
+    "\"Climbing, Swimming, and Crawling\""
+   ],
+   [
+    "{\"head\": \"Travel Pace\"}\nDistance Traveled per...\nPace Minute Hour\n{\"head\": \"Day\"}\nEffect Fast 400 feet 4 miles 30 miles -5 penalty to passive Wisdom (Perception) scores Normal 300 feet 3 miles 24 miles\nSlow 200 feet 2 miles 18 miles Able to use stealth",
+    "{\"head\": \"Travel Pace\"}\n{\"table\": [[\"Pace\", \"Distance per minute\", \"Distance per hour\", \"Distance per day\", \"Effect\"], [\"Fast\", \"400 feet\", \"4 miles\", \"30 miles\", \"−5 penalty to passive Wisdom (Perception) scores\"], [\"Normal\", \"300 feet\", \"3 miles\", \"24 miles\", \"—\"], [\"Slow\", \"200 feet\", \"2 miles\", \"18 miles\", \"Able to use stealth\"]]}"
+   ]
+  ]
+ },
+ "movement-position": {
+  "replace": [
+   [
+    "{\"head\": \"Size Categories Size Categories\"}\nSize Space Tiny 2 1/2 by 2 1/2 ft Small 5 by 5 ft.\nMedium 5 by 5 ft.\nLarge 10 by 10 ft.\nHuge 15 by 15 ft.\nGargantuan 20 by 20 ft. or larger",
+    "{\"head\": \"Size Categories\"}\n{\"table\": [[\"Size\", \"Space\"], [\"Tiny\", \"2½ by 2½ ft.\"], [\"Small\", \"5 by 5 ft.\"], [\"Medium\", \"5 by 5 ft.\"], [\"Large\", \"10 by 10 ft.\"], [\"Huge\", \"15 by 15 ft.\"], [\"Gargantuan\", \"20 by 20 ft. or larger\"]]}"
+   ],
+   [
+    "Squeezing into aS m all e rSp ace A creature can",
+    "{\"head\": \"Squeezing into a Smaller Space\"}\nA creature can"
+   ]
+  ]
+ },
+ "actions-in-combat": {
+  "replace": [
+   [
+    "{\"head\": \"Dis\"}\ne n g\n{\"head\": \"A\"}\ng e If you take",
+    "{\"head\": \"Disengage\"}\nIf you take"
+   ]
+  ]
+ },
+ "ranged-attacks": {
+  "replace": [
+   [
+    "t\n{\"head\": \"A\"}\nc k s When",
+    "When"
+   ]
+  ]
+ },
+ "making-an-attack": {
+  "replace": [
+   [
+    "\"Rolling Ior 20\"",
+    "\"Rolling 1 or 20\""
+   ]
+  ]
+ },
+ "schools-of-magic": {
+  "replace": [
+   [
+    "Targets A typical spell requires",
+    "A typical spell requires"
+   ]
+  ]
+ },
+ "_moves": [
+  {
+   "from": "schools-of-magic",
+   "start": "Normal activity, such as moving",
+   "end": "The DM might also decide",
+   "to": "concentration-book",
+   "at": "end"
+  },
+  {
+   "from": "schools-of-magic",
+   "start": "A typical spell requires",
+   "end": "Unless a spell has a perceptible effect",
+   "to": "targets",
+   "at": "start"
+  }
+ ],
+ "character-details": {
+  "replace": [
+   [
+    "Base Height Base Weight Race Height Modifier Weight Modifier Human 4'8\" +2d10 110 lb. x (2d4) lb.\nDwarf, hill 3'8\" +2d4 115 lb. x (2d6) lb.\nDwarf, mountain 4' +2d4 130 lb. x (2d6) lb.\nElf, high 4'6\" +2d10 90 lb. x (1d4) lb.\nElf, wood 4'6\" +2d10 100 lb. x (1d4) lb.\nElf, drow 4'5\" +2d6 75 lb. x (1d6) lb.\nHalfling 2'7\" +2d4 35 lb. x 1 lb.\nDragonborn 5'6\" +2d8 175 lb. x (2d6) lb.\nGnome 2' 11\" +2d4 35 lb. x 1 lb.\nHalf-elf 4'9\" +2d8 110 lb. x (2d4) lb.\nHalf-orc 4'10\" +2d10 140 lb. x (2d6) lb.\nTiefling 4'9\" +2d8 110 lb. x (2d4) lb.",
+    "{\"table\": [[\"Race\", \"Base Height\", \"Height Modifier\", \"Base Weight\", \"Weight Modifier\"], [\"Human\", \"4'8\\\"\", \"+2d10\", \"110 lb.\", \"x (2d4) lb.\"], [\"Dwarf, hill\", \"3'8\\\"\", \"+2d4\", \"115 lb.\", \"x (2d6) lb.\"], [\"Dwarf, mountain\", \"4'\", \"+2d4\", \"130 lb.\", \"x (2d6) lb.\"], [\"Elf, high\", \"4'6\\\"\", \"+2d10\", \"90 lb.\", \"x (1d4) lb.\"], [\"Elf, wood\", \"4'6\\\"\", \"+2d10\", \"100 lb.\", \"x (1d4) lb.\"], [\"Elf, drow\", \"4'5\\\"\", \"+2d6\", \"75 lb.\", \"x (1d6) lb.\"], [\"Halfling\", \"2'7\\\"\", \"+2d4\", \"35 lb.\", \"x 1 lb.\"], [\"Dragonborn\", \"5'6\\\"\", \"+2d8\", \"175 lb.\", \"x (2d6) lb.\"], [\"Gnome\", \"2' 11\\\"\", \"+2d4\", \"35 lb.\", \"x 1 lb.\"], [\"Half-elf\", \"4'9\\\"\", \"+2d8\", \"110 lb.\", \"x (2d4) lb.\"], [\"Half-orc\", \"4'10\\\"\", \"+2d10\", \"140 lb.\", \"x (2d6) lb.\"], [\"Tiefling\", \"4'9\\\"\", \"+2d8\", \"110 lb.\", \"x (2d4) lb.\"]]}"
+   ]
+  ]
+ },
+ "languages": {
+  "replace": [
+   [
+    "{\"head\": \"Standard Languages\"}\nLanguage Typical Speakers Script Common Humans Common Dwarvish Dwarves Dwarvish Elvish Elves Elvish Giant Ogres, giants Dwarvish Gnomish Gnomes Dwarvish Goblin Goblinoids Dwarvish Halfling Halflings Common Dwarvish\n{\"head\": \"Orc\"}\nOrcs\n{\"head\": \"Exotic Languages\"}\nTypical Speakers Script Language Infernal Abyssal Demons Celestials Celestial Celestial Dragons, Draconic Draconic dragonborn Deep Speech Mind flayers,\n{\"head\": \"---\"}\nbeholders Infernal Devils Infernal Primordial Elementals Dwarvish Sylvan Fey creatures Elvish Undercommon Underdark traders Elvish",
+    "{\"head\": \"Standard Languages\"}\n{\"table\": [[\"Language\", \"Typical Speakers\", \"Script\"], [\"Common\", \"Humans\", \"Common\"], [\"Dwarvish\", \"Dwarves\", \"Dwarvish\"], [\"Elvish\", \"Elves\", \"Elvish\"], [\"Giant\", \"Ogres, giants\", \"Dwarvish\"], [\"Gnomish\", \"Gnomes\", \"Dwarvish\"], [\"Goblin\", \"Goblinoids\", \"Dwarvish\"], [\"Halfling\", \"Halflings\", \"Common\"], [\"Orc\", \"Orcs\", \"Dwarvish\"]]}\n{\"head\": \"Exotic Languages\"}\n{\"table\": [[\"Language\", \"Typical Speakers\", \"Script\"], [\"Abyssal\", \"Demons\", \"Infernal\"], [\"Celestial\", \"Celestials\", \"Celestial\"], [\"Draconic\", \"Dragons, dragonborn\", \"Draconic\"], [\"Deep Speech\", \"Mind flayers, beholders\", \"—\"], [\"Infernal\", \"Devils\", \"Infernal\"], [\"Primordial\", \"Elementals\", \"Dwarvish\"], [\"Sylvan\", \"Fey creatures\", \"Elvish\"], [\"Undercommon\", \"Underdark traders\", \"Elvish\"]]}"
+   ]
+  ]
+ },
+ "multiclassing": {
+  "replace": [
+   [
+    "M\n{\"head\": \"Prerequisites\"}\nu t i class in g Class Ability Score Minimum Barbarian Strength 13 Bard Charisma 13 Cleric Wisdom 13 Druid Wisdom 13 Fighter Strength 13 or Dexterity 13 Monk Dexterity 13 and Wisdom 13 Paladin Strength 13 and Charisma 13 Ranger Dexterity 13 and Wisdom 13 Rogue Dexterity 13 Sorcerer Charisma 13 Warlock Charisma 13 Wizard Intelligence 13",
+    "{\"head\": \"Multiclassing Prerequisites\"}\n{\"table\": [[\"Class\", \"Ability Score Minimum\"], [\"Barbarian\", \"Strength 13\"], [\"Bard\", \"Charisma 13\"], [\"Cleric\", \"Wisdom 13\"], [\"Druid\", \"Wisdom 13\"], [\"Fighter\", \"Strength 13 or Dexterity 13\"], [\"Monk\", \"Dexterity 13 and Wisdom 13\"], [\"Paladin\", \"Strength 13 and Charisma 13\"], [\"Ranger\", \"Dexterity 13 and Wisdom 13\"], [\"Rogue\", \"Dexterity 13\"], [\"Sorcerer\", \"Charisma 13\"], [\"Warlock\", \"Charisma 13\"], [\"Wizard\", \"Intelligence 13\"]]}"
+   ]
+  ]
+ },
+ "multiclass-proficiencies": {
+  "replace": [
+   [
+    "Class Proficiencies Gained Barbarian Shields, simple weapons, martial weapons Bard Light armor, one skill of your choice, one musical instrument of your choice Cleric Light armor, medium armor, shields Druid Light armor, medium armor, shields (druids will not wear armor or use shields made of metal)\nFighter Light armor, medium armor, shields, simple weapons, martial weapons Monk Simple weapons, shortswords Paladin Light armor, medium armor, shields, simple weapons, martial weapons Ranger Light armor, medium armor, shields, simple weapons, martial weapons, one skill from the class's skill list Rogue Light armor, one skill from the class's skill list, thieves' tools Sorcerer\nWarlock Light armor, simple weapons Wizard",
+    "{\"table\": [[\"Class\", \"Proficiencies Gained\"], [\"Barbarian\", \"Shields, simple weapons, martial weapons\"], [\"Bard\", \"Light armor, one skill of your choice, one musical instrument of your choice\"], [\"Cleric\", \"Light armor, medium armor, shields\"], [\"Druid\", \"Light armor, medium armor, shields (druids will not wear armor or use shields made of metal)\"], [\"Fighter\", \"Light armor, medium armor, shields, simple weapons, martial weapons\"], [\"Monk\", \"Simple weapons, shortswords\"], [\"Paladin\", \"Light armor, medium armor, shields, simple weapons, martial weapons\"], [\"Ranger\", \"Light armor, medium armor, shields, simple weapons, martial weapons, one skill from the class's skill list\"], [\"Rogue\", \"Light armor, one skill from the class's skill list, thieves' tools\"], [\"Sorcerer\", \"—\"], [\"Warlock\", \"Light armor, simple weapons\"], [\"Wizard\", \"—\"]]}"
+   ]
+  ]
+ },
+ "multiclass-features": {
+  "replace": [
+   [
+    "{\"head\": \"Multiclass Spellcaster:\"}\nSpellS lot sp e rSp e Level Lvl.\n{\"head\": \"1st 2nd 3rd 4th 5th 6th 7th 8th 9th\"}\n{\"head\": \"1st\"}\n{\"head\": \"2nd\"}\n{\"head\": \"3rd\"}\n{\"head\": \"4th\"}\n{\"head\": \"5th\"}\n{\"head\": \"6th\"}\n{\"head\": \"7th\"}\n{\"head\": \"8th\"}\n{\"head\": \"9th\"}",
+    "{\"head\": \"Multiclass Spellcaster: Spell Slots per Spell Level\"}\n{\"table\": [[\"Level\", \"1st\", \"2nd\", \"3rd\", \"4th\", \"5th\", \"6th\", \"7th\", \"8th\", \"9th\"], [\"1st\", \"2\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\"], [\"2nd\", \"3\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\"], [\"3rd\", \"4\", \"2\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\"], [\"4th\", \"4\", \"3\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\"], [\"5th\", \"4\", \"3\", \"2\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\"], [\"6th\", \"4\", \"3\", \"3\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\"], [\"7th\", \"4\", \"3\", \"3\", \"1\", \"—\", \"—\", \"—\", \"—\", \"—\"], [\"8th\", \"4\", \"3\", \"3\", \"2\", \"—\", \"—\", \"—\", \"—\", \"—\"], [\"9th\", \"4\", \"3\", \"3\", \"3\", \"1\", \"—\", \"—\", \"—\", \"—\"], [\"10th\", \"4\", \"3\", \"3\", \"3\", \"2\", \"—\", \"—\", \"—\", \"—\"], [\"11th\", \"4\", \"3\", \"3\", \"3\", \"2\", \"1\", \"—\", \"—\", \"—\"], [\"12th\", \"4\", \"3\", \"3\", \"3\", \"2\", \"1\", \"—\", \"—\", \"—\"], [\"13th\", \"4\", \"3\", \"3\", \"3\", \"2\", \"1\", \"1\", \"—\", \"—\"], [\"14th\", \"4\", \"3\", \"3\", \"3\", \"2\", \"1\", \"1\", \"—\", \"—\"], [\"15th\", \"4\", \"3\", \"3\", \"3\", \"2\", \"1\", \"1\", \"1\", \"—\"], [\"16th\", \"4\", \"3\", \"3\", \"3\", \"2\", \"1\", \"1\", \"1\", \"—\"], [\"17th\", \"4\", \"3\", \"3\", \"3\", \"2\", \"1\", \"1\", \"1\", \"1\"], [\"18th\", \"4\", \"3\", \"3\", \"3\", \"3\", \"1\", \"1\", \"1\", \"1\"], [\"19th\", \"4\", \"3\", \"3\", \"3\", \"3\", \"2\", \"1\", \"1\", \"1\"], [\"20th\", \"4\", \"3\", \"3\", \"3\", \"3\", \"2\", \"2\", \"1\", \"1\"]]}"
+   ]
+  ],
+  "cut_from": "Feats A feat represents"
+ },
+ "starting-equipment": {
+  "replace": [
+   [
+    "{\"head\": \"Starting Wealth by Class\"}\nClass Funds Barbarian 2d4 x 10 gp Bard 5d4 x 10 gp Cleric 5d4 x 10 gp Druid 2d4 x 10 gp Fighter 5d4 x 10 gp Monk 5d4 gp Paladin 5d4 x 10 gp Ranger 5d4 x 10 gp Rogue 4d4 x 10 gp Sorcerer 3d4 x 10 gp Warlock 4d4 x 10 gp Wizard 4d4 x 10 gp",
+    "{\"head\": \"Starting Wealth by Class\"}\n{\"table\": [[\"Class\", \"Funds\"], [\"Barbarian\", \"2d4 x 10 gp\"], [\"Bard\", \"5d4 x 10 gp\"], [\"Cleric\", \"5d4 x 10 gp\"], [\"Druid\", \"2d4 x 10 gp\"], [\"Fighter\", \"5d4 x 10 gp\"], [\"Monk\", \"5d4 gp\"], [\"Paladin\", \"5d4 x 10 gp\"], [\"Ranger\", \"5d4 x 10 gp\"], [\"Rogue\", \"4d4 x 10 gp\"], [\"Sorcerer\", \"3d4 x 10 gp\"], [\"Warlock\", \"4d4 x 10 gp\"], [\"Wizard\", \"4d4 x 10 gp\"]]}"
+   ]
+  ]
+ },
+ "wealth": {
+  "replace": [
+   [
+    "{\"head\": \"Standard Exchange Rates\"}\nCoin sp ep cp gp pp Copper (cp) 1 1/10 1/50 1/100 1/1,000 Silver (sp) 10 1\n{\"head\": \"1/5\"}\nElectrum (ep) 50 5 1\n{\"head\": \"1/2\"}\n1/20 Gold (gp)\n{\"head\": \"100\"}\nPlatinum (pp) 1,000\n{\"head\": \"100\"}",
+    "{\"head\": \"Standard Exchange Rates\"}\n{\"table\": [[\"Coin\", \"cp\", \"sp\", \"ep\", \"gp\", \"pp\"], [\"Copper (cp)\", \"1\", \"1/10\", \"1/50\", \"1/100\", \"1/1,000\"], [\"Silver (sp)\", \"10\", \"1\", \"1/5\", \"1/10\", \"1/100\"], [\"Electrum (ep)\", \"50\", \"5\", \"1\", \"1/2\", \"1/20\"], [\"Gold (gp)\", \"100\", \"10\", \"2\", \"1\", \"1/10\"], [\"Platinum (pp)\", \"1,000\", \"100\", \"20\", \"10\", \"1\"]]}"
+   ]
+  ]
+ },
+ "armor-and-shields": {
+  "keep": [
+   [
+    0,
+    32
+   ],
+   [
+    49,
+    55
+   ]
+  ],
+  "replace": [
+   [
+    "Category\n{\"head\": \"Don\"}\nDoff Light Armor 1 minute 1 minute Medium Armor 5 minutes 1 minute Heavy Armor 10 minutes 5 minutes Shield 1 action 1 action",
+    "{\"table\": [[\"Category\", \"Don\", \"Doff\"], [\"Light Armor\", \"1 minute\", \"1 minute\"], [\"Medium Armor\", \"5 minutes\", \"1 minute\"], [\"Heavy Armor\", \"10 minutes\", \"5 minutes\"], [\"Shield\", \"1 action\", \"1 action\"]]}"
+   ]
+  ]
+ },
+ "adventuring-gear": {
+  "keep": [
+   [
+    255,
+    264
+   ],
+   [
+    292,
+    293
+   ]
+  ],
+  "page": 151,
+  "replace": [
+   [
+    "Container Capacity Backpack* 1 cubic foot/30 pounds of gear Barrel 40 gallons liquid, 4 cubic feet solid Basket 2 cubic feet/40 pounds of gear Bottle 1 1/2 pints liquid Bucket 3 gallons liquid, 1/2 cubic foot solid Chest 12 cubic feet/300 pounds of gear Flask or tankard 1 pint liquid Jug or pitcher 1 gallon liquid Pot, iron 1 gallon liquid Pouch 1/5 cubic foot/6 pounds of gear Sack 1 cubic foot/30 pounds of gear Vial 4 ounces liquid Waterskin 4 pints liquid * You can also strap items, such as a bedroll or a coil of rope, to the outside of a backpack.",
+    "{\"table\": [[\"Container\", \"Capacity\"], [\"Backpack*\", \"1 cubic foot/30 pounds of gear\"], [\"Barrel\", \"40 gallons liquid, 4 cubic feet solid\"], [\"Basket\", \"2 cubic feet/40 pounds of gear\"], [\"Bottle\", \"1 1/2 pints liquid\"], [\"Bucket\", \"3 gallons liquid, 1/2 cubic foot solid\"], [\"Chest\", \"12 cubic feet/300 pounds of gear\"], [\"Flask or tankard\", \"1 pint liquid\"], [\"Jug or pitcher\", \"1 gallon liquid\"], [\"Pot, iron\", \"1 gallon liquid\"], [\"Pouch\", \"1/5 cubic foot/6 pounds of gear\"], [\"Sack\", \"1 cubic foot/30 pounds of gear\"], [\"Vial\", \"4 ounces liquid\"], [\"Waterskin\", \"4 pints liquid\"]]}\n* You can also strap items, such as a bedroll or a coil of rope, to the outside of a backpack."
+   ]
+  ]
+ },
+ "tools": {
+  "keep": [
+   [
+    0,
+    0
+   ],
+   [
+    53,
+    61
+   ]
+  ]
+ },
+ "mounts-and-vehicles": {
+  "keep": [
+   [
+    0,
+    8
+   ]
+  ]
+ },
+ "trade-goods": {
+  "keep": [
+   [
+    0,
+    2
+   ]
+  ],
+  "replace": [
+   [
+    "Merchants commonly exchange trade goods without using currency. The Trade Goods table shows the value of commonly exchanged goods.",
+    "Merchants commonly exchange trade goods without using currency. The Trade Goods table shows the value of commonly exchanged goods.\n{\"head\": \"Trade Goods\"}\n{\"table\": [[\"Cost\", \"Goods\"], [\"1 cp\", \"1 lb. of wheat\"], [\"2 cp\", \"1 lb. of flour or one chicken\"], [\"5 cp\", \"1 lb. of salt\"], [\"1 sp\", \"1 lb. of iron or 1 sq. yd. of canvas\"], [\"5 sp\", \"1 lb. of copper or 1 sq. yd. of cotton cloth\"], [\"1 gp\", \"1 lb. of ginger or one goat\"], [\"2 gp\", \"1 lb. of cinnamon or pepper, or one sheep\"], [\"3 gp\", \"1 lb. of cloves or one pig\"], [\"5 gp\", \"1 lb. of silver or 1 sq. yd. of linen\"], [\"10 gp\", \"1 sq. yd. of silk or one cow\"], [\"15 gp\", \"1 lb. of saffron or one ox\"], [\"50 gp\", \"1 lb. of gold\"], [\"500 gp\", \"1 lb. of platinum\"]]}"
+   ]
+  ]
+ },
+ "lifestyle-expenses": {
+  "keep": [
+   [
+    0,
+    5
+   ],
+   [
+    17,
+    28
+   ]
+  ],
+  "replace": [
+   [
+    "Aristocratic 10 gp minimum Wretched.",
+    "{\"head\": \"Lifestyle Expenses\"}\n{\"table\": [[\"Lifestyle\", \"Price/Day\"], [\"Wretched\", \"—\"], [\"Squalid\", \"1 sp\"], [\"Poor\", \"2 sp\"], [\"Modest\", \"1 gp\"], [\"Comfortable\", \"2 gp\"], [\"Wealthy\", \"4 gp\"], [\"Aristocratic\", \"10 gp minimum\"]]}\nWretched."
+   ]
+  ]
+ },
+ "food-drink-lodging": {
+  "keep": [
+   [
+    0,
+    0
+   ],
+   [
+    41,
+    43
+   ]
+  ],
+  "replace": [
+   [
+    "The Food, Drink, and Lodging table gives prices for individual food items and a single night's lodging. These prices are included in your total lifestyle expenses.",
+    "The Food, Drink, and Lodging table gives prices for individual food items and a single night's lodging. These prices are included in your total lifestyle expenses.\n{\"table\": [[\"Item\", \"Cost\"], [\"Ale, gallon\", \"2 sp\"], [\"Ale, mug\", \"4 cp\"], [\"Banquet (per person)\", \"10 gp\"], [\"Bread, loaf\", \"2 cp\"], [\"Cheese, hunk\", \"1 sp\"], [\"Inn stay (per day), squalid\", \"7 cp\"], [\"Inn stay (per day), poor\", \"1 sp\"], [\"Inn stay (per day), modest\", \"5 sp\"], [\"Inn stay (per day), comfortable\", \"8 sp\"], [\"Inn stay (per day), wealthy\", \"2 gp\"], [\"Inn stay (per day), aristocratic\", \"4 gp\"], [\"Meals (per day), squalid\", \"3 cp\"], [\"Meals (per day), poor\", \"6 cp\"], [\"Meals (per day), modest\", \"3 sp\"], [\"Meals (per day), comfortable\", \"5 sp\"], [\"Meals (per day), wealthy\", \"8 sp\"], [\"Meals (per day), aristocratic\", \"2 gp\"], [\"Meat, chunk\", \"3 sp\"], [\"Wine, common (pitcher)\", \"2 sp\"], [\"Wine, fine (bottle)\", \"10 gp\"]]}"
+   ]
+  ]
+ },
+ "services": {
+  "keep": [
+   [
+    0,
+    2
+   ],
+   [
+    10,
+    11
+   ]
+  ],
+  "replace": [
+   [
+    "Ship's passage 1 sp per mile Skilled hirelings include",
+    "{\"table\": [[\"Service\", \"Pay\"], [\"Coach cab, between towns\", \"3 cp per mile\"], [\"Coach cab, within a city\", \"1 cp\"], [\"Hireling, skilled\", \"2 gp per day\"], [\"Hireling, untrained\", \"2 sp per day\"], [\"Messenger\", \"2 cp per mile\"], [\"Road or gate toll\", \"1 cp\"], [\"Ship's passage\", \"1 sp per mile\"]]}\nSkilled hirelings include"
+   ]
+  ]
+ }
+}

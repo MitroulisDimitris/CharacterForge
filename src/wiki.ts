@@ -4,6 +4,9 @@
 import { CONDITIONS, EXHAUSTION } from "./live";
 import { RULES } from "./systems/dnd5e/rules";
 import { ABILITY_NAMES, skillName, type Ability, type SkillId } from "./systems/dnd5e/data/core";
+import { bookCode, type WikiBook } from "./wikiBooks";
+import { entryKey, refBookOf } from "./wikiRefs";
+import ruleBook from "./data/ruleBook.json";
 
 export type WikiSection = "spells" | "monsters" | "items" | "classes" | "races" | "backgrounds" | "feats" | "rules";
 
@@ -111,7 +114,7 @@ export const RULE_PAGES: { id: string; name: string; group: "combat" | "rest" | 
   },
 ];
 
-const BOOK: Record<string, string> = { PHB14: "Player's Handbook", XGE: "Xanathar's Guide to Everything", TCE: "Tasha's Cauldron of Everything" };
+const BOOK: Record<string, string> = { PHB14: "Player's Handbook", XGE: "Xanathar's Guide to Everything", TCE: "Tasha's Cauldron of Everything", DMG: "Dungeon Master's Guide" };
 export const bookLabel = (b?: string) => (b ? (BOOK[b] ?? b) : "");
 
 /** One entry the Wiki can list and search (spells and monsters are searched separately). */
@@ -124,6 +127,8 @@ export interface WikiEntry {
   words: string;
   /** Filter chip ids this entry belongs to. */
   tags: string[];
+  /** The book it's from (the Wiki's book filter). */
+  book?: WikiBook;
 }
 
 const R = RULES["2014"];
@@ -131,6 +136,39 @@ const asiText = (a?: Partial<Record<Ability, number>>) =>
   Object.entries(a ?? {})
     .map(([k, v]) => `+${v} ${k}`)
     .join(", ");
+
+/** A rules page with the book's own text (docs/wiki-complete.md task 7): the list lives in src/data/ruleBook.json, the text
+ *  in public/wiki-text-2014.json under "rule:bk-<id>" (shown by SpellParts). */
+export interface RuleBookPage {
+  id: string;
+  name: string;
+  /** The book's chapter or section ("Combat"): the Rules chips and the line under the name. */
+  chapter: string;
+  book: string;
+  page: number;
+  /** Extra search words (the page's key terms). */
+  words?: string;
+  /** The id of a short rules page (RULE_PAGES) this book text is folded under, instead of a row of its own. */
+  under?: string;
+}
+export const RULE_BOOK = ruleBook as RuleBookPage[];
+export const chapterTag = (chapter: string) => `ch-${chapter.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+/** Chapters whose chip is one the Rules section already has ("Combat"): their pages get that chip's tag too. */
+const SHARED_CHIP: Record<string, string> = { Combat: "combat" };
+/** The chapters that have pages of their own, in the order the list gives them (one chip each, bar the shared ones). */
+export const ruleChapters = (pages: RuleBookPage[] = RULE_BOOK): string[] => [...new Set(pages.filter((p) => !p.under && !SHARED_CHIP[p.chapter]).map((p) => p.chapter))];
+
+export function bookRuleEntries(pages: RuleBookPage[]): WikiEntry[] {
+  return pages.filter((p) => !p.under).map((p) => ({
+    sec: "rules" as const,
+    id: `bk-${p.id}`,
+    name: p.name,
+    line: `${p.chapter} · ${bookLabel(p.book)}`,
+    words: [p.name, p.chapter, p.words ?? ""].join(" ").toLowerCase(),
+    tags: [chapterTag(p.chapter), ...(SHARED_CHIP[p.chapter] ? [SHARED_CHIP[p.chapter]] : [])],
+    book: bookCode(p.book),
+  }));
+}
 
 let entriesCache: WikiEntry[] | null = null;
 export function localEntries(): WikiEntry[] {
@@ -144,6 +182,7 @@ export function localEntries(): WikiEntry[] {
       line: `d${c.hitDie} hit die · ${c.spell ? "casts spells" : "no spells"} · ${bookLabel(c.book)}`,
       words: [c.name, c.summary, c.primary, ...c.subclasses.map((s) => `${s.name} ${s.summary}`), ...c.features.map((f) => f.name)].join(" ").toLowerCase(),
       tags: [c.spell ? "spells" : "nospells"],
+      book: bookCode(c.book),
     });
   for (const s of R.species)
     out.push({
@@ -152,7 +191,8 @@ export function localEntries(): WikiEntry[] {
       name: s.name,
       line: [asiText(s.asi?.fixed) || (s.asi?.chooseCount ? `+1 to ${s.asi.chooseCount} abilities` : ""), `speed ${s.speed} ft`, s.darkvision ? "darkvision" : ""].filter(Boolean).join(" · "),
       words: [s.name, ...s.traits.map((t) => `${t.name} ${t.text}`), ...(s.lineages ?? []).map((l) => `${l.name} ${l.text}`)].join(" ").toLowerCase(),
-      tags: [s.darkvision ? "dark" : "", s.sizes.includes("Small") && !s.sizes.includes("Medium") ? "small" : "", s.book === "PHB14" ? "PHB14" : s.book].filter(Boolean),
+      tags: [s.darkvision ? "dark" : "", s.sizes.includes("Small") && !s.sizes.includes("Medium") ? "small" : ""].filter(Boolean),
+      book: bookCode(s.book),
     });
   for (const b of R.backgrounds)
     out.push({
@@ -161,7 +201,8 @@ export function localEntries(): WikiEntry[] {
       name: b.name,
       line: b.skills.length ? b.skills.map((x) => skillName(x as SkillId)).join(", ") : "Choose your own",
       words: [b.name, b.tools, b.feature?.name ?? "", b.feature?.text ?? "", b.equipment].join(" ").toLowerCase(),
-      tags: [b.book],
+      tags: [],
+      book: bookCode(b.book),
     });
   for (const f of R.feats)
     out.push({
@@ -171,11 +212,15 @@ export function localEntries(): WikiEntry[] {
       line: `${featReq(f) ? `Needs ${featReq(f)}` : "No prerequisite"} · ${bookLabel(f.book)}`,
       words: [f.name, f.text].join(" ").toLowerCase(),
       tags: [featReq(f) ? "pre" : "none"],
+      book: bookCode(f.book),
     });
   for (const c of CONDITIONS.filter((x) => x.id !== "concentrating"))
     out.push({ sec: "rules", id: `cond-${c.id}`, name: c.name, line: "Condition", words: `${c.name} ${c.text}`.toLowerCase(), tags: ["cond"] });
   out.push({ sec: "rules", id: "cond-exhaustion", name: "Exhaustion", line: "Condition · 6 levels", words: `exhaustion ${EXHAUSTION.join(" ")}`.toLowerCase(), tags: ["cond"] });
   for (const p of RULE_PAGES) out.push({ sec: "rules", id: p.id, name: p.name, line: p.group === "combat" ? "Combat" : p.group === "rest" ? "Resting" : "The basics", words: `${p.name} ${p.points.join(" ")}`.toLowerCase(), tags: [p.group] });
+  out.push(...bookRuleEntries(RULE_BOOK));
+  // Rules and conditions have no book in the data: their reference places them.
+  for (const e of out) e.book ??= bookCode(refBookOf(entryKey(e.sec, e.id)));
   entriesCache = out;
   return out;
 }
@@ -198,9 +243,9 @@ export function featReq(f: (typeof R.feats)[number]): string {
 /** Filter chips per local section. */
 export const CHIPS: Partial<Record<WikiSection, [string, string][]>> = {
   classes: [["", "All"], ["spells", "Casts spells"], ["nospells", "No spells"]],
-  races: [["", "All"], ["dark", "Darkvision"], ["small", "Small"], ["PHB14", "Player's Handbook"]],
+  races: [["", "All"], ["dark", "Darkvision"], ["small", "Small"]],
   feats: [["", "All"], ["none", "No prerequisite"], ["pre", "Has a prerequisite"]],
-  rules: [["", "All"], ["cond", "Conditions"], ["combat", "Combat"], ["rest", "Resting"], ["basics", "The basics"]],
+  rules: [["", "All"], ["cond", "Conditions"], ["combat", "Combat"], ["rest", "Resting"], ["basics", "The basics"], ...ruleChapters().map((c): [string, string] => [chapterTag(c), c])],
 };
 
 export const rules2014 = R;

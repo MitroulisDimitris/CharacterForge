@@ -4194,6 +4194,19 @@ button.hero-system:hover {
 .lk-filters select {
   min-height: 38px;
 }
+/* The Wiki's book filter (docs/wiki-complete.md task 1): the counts quieter than the book's name. */
+.book-chips {
+  margin-top: 8px;
+}
+.chip-count {
+  margin-left: 4px;
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.lk-kind.on .chip-count {
+  color: inherit;
+}
 .lk-group-title {
   display: flex;
   align-items: center;
@@ -7836,6 +7849,26 @@ button.sess-tr:focus-visible {
   margin-top: 16px;
   font-size: 13px;
 }
+/* A class's subclasses (docs/wiki-complete.md task 5): each opens to its book text. */
+.wiki-subs .wiki-sub summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 4px 0;
+  list-style-position: outside;
+}
+.wiki-subs .wiki-sub[open] summary {
+  margin-bottom: 8px;
+}
+.wiki-subs .wiki-sub > .wiki-text {
+  padding-left: 12px;
+  border-left: 2px solid var(--border);
+}
+.spell-part-note {
+  margin: -4px 0 6px;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--muted, #a3927f);
+}
 .wiki-classic {
   display: flex;
   flex-direction: column;
@@ -10322,6 +10355,97 @@ button.sess-tr:focus-visible {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
+}
+/* Wide book tables (Teeth of Dahlver-Nar: 4 columns of sentences) don't fit a phone: each row stacks, the first cell as
+   its title, the others under it with their column name. */
+@media (max-width: 600px) {
+  .spell-table.wide,
+  .spell-table.wide tbody,
+  .spell-table.wide tr,
+  .spell-table.wide td {
+    display: block;
+  }
+  .spell-table.wide thead {
+    display: none;
+  }
+  .spell-table.wide tr {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .spell-table.wide td {
+    border: 0;
+    padding: 2px 0;
+  }
+  .spell-table.wide td:first-child {
+    font-weight: 700;
+  }
+  .spell-table.wide td + td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+}
+/* a table of many short cells (spell slots by level) keeps its columns and scrolls inside its own box on phones */
+.spell-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+.spell-table-scroll .spell-table {
+  white-space: nowrap;
+}
+/* A class table (levels 1-20, up to 15 columns, docs/wiki-complete.md task 5) stays a table on phones and scrolls
+   sideways inside its own box: stacked, its 20 rows would be 300 lines long. The page itself never scrolls sideways. */
+.wiki-classtable {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.wiki-classtable .spell-table {
+  white-space: nowrap;
+}
+.wiki-classtable .spell-table td:nth-child(3) {
+  white-space: normal;
+  min-width: 11rem;
+}
+@media (max-width: 600px) {
+  .wiki-classtable .spell-table.wide {
+    display: table;
+    max-width: none;
+  }
+  .wiki-classtable .spell-table.wide thead {
+    display: table-header-group;
+  }
+  .wiki-classtable .spell-table.wide tbody {
+    display: table-row-group;
+  }
+  .wiki-classtable .spell-table.wide tr {
+    display: table-row;
+    padding: 0;
+  }
+  .wiki-classtable .spell-table.wide td {
+    display: table-cell;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .wiki-classtable .spell-table.wide td:first-child {
+    font-weight: 400;
+  }
+  .wiki-classtable .spell-table.wide td + td::before {
+    content: none;
+  }
+}
+/* any other table that's still too wide scrolls inside itself, never the page */
+.wiki-text .spell-table {
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .wiki-text .spell-table:not(.wide) {
+    display: block;
+    overflow-x: auto;
+  }
 }
 .spell-block {
   display: grid;

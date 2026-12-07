@@ -84,10 +84,26 @@ export function SpellParts({ parts, higher, prose }: { parts: SpellPart[]; highe
             </p>
           );
         }
+        if ("head" in p)
+          return (
+            <h4 key={i} className="spell-part-head">
+              {p.head}
+            </h4>
+          );
+        if ("note" in p)
+          return (
+            <p key={i} className="spell-part-note">
+              {p.note}
+            </p>
+          );
         if ("table" in p) {
           const [head, ...rows] = p.table;
-          return (
-            <table key={i} className="spell-table">
+          // Wide tables (4+ columns, or long cells) stack row by row on phones, each cell with its column name.
+          // A table of many short cells (a spell slot table, 10 columns of digits) stays a table on phones and scrolls inside its own box.
+          const compact = head.length >= 6 && [head, ...rows].every((r) => r.every((c) => c.length <= 14));
+          const wide = !compact && head.length >= 3 && (head.length >= 4 || rows.some((r) => r.some((c) => c.length > 70))); // two columns just wrap
+          const table = (
+            <table key={compact ? undefined : i} className={`spell-table${wide ? " wide" : ""}`}>
               <thead>
                 <tr>
                   {head.map((h) => (
@@ -98,15 +114,24 @@ export function SpellParts({ parts, higher, prose }: { parts: SpellPart[]; highe
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => (
-                  <tr key={r[0]}>
+                {rows.map((r, k) => (
+                  <tr key={k}>
                     {r.map((c, j) => (
-                      <td key={j}>{c}</td>
+                      <td key={j} data-label={head[j]}>
+                        {j > 0 ? prose(c) : c}
+                      </td>
                     ))}
                   </tr>
                 ))}
               </tbody>
             </table>
+          );
+          return compact ? (
+            <div key={i} className="spell-table-scroll">
+              {table}
+            </div>
+          ) : (
+            table
           );
         }
         return <Block key={i} lines={p.block} prose={prose} />;

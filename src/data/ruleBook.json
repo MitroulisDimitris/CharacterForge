@@ -1,0 +1,914 @@
+[
+ {
+  "id": "ability-scores",
+  "name": "Ability Scores and Modifiers",
+  "chapter": "Using Ability Scores",
+  "book": "PHB14",
+  "page": 173
+ },
+ {
+  "id": "advantage-book",
+  "name": "Advantage and Disadvantage",
+  "chapter": "Using Ability Scores",
+  "book": "PHB14",
+  "page": 173,
+  "under": "advantage"
+ },
+ {
+  "id": "proficiency",
+  "name": "Proficiency Bonus",
+  "chapter": "Using Ability Scores",
+  "book": "PHB14",
+  "page": 173
+ },
+ {
+  "id": "ability-checks",
+  "name": "Ability Checks",
+  "chapter": "Using Ability Scores",
+  "book": "PHB14",
+  "page": 174,
+  "under": "checks"
+ },
+ {
+  "id": "using-each-ability",
+  "name": "Using Each Ability",
+  "chapter": "Using Ability Scores",
+  "book": "PHB14",
+  "page": 175
+ },
+ {
+  "id": "strength",
+  "name": "Strength",
+  "chapter": "Using Ability Scores",
+  "book": "PHB14",
+  "page": 175
+ },
+ {
+  "id": "dexterity",
+  "name": "Dexterity",
+  "chapter": "Using Ability Scores",
+  "book": "PHB14",
+  "page": 176
+ },
+ {
+  "id": "constitution",
+  "name": "Constitution",
+  "chapter": "Using Ability Scores",
+  "book": "PHB14",
+  "page": 177
+ },
+ {
+  "id": "intelligence",
+  "name": "Intelligence",
+  "chapter": "Using Ability Scores",
+  "book": "PHB14",
+  "page": 177
+ },
+ {
+  "id": "wisdom",
+  "name": "Wisdom",
+  "chapter": "Using Ability Scores",
+  "book": "PHB14",
+  "page": 178
+ },
+ {
+  "id": "charisma",
+  "name": "Charisma",
+  "chapter": "Using Ability Scores",
+  "book": "PHB14",
+  "page": 178
+ },
+ {
+  "id": "saving-throws",
+  "name": "Saving Throws",
+  "chapter": "Using Ability Scores",
+  "book": "PHB14",
+  "page": 179
+ },
+ {
+  "id": "time",
+  "name": "Time",
+  "chapter": "Adventuring",
+  "book": "PHB14",
+  "page": 181
+ },
+ {
+  "id": "movement",
+  "name": "Movement",
+  "chapter": "Adventuring",
+  "book": "PHB14",
+  "page": 181
+ },
+ {
+  "id": "environment",
+  "name": "The Environment",
+  "chapter": "Adventuring",
+  "book": "PHB14",
+  "page": 183
+ },
+ {
+  "id": "social-interaction",
+  "name": "Social Interaction",
+  "chapter": "Adventuring",
+  "book": "PHB14",
+  "page": 185
+ },
+ {
+  "id": "resting-book",
+  "name": "Resting",
+  "chapter": "Adventuring",
+  "book": "PHB14",
+  "page": 186,
+  "under": "resting"
+ },
+ {
+  "id": "between-adventures",
+  "name": "Between Adventures",
+  "chapter": "Adventuring",
+  "book": "PHB14",
+  "page": 186
+ },
+ {
+  "id": "order-of-combat",
+  "name": "The Order of Combat",
+  "chapter": "Combat",
+  "book": "PHB14",
+  "page": 189,
+  "under": "actions"
+ },
+ {
+  "id": "movement-position",
+  "name": "Movement and Position",
+  "chapter": "Combat",
+  "book": "PHB14",
+  "page": 190
+ },
+ {
+  "id": "actions-in-combat",
+  "name": "Actions in Combat",
+  "chapter": "Combat",
+  "book": "PHB14",
+  "page": 192
+ },
+ {
+  "id": "making-an-attack",
+  "name": "Making an Attack",
+  "chapter": "Combat",
+  "book": "PHB14",
+  "page": 193
+ },
+ {
+  "id": "unseen-attackers",
+  "name": "Unseen Attackers and Targets",
+  "chapter": "Combat",
+  "book": "PHB14",
+  "page": 194
+ },
+ {
+  "id": "ranged-attacks",
+  "name": "Ranged Attacks",
+  "chapter": "Combat",
+  "book": "PHB14",
+  "page": 195
+ },
+ {
+  "id": "melee-attacks",
+  "name": "Melee Attacks",
+  "chapter": "Combat",
+  "book": "PHB14",
+  "page": 195
+ },
+ {
+  "id": "opportunity-attacks",
+  "name": "Opportunity Attacks",
+  "chapter": "Combat",
+  "book": "PHB14",
+  "page": 195,
+  "under": "opportunity"
+ },
+ {
+  "id": "contests-in-combat",
+  "name": "Contests in Combat",
+  "chapter": "Combat",
+  "book": "PHB14",
+  "page": 195,
+  "under": "grapple"
+ },
+ {
+  "id": "cover-book",
+  "name": "Cover",
+  "chapter": "Combat",
+  "book": "PHB14",
+  "page": 196,
+  "under": "cover"
+ },
+ {
+  "id": "damage-and-healing",
+  "name": "Damage and Healing",
+  "chapter": "Combat",
+  "book": "PHB14",
+  "page": 196
+ },
+ {
+  "id": "resistance-vulnerability",
+  "name": "Damage Resistance and Vulnerability",
+  "chapter": "Combat",
+  "book": "PHB14",
+  "page": 197
+ },
+ {
+  "id": "healing",
+  "name": "Healing",
+  "chapter": "Combat",
+  "book": "PHB14",
+  "page": 197
+ },
+ {
+  "id": "dropping-to-0",
+  "name": "Dropping to 0 Hit Points",
+  "chapter": "Combat",
+  "book": "PHB14",
+  "page": 197,
+  "under": "dying"
+ },
+ {
+  "id": "temporary-hp",
+  "name": "Temporary Hit Points",
+  "chapter": "Combat",
+  "book": "PHB14",
+  "page": 198
+ },
+ {
+  "id": "mounted-combat",
+  "name": "Mounted Combat",
+  "chapter": "Combat",
+  "book": "PHB14",
+  "page": 198
+ },
+ {
+  "id": "underwater-combat",
+  "name": "Underwater Combat",
+  "chapter": "Combat",
+  "book": "PHB14",
+  "page": 198
+ },
+ {
+  "id": "what-is-a-spell",
+  "name": "What Is a Spell?",
+  "chapter": "Spellcasting",
+  "book": "PHB14",
+  "page": 201
+ },
+ {
+  "id": "spell-slots",
+  "name": "Spell Slots",
+  "chapter": "Spellcasting",
+  "book": "PHB14",
+  "page": 201
+ },
+ {
+  "id": "cantrips",
+  "name": "Cantrips",
+  "chapter": "Spellcasting",
+  "book": "PHB14",
+  "page": 201
+ },
+ {
+  "id": "rituals",
+  "name": "Rituals",
+  "chapter": "Spellcasting",
+  "book": "PHB14",
+  "page": 201
+ },
+ {
+  "id": "casting-a-spell",
+  "name": "Casting a Spell",
+  "chapter": "Spellcasting",
+  "book": "PHB14",
+  "page": 202
+ },
+ {
+  "id": "casting-time",
+  "name": "Casting Time",
+  "chapter": "Spellcasting",
+  "book": "PHB14",
+  "page": 202
+ },
+ {
+  "id": "spell-range",
+  "name": "Range",
+  "chapter": "Spellcasting",
+  "book": "PHB14",
+  "page": 202
+ },
+ {
+  "id": "components",
+  "name": "Components",
+  "chapter": "Spellcasting",
+  "book": "PHB14",
+  "page": 203
+ },
+ {
+  "id": "duration",
+  "name": "Duration",
+  "chapter": "Spellcasting",
+  "book": "PHB14",
+  "page": 203
+ },
+ {
+  "id": "concentration-book",
+  "name": "Concentration",
+  "chapter": "Spellcasting",
+  "book": "PHB14",
+  "page": 203,
+  "under": "concentration"
+ },
+ {
+  "id": "schools-of-magic",
+  "name": "The Schools of Magic",
+  "chapter": "Spellcasting",
+  "book": "PHB14",
+  "page": 203
+ },
+ {
+  "id": "targets",
+  "name": "Targets",
+  "chapter": "Spellcasting",
+  "book": "PHB14",
+  "page": 204
+ },
+ {
+  "id": "areas-of-effect",
+  "name": "Areas of Effect",
+  "chapter": "Spellcasting",
+  "book": "PHB14",
+  "page": 204
+ },
+ {
+  "id": "spell-saving-throws",
+  "name": "Spell Saving Throws",
+  "chapter": "Spellcasting",
+  "book": "PHB14",
+  "page": 205
+ },
+ {
+  "id": "spell-attack-rolls",
+  "name": "Spell Attack Rolls",
+  "chapter": "Spellcasting",
+  "book": "PHB14",
+  "page": 205
+ },
+ {
+  "id": "combining-effects",
+  "name": "Combining Magical Effects",
+  "chapter": "Spellcasting",
+  "book": "PHB14",
+  "page": 205
+ },
+ {
+  "id": "weave-of-magic",
+  "name": "The Weave of Magic",
+  "chapter": "Spellcasting",
+  "book": "PHB14",
+  "page": 205
+ },
+ {
+  "id": "character-details",
+  "name": "Character Details",
+  "chapter": "Personality and Background",
+  "book": "PHB14",
+  "page": 121
+ },
+ {
+  "id": "alignment",
+  "name": "Alignment",
+  "chapter": "Personality and Background",
+  "book": "PHB14",
+  "page": 122
+ },
+ {
+  "id": "languages",
+  "name": "Languages",
+  "chapter": "Personality and Background",
+  "book": "PHB14",
+  "page": 123
+ },
+ {
+  "id": "personal-characteristics",
+  "name": "Personal Characteristics",
+  "chapter": "Personality and Background",
+  "book": "PHB14",
+  "page": 123
+ },
+ {
+  "id": "inspiration-book",
+  "name": "Inspiration",
+  "chapter": "Personality and Background",
+  "book": "PHB14",
+  "page": 126
+ },
+ {
+  "id": "multiclassing",
+  "name": "Multiclassing",
+  "chapter": "Customization Options",
+  "book": "PHB14",
+  "page": 163
+ },
+ {
+  "id": "multiclass-proficiencies",
+  "name": "Multiclassing Proficiencies",
+  "chapter": "Customization Options",
+  "book": "PHB14",
+  "page": 164
+ },
+ {
+  "id": "multiclass-features",
+  "name": "Multiclassing Class Features",
+  "chapter": "Customization Options",
+  "book": "PHB14",
+  "page": 164
+ },
+ {
+  "id": "material-plane",
+  "name": "The Material Plane",
+  "chapter": "The Planes of Existence",
+  "book": "PHB14",
+  "page": 300
+ },
+ {
+  "id": "beyond-the-material",
+  "name": "Beyond the Material",
+  "chapter": "The Planes of Existence",
+  "book": "PHB14",
+  "page": 301
+ },
+ {
+  "id": "starting-equipment",
+  "name": "Starting Equipment",
+  "chapter": "Equipment",
+  "book": "PHB14",
+  "page": 143
+ },
+ {
+  "id": "wealth",
+  "name": "Wealth",
+  "chapter": "Equipment",
+  "book": "PHB14",
+  "page": 143
+ },
+ {
+  "id": "armor-and-shields",
+  "name": "Armor and Shields",
+  "chapter": "Equipment",
+  "book": "PHB14",
+  "page": 144
+ },
+ {
+  "id": "weapons",
+  "name": "Weapons",
+  "chapter": "Equipment",
+  "book": "PHB14",
+  "page": 146
+ },
+ {
+  "id": "adventuring-gear",
+  "name": "Equipment Packs and Containers",
+  "chapter": "Equipment",
+  "book": "PHB14",
+  "page": 151
+ },
+ {
+  "id": "tools",
+  "name": "Tools",
+  "chapter": "Equipment",
+  "book": "PHB14",
+  "page": 154
+ },
+ {
+  "id": "mounts-and-vehicles",
+  "name": "Mounts and Vehicles",
+  "chapter": "Equipment",
+  "book": "PHB14",
+  "page": 155
+ },
+ {
+  "id": "trade-goods",
+  "name": "Trade Goods",
+  "chapter": "Equipment",
+  "book": "PHB14",
+  "page": 157
+ },
+ {
+  "id": "lifestyle-expenses",
+  "name": "Lifestyle Expenses",
+  "chapter": "Equipment",
+  "book": "PHB14",
+  "page": 157
+ },
+ {
+  "id": "food-drink-lodging",
+  "name": "Food, Drink, and Lodging",
+  "chapter": "Equipment",
+  "book": "PHB14",
+  "page": 158
+ },
+ {
+  "id": "services",
+  "name": "Services",
+  "chapter": "Equipment",
+  "book": "PHB14",
+  "page": 159
+ },
+ {
+  "id": "spellcasting-services",
+  "name": "Spellcasting Services",
+  "chapter": "Equipment",
+  "book": "PHB14",
+  "page": 159
+ },
+ {
+  "id": "trinkets",
+  "name": "Trinkets",
+  "chapter": "Equipment",
+  "book": "PHB14",
+  "page": 159
+ },
+ {
+  "id": "simultaneous-effects",
+  "name": "Simultaneous Effects",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 77
+ },
+ {
+  "id": "falling",
+  "name": "Falling",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 77
+ },
+ {
+  "id": "sleep",
+  "name": "Sleep",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 77
+ },
+ {
+  "id": "going-without-a-long-rest",
+  "name": "Going Without a Long Rest",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 78
+ },
+ {
+  "id": "adamantine-weapons",
+  "name": "Adamantine Weapons",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 78
+ },
+ {
+  "id": "tying-knots",
+  "name": "Tying Knots",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 78
+ },
+ {
+  "id": "tool-proficiencies",
+  "name": "Tool Proficiencies",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 78
+ },
+ {
+  "id": "xge-alchemists-supplies",
+  "name": "Alchemist's Supplies",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 79
+ },
+ {
+  "id": "xge-brewers-supplies",
+  "name": "Brewer's Supplies",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 79
+ },
+ {
+  "id": "xge-calligraphers-supplies",
+  "name": "Calligrapher's Supplies",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 79
+ },
+ {
+  "id": "xge-carpenters-tools",
+  "name": "Carpenter's Tools",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 80
+ },
+ {
+  "id": "xge-cartographers-tools",
+  "name": "Cartographer's Tools",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 80
+ },
+ {
+  "id": "xge-cobblers-tools",
+  "name": "Cobbler's Tools",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 80
+ },
+ {
+  "id": "xge-cooks-utensils",
+  "name": "Cook's Utensils",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 80
+ },
+ {
+  "id": "xge-disguise-kit",
+  "name": "Disguise Kit",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 81
+ },
+ {
+  "id": "xge-forgery-kit",
+  "name": "Forgery Kit",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 81
+ },
+ {
+  "id": "xge-gaming-set",
+  "name": "Gaming Set",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 81
+ },
+ {
+  "id": "xge-glassblowers-tools",
+  "name": "Glassblower's Tools",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 82
+ },
+ {
+  "id": "xge-herbalism-kit",
+  "name": "Herbalism Kit",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 82
+ },
+ {
+  "id": "xge-jewelers-tools",
+  "name": "Jeweler's Tools",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 82
+ },
+ {
+  "id": "xge-land-and-water-vehicles",
+  "name": "Land and Water Vehicles",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 82
+ },
+ {
+  "id": "xge-leatherworkers-tools",
+  "name": "Leatherworker's Tools",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 82
+ },
+ {
+  "id": "xge-masons-tools",
+  "name": "Mason's Tools",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 83
+ },
+ {
+  "id": "xge-musical-instruments",
+  "name": "Musical Instruments",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 83
+ },
+ {
+  "id": "xge-navigators-tools",
+  "name": "Navigator's Tools",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 83
+ },
+ {
+  "id": "xge-painters-supplies",
+  "name": "Painter's Supplies",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 83
+ },
+ {
+  "id": "xge-poisoners-kit",
+  "name": "Poisoner's Kit",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 83
+ },
+ {
+  "id": "xge-potters-tools",
+  "name": "Potter's Tools",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 84
+ },
+ {
+  "id": "xge-smiths-tools",
+  "name": "Smith's Tools",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 84
+ },
+ {
+  "id": "xge-thieves-tools",
+  "name": "Thieves' Tools",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 84
+ },
+ {
+  "id": "xge-tinkers-tools",
+  "name": "Tinker's Tools",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 84
+ },
+ {
+  "id": "xge-weavers-tools",
+  "name": "Weaver's Tools",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 85
+ },
+ {
+  "id": "xge-woodcarvers-tools",
+  "name": "Woodcarver's Tools",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 85
+ },
+ {
+  "id": "perceiving-a-caster",
+  "name": "Perceiving a Caster at Work",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 85
+ },
+ {
+  "id": "identifying-a-spell",
+  "name": "Identifying a Spell",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 85
+ },
+ {
+  "id": "invalid-spell-targets",
+  "name": "Invalid Spell Targets",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 85
+ },
+ {
+  "id": "areas-of-effect-grid",
+  "name": "Areas of Effect on a Grid",
+  "chapter": "Xanathar's Rules",
+  "book": "XGE",
+  "page": 86
+ },
+ {
+  "id": "customizing-your-origin",
+  "name": "Customizing Your Origin",
+  "chapter": "Tasha's Rules",
+  "book": "TCE",
+  "page": 7
+ },
+ {
+  "id": "changing-a-skill",
+  "name": "Changing a Skill",
+  "chapter": "Tasha's Rules",
+  "book": "TCE",
+  "page": 8
+ },
+ {
+  "id": "changing-your-subclass",
+  "name": "Changing Your Subclass",
+  "chapter": "Tasha's Rules",
+  "book": "TCE",
+  "page": 8
+ },
+ {
+  "id": "proficiency-dice",
+  "name": "Proficiency Dice",
+  "chapter": "Optional Rules (DMG)",
+  "book": "DMG",
+  "page": 263
+ },
+ {
+  "id": "skill-variants",
+  "name": "Skill Variants",
+  "chapter": "Optional Rules (DMG)",
+  "book": "DMG",
+  "page": 263
+ },
+ {
+  "id": "hero-points",
+  "name": "Hero Points",
+  "chapter": "Optional Rules (DMG)",
+  "book": "DMG",
+  "page": 264
+ },
+ {
+  "id": "honor-and-sanity",
+  "name": "New Ability Scores: Honor and Sanity",
+  "chapter": "Optional Rules (DMG)",
+  "book": "DMG",
+  "page": 264
+ },
+ {
+  "id": "fear-and-horror",
+  "name": "Fear and Horror",
+  "chapter": "Optional Rules (DMG)",
+  "book": "DMG",
+  "page": 266
+ },
+ {
+  "id": "healing-variants",
+  "name": "Healing",
+  "chapter": "Optional Rules (DMG)",
+  "book": "DMG",
+  "page": 266
+ },
+ {
+  "id": "rest-variants",
+  "name": "Rest Variants",
+  "chapter": "Optional Rules (DMG)",
+  "book": "DMG",
+  "page": 267
+ },
+ {
+  "id": "plot-points",
+  "name": "Plot Points",
+  "chapter": "Optional Rules (DMG)",
+  "book": "DMG",
+  "page": 269
+ },
+ {
+  "id": "initiative-variants",
+  "name": "Initiative Variants",
+  "chapter": "Optional Rules (DMG)",
+  "book": "DMG",
+  "page": 270
+ },
+ {
+  "id": "action-options",
+  "name": "Action Options",
+  "chapter": "Optional Rules (DMG)",
+  "book": "DMG",
+  "page": 271
+ },
+ {
+  "id": "hitting-cover",
+  "name": "Hitting Cover",
+  "chapter": "Optional Rules (DMG)",
+  "book": "DMG",
+  "page": 272
+ },
+ {
+  "id": "cleaving",
+  "name": "Cleaving Through Creatures",
+  "chapter": "Optional Rules (DMG)",
+  "book": "DMG",
+  "page": 272
+ },
+ {
+  "id": "massive-damage",
+  "name": "Massive Damage",
+  "chapter": "Optional Rules (DMG)",
+  "book": "DMG",
+  "page": 273
+ },
+ {
+  "id": "morale",
+  "name": "Morale",
+  "chapter": "Optional Rules (DMG)",
+  "book": "DMG",
+  "page": 273
+ }
+]

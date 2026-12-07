@@ -5,20 +5,26 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { addRecent, allMonsters, allSpells, favorites, isFavorite, recent, toggleFavorite, type LookupKind, type LookupRef, type MonsterBrief, type SpellBrief } from "../lookup";
 import { CONDITIONS, EXHAUSTION } from "../live";
-import { CHIPS, RULE_PAGES, SECTIONS, bookLabel, featReq, localEntries, rules2014, sectionOf, type WikiEntry, type WikiSection } from "../wiki";
+import { CHIPS, RULE_BOOK, RULE_PAGES, SECTIONS, bookLabel, featReq, localEntries, rules2014, sectionOf, type WikiEntry, type WikiSection } from "../wiki";
 import { ABILITY_NAMES, skillName, type SkillId } from "../systems/dnd5e/data/core";
 import type { Spell as LookupSpell } from "../lookup";
 import { skinOf } from "../skins";
 import type { StoredCharacter, Theme } from "../storage";
 import { Brand, SkinPicker } from "./Brand";
 import { Lookup, pageHidesList } from "./Lookup";
-import { entryKey, refOf } from "../wikiRefs";
+import { entryKey, pageRef, refOf } from "../wikiRefs";
+import CLASS_TABLES_JSON from "../data/classTables.json";
 import { DrawerHead, DrawerScrim, MainNav, MenuButton, type Place } from "./MainMenu";
 import { RollScope } from "./Dice";
 import { ItemsBrowse } from "./Items";
 import { loadItems, type Item } from "../items";
 import { AddSpell } from "./AddToCharacter";
 import { fewestMistakes, makeQuery, NOT_NAME, searchFilter } from "../search";
+import { BookChips, useBook } from "./BookChips";
+import { bookCounts } from "../wikiBooks";
+import { useWikiTexts } from "../wikiText";
+import { SpellParts } from "./SpellParts";
+import type { SpellPart } from "../spellText";
 
 const KIND_OF: Record<WikiSection, LookupKind> = { spells: "spell", monsters: "monster", items: "item", classes: "class", races: "race", backgrounds: "background", feats: "feat", rules: "rule" };
 const SECTION_OF: Record<LookupKind, WikiSection> = { spell: "spells", monster: "monsters", item: "items", class: "classes", race: "races", background: "backgrounds", feat: "feats", rule: "rules", condition: "rules" };
@@ -323,8 +329,11 @@ function LocalBrowse({ sec, start }: { sec: WikiSection; start?: string }) {
   const [openId, setOpenId] = useState<string | null>(start ?? null);
   const all = useMemo(() => localEntries().filter((e) => e.sec === sec), [sec]);
   const query = q.trim().toLowerCase();
+  const [book, setBook] = useBook(sec);
   const pool = all.filter((e) => !chip || e.tags.includes(chip));
-  const list = pool.filter(searchFilter(query, pool, (e) => [e.name, e.words]));
+  const found = pool.filter(searchFilter(query, pool, (e) => [e.name, e.words]));
+  const counts = bookCounts(found, (e) => e.book);
+  const list = book ? found.filter((e) => e.book === book) : found;
   const cur = openId ? all.find((e) => e.id === openId) : undefined;
   useEffect(() => {
     if (cur) addRecent({ kind: KIND_OF[sec], slug: cur.id, name: cur.name });
@@ -350,6 +359,7 @@ function LocalBrowse({ sec, start }: { sec: WikiSection; start?: string }) {
           ))}
         </div>
       )}
+      <BookChips counts={counts} value={book} onChange={(b) => (setBook(b), pageHidesList() && setOpenId(null))} />
       <div className="lk-browse">
         <div className="lk-list">
           <span className="mon-count muted">
@@ -371,7 +381,7 @@ function LocalBrowse({ sec, start }: { sec: WikiSection; start?: string }) {
           {!list.length && (
             <p className="muted">
               Nothing matches.{" "}
-              <button type="button" className="link" onClick={() => (setQ(""), setChip(""))}>
+              <button type="button" className="link" onClick={() => (setQ(""), setChip(""), setBook(""))}>
                 Clear the search
               </button>
             </p>
@@ -415,6 +425,8 @@ const Tiles = ({ tiles }: { tiles: [string, string][] }) => (
   </div>
 );
 
+const CLASS_TABLES = CLASS_TABLES_JSON as unknown as Record<string, { title: string; head: string[]; rows: string[][] } | undefined>;
+
 const Feats = ({ items }: { items: { name: string; text: string; sub?: string }[] }) => (
   <ul className="wiki-feats">
     {items.map((f, i) => (
@@ -426,12 +438,37 @@ const Feats = ({ items }: { items: { name: string; text: string; sub?: string }[
   </ul>
 );
 
+/** A background's book text: what it gives first; the long "Suggested Characteristics" tables one tap away. */
+function BookTextFolded({ parts }: { parts: SpellPart[] }) {
+  const cut = parts.findIndex((p) => typeof p === "string" && p.startsWith("Suggested Characteristics"));
+  const head = cut < 0 ? parts : parts.slice(0, cut);
+  const rest = cut < 0 ? [] : parts.slice(cut);
+  return (
+    <div className="wiki-text">
+      <SpellParts parts={head} prose={(t) => t} />
+      {rest.length > 0 && (
+        <details className="wiki-levels">
+          <summary>Suggested characteristics</summary>
+          <SpellParts parts={rest} prose={(t) => t} />
+        </details>
+      )}
+    </div>
+  );
+}
+
 function EntryBody({ e }: { e: WikiEntry }) {
   const R = rules2014;
+  // The book's own words for feats, races and backgrounds (public/wiki-text-2014.json), once loaded.
+  const texts = useWikiTexts();
   if (e.sec === "classes") {
     const c = R.classes.find((x) => x.id === e.id)!;
     const byLevel = new Map<number, { name: string; text: string }[]>();
     for (const f of c.features.filter((f) => f.level <= c.maxLevel)) byLevel.set(f.level, [...(byLevel.get(f.level) ?? []), f]);
+    // The book's own text (docs/wiki-complete.md task 5): the class table 1-20, the class features, each subclass and
+    // Tasha's optional features; the summaries above stay, and show alone where a text isn't in yet.
+    const table = CLASS_TABLES[`class:${c.id}`];
+    const features = texts?.[`class:${c.id}`];
+    const optional = texts?.[`opt:${c.id}`];
     return (
       <>
         <p className="wiki-lead">{c.summary}</p>
@@ -445,17 +482,69 @@ function EntryBody({ e }: { e: WikiEntry }) {
             ["Skills", `Choose ${c.skills.count}`],
           ]}
         />
-        <h3>{c.subclassLabel} (level {c.subclassLevel})</h3>
-        <Feats items={c.subclasses.map((s) => ({ name: s.name, text: s.summary, sub: refOf(`sub:${c.id}:${s.id}`) ?? bookLabel(s.book) }))} />
-        <details className="wiki-levels">
-          <summary>What you get at each level (1–{c.maxLevel})</summary>
-          {[...byLevel].map(([lvl, fs]) => (
-            <div key={lvl}>
-              <h4>Level {lvl}</h4>
-              <Feats items={fs} />
+        {table && (
+          <details className="wiki-levels">
+            <summary>{table.title}, levels 1–20</summary>
+            <div className="wiki-text wiki-classtable">
+              <SpellParts parts={[{ table: [table.head, ...table.rows] }]} prose={(t) => t} />
             </div>
-          ))}
-        </details>
+          </details>
+        )}
+        <h3>{c.subclassLabel} (level {c.subclassLevel})</h3>
+        <ul className="wiki-feats wiki-subs">
+          {c.subclasses.map((s) => {
+            const key = `sub:${c.id}:${s.id}`;
+            const ref = refOf(key) ?? bookLabel(s.book);
+            const full = texts?.[key];
+            return (
+              <li key={s.id}>
+                {full ? (
+                  <details className="wiki-sub">
+                    <summary>
+                      <strong>{s.name}.</strong> {s.summary}
+                    </summary>
+                    <div className="wiki-text">
+                      <SpellParts parts={full.text} prose={(t) => t} />
+                    </div>
+                    <p className="muted wiki-book">{ref}</p>
+                  </details>
+                ) : (
+                  <>
+                    <strong>{s.name}.</strong> {s.summary}
+                    <small className="muted"> {ref}</small>
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        {features ? (
+          <details className="wiki-levels">
+            <summary>Class features</summary>
+            <div className="wiki-text">
+              <SpellParts parts={features.text} prose={(t) => t} />
+            </div>
+          </details>
+        ) : (
+          <details className="wiki-levels">
+            <summary>What you get at each level (1–{c.maxLevel})</summary>
+            {[...byLevel].map(([lvl, fs]) => (
+              <div key={lvl}>
+                <h4>Level {lvl}</h4>
+                <Feats items={fs} />
+              </div>
+            ))}
+          </details>
+        )}
+        {optional && (
+          <details className="wiki-levels">
+            <summary>Optional class features</summary>
+            <div className="wiki-text">
+              <SpellParts parts={optional.text} prose={(t) => t} />
+            </div>
+            <p className="muted wiki-book">{pageRef(optional.book, optional.page)}</p>
+          </details>
+        )}
         <p className="muted wiki-book">{refOf(`class:${c.id}`) ?? bookLabel(c.book)}</p>
       </>
     );
@@ -476,27 +565,35 @@ function EntryBody({ e }: { e: WikiEntry }) {
             ["Resistance", s.resistances.join(", ")],
           ]}
         />
-        <h3>Traits</h3>
-        <Feats items={s.traits.map((t) => ({ name: t.name, text: t.text, sub: t.minLevel ? `From level ${t.minLevel}.` : undefined }))} />
-        {s.lineages?.length ? (
+        {texts?.[`race:${s.id}`] ? (
+          <div className="wiki-text">
+            <SpellParts parts={texts[`race:${s.id}`].text} prose={(t) => t} />
+          </div>
+        ) : (
           <>
-            <h3>{s.lineageLabel ?? "Subraces"}</h3>
-            <Feats
-              items={s.lineages.map((l) => ({
-                name: l.name,
-                text: l.text,
-                sub: [
-                  Object.entries(l.asi ?? {})
-                    .map(([k, v]) => `+${v} ${k}`)
-                    .join(", "),
-                  refOf(`lineage:${s.id}:${(l as { id?: string }).id ?? l.name}`),
-                ]
-                  .filter(Boolean)
-                  .join(" · "),
-              }))}
-            />
+            <h3>Traits</h3>
+            <Feats items={s.traits.map((t) => ({ name: t.name, text: t.text, sub: t.minLevel ? `From level ${t.minLevel}.` : undefined }))} />
+            {s.lineages?.length ? (
+              <>
+                <h3>{s.lineageLabel ?? "Subraces"}</h3>
+                <Feats
+                  items={s.lineages.map((l) => ({
+                    name: l.name,
+                    text: l.text,
+                    sub: [
+                      Object.entries(l.asi ?? {})
+                        .map(([k, v]) => `+${v} ${k}`)
+                        .join(", "),
+                      refOf(`lineage:${s.id}:${(l as { id?: string }).id ?? l.name}`),
+                    ]
+                      .filter(Boolean)
+                      .join(" · "),
+                  }))}
+                />
+              </>
+            ) : null}
           </>
-        ) : null}
+        )}
         <p className="muted wiki-book">{refOf(`race:${s.id}`) ?? bookLabel(s.book)}</p>
       </>
     );
@@ -513,16 +610,22 @@ function EntryBody({ e }: { e: WikiEntry }) {
             ["Gold", b.gp ? `${b.gp} gp` : ""],
           ]}
         />
-        {b.feature && (
+        {texts?.[`bg:${b.id}`] ? (
+          <BookTextFolded parts={texts[`bg:${b.id}`].text} />
+        ) : (
           <>
-            <h3>Feature</h3>
-            <Feats items={[{ name: b.feature.name, text: b.feature.text }]} />
-          </>
-        )}
-        {b.equipment && (
-          <>
-            <h3>Equipment</h3>
-            <p>{b.equipment}</p>
+            {b.feature && (
+              <>
+                <h3>Feature</h3>
+                <Feats items={[{ name: b.feature.name, text: b.feature.text }]} />
+              </>
+            )}
+            {b.equipment && (
+              <>
+                <h3>Equipment</h3>
+                <p>{b.equipment}</p>
+              </>
+            )}
           </>
         )}
         <p className="muted wiki-book">{refOf(`bg:${b.id}`) ?? bookLabel(b.book)}</p>
@@ -540,12 +643,29 @@ function EntryBody({ e }: { e: WikiEntry }) {
             ["Ability increase", f.plusOne?.length ? `+1 ${f.plusOne.join(" or ")}` : ""],
           ]}
         />
-        <p className="wiki-lead">{f.text}</p>
+        {texts?.[`feat:${f.id}`] ? (
+          <div className="wiki-text">
+            {/* the prerequisite is in the tiles already */}
+            <SpellParts parts={texts[`feat:${f.id}`].text.filter((p) => typeof p !== "string" || !p.startsWith("Prerequisite:"))} prose={(t) => t} />
+          </div>
+        ) : (
+          <p className="wiki-lead">{f.text}</p>
+        )}
         <p className="muted wiki-book">{refOf(`feat:${f.id}`) ?? bookLabel(f.book)}</p>
       </>
     );
   }
   // rules
+  if (e.id.startsWith("bk-")) {
+    const page = RULE_BOOK.find((x) => `bk-${x.id}` === e.id);
+    const t = texts?.[entryKey("rules", e.id)];
+    return (
+      <>
+        {t && <SpellParts parts={t.text} prose={(x) => x} />}
+        {page && <p className="muted wiki-book">{`${bookLabel(page.book)}, page ${page.page}`}</p>}
+      </>
+    );
+  }
   if (e.id === "cond-exhaustion")
     return (
       <>
@@ -571,6 +691,7 @@ function EntryBody({ e }: { e: WikiEntry }) {
     );
   }
   const p = RULE_PAGES.find((x) => x.id === e.id)!;
+  const folded = RULE_BOOK.filter((x) => x.under === p.id);
   return (
     <>
       <ul className="wiki-points">
@@ -578,6 +699,18 @@ function EntryBody({ e }: { e: WikiEntry }) {
           <li key={t}>{t}</li>
         ))}
       </ul>
+      {folded.map((b) => {
+        const t = texts?.[entryKey("rules", `bk-${b.id}`)];
+        return (
+          t && (
+            <details key={b.id} className="wiki-levels">
+              <summary>{folded.length > 1 ? `Full rules: ${b.name}` : "Full rules"}</summary>
+              <SpellParts parts={t.text} prose={(x) => x} />
+              <p className="muted wiki-book">{`${bookLabel(b.book)}, page ${b.page}`}</p>
+            </details>
+          )
+        );
+      })}
       <p className="muted wiki-book">{refOf(entryKey("rules", e.id))}</p>
     </>
   );
