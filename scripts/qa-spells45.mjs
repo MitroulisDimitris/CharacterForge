@@ -7,6 +7,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import puppeteer from "puppeteer-core";
+import { cleanupQA } from "./qa-cleanup.mjs";
 
 const BASE = process.argv[2] || "http://localhost:5173";
 const env = Object.fromEntries(fs.readFileSync(".env.local", "utf8").split(/\r?\n/).filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim()]));
@@ -100,8 +101,9 @@ try {
   await wait(7000);
   await page.reload({ waitUntil: "networkidle2" });
   await wait(2500);
-  console.log("test characters left:", await page.evaluate((n) => document.body.innerText.split(n).length - 1, NAME));
 } finally {
   console.log(errors.length ? "errors:\n" + errors.join("\n") : "no page errors");
   await browser.close();
+  // The clicks above can miss; this removes every "QA " character from the test account for sure.
+  console.log("cleanup:", await cleanupQA().then((n) => (n.length ? `removed ${n.join(", ")}` : "nothing left"), (e) => "failed: " + e.message));
 }

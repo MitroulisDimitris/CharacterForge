@@ -189,6 +189,13 @@ it would log them out. Use the test account (`CF_TEST_EMAIL` / `CF_TEST_PASSWORD
   Sessions: `sessions.bonus_feats` (migration `20261204_bonus_feats.sql`; reads fall back without it), `featGap` in `sessions.ts`,
   `GameSystem.bonusFeats`; DM stepper / `FeatWarn` in `Party.tsx`, join note in `JoinDialog`, the to-do from `bonusFeatRules`
   (App → Editor). Browser check: `node scripts/qa-bonusfeats.mjs`.
+- Classes to 20 in the Wiki (2026-12-07, Wiki task 5, all 126 sections; typed parts in `scripts/classtyped.py`): class tables `src/data/classTables.json`
+  (`scripts/classtables.py`), book text `class:` / `sub:` / `opt:` keys in `public/wiki-text-2014.json` by `scripts/classtext.py`
+  (PDF line reader `scripts/phbpages.py` for PHB, TCE and XGE; fixes `classtext-fixes.json`; spell tables `classSpellTables.ts`).
+  What's left: `docs/wiki-complete.md` task 5. Write regex code with the Edit tool, not heredocs.
+- Monster Manual beyond the SRD (2026-12-05, Wiki task 3): `public/mm-monsters.json` (111 stat blocks, `book: "MM"`) loaded beside
+  `srd-monsters.json` by `monstersFile` in `lookup.ts`. Made by `scripts/mmblocks.py` → `mmocr.py` (second reading of each box) →
+  `mmparse.py` (+ hand fixes `mmparse-fixes.json`); write-up in `docs/wiki-complete.md` task 3. Pictures for 107 of them (crops in `scripts/mmart-data/map.txt`).
 - Typo-tolerant search (2026-11-29): use `searchList` / `searchFilter` / `findRanges` from `src/search.ts` for any
   new search box (exact matches first, else the closest typo matches; first field = the name ranks first).
 - Monster spells (2026-11-21, REQUIREMENTS 4.9): parsing + builds + the book check in `src/monsterSpells.ts`,

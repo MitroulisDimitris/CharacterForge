@@ -2,7 +2,7 @@
 
 What's built and what's next, in order. `[x]` = done and checked, `[ ]` = not done yet.
 Details for each item are in `REQUIREMENTS.md` (section numbers in brackets).
-Last updated: 2026-12-04 (Inspiration and bonus feats on characters, bonus feats per session; before that: levels 6–10 done: all 20 tasks, every class and subclass levels up to 10, `docs/levels-6-10.md`; built: the map builder in the app as the Workshop, beta; before that: search that forgives typos everywhere; before that: progression trees for all 13 classes; damage animations; book and page on every Wiki entry; per-session versions; dice at the table).
+Last updated: 2026-12-05 (Wiki: classes to 20 with book text, all 126 sections; the 111 Monster Manual monsters the SRD lacks, with pictures; book text for items, feats, races and backgrounds; Tasha's class lists on 6th–9th-level spells; before that: book filter in every section, 6th–9th-level spells from the books; before that: Inspiration and bonus feats on characters, bonus feats per session; before that: levels 6–10 done: all 20 tasks, every class and subclass levels up to 10, `docs/levels-6-10.md`; built: the map builder in the app as the Workshop, beta; before that: search that forgives typos everywhere; before that: progression trees for all 13 classes; damage animations; book and page on every Wiki entry; per-session versions; dice at the table).
 
 ---
 
@@ -273,13 +273,21 @@ Tick each one once you've looked at it in the app. Until then they count as buil
   - [ ] 11. PDF, Sheet, Wiki rules page
   - [ ] 12. Golden tests (the book's examples) and a PC + phone round
 - [ ] **The Wiki: everything from the books, filterable by book** (user, 2026-12-03). Plan: `docs/wiki-complete.md`. Tasks:
-  - [ ] 1. Book filter in every Wiki section (All · PHB · XGE · TCE · MM · DMG)
-  - [ ] 2. Spells of 6th–9th level from PHB, Xanathar's and Tasha's, with book text
-  - [ ] 3. The whole Monster Manual (stat blocks checked on the pages, art and pages)
-  - [ ] 4. Items: every DMG magic item; book text for Xanathar's and Tasha's items
-  - [ ] 5. Classes and subclasses to level 20 in the Wiki (book text)
-  - [ ] 6. Races, backgrounds and feats with full book text
-  - [ ] 7. Rules chapters (PHB ch. 7–10, Xanathar's and Tasha's rules, DMG optional rules)
+  - [x] 1. (2026-12-04; `wikiBooks.ts`, `components/BookChips.tsx`, `wikiBooks.test.ts`, `scripts/qa-wikibooks.mjs`) Book filter in every Wiki section (All · PHB · XGE · TCE · MM · DMG): one row of chips with counts, only the books a section has, remembered per section; Items' old book filter (under More filters) replaced by it
+  - [x] 2. (2026-12-04; `data2014/spells69.ts` by `scripts/spells69.py`, `spells69.test.ts`, `scripts/qa-spells69.mjs`) Spells of 6th–9th level from PHB, Xanathar's and Tasha's, with book text: the 31 the SRD lacks (4 PHB, 23 Xanathar's, 4 Tasha's), text and class lists checked on the page images; Wiki only. Trap the Soul is on the PHB wizard list but has no description in the book, so it's left out
+  - [x] 3. (2026-12-05) The whole Monster Manual (stat blocks checked on the pages, art and pages): the 111 the SRD lacks
+    (Beholder, Mind Flayer, Death Knight, the yuan-ti, the slaadi, the modrons…; 433 monsters in the Wiki), read off the scan, gaps filled
+    and words checked against a second reading, hand fixes checked on the page images; with their pages, icons and spell lists
+    (`public/mm-monsters.json` by `scripts/mmblocks.py` + `mmocr.py` + `mmparse.py`, `mmparse-fixes.json`; `mmMonsters.test.ts`,
+    `scripts/qa-mmmonsters.mjs`); pictures for 107 of them (crops picked by hand, `scripts/mmart-data/`). Left out: the variants inside other entries (Acererak, Mind Flayer
+    Arcanist, Poltergeist, Psychic Gray Ooze, Quaggoth Thonot, Rogue Modron, Diseased Giant Rat)
+  - [x] 4. (2026-12-04; `public/item-text-2014.json` by `scripts/itemtext.py` + `itemtext-fixes.json`, `src/itemText.ts`, `itemText.test.ts`, `scripts/qa-itemtext.mjs`) Items: the DMG's magic items were already all in (SRD + write-ups); now the book's own text for all 159 Xanathar's, Tasha's and DMG items that had write-ups, tables included (wide ones stack on phones), the long artifacts typed from the pages
+  - [x] 5. Classes and subclasses to level 20 in the Wiki (book text). Done 2026-12-07 for all 126 sections: the class tables
+    1–20 for all 13 classes (typed off the pages, `src/data/classTables.json`), the class features 1–20 of the 12 PHB classes, all
+    101 subclasses and Tasha's optional features for all 12 classes, each checked against a second reading of its pages
+    (`scripts/classtext.py`, `classtext-fixes.json`; `classText.test.ts`, `classTables.test.ts`, `scripts/qa-classtext.mjs`). The warlock's Eldritch Invocations and the artificer's infusions are in too (`scripts/optlists.py`)
+  - [x] 6. (2026-12-05; `public/wiki-text-2014.json` by `scripts/entrytext.py` + `entrytext-fixes.json`, `src/wikiText.ts`, `wikiText.test.ts`, `scripts/qa-wikitext.mjs`) Races, backgrounds and feats with full book text: 72 feats, 11 races (traits and subraces; the lore pages not yet), 18 backgrounds (feature, d-tables folded under "Suggested characteristics")
+  - [x] 7. (2026-12-07; `scripts/rulebook.py`, `docs/wiki-complete.md` task 7 split, `scripts/qa-rules.mjs`) Rules chapters: 129 pages with the book's text, from PHB ch. 4-10 and appendix, Xanathar's ch. 2 rules and tools, Tasha's origin changes, DMG optional rules (not Firearms, Explosives, Alien Technology)
   - [ ] 8. DM material (DMG traps, diseases, poisons, madness, downtime, treasure; Xanathar's DM tools; Tasha's puzzles, sidekicks)
-  - [ ] 9. Coverage check per book
+  - [ ] 9. Coverage check per book. Run again after task 7 (notes in `docs/wiki-coverage-notes.md`); "counts don't drop" test added for the rules pages. First run 2026-12-07 (`scripts/wikicoverage.py` → `docs/wiki-coverage.md`): entries are covered; the gaps are the rules chapters (task 7) and the DM material (task 8). Still to do: a test that the counts per book never drop
 - [ ] Natural 1 / natural 20 animations on every d20 roll (attacks, checks, saves), with or without a damage type (user, 2026-11-25). Starting point: the mockup board "How it was dealt" (page "Damage animations"): the 20 slams down with a golden flash, rays and a shine; the 1 drops with a thud, a crack and a sad puff of smoke. The user wants to look at them again first

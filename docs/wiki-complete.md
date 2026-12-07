@@ -45,3 +45,195 @@ page images. Rule as always: content from the books only, tables and numbers che
 
 Order: 1 first (small, useful at once), then 2, 4, 6, 7 (text work), 3 and 8 (large), 5 with or after the levels plan.
 Each task ends with the checks, a browser round, and a tick in `CHECKLIST.md`.
+
+## Done
+
+### Task 1 (2026-12-04): book filter
+
+- `src/wikiBooks.ts`: `WikiBook` (PHB, XGE, TCE, MM, DMG), `bookCode` (data codes and reference lines → book), `bookCounts`,
+  the remembered pick per section (`cf.wiki.book.<section>`, localStorage in try/catch). `components/BookChips.tsx`: `useBook` +
+  `BookChips` (hidden when a section has one book; the picked book stays shown at 0 when a search finds nothing in it).
+- Where the book comes from: local entries (`WikiEntry.book`) from the data's `book`, else their reference (`refBookOf` in
+  `wikiRefs.ts`: rules and conditions → PHB); spells from `Spell.book` ("Player's Handbook, page 157"); monsters all MM for now
+  (so no chip row yet); items from `Item.source`. Counts follow the search and the other filters.
+- Items: the old multi-pick book filter under "More filters" is gone; the chip row replaces it.
+- Tests `src/wikiBooks.test.ts` (every entry and spell has a book; spell counts per book only grow). Browser
+  `node scripts/qa-wikibooks.mjs` (every section's chips, pick, remembered, search inside a book, phone).
+
+### Task 2 (2026-12-04): spells of 6th to 9th level
+
+- The SRD file already had 82 spells of 6th–9th level, with the PHB page and the book's own words. Missing were 31: PHB 4 (Arcane
+  Gate, Telepathy, Tsunami, Power Word Heal), Xanathar's 23, Tasha's 4 (Summon Fiend, Tasha's Otherworldly Guise, Dream of the Blue
+  Veil, Blade of Disaster). **Trap the Soul** is on the PHB wizard list (p211) but the PHB has no description of it: left out.
+- Names `scripts/spells69-names.txt`; text by `spelltext.py` (names-all + spells45 + spells69) and `spelltextclean.py`; 18 hand fixes
+  in `spelltext-fixes.json` read off the page images (art junk in the Investitures, Soul Cage, Mighty Fortress, Tenser's, Temple of
+  the Gods; Druid Grove's bullets; dice the scan misread: 1d10, 2d10, 7d6; the Fiendish Spirit stat block; the Tasha's sidebars
+  pulled into Otherworldly Guise and Dream of the Blue Veil). Older spells' text unchanged (compared before/after).
+- `scripts/spells69.py` → `data2014/spells69.ts` (`SPELLS_69`): headers from the book (schools and a few slips fixed by hand),
+  class lists read off the pages (PHB p207–211, XGE p147–149, TCE p105 and p30 for Power Word Heal on the cleric list with Tasha's).
+  Joined to the Wiki list in `lookup.ts` only, not to the characters' spells (`getSpell` doesn't know them, so no "Add to a
+  character").
+- Tasha's expanded class lists for the SRD's 6th–9th-level spells (2026-12-05; TCE p27, 30, 35, 65, 70 read off the pages):
+  `TCE_LISTS_69` in `spells69.ts`, added to the Wiki's "Classes" line in `withBookSpells`.
+- Tests `spells69.test.ts`; browser `node scripts/qa-spells69.mjs`.
+
+### How the book text is checked (tasks 4 and 6, 2026-12-04/05)
+
+- The scans' text layer has slips that are real words ("a hat, a frog" for "a bat"). A second OCR reads every page again
+  (`scripts/ocr2.py`, RapidOCR, `pip install rapidocr-onnxruntime`; cached in `scripts/out/ocr2/`) and `scripts/textcheck.py`
+  compares: `reconcile` fixes what the second reading settles (a non-word of ours vs a word of theirs, letters lost at a column
+  edge, 1 read as l), drops scan junk (listed, never silently), and reports the rest (both readings real words, punctuation
+  slips, apostrophes moved) for a look at the page image; `missing` reports paragraphs the page has and our text doesn't.
+  `fix_dice` fixes "ldlO" → 1d10 and split digits. Hand fixes live in `scripts/itemtext-fixes.json` / `entrytext-fixes.json`
+  ("replace" pairs, or the whole "text" typed from the page).
+- Typed from the page images: the long DMG artifacts, the tables (Teeth of Dahlver-Nar, Luba's Tarokka, Instrument of the
+  Bards…), the XGE racial feats, every race's traits and every background (the PHB scan splits words, mixes in sidebars and
+  runs one background into the next).
+
+### Task 3 (2026-12-05): the whole Monster Manual
+
+- **What's in:** the 111 stat blocks the SRD file lacks, so the Wiki has 433 monsters. `public/mm-monsters.json` has the same shape as
+  `srd-monsters.json` plus `book: "MM"` (the page leaves out the SRD credit for them) and `challenge_note` (the Faerie Dragon's second
+  challenge); `monstersFile` in `src/lookup.ts` loads both, sorted by name. Pages go into `src/data/mmPages.json`, icons into
+  `public/monster-icons.json` (`python scripts/monster-icons.py --mm`: the same rules, the type's icon when no rule matches).
+- **Left out:** variants written as changes inside another entry: Acererak (demilich), Mind Flayer Arcanist, Poltergeist (specter),
+  Psychic Gray Ooze, Quaggoth Thonot, Rogue Modron, Diseased Giant Rat (the SRD's giant rat has it). Names come from the book's Index of
+  Stat Blocks (p351–352, typed into `scripts/mm-index.txt`).
+- **Pipeline:**
+  1. `python scripts/mmblocks.py` → `scripts/out/mm-blocks.json`. Lines rebuilt from the scan's text layer by word position, per
+     column (the `.md` text jumbles the stat block's columns). A block starts at its type line ("Large aberration, lawful evil"), or at
+     Armor Class / Hit Points / STR when the text layer lacks the lines above (the name and type are then read off the image). It ends at
+     the gold bar under its box (found on the page image: a thin strong gold line; yellow artwork behind a box is broad and weak); a box
+     across both columns takes both, a box with no bar at the column's foot goes on in the next column.
+  2. `python scripts/mmocr.py prefetch 0 4` (… 1 4, 2 4, 3 4 side by side): a second reading (RapidOCR) of every box, with positions,
+     cached in `scripts/out/mmocr/`. Whole pages take ~30 s each; the boxes alone took ~15 minutes for all 540.
+  3. `python scripts/mmparse.py` → `public/mm-monsters.json`. Fields, ability scores with their modifiers, traits/actions/reactions/
+     legendary actions (paragraphs from gaps and indents: hanging indents are breath-weapon options and legendary actions), attack
+     numbers like the SRD file's. Lines the text layer lost are added from the second reading at their place (17 for the new monsters:
+     mostly missing ACTIONS headings, a few last lines of a column); words where the readings differ are settled by
+     `textcheck.reconcile`. Then the checks: hit dice average and size, CON bonus, ability modifier = score, XP for the challenge,
+     passive Perception, every "N (XdY + Z)" average. `--srd` compares the SRD monsters field by field (most differences left are the
+     book's own printing: Kraken saves, Lich Arcana +18, Young Brass Dragon's skills).
+  4. Hand fixes in `scripts/mmparse-fixes.json` (`replace`, `set`, and `ok` for what the book prints as is: Demilich 80 (20d4), Empyrean
+     23 (32,500 XP), Quaggoth passive Perception 10 with Wis 12), each checked on the page image.
+- **Tests and checks:** `src/mmMonsters.test.ts` (none twice or in the SRD, every stat block adds up, spellcasters' spells are real
+  spells); `node scripts/qa-mmmonsters.mjs` (Wiki pages on PC and phone). `monsterSpells` now also reads "Cantrip (at will):".
+- **Pictures** (same pipeline, `docs/monster-art.md`): 107 of the 111 have one. Every crop was picked by hand on a gridded page sheet
+  (the automatic "largest picture on the page" was right for only about two thirds): neighbouring pages where the art sits there
+  (blights p. 31, dracolich p. 83, drow p. 127, gas spore none, slaadi p. 275, yugoloths p. 312, beholder zombie p. 315); variants share
+  their base's picture (bugbear chief, goblin boss, gnolls, hobgoblins, lizardfolk, orc war chief, grick alpha, young remorhaz,
+  drow ×3, githyanki/githzerai pairs, orog, sahuagin baron/priestess, yeti/abominable yeti). Crops in `scripts/mmart-data/map.txt`,
+  ~45 hand fixes in `fix.txt`. No picture: Ankylosaurus and Slaad Tadpole (not drawn), Gas Spore and Pteranodon (not clearly
+  drawn). `mmart_app.py` now names a shared file after the shortest slug, so the SRD files kept their names.
+
+### Task 5 (2026-12-07, all 126 sections in): classes to 20
+
+- **Class tables, levels 1–20** (`src/data/classTables.json` by `scripts/classtables.py`): the 13 class tables and the Eldritch
+  Knight / Arcane Trickster spellcasting tables, typed off the page images (`reference/books/tables610/*.png`). Every PHB row
+  matched the scan's text layer (the words at the height of its level label); `src/classTables.test.ts` checks levels 1–10
+  against `data2014/tables.ts`, the proficiency bonus, and where the Ability Score Improvements fall. Shown folded on the class
+  page ("The Barbarian, levels 1–20"); on phones the table scrolls sideways inside its box (`.wiki-classtable`).
+- **Book text** (`scripts/classtext.py` → `public/wiki-text-2014.json`, keys `class:<id>`, `sub:<class>:<sub>`, `opt:<class>`):
+  the class's "Class Features" section (hit points to 20th-level feature), every subclass, Tasha's optional class features.
+  - Read from the PDFs line by line (`scripts/phbpages.py`): the PHB's text file mixes up its columns on these pages. The
+    column gap is found from body-font lines only (tables hid it). Headings by font in the PHB (Georgia = feature,
+    CenturySchoolbook-Bold = section, small capitals = subclass feature); by font and shape in Tasha's (one font serves two
+    roles; footers, handwritten notes, captions dropped; "3rd-level … feature" lines become `{note}` parts, shown small and
+    italic); by size and capitals in Xanathar's (an OCR layer in one font).
+  - Sections run heading to heading (exact name first, then the closest, then one with a mark run into it; a caption ending
+    in the same words doesn't count: a heading needs text under it). A PHB subclass also ends where the next chapter begins
+    (the chapter title is part of the picture). Lines of art and handwriting ("Ou. Coh'l'. it!") are dropped by a word count;
+    class-table rows, Xanathar's "… Features" summary tables and sidebars (moved to the section's end) are handled too.
+  - Checked against the second reading of every page (`scripts/out/ocr2/`, ~200 pages read for this): the whole section is
+    aligned once (aligning each paragraph alone let "At 1" match anywhere); a slip of the second reading itself (our word a
+    word, theirs not) is skipped; stray stops are decided by the second reading's own words (comma or nothing); split words
+    and line-break hyphens joined when the whole is a word; "l d l 2" → 1d12 and other l-for-1 slips; junk runs, stray letters
+    and text past the page's last match reported. Hand fixes in `scripts/classtext-fixes.json` (`cut_from`, `end_at`,
+    `drop_heads`, `drop`, `replace`, `ok`), each checked on the page or against the second reading (~150).
+  - Subclass spell tables are built from the app's checked spells (`scripts/classSpellTables.ts`), plus the 13th/17th-level
+    rows of the paladin, ranger and artificer tables (26 rows, read off the page images). Small d-tables (Origin of the Beast,
+    Wild Magic, Mask of Mercy, Feywild Gifts, Manifestations of Order, Experimental Elixir, Shadow Sorcerer Quirks, Star Map,
+    Draconic Ancestry, Divine Soul affinity, Beast Shapes, Destroy Undead) are tables now, their rows the scanned text.
+  - Only sections with nothing left to settle reach the app; the class page shows its summaries for the rest.
+- **On the class page** (`Wiki.tsx`): summary and tiles as before; the class table folded; each subclass opens to its book
+  text and page; "Class features" (1–20) folded, else the old per-level list; "Optional class features" (Tasha's) folded.
+  `src/classText.test.ts`; browser check `node scripts/qa-classtext.mjs` (PC + phone, no sideways scroll, no errors).
+- **Typed parts** (2026-12-07, `scripts/classtyped.py`, called from `classtext.py` after the hand fixes): the Wild Magic Surge d100
+  table (50 rows split off the scan's run-on text, labels in order), the Dancing Item, Wildfire Spirit and Steel Defender stat
+  blocks (the scan's words, slips like "10 (+O)" and "Armor Class 1 5" corrected) and the Circle of the Land (the scan had put
+  the land names among the paragraphs; Arctic typed from the scan's list, the other seven tables as scanned).
+- **Typed from the page images** (2026-12-07, also in `classtyped.py`): Tasha's "Additional <Class> Spells" lists for the bard,
+  cleric, druid, paladin, ranger, sorcerer and warlock (`LISTS`; "*" = a spell in chapter 3), the Genie's three tables, the
+  Fathomless table's two notes (`LATE`, runs after the spell table is built), the Artillerist's cannon table, the ranger's
+  Primal Awareness table. `src/wikiText.test.ts` counts a d100 table by the values its rows cover (50 rows of "01-02").
+- **Last two** (2026-12-07): the wizard's Tasha's list (typed, with its school tags) and the artificer class (cut paragraph in
+  Magical Tinkering joined, the "Magic of Artifice" sidebar placed after Tools Required instead of at the end, the DC formulas
+  on two lines, the 6-level spell list typed off page 12).
+- **Invocations and infusions** (2026-12-07, `scripts/optlists.py` → `scripts/out/optlists.json`; run it before `classtext.py`): the
+  warlock's Eldritch Invocations (32 PHB, 14 Xanathar's, 8 Tasha's) and the artificer's 16 infusions with the Homunculus Servant stat
+  block and the four Replicable Items tables, read from the PDFs by `phbpages.py` and appended to `class:warlock` / `class:artificer`
+  by `classtyped.typed_final` (after the page check, which only covers the class's own pages). Compared word by word with the
+  books' text files (`scripts/optdiff.py`); slips fixed in `FIXES`; the tables typed from page 23 (10th-level rows from one reading).
+
+### Task 9 (2026-12-07, first run): coverage check
+
+`npx vite-node scripts/wikinames.ts && python scripts/wikicoverage.py` → `docs/wiki-coverage.md`: entries by shape (spells, magic items, monster
+type lines) compared by name with near-match for OCR slips, the contents pages of the five books against the Wiki's names, with a hand-written
+summary of what is really missing (rules chapters and the DM material). Still to do: the "counts don't drop" test.
+
+### Task 7 split (2026-12-07): Rules chapters, small steps (each: extract from the PDF like `scripts/optlists.py`, compare with the book's text file, add to the Wiki Rules section, run tests, tick here)
+
+- [x] 7.0 Groundwork (2026-12-07): a Rules page can hold the book's text. How a step adds a page: (1) an entry in `src/data/ruleBook.json`
+      `{id, name, chapter, book: "PHB14", page, words?}` (the chapter becomes a chip and the line under the name; `words` = extra search terms);
+      (2) the text under the key `rule:bk-<id>` in `public/wiki-text-2014.json` (`{book, page, text: [paragraph | {head} | {note} | {table} | {block}]}`,
+      the same parts as the class text; `classtext.py` and `entrytext.py` leave that key alone); (3) `src/ruleBook.test.ts` checks every listed page
+      has its text and page number. Code: `RULE_BOOK`, `bookRuleEntries`, `ruleChapters` in `src/wiki.ts`; the page body in `Wiki.tsx` (`bk-` ids).
+- [x] 7.1 (2026-12-07) PHB "Using Ability Scores" (pp. 173-179): ability checks, advantage and disadvantage, proficiency bonus, each ability's skills, saving throws.
+- [x] 7.2 (2026-12-07, the whole chapter incl. Resting and Between Adventures) PHB "Adventuring" (pp. 181-187): time, movement, the environment (falling, suffocating, vision and light, food and water), social interaction.
+- [x] 7.3 (2026-12-07) PHB "Combat" part 1 (pp. 189-193): the order of combat, movement and position, actions in combat.
+      Steps 7.1-7.3 are made by `scripts/rulebook.py` (the PDF lines of PHB pdf pages 160-177, split into pages at the book's headings; the
+      ability pages start at "Strength measures" etc. because those headings are pictures), hand fixes and typed tables in
+      `scripts/rulebook-fixes.json`, a word-by-word comparison with the book's text file in `scripts/rulebook_check.py`; `--write` fills
+      `src/data/ruleBook.json` and `rule:bk-*` in `wiki-text-2014.json`. 21 pages; four are folded under the short pages already in the Wiki
+      (`under`: Advantage and disadvantage, Ability checks, Short and long rests, Your turn in combat), 17 are rows of their own.
+- [x] 7.4 (2026-12-07; split into 14 pages at the book's sub-headings) PHB "Combat" part 2 (pp. 193-198): making an attack, cover, damage and healing, mounted and underwater combat.
+- [x] 7.5 (2026-12-07; 17 pages) PHB "Spellcasting" (pp. 201-205): what a spell is, casting a spell (slots, rituals, components, targets, areas of effect, concentration, saving throws).
+- [x] 7.6 (2026-12-07; 13 pages; item tables left to Items, d100 Trinkets and the price tables that aren't items typed) PHB "Equipment" text (pp. 143-159): starting equipment, wealth, armour and shields, weapon properties, gear, trade goods, expenses, trinkets
+      (the item tables are already in Items).
+- [x] 7.7 (2026-12-07; Character Details, Alignment, Languages, Personal Characteristics, Inspiration, 3 multiclassing pages, 2 planes pages) PHB customization and details: multiclassing rules (p. 163, text only; the app feature is `docs/multiclassing.md`), personality and background details,
+      inspiration, the planes (pp. 300-301).
+      7.4-7.7 notes: `rulebook.py` also has `keep` (index ranges to keep), `page` (override), `cut_from`, `_moves` (parts the two-column reading put on
+      the wrong page) and `GLOBAL` (the PDF text layer's stray spaces: "Arm or", "com bat"); `pdftable.py` reads a table's cells from the PDF's words.
+      Equipment: weapon, armour, gear, tool and mount price tables are in Items, so those pages keep the book's text only (Adventuring Gear = Equipment Packs and
+      Container Capacity). Check against the book: "Inspiration" shows page 126 (the scan's numbering); the contents page says 125.
+      Browser check (2026-12-07, `node scripts/qa-rules.mjs`, PC + phone): chips, rows, pages with tables, the folded "Full rules" under short pages, no
+      sideways page scroll, no errors. Fixed from it: tables of 6+ short cells (spell slots by level) keep their columns and scroll in their own box
+      (`spell-table-scroll`), two-column tables (Trinkets) no longer stack into cards on phones, the fold is labelled "Full rules".
+- [x] 7.8 (2026-12-07; 44 pages) Xanathar's ch. 2 rules (Simultaneous Effects, Falling, Sleep, Going Without a Long Rest, Adamantine Weapons, Tying Knots,
+      Tool Proficiencies + 26 tool pages with their Activity/DC tables, Perceiving a Caster, Identifying a Spell, Invalid Spell Targets, Areas of Effect on a
+      Grid) and Tasha's Customizing Your Origin (with Proficiency Swaps), Changing a Skill, Changing Your Subclass.
+- [x] 7.9 (2026-12-07; 14 pages, pp. 263-273) DMG optional rules: Proficiency Dice, Skill Variants, Hero Points, Honor and Sanity, Fear and Horror, Healing,
+      Rest Variants, Plot Points, Initiative Variants, Action Options, Hitting Cover, Cleaving (+ Lingering Injuries), Massive Damage (System Shock), Morale.
+      NOT in: Firearms, Explosives and Alien Technology (the scan's text layer is unreadable there and their tables are item stats): read them from the page images.
+      How 7.8/7.9 were made: `rulebook.py` for XGE/TCE/DMG (`phbpages.dmg_kind`), the second reading settles the OCR layer (`classtext.settle`), `rulebook_xge.py`
+      (tool tables and five scrambled pages rebuilt from `XGE.md`), `rulebook_dmg.py` (tables from `DMG.md` or typed from page 271).
+- [x] 7.10 (2026-12-07) Close: `wikicoverage.py` rerun (notes in `docs/wiki-coverage-notes.md`), browser round PC + phone (`scripts/qa-rules.mjs`, `qa-classtext.mjs`),
+      "counts don't drop" test (`ruleBook.test.ts`, 129 pages), CHECKLIST ticked. Not checked: the Dark / Parchment skins and real iPhone Safari.
+
+### Task 4 (2026-12-04): items
+
+- The DMG's magic items were all in the Wiki already (SRD file + the write-ups in `bookItems.ts`). Now every one of the 159
+  write-up items (Xanathar's 48, Tasha's 61, DMG 50) shows the book's own text: `public/item-text-2014.json` (item id →
+  { book, page, text }), loaded by `src/itemText.ts`, rendered by `SpellParts` with the item's dice chips. The write-up stays as
+  the search text and the fallback.
+- `SpellParts` tables: cells get their dice chips; wide tables (4+ columns or long cells) stack row by row on phones.
+
+### Task 6 (2026-12-05): feats, races, backgrounds
+
+- `public/wiki-text-2014.json` (key like wikiRefs: "feat:alert", "race:dwarf14", "bg:acolyte14"), `src/wikiText.ts`, shown on the
+  Wiki pages instead of the summaries (tiles stay on top). Feats: all 72 book feats (Ability Score Improvement isn't one).
+  Races: the "<Race> Traits" section with the subraces as headings (`{ head }` part); the lore before it is not in yet.
+  Backgrounds: everything, the d-tables folded under "Suggested characteristics"; the variants (Spy, Gladiator, Guild
+  Merchant, Knight, Pirate) show their own paragraphs and variant features.
+- Only sections in `CHECKED` (`scripts/entrytext.py`) reach the app; others wait in `scripts/out/wiki-text-unchecked.json`.
+
