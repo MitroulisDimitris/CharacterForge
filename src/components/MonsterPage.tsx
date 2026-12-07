@@ -323,6 +323,7 @@ export function MonsterPage({ slug, userId, sessionId, onBack, onSpell }: { slug
             </span>
             {m.environments?.length > 0 && <span className="mon-chip">{m.environments.slice(0, 4).join(" · ")}</span>}
           </span>
+          {m.challenge_note && <span className="mon-hero-sub">CR {m.challenge_rating} {m.challenge_note}</span>}
         </div>
         <div className="mon-hero-actions">
           <button
@@ -568,7 +569,7 @@ export function MonsterPage({ slug, userId, sessionId, onBack, onSpell }: { slug
               </div>
             </section>
           )}
-          <p className="muted mon-credit">Stat block: SRD 5.1 (CC-BY-4.0). Icon: game-icons.net (CC BY 3.0).</p>
+          <p className="muted mon-credit">{m.book ? "" : "Stat block: SRD 5.1 (CC-BY-4.0). "}Icon: game-icons.net (CC BY 3.0).</p>
         </aside>
       </div>
     </article>

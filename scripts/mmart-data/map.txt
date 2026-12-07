@@ -187,3 +187,113 @@ druid 346 0.03 0.6 0.92 0.97
 noble 348 0.03 0.52 0.62 0.98
 scout 349 0.33 0.5 0.97 0.98
 veteran 350 0.03 0.5 0.52 0.97
+
+# --- Monster Manual monsters beyond the SRD (public/mm-monsters.json, 2026-12-05) ---
+aarakocra 12 0.03 0.03 0.45 0.6
+banshee 23 0.55 0.02 0.97 0.56
+beholder 28 0.06 0.02 0.62 0.33
+death-tyrant 29 0.1 0.02 0.5 0.27
+spectator 30 0.02 0.04 0.5 0.6
+needle-blight 31 0.47 0.01 0.98 0.97   # same picture as blight
+twig-blight 31 0.47 0.01 0.98 0.97   # same picture as blight
+vine-blight 31 0.47 0.01 0.98 0.97   # same picture as blight
+bugbear-chief 33 0.5 0.02 0.98 0.42   # same picture as bugbear
+bullywug 35 0.55 0.02 0.98 0.5
+cambion 36 0.02 0.02 0.48 0.58
+carrion-crawler 37 0.38 0.02 0.98 0.42
+crawling-claw 44 0.03 0.02 0.5 0.57
+cyclops 45 0.52 0.03 0.98 0.57
+death-knight 47 0.48 0.01 0.98 0.55
+demilich 48 0.1 0.02 0.65 0.43
+barlgura 56 0.05 0.03 0.97 0.6
+chasme 57 0.05 0.02 0.5 0.3
+goristro 59 0.05 0.03 0.85 0.58
+manes 60 0.55 0.24 0.96 0.6
+shadow-demon 64 0.0 0.02 0.47 0.45
+yochlol 65 0.15 0.02 0.95 0.5
+spined-devil 78 0.02 0.02 0.52 0.84
+allosaurus 79 0.6 0.0 0.98 0.24
+displacer-beast 81 0.25 0.01 0.98 0.4
+adult-blue-dracolich 83 0.56 0.02 0.98 0.73
+young-red-shadow-dragon 85 0.05 0.02 0.6 0.58
+drow-elite-warrior 127 0.5 0.33 0.97 0.97   # same picture as drow
+drow-mage 127 0.5 0.33 0.97 0.97   # same picture as drow
+drow-priestess-of-lolth 127 0.5 0.33 0.97 0.97   # same picture as drow
+empyrean 130 0.45 0.02 0.95 0.55
+faerie-dragon 133 0.02 0.04 0.46 0.6
+flameskull 134 0.0 0.02 0.52 0.58
+flumph 135 0.5 0.03 0.98 0.52
+fomorian 136 0.02 0.02 0.5 0.43
+galeb-duhr 139 0.02 0.12 0.48 0.62
+dao 143 0.02 0.02 0.75 0.6
+marid 146 0.2 0.0 0.8 0.59
+githyanki-warrior 160 0.05 0.02 0.5 0.97
+githyanki-knight 160 0.05 0.02 0.5 0.97
+githzerai-monk 161 0.45 0.3 0.98 0.97
+githzerai-zerth 161 0.45 0.3 0.98 0.97
+gnoll-fang-of-yeenoghu 163 0.45 0.02 0.97 0.5   # same picture as gnoll
+gnoll-pack-lord 163 0.45 0.02 0.97 0.5   # same picture as gnoll
+goblin-boss 166 0.02 0.02 0.55 0.55   # same picture as goblin
+grell 172 0.08 0.03 0.6 0.63
+grick-alpha 173 0.48 0.45 0.97 0.97   # same picture as grick
+helmed-horror 183 0.48 0.02 0.98 0.47
+hobgoblin-captain 187 0.03 0.02 0.97 0.5   # same picture as hobgoblin
+hobgoblin-warlord 187 0.03 0.02 0.97 0.5   # same picture as hobgoblin
+hook-horror 189 0.1 0.02 0.98 0.47
+intellect-devourer 191 0.04 0.15 0.62 0.53
+jackalwere 193 0.0 0.04 0.47 0.6
+kenku 194 0.02 0.06 0.55 0.5
+winged-kobold 195 0.55 0.15 0.95 0.55
+kuo-toa 199 0.48 0.02 0.98 0.55
+kuo-toa-archpriest 200 0.0 0.02 0.5 0.29
+kuo-toa-whip 200 0.5 0.02 0.98 0.29
+lizard-king-queen 204 0.5 0.02 0.97 0.5   # same picture as lizardfolk
+lizardfolk-shaman 204 0.5 0.02 0.97 0.5   # same picture as lizardfolk
+mud-mephit 216 0.5 0.15 0.9 0.42
+smoke-mephit 217 0.42 0.0 0.74 0.36
+mind-flayer 222 0.0 0.02 0.5 0.95
+monodrone 224 0.6 0.02 0.98 0.4
+duodrone 225 0.03 0.12 0.47 0.47
+tridrone 225 0.45 0.06 0.85 0.48
+quadrone 226 0.0 0.03 0.5 0.47
+pentadrone 226 0.5 0.03 0.85 0.46
+quaggoth-spore-servant 231 0.02 0.08 0.55 0.98
+myconid-adult 231 0.45 0.35 0.98 0.98
+myconid-sprout 231 0.45 0.35 0.98 0.98
+myconid-sovereign 232 0.0 0.0 0.52 0.58
+bone-naga 233 0.55 0.1 0.98 0.45
+nothic 236 0.2 0.0 0.88 0.47
+half-ogre 238 0.42 0.01 0.98 0.6
+orc-war-chief 246 0.1 0.02 0.97 0.4   # same picture as orc
+orc-eye-of-gruumsh 247 0.18 0.01 0.78 0.48
+orog 247 0.18 0.01 0.78 0.48
+peryton 251 0.4 0.0 0.98 0.45
+piercer 252 0.0 0.1 0.72 0.55
+pixie 253 0.45 0.02 0.98 0.47
+quaggoth 256 0.02 0.03 0.47 0.55
+young-remorhaz 258 0.03 0.08 0.6 0.92   # same picture as remorhaz
+revenant 259 0.48 0.0 0.98 0.42
+sahuagin-baron 264 0.3 0.0 0.78 0.37
+sahuagin-priestess 264 0.3 0.0 0.78 0.37
+fire-snake 265 0.48 0.02 0.98 0.52
+scarecrow 268 0.0 0.0 0.5 0.95
+red-slaad 275 0.02 0.0 0.45 0.43
+blue-slaad 275 0.46 0.03 0.98 0.53
+green-slaad 275 0.02 0.47 0.5 0.95
+gray-slaad 275 0.48 0.55 0.98 0.97
+death-slaad 278 0.2 0.0 0.92 0.56
+thri-kreen 288 0.02 0.0 0.53 0.55
+troglodyte 290 0.0 0.02 0.5 0.68
+umber-hulk 292 0.02 0.12 0.5 0.6
+water-weird 299 0.0 0.17 0.5 0.95
+yeti 305 0.08 0.12 0.88 0.62
+abominable-yeti 305 0.08 0.12 0.88 0.62
+yuan-ti-abomination 308 0.0 0.15 0.62 0.9
+yuan-ti-malison 309 0.5 0.01 0.98 0.62
+yuan-ti-pureblood 310 0.02 0.0 0.5 0.84
+arcanaloth 312 0.5 0.01 0.98 0.37
+ultroloth 312 0.5 0.32 0.98 0.72
+nycaloth 312 0.46 0.6 0.66 0.97
+mezzoloth 313 0.5 0.0 0.98 0.32
+beholder-zombie 315 0.6 0.73 0.98 0.95
+# no picture in the book: ankylosaurus, slaad-tadpole; gas-spore and pteranodon are not clearly drawn

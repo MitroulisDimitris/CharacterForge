@@ -77,7 +77,7 @@ function splitSpells(s: string): string[] {
   return out;
 }
 
-const LEVEL_LINE = /^(?:Cantrips \(at will\)|(\d)(?:st|nd|rd|th) level \((\d+) slots?\))\s*:\s*(.+)$/i;
+const LEVEL_LINE = /^(?:Cantrips? \(at will\)|(\d)(?:st|nd|rd|th) level \((\d+) slots?\))\s*:\s*(.+)$/i;
 const INNATE_LINE = /^(At will|(\d+)\/day(?: each)?)\s*:\s*(.+)$/i;
 
 /** One Spellcasting-type trait as rows of spells, or null when it has no list we can read. */

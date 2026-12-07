@@ -104,7 +104,7 @@ def crop_all():
     """Crop every line of scripts/mmart-data/map.txt into reference/monster-art/<slug>.jpg, plus index.html."""
     doc = pymupdf.open(PDF)
     mm = json.load(open(os.path.join(ROOT, "src/data/mmPages.json")))
-    names = {m["slug"]: m["name"] for m in json.load(open(os.path.join(ROOT, "public/srd-monsters.json"), encoding="utf8"))}
+    names = {m["slug"]: m["name"] for f in ("srd-monsters.json", "mm-monsters.json") for m in json.load(open(os.path.join(ROOT, "public", f), encoding="utf8"))}
     rows = []
     # The crop list is kept in the repo (scripts/mmart-data/map.txt); the folder it crops into is git-ignored.
     for line in open(os.path.join(ROOT, "scripts/mmart-data/map.txt"), encoding="utf8"):
@@ -121,7 +121,7 @@ def crop_all():
     done = {}
     for slug, page, (x0, y0, x1, y1) in rows:
         if slug not in mm:
-            print("not an SRD monster, skipped:", slug)
+            print("not a monster in the app, skipped:", slug)
             continue
         if page not in cache:
             # The scan's own resolution: one rendered pixel per scanned pixel.

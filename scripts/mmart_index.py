@@ -7,7 +7,7 @@ idx = json.load(open(os.path.join(D, "index.json")))
 web = json.load(open(os.path.join(D, "web/sources.json")))
 pdp = os.path.join(D, "pd/sources.json")
 pd = json.load(open(pdp)) if os.path.exists(pdp) else {}
-names = {m["slug"]: m["name"] for m in json.load(open(os.path.join(ROOT, "public/srd-monsters.json"), encoding="utf8"))}
+names = {m["slug"]: m["name"] for f in ("srd-monsters.json", "mm-monsters.json") for m in json.load(open(os.path.join(ROOT, "public", f), encoding="utf8"))}
 E = html.escape
 
 

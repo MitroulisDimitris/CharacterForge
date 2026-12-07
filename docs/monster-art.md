@@ -2,7 +2,7 @@
 
 The monster pages show a picture in the header (`artUrl(slug)` in `src/monsters.ts`, map
 `src/data/monsterArt.json`, files `public/monster-art/<file>.jpg`, styles `.mon-art` / `.mon-hero.has-art`
-beside `.mon-hero` in `styles.css`). The DM's own uploaded picture replaces it. 284 of 322 SRD monsters have one.
+beside `.mon-hero` in `styles.css`). The DM's own uploaded picture replaces it. 284 of 322 SRD monsters have one, and 107 of the 111 Monster Manual monsters beyond the SRD (2026-12-05, `docs/wiki-complete.md` task 3).
 
 ## User's choices (2026-11-29)
 

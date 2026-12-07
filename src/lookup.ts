@@ -5,6 +5,8 @@
 // from the characters' own spell data (user, 2026-11-22).
 import { RULES } from "./systems/dnd5e/rules";
 import type { Spell as BookSpell } from "./systems/dnd5e/data/spells";
+// 6th- to 9th-level book spells the SRD lacks: Wiki only (characters stop at level 10).
+import { SPELLS_69, TCE_LISTS_69 } from "./systems/dnd5e/data2014/spells69";
 import { bookRef, loadSpellTexts, plainText, type FullSpellText, type SpellPart, type SpellTexts } from "./spellText";
 import { searchList } from "./search";
 
@@ -53,6 +55,10 @@ export interface Monster {
   legendary_actions: Named[] | null;
   special_abilities: Named[] | null;
   environments: string[];
+  /** The rest of a challenge line the book gives ("for a red, orange, or yellow faerie dragon; 2 (450 XP) for a green…"). */
+  challenge_note?: string;
+  /** Monster Manual monsters the SRD leaves out (public/mm-monsters.json): "MM". */
+  book?: "MM";
 }
 
 export interface Spell {
@@ -92,7 +98,17 @@ function load<T>(name: string): Promise<T> {
   }
   return p as Promise<T>;
 }
-const monstersFile = () => load<Monster[]>("srd-monsters.json");
+// The SRD monsters plus the rest of the Monster Manual (public/mm-monsters.json, scripts/mmparse.py: read off the
+// book's pages and checked), in one list sorted by name.
+let monstersAll: Promise<Monster[]> | null = null;
+const monstersFile = () =>
+  (monstersAll ??= Promise.all([load<Monster[]>("srd-monsters.json"), load<Monster[]>("mm-monsters.json")]).then(
+    ([srd, mm]) => [...srd, ...mm].sort((a, b) => a.name.localeCompare(b.name)),
+    (e) => {
+      monstersAll = null;
+      throw e;
+    },
+  ));
 const BOOK_NAMES: Record<string, string> = { PHB14: "Player's Handbook", PHB: "Player's Handbook", XGE: "Xanathar's Guide to Everything", TCE: "Tasha's Cauldron of Everything" };
 const CAST: Record<string, string> = { "1A": "1 action", "1BA": "1 bonus action", "1R": "1 reaction", "1m": "1 minute", "10m": "10 minutes" };
 const ordinal = (n: number) => `${n}${n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"}`;
@@ -151,7 +167,10 @@ export function withBookSpells(srdFile: Spell[], book: BookSpell[], texts: Spell
   const srd = srdFile.map((s) => {
     const name = bookName[s.name] ?? s.name;
     const full = texts[name];
-    return full ? { ...s, name, desc: plainText(full), higher_level: full.higher, parts: full.text, book: bookRef(full) } : { ...s, name };
+    // Tasha's expanded lists add some of the SRD's 6th-9th-level spells to more classes (Sunbeam for clerics).
+    const more = (TCE_LISTS_69[name] ?? []).map((c) => c.charAt(0).toUpperCase() + c.slice(1));
+    const dnd_class = more.length ? [...new Set([...s.dnd_class.split(",").map((c) => c.trim()).filter(Boolean), ...more])].sort().join(", ") : s.dnd_class;
+    return full ? { ...s, name, dnd_class, desc: plainText(full), higher_level: full.higher, parts: full.text, book: bookRef(full) } : { ...s, name, dnd_class };
   });
   const names = new Set(srd.map((s) => s.name.toLowerCase()));
   const slugs = new Set(srd.map((s) => s.slug));
@@ -172,7 +191,7 @@ const spellsFile = () =>
     load<Record<string, number>>("spell-pages-2014.json").catch(() => ({}) as Record<string, number>),
   ]).then(
     // Every SRD spell is in the 2014 Player's Handbook (pages: scripts/spellpages.py).
-    ([srd, texts, pages]) => withBookSpells(srd.map((x) => (pages[x.name] ? { ...x, book: `Player's Handbook, page ${pages[x.name]}` } : x)), RULES["2014"].spells, texts),
+    ([srd, texts, pages]) => withBookSpells(srd.map((x) => (pages[x.name] ? { ...x, book: `Player's Handbook, page ${pages[x.name]}` } : x)), [...RULES["2014"].spells, ...SPELLS_69], texts),
     (e) => {
       spellsAll = null;
       throw e;
@@ -281,7 +300,7 @@ export interface MonsterBrief {
   environments: string[];
 }
 
-/** All ~320 SRD monsters with only what lists and suggestions need. */
+/** All the monsters (SRD + the rest of the Monster Manual) with only what lists and suggestions need. */
 export const allMonsters = (): Promise<MonsterBrief[]> => monstersFile();
 
 // ---------- the whole SRD spell list (browse spells) ----------
@@ -297,6 +316,8 @@ export interface SpellBrief {
   duration: string;
   requires_concentration: boolean;
   can_be_cast_as_ritual: boolean;
+  /** "Player's Handbook, page 157" (the Wiki's book filter). */
+  book?: string;
 }
 
 /** All ~320 SRD spells (browse spells). */

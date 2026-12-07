@@ -1,0 +1,343 @@
+{
+ "_about": "Hand fixes for scripts/mmparse.py, each checked on the page image (2026-12-05). replace: [old, new] in the parsed monster; ok: check lines that are the book's own (as printed).",
+ "empyrean": {
+  "ok": [
+   "challenge 23 with 32500 XP"
+  ]
+ },
+ "demilich": {
+  "ok": [
+   "hit points 80 vs average 50",
+   "[+ar]end"
+  ],
+  "replace": [
+   [
+    "the creatu ~e is frightened",
+    "the creature is frightened"
+   ]
+  ]
+ },
+ "quaggoth": {
+  "ok": [
+   "passive Perception 10 vs 11"
+  ]
+ },
+ "goristro": {
+  "replace": [
+   [
+    "DC 2~ St~ength saving thww",
+    "DC 21 Strength saving throw"
+   ]
+  ]
+ },
+ "flameskull": {
+  "replace": [
+   [
+    "on its remains or ~ dispel magic",
+    "on its remains or a dispel magic"
+   ],
+   [
+    "it regain:~s all its hit, points",
+    "it regains all its hit points"
+   ]
+  ]
+ },
+ "jackalwere": {
+  "replace": [
+   [
+    "{\"name\": \"\", \"desc\": \"Bite ljackal or Hybrid Form Only). Melee",
+    "{\"name\": \"Bite (Jackal or Hybrid Form Only)\", \"desc\": \"Melee"
+   ]
+  ]
+ },
+ "duodrone": {
+  "replace": [
+   [
+    "bludgeoning damage. 3\"",
+    "bludgeoning damage.\""
+   ],
+   [
+    "anything else it int was carrying",
+    "anything else it was carrying"
+   ]
+  ],
+  "ok": [
+   "[+ax]manner",
+   "[+fis]2 (1d4)"
+  ]
+ },
+ "tridrone": {
+  "replace": [
+   [
+    "one target. Hit: (1d4 + 1)",
+    "one target. Hit: 3 (1d4 + 1)"
+   ]
+  ],
+  "ok": [
+   "[into|nto]"
+  ]
+ },
+ "umber-hulk": {
+  "replace": [
+   [
+    "On a '1 or 8",
+    "On a 7 or 8"
+   ],
+   [
+    "it doe.s nothing",
+    "it does nothing"
+   ]
+  ]
+ },
+ "arcanaloth": {
+  "replace": [
+   [
+    "counterspeiiJear,fireball",
+    "counterspell, fear, fireball"
+   ],
+   [
+    "Cantrips (at will):.fire bolt",
+    "Cantrips (at will): fire bolt"
+   ],
+   [
+    "chain lightning j\n",
+    "chain lightning\n"
+   ],
+   [
+    "(1 slot):.finger of death j",
+    "(1 slot): finger of death"
+   ]
+  ]
+ },
+ "dao": {
+  "replace": [
+   [
+    "re<!Juiring",
+    "requiring"
+   ],
+   [
+    "innate speilcasting",
+    "innate spellcasting"
+   ]
+  ]
+ },
+ "bone-naga": {
+  "replace": [
+   [
+    "a Sth-level spellcaster",
+    "a 5th-level spellcaster"
+   ]
+  ]
+ },
+ "drow-priestess-of-lolth": {
+  "replace": [
+   [
+    "anima/friendship",
+    "animal friendship"
+   ],
+   [
+    "lesserrestoratlon",
+    "lesser restoration"
+   ]
+  ],
+  "ok": [
+   "Scourge:"
+  ]
+ },
+ "yuan-ti-malison": {
+  "replace": [
+   [
+    "anima/friendship",
+    "animal friendship"
+   ]
+  ]
+ },
+ "death-knight": {
+  "ok": [
+   "[Hellfire|Hellfre]"
+  ],
+  "replace": [
+   [
+    "hold per-son",
+    "hold person"
+   ]
+  ]
+ },
+ "drow-elite-warrior": {
+  "ok": [
+   "[+20]target"
+  ]
+ },
+ "githzerai-monk": {
+  "ok": [
+   "Unarmed Strike: "
+  ]
+ },
+ "intellect-devourer": {
+  "ok": [
+   "[+0]The target"
+  ]
+ },
+ "quadrone": {
+  "ok": [
+   "[|0netarget]"
+  ],
+  "replace": [
+   [
+    "\"languages\": \"Madron\"",
+    "\"languages\": \"Modron\""
+   ],
+   [
+    "the quad rone",
+    "the quadrone"
+   ],
+   [
+    "The quad rone",
+    "The quadrone"
+   ]
+  ]
+ },
+ "red-slaad": {
+  "ok": [
+   "Claw: "
+  ]
+ },
+ "death-slaad": {
+  "ok": [
+   "[+t]mage hand"
+  ]
+ },
+ "yuan-ti-abomination": {
+  "ok": [
+   "Bite: "
+  ]
+ },
+ "ultroloth": {
+  "ok": [
+   "[ultroloth|ulitroloth]"
+  ]
+ },
+ "abominable-yeti": {
+  "replace": [
+   [
+    "cone offrigid air",
+    "cone of frigid air"
+   ]
+  ]
+ },
+ "banshee": {
+  "replace": [
+   [
+    "Incorporeal Movem ent",
+    "Incorporeal Movement"
+   ]
+  ]
+ },
+ "bugbear-chief": {
+  "replace": [
+   [
+    "Heart ofHruggek",
+    "Heart of Hruggek"
+   ]
+  ]
+ },
+ "displacer-beast": {
+  "replace": [
+   [
+    "a speed ofO.",
+    "a speed of 0."
+   ]
+  ]
+ },
+ "fire-snake": {
+  "replace": [
+   [
+    "understands lgnan",
+    "understands Ignan"
+   ]
+  ]
+ },
+ "smoke-mephit": {
+  "replace": [
+   [
+    "Auran, lgnan",
+    "Auran, Ignan"
+   ]
+  ]
+ },
+ "githyanki-warrior": {
+  "replace": [
+   [
+    "\"languages\": \"Git h\"",
+    "\"languages\": \"Gith\""
+   ]
+  ]
+ },
+ "marid": {
+  "replace": [
+   [
+    "hit witn spell",
+    "hit with spell"
+   ]
+  ]
+ },
+ "mezzoloth": {
+  "replace": [
+   [
+    "The mezzo loth",
+    "The mezzoloth"
+   ]
+  ]
+ },
+ "pentadrone": {
+  "replace": [
+   [
+    "\"languages\": \"Madron\"",
+    "\"languages\": \"Modron\""
+   ]
+  ]
+ },
+ "sahuagin-baron": {
+  "replace": [
+   [
+    "Limi ted Amphibiousness",
+    "Limited Amphibiousness"
+   ]
+  ]
+ },
+ "spectator": {
+  "replace": [
+   [
+    "attack agaiAst a",
+    "attack against a"
+   ]
+  ]
+ },
+ "revenant": {
+  "set": {
+   "senses": "darkvision 60 ft., passive Perception 13",
+   "languages": "the languages it knew in life"
+  }
+ },
+ "carrion-crawler": {
+  "set": {
+   "alignment": "unaligned"
+  }
+ },
+ "gray-slaad": {
+  "replace": [
+   [
+    "2/day each:fear,fly,fireba /1, tongues",
+    "2/day each: fear, fly, fireball, tongues"
+   ]
+  ]
+ },
+ "kuo-toa-archpriest": {
+  "replace": [
+   [
+    "thaumaturgy 1st level (4 slots)",
+    "thaumaturgy\n1st level (4 slots)"
+   ]
+  ]
+ }
+}

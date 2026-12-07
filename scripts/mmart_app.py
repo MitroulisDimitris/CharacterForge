@@ -16,7 +16,8 @@ MAX = 900
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(OUT)
 by_hash, art = {}, {}
-for f in sorted(os.listdir(SRC)):
+# Shortest name first, so a shared picture keeps its base monster's file name (bugbear, not bugbear-chief).
+for f in sorted(os.listdir(SRC), key=lambda f: (len(f), f)):
     if not f.endswith(".jpg"):
         continue
     slug = f[:-4]

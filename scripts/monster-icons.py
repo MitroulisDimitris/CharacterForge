@@ -5,6 +5,7 @@ is shown in the Lookup). Each monster gets an icon by name (rules below, first m
 failing that, one for its creature type.
 
     python scripts/monster-icons.py
+    python scripts/monster-icons.py --mm   (add the monsters of public/mm-monsters.json, scripts/mmparse.py, to the file)
 """
 import json, os, re, urllib.request
 
@@ -229,5 +230,27 @@ def main():
     print("by type only:", ", ".join(by_type) or "none")
 
 
+def add_mm():
+    """The Monster Manual's monsters beyond the SRD: same rules, icons already in the file reused (2026-12-05)."""
+    with open(OUT, encoding="utf-8") as f:
+        data = json.load(f)
+    with open(os.path.join(ROOT, "public", "mm-monsters.json"), encoding="utf-8") as f:
+        monsters = json.load(f)
+    by_type = []
+    for m in monsters:
+        hit = next((p for rx, p in RULES if re.search(rx, m["name"].lower())), None)
+        if not hit:
+            hit = TYPES[m["type"]]
+            by_type.append(m["name"])
+        data["map"][m["slug"]] = hit
+        if hit not in data["icons"]:
+            data["icons"][hit] = icon_d(hit)
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(data, f, separators=(",", ":"))
+    print(f"{len(data['map'])} monsters, {len(data['icons'])} icons; by type only: {', '.join(by_type) or 'none'}")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+
+    add_mm() if "--mm" in sys.argv else main()
