@@ -19,6 +19,12 @@ export function refOf(key: string): string | undefined {
   return r ? `${BOOK[r[0]] ?? r[0]}, page ${r[1]}` : undefined;
 }
 
+/** "Tasha's Cauldron of Everything, page 24" for a book code and a printed page. */
+export const pageRef = (book: string, page: number): string => `${BOOK[book] ?? book}, page ${page}`;
+
+/** The book code of a reference key ("PHB14", "XGE"…; undefined when not placed). */
+export const refBookOf = (key: string): string | undefined => refs[key]?.[0];
+
 /** The key of a Wiki entry (src/wiki.ts localEntries ids). */
 export function entryKey(sec: string, id: string): string {
   if (sec === "classes") return `class:${id}`;

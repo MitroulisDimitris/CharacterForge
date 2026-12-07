@@ -40,6 +40,11 @@ import {
   type SpellBrief,
 } from "../lookup";
 import { searchFilter } from "../search";
+import { BookChips, useBook } from "./BookChips";
+import { bookCode, bookCounts, type WikiBook } from "../wikiBooks";
+
+/** Every monster in the list is from the Monster Manual (the SRD's monsters are the book's). */
+const monsterBook = (_m: MonsterBrief): WikiBook => "MM";
 
 type Kind = "all" | "monster" | "spell" | "condition";
 
@@ -519,6 +524,8 @@ export function Lookup({
   const [spellLevel, setSpellLevel] = useState<number | null>(null);
   const [spellClass, setSpellClass] = useState("");
   const [error, setError] = useState("");
+  // The Wiki's book filter (only in the Wiki's own Spells / Monsters sections).
+  const [book, setBook] = useBook(only ? `${only}s` : "lookup");
   /** The monster or spell open beside the list. */
   /** `from`: the page that opened this one (a monster's spell link), for "‹ Back". */
   type Open = { kind: "monster" | "spell"; slug: string; name?: string; from?: Open };
@@ -540,22 +547,23 @@ export function Lookup({
     if (!wantSpells || spellBrief) return;
     allSpells().then(setSpellBrief, (e) => setError(e instanceof Error ? e.message : String(e)));
   }, [wantSpells, spellBrief]);
-  useEffect(() => setLimit(PAGE_SIZE), [query, band, picks, place, sort, kind, spellLevel, spellClass]);
+  useEffect(() => setLimit(PAGE_SIZE), [query, band, picks, place, sort, kind, spellLevel, spellClass, book]);
 
   const types = useMemo(() => {
     const n = new Map<string, number>();
     for (const m of brief ?? []) n.set(m.type, (n.get(m.type) ?? 0) + 1);
     return [...n].sort((a, z) => a[0].localeCompare(z[0])).map(([t, count]) => ({ t, count }));
   }, [brief]);
-  const monsters = useMemo(() => {
-    if (!brief || !wantMonsters) return [];
+  const [monsters, monsterBooks] = useMemo(() => {
+    if (!brief || !wantMonsters) return [[], []] as const;
     const b = MONSTER_BANDS.find((x) => x.id === band)!;
     const p = PLACES.find((x) => x.id === place);
     const pool = brief.filter((m) => b.test(m.cr) && (!picks.length || picks.includes(m.type)) && (!p || m.environments?.some((e) => p.match.includes(e))));
-    return pool
-      .filter(searchFilter(query, pool, (m) => m.name))
-      .sort((a, z) => (sort === "cr" ? a.cr - z.cr || a.name.localeCompare(z.name) : a.name.localeCompare(z.name)));
-  }, [brief, wantMonsters, query, band, picks, place, sort]);
+    const found = pool.filter(searchFilter(query, pool, (m) => m.name));
+    const counts = only ? bookCounts(found, monsterBook) : [];
+    const out = only && book ? found.filter((m) => monsterBook(m) === book) : found;
+    return [out.sort((a, z) => (sort === "cr" ? a.cr - z.cr || a.name.localeCompare(z.name) : a.name.localeCompare(z.name))), counts] as const;
+  }, [brief, wantMonsters, query, band, picks, place, sort, only, book]);
   const shown = monsters.slice(0, limit);
   const groups = useMemo(() => {
     if (sort !== "cr") return [{ title: "", xp: "", rows: shown }];
@@ -569,14 +577,15 @@ export function Lookup({
   }, [shown, sort]);
 
   const spellClasses = useMemo(() => [...new Set((spellBrief ?? []).flatMap((x) => x.dnd_class.split(",").map((c) => c.trim())).filter((c) => c && c !== "Ritual Caster"))].sort(), [spellBrief]);
-  const spells = useMemo(() => {
-    if (!spellBrief || !wantSpells) return [];
+  const [spells, spellBooks] = useMemo(() => {
+    if (!spellBrief || !wantSpells) return [[], []] as const;
     // Level and class filters only show (and apply) under "Spells".
     const pool = spellBrief.filter((x) => kind !== "spell" || ((spellLevel == null || x.level_int === spellLevel) && (!spellClass || x.dnd_class.split(",").map((c) => c.trim()).includes(spellClass))));
-    return pool
-      .filter(searchFilter(query, pool, (x) => x.name))
-      .sort((a, z) => a.level_int - z.level_int || a.name.localeCompare(z.name));
-  }, [spellBrief, wantSpells, query, spellLevel, spellClass, kind]);
+    const found = pool.filter(searchFilter(query, pool, (x) => x.name));
+    const counts = only ? bookCounts(found, (x) => bookCode(x.book)) : [];
+    const out = only && book ? found.filter((x) => bookCode(x.book) === book) : found;
+    return [out.sort((a, z) => a.level_int - z.level_int || a.name.localeCompare(z.name)), counts] as const;
+  }, [spellBrief, wantSpells, query, spellLevel, spellClass, kind, only, book]);
   const spellGroups = useMemo(() => {
     const out: { title: string; rows: SpellBrief[] }[] = [];
     for (const x of spells.slice(0, limit)) {
@@ -711,6 +720,7 @@ export function Lookup({
         ))}
       </div>}
 
+      {only && <BookChips counts={only === "spell" ? spellBooks : monsterBooks} value={book} onChange={(b) => (setBook(b), pageHidesList() && setOpen(null))} />}
       {picked ? (
         <div className="lk-picked">
           <button type="button" className="link" onClick={() => setPicked(null)}>

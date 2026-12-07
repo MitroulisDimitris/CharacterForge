@@ -11,6 +11,10 @@ import { AddItem } from "./AddToCharacter";
 import { pageHidesList } from "./Lookup";
 import { refOf } from "../wikiRefs";
 import { searchFilter } from "../search";
+import { BookChips, useBook } from "./BookChips";
+import { bookCounts } from "../wikiBooks";
+import { useItemTexts } from "../itemText";
+import { SpellParts } from "./SpellParts";
 
 export const itemIndex = () => loadedItems();
 
@@ -33,7 +37,6 @@ const MUNDANE = "#e8d3a6";
 const colorOf = (it: Item) => rarityOf(it.rarity)?.color ?? MUNDANE;
 const PAGE = 80;
 const SOURCE: Record<Item["source"], string> = { PHB: "Player's Handbook (SRD 5.1)", DMG: "Dungeon Master's Guide", XGE: "Xanathar's Guide to Everything", TCE: "Tasha's Cauldron of Everything" };
-const SOURCE_SHORT: Record<Item["source"], string> = { PHB: "Player's Handbook", DMG: "Dungeon Master's Guide", XGE: "Xanathar's", TCE: "Tasha's" };
 
 const Icon = ({ it, size = 20 }: { it: Item; size?: number }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke={colorOf(it)} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -51,34 +54,35 @@ export function ItemsBrowse({ lib, onSave, start }: { lib: StoredCharacter[]; on
   const [more, setMore] = useState(false);
   const [attune, setAttune] = useState<"" | "yes" | "no">("");
   const [sort, setSort] = useState<"name" | "rarity" | "cost">("name");
-  const [books, setBooks] = useState<Item["source"][]>([]);
+  const [book, setBook] = useBook("items");
   const [openId, setOpenId] = useState<string | null>(start ?? null);
   const [limit, setLimit] = useState(PAGE);
   useEffect(() => {
     if (!items) loadItems().then(setItems, (e) => setError(e instanceof Error ? e.message : String(e)));
   }, [items]);
-  useEffect(() => setLimit(PAGE), [q, kind, magic, rar, attune, sort, books]);
+  useEffect(() => setLimit(PAGE), [q, kind, magic, rar, attune, sort, book]);
 
   const query = q.trim().toLowerCase();
-  const list = useMemo(() => {
+  const [list, counts] = useMemo(() => {
     const pool = (items ?? []).filter(
       (it) =>
         (!kind || it.kind === kind) &&
         (!magic || (magic === "magic") === !!it.rarity) &&
         (!rar.length || (it.rarity && rar.includes(it.rarity))) &&
-        (!attune || (attune === "yes") === !!it.attune) &&
-        (!books.length || books.includes(it.source)),
+        (!attune || (attune === "yes") === !!it.attune),
     );
-    const out = pool.filter(searchFilter(query, pool, (it) => [it.name, it.words]));
+    const found = pool.filter(searchFilter(query, pool, (it) => [it.name, it.words]));
+    const counts = bookCounts(found, (it) => it.source);
+    const out = book ? found.filter((it) => it.source === book) : found;
     if (sort === "rarity") out.sort((a, b) => (rarityOf(b.rarity)?.rank ?? 0) - (rarityOf(a.rarity)?.rank ?? 0) || a.name.localeCompare(b.name));
     if (sort === "cost") out.sort((a, b) => (b.cost ?? -1) - (a.cost ?? -1) || a.name.localeCompare(b.name));
-    return out;
-  }, [items, kind, magic, rar, attune, query, sort, books]);
+    return [out, counts] as const;
+  }, [items, kind, magic, rar, attune, query, sort, book]);
   const cur = openId ? items?.find((i) => i.id === openId) : undefined;
   useEffect(() => {
     if (cur) addRecent({ kind: "item", slug: cur.id, name: cur.name });
   }, [cur]);
-  const extra = (attune ? 1 : 0) + (sort !== "name" ? 1 : 0) + books.length;
+  const extra = (attune ? 1 : 0) + (sort !== "name" ? 1 : 0);
   const chip = (on: boolean) => `lk-kind ${on ? "on" : ""}`;
 
   return (
@@ -155,12 +159,6 @@ export function ItemsBrowse({ lib, onSave, start }: { lib: StoredCharacter[]; on
               {l}
             </button>
           ))}
-          <span className="hero-label">Book</span>
-          {(Object.keys(SOURCE) as Item["source"][]).map((k) => (
-            <button key={k} type="button" className={chip(books.includes(k))} aria-pressed={books.includes(k)} onClick={() => setBooks(books.includes(k) ? books.filter((x) => x !== k) : [...books, k])}>
-              {SOURCE_SHORT[k]}
-            </button>
-          ))}
           <span className="hero-label">Sort</span>
           {(
             [
@@ -175,6 +173,7 @@ export function ItemsBrowse({ lib, onSave, start }: { lib: StoredCharacter[]; on
           ))}
         </div>
       )}
+      <BookChips counts={counts} value={book} onChange={(b) => (setBook(b), pageHidesList() && setOpenId(null))} />
       <div className="lk-browse">
         <div className="lk-list">
           {error && <p className="auth-error">{error}</p>}
@@ -209,7 +208,7 @@ export function ItemsBrowse({ lib, onSave, start }: { lib: StoredCharacter[]; on
           {items && !list.length && (
             <p className="muted">
               No items match.{" "}
-              <button type="button" className="link" onClick={() => (setQ(""), setKind(""), setMagic(""), setRar([]), setAttune(""), setBooks([]))}>
+              <button type="button" className="link" onClick={() => (setQ(""), setKind(""), setMagic(""), setRar([]), setAttune(""), setBook(""))}>
                 Clear the filters
               </button>
             </p>
@@ -272,6 +271,8 @@ function ItemText({ it, text }: { it: Item; text: string }) {
 function ItemPage({ it, lib, onSave, onBack }: { it: Item; lib: StoredCharacter[]; onSave: (rec: StoredCharacter) => void; onBack: () => void }) {
   const color = colorOf(it);
   const paras = it.desc.split(/\n+/).map((p) => p.replace(/^#+\s*/, "").trim()).filter(Boolean);
+  // The book's own text where there is one (items the SRD leaves out); else the description above.
+  const full = useItemTexts()?.[it.id];
   return (
     <article className="mon-page wiki-page item-page" aria-label={it.name} style={{ ["--mon" as string]: color }}>
       <button type="button" className="link mon-back" onClick={onBack}>
@@ -299,11 +300,15 @@ function ItemPage({ it, lib, onSave, onBack }: { it: Item; lib: StoredCharacter[
         </div>
       )}
       <div className="wiki-text">
-        {paras.map((p, i) => (
-          <p key={i}>
-            <ItemText it={it} text={p} />
-          </p>
-        ))}
+        {full ? (
+          <SpellParts parts={full.text} prose={(t) => <ItemText it={it} text={t} />} />
+        ) : (
+          paras.map((p, i) => (
+            <p key={i}>
+              <ItemText it={it} text={p} />
+            </p>
+          ))
+        )}
       </div>
       <p className="muted wiki-book">{refOf(`item:${it.id}`) ?? SOURCE[it.source]}</p>
       <AddItem item={it} lib={lib} onSave={onSave} />
