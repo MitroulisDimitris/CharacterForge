@@ -1,0 +1,31 @@
+Arcane Gate|PHB14
+Telepathy|PHB14
+Tsunami|PHB14
+Power Word Heal|PHB14
+Bones of the Earth|XGE
+Create Homunculus|XGE
+Druid Grove|XGE
+Investiture of Flame|XGE
+Investiture of Ice|XGE
+Investiture of Stone|XGE
+Investiture of Wind|XGE
+Mental Prison|XGE
+Primordial Ward|XGE
+Scatter|XGE
+Soul Cage|XGE
+Tenser's Transformation|XGE
+Crown of Stars|XGE
+Power Word Pain|XGE
+Temple of the Gods|XGE
+Whirlwind|XGE
+Abi-Dalzim's Horrid Wilting|XGE
+Illusory Dragon|XGE
+Maddening Darkness|XGE
+Mighty Fortress|XGE
+Invulnerability|XGE
+Mass Polymorph|XGE
+Psychic Scream|XGE
+Summon Fiend|TCE
+Tasha's Otherworldly Guise|TCE
+Dream of the Blue Veil|TCE
+Blade of Disaster|TCE

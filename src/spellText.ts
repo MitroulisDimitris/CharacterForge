@@ -4,7 +4,9 @@
 import { useEffect, useState } from "react";
 
 /** A paragraph, a small table (first row = heads) or a stat block (first line = its name). */
-export type SpellPart = string | { table: string[][] } | { block: string[] };
+/** `head`: a small heading inside a longer text (a subrace in a race's traits); `note`: a small line under a heading
+ *  (Tasha's "3rd-level Psi Warrior feature"). */
+export type SpellPart = string | { table: string[][] } | { block: string[] } | { head: string } | { note: string };
 export interface FullSpellText {
   /** PHB14, XGE or TCE. */
   book: string;
