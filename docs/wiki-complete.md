@@ -214,7 +214,7 @@ summary of what is really missing (rules chapters and the DM material). Still to
       Grid) and Tasha's Customizing Your Origin (with Proficiency Swaps), Changing a Skill, Changing Your Subclass.
 - [x] 7.9 (2026-12-07; 14 pages, pp. 263-273) DMG optional rules: Proficiency Dice, Skill Variants, Hero Points, Honor and Sanity, Fear and Horror, Healing,
       Rest Variants, Plot Points, Initiative Variants, Action Options, Hitting Cover, Cleaving (+ Lingering Injuries), Massive Damage (System Shock), Morale.
-      NOT in: Firearms, Explosives and Alien Technology (the scan's text layer is unreadable there and their tables are item stats): read them from the page images.
+      Firearms, Explosives and Alien Technology (pp. 267-268, 2026-12-08) were typed from the page images (`scripts/rulebook_dmg_typed.py`, added by `rulebook.py build_all` after Rest Variants): the user proofreads them against the scan, NOT checked by a script.
       How 7.8/7.9 were made: `rulebook.py` for XGE/TCE/DMG (`phbpages.dmg_kind`), the second reading settles the OCR layer (`classtext.settle`), `rulebook_xge.py`
       (tool tables and five scrambled pages rebuilt from `XGE.md`), `rulebook_dmg.py` (tables from `DMG.md` or typed from page 271).
 - [x] 7.10 (2026-12-07) Close: `wikicoverage.py` rerun (notes in `docs/wiki-coverage-notes.md`), browser round PC + phone (`scripts/qa-rules.mjs`, `qa-classtext.mjs`),

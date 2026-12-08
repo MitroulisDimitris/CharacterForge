@@ -346,6 +346,7 @@ def build_all():
     res = __import__("rulebook_xge").xge_tool_tables(res)
     res = __import__("rulebook_xge").rebuild_from_md(res)
     res = __import__("rulebook_dmg").fix_dmg(res)
+    res = __import__("rulebook_dmg_typed").add_typed(res)  # DMG pp. 267-268, typed from the page images
     res = apply_fixes(res)
     for p in res.values():
         p["text"] = join_broken([clean_all(x) for x in p["text"]]) if p["book"] != "PHB14" else [clean_all(x) for x in p["text"]]

@@ -863,6 +863,27 @@
   "page": 267
  },
  {
+  "id": "firearms",
+  "name": "Firearms",
+  "chapter": "Optional Rules (DMG)",
+  "book": "DMG",
+  "page": 267
+ },
+ {
+  "id": "explosives",
+  "name": "Explosives",
+  "chapter": "Optional Rules (DMG)",
+  "book": "DMG",
+  "page": 267
+ },
+ {
+  "id": "alien-technology",
+  "name": "Alien Technology",
+  "chapter": "Optional Rules (DMG)",
+  "book": "DMG",
+  "page": 268
+ },
+ {
   "id": "plot-points",
   "name": "Plot Points",
   "chapter": "Optional Rules (DMG)",
