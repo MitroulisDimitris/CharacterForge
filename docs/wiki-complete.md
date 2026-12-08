@@ -40,6 +40,44 @@ page images. Rule as always: content from the books only, tables and numbers che
 8. **DM material.** DMG chapters (traps, diseases, poisons, madness, objects, downtime, treasure tables), XGE DM tools
    (random encounters, traps, downtime, names), TCE (puzzles, sidekicks, supernatural regions) as a "Running the game"
    group in Rules or its own section.
+### Task 8 plan (2026-12-08): DM material
+
+**Where it goes.** Same pipeline and the same Wiki place as task 7: Rules pages (`src/data/ruleBook.json` + `rule:bk-<id>` in
+`wiki-text-2014.json`, built by `scripts/rulebook.py`), in new chapters of the Rules chip row, each with its book chip (DMG / XGE / TCE) and
+page line. No new screen. Tables of dice (d100, d20, d12...) are `{"table": ...}` blocks; the Wiki already scrolls wide tables on phones.
+Not repeated: the DMG's magic items (done in task 4), the optional rules (7.9), Xanathar's rules chapter (7.8), the planes pages of the PHB.
+Open question for the user: should these pages be visible to players too (it is a private table) or only to someone who hosts a session
+(traps, puzzles and monster lists spoil things)? Default if not answered: visible to everyone, nothing hidden.
+
+**Method (as 7.8 / 7.9, and as for the three DMG pages typed on 2026-12-08).** (1) list each book's headings with printed pages from the PDF
+outline / `<BOOK>.md` and cut them into pages at the book's sub-headings; (2) `rulebook.py` reads the text layer; the second reading settles OCR
+(`classtext.settle`); (3) every table and every page whose text layer is jumbled is read from a 300-dpi crop of the page image and typed in
+`scripts/rulebook_<book>_typed.py` (or taken from the book's text file when that reads cleanly); (4) Claude re-reads each typed table against
+the crop, the user spot-checks; (5) `--write`, `ruleBook.test.ts` (counts only go up), `scripts/qa-rules.mjs` on PC and phone.
+
+| Sub-task | Pages (printed) | Content | Size | Pages in the Wiki (est.) |
+|---|---|---|---|---|
+| 8.1 DMG adventure environments | 99-124 | Dungeons (doors, hazards, ...), Wilderness and Wilderness Survival (foraging, navigation, getting lost, weather), Settlements, Urban Encounters, Unusual Environments, Traps (sample traps with their tables) | mostly text, 4-5 tables | ~25 |
+| 8.2 DMG between adventures + treasure | 125-134, 227-232 | Linking adventures, Campaign tracking, Recurring Expenses, Downtime Activities, Types of Treasure, Random Treasure tables (individual / hoards by CR, d100), Other Rewards (supernatural gifts, epic boons, strongholds, charms) | big d100 tables: typed and re-read | ~20 |
+| 8.3 DMG running the game | 235-262 | Table Rules, Role of Dice, Using Ability Scores, Exploration, Social Interaction, Objects (AC / HP tables), Combat extras, Chases (tables), Siege Equipment, Diseases, Poisons, Madness (3 tables), Experience Points | text + about 12 tables (chases, objects, poisons, madness) | ~25 |
+| 8.4 DMG workshop + appendices | 273-289, 290-309 | Creating a Monster (the CR / HP / damage tables), Creating a Spell, a Magic Item, New Character Options; Appendix A Random Dungeons (d20 tables), Appendix B Monster Lists (by environment, by CR) | the table-heaviest part | ~25 |
+| 8.5 DMG worlds, adventures, NPCs | 9-98 | Gods of your world, Settlements, Factions, Magic in your world, Campaign events, Adventure types, Random encounters, NPC design (traits and tables), Villains, Villainous class options | text, 20+ tables of random bits | ~35 |
+| 8.6 Xanathar's DM tools | 85-... (ch. 2 second half), App. A and B | Encounter Building (Quick Matchups), Random Encounters by terrain (8 tables), Traps Revisited, Downtime Revisited, Awarding Magic Items, Shared Campaigns, Random Names (App. B: per race, d20 / d12 tables) | tables everywhere | ~25 |
+| 8.7 Tasha's DM tools | 84-103, 140-193 | Group Patrons (7 patrons + own patron), Session Zero, Sidekicks (3 types, level tables), Parleying with Monsters, Environmental Hazards (supernatural regions, magical contagions), Puzzles (+ 12 handouts: images, left as a note) | text + tables | ~30 |
+
+Total about 185 pages on top of the 132 rules pages, so the Rules chip row grows by 6-8 chapters: Adventure Environments, Between Adventures, Treasure,
+Running the Game, Creating Things, Worlds and Adventures, Random Tables (Xanathar's, Names), Group Patrons and Sidekicks. If the row gets too long
+(it is already 14 chips), regroup: a second row "DM" under the "Player" chapters. Decide with the user when 8.1 is shown.
+
+**Order and why.** 8.3 first (Diseases, Poisons, Madness, Chases are looked up mid-game, so they are the most useful), then 8.1 (traps, survival),
+8.2 (downtime and treasure), 8.6 and 8.7 (Xanathar's and Tasha's tools), 8.4, 8.5 last (large and used while preparing, not at the table).
+Each sub-task ends with: counts test raised, `qa-rules.mjs` browser round, CHECKLIST tick, a list of typed pages for the user to spot-check.
+
+**Risks.** (1) The DMG scan's text layer is unreadable on some pages (as pp. 267-268): budget a pass of page-image typing for the d100 and
+monster-list tables. (2) Appendix B monster lists could link to the Monsters section instead of copying names; only names the app has link,
+the rest stay plain text. (3) Puzzle handouts and maps are pictures: not copied (note "see the book"). (4) Page numbers: DMG = PDF page,
+XGE/TCE = PDF page - 1.
+
 9. **Coverage check.** A script per book that lists every heading of the kinds above in `<BOOK>.md` and reports what the
    Wiki lacks; run after each task; a test that the Wiki's counts per book don't drop.
 
