@@ -49,6 +49,6 @@
 .dice-card.fx-row .dice-card-actions .btn{background:var(--surface)}
 
 /* Parchment: a dark patch under the right end keeps the glowing effect and number readable */
-:root[data-theme="parchment"] .fx-row .fx-tint{background:linear-gradient(90deg,rgba(36,28,22,0) 55%,rgba(36,28,22,.92) 82%);box-shadow:inset 0 0 0 1px rgba(var(--lc),.5)}
+:root[data-theme="light"] .fx-row .fx-tint{background:linear-gradient(90deg,rgba(36,28,22,0) 55%,rgba(36,28,22,.92) 82%);box-shadow:inset 0 0 0 1px rgba(var(--lc),.5)}
 
 @media (prefers-reduced-motion: reduce){.fx-num{transition:none}}

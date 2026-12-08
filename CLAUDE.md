@@ -31,19 +31,22 @@ It's a companion for the whole campaign, not a one-time sheet builder. So, when 
 The user picked style **"D · Hero Sidebar"** for the whole app (mockups: the "Sorcerer Progression
 Tree" canvas artifact, artboards StyleD / AppLibrary / AppSheet / AppCreate).
 
-**Skins** (`src/skins.ts`): Dark and Parchment, picked from the "Skin" menu; more may be added.
+**Skins** (`src/skins.ts`): Dark and Light, picked with the Dark / Light switch (`SkinPicker`); more may be added.
 **Dark is the default** and is the hero look (user, 2026-12-07: the old "Hero" skin was renamed Dark and the original classic Dark removed; a saved
 "hero" or removed skin falls back to Dark via `skinOf`). A skin = CSS tokens under `:root[data-theme="<id>"]` + a layout (`data-layout`): "classic"
-(top bar) or "hero" (left sidebar: `Editor.tsx` / `Library.tsx` hero branches, `components/Hero.tsx`); Dark uses the hero layout, Parchment the classic one.
-**Plan (user, 2026-12-07): make Parchment identical to Dark but light** (the hero sidebar layout, the same menus; only colours differ, no top-bar
-variant). The Skin picker is already a Dark / Light switch with a cross-fade (`SkinPicker` in `components/Brand.tsx`); once both skins share the
-layout the switch only swaps colours. Until then Light still uses the classic layout.
+(top bar) or "hero" (left sidebar: `Editor.tsx` / `Library.tsx` hero branches, `components/Hero.tsx`); **both skins use the hero layout**.
+**Light = Dark in white** (user, 2026-12-07; done 2026-12-08): same layout, menus, screens and phone views, only colours differ, so the
+switch only swaps colours and the whole page cross-fades (`SkinPicker` in `components/Brand.tsx`). Light was called Parchment (a saved
+"parchment" maps to Light in `skinOf`). Colours come from the tokens under `:root[data-theme="light"]`; places that hard-code Dark colours
+(sidebar gradient, gold-on-dark, crest) have `:root[data-theme="light"]` overrides at the end of `styles.css`. New CSS must not hard-code
+dark-only colours without a Light override. Check both looks with `scripts/qa-light-tour.mjs` and `scripts/qa-light-sheet.mjs`
+(screenshots + a contrast list for Light). The Progression tab's stage and the map builder stay dark in both looks.
 Creation in the hero layout uses `CreationStepper`'s `hero` prop (the character taking shape on the left).
 In-play tracking: systems declare `resources(c, d)` pools (5e: spell slots, pact slots refill on a
 short rest, sorcery points; `systems/dnd5e/resources.ts`); used amounts live in `character.spent`;
 `components/ResourcePips.tsx` shows tappable pips + Short/Long rest (Hero sidebar and 5e Spells tab).
 Warnings on the sheet start folded to one line (`startOpen={false}`).
-Keep Dark and Parchment working when changing screens. New screens follow the rules below in
+Keep Dark and Light working when changing screens. New screens follow the rules below in
 every skin; the Dark skin is the reference look.
 
 **Calm first: don't overwhelm the user when we don't need to.**
