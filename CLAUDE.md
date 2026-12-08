@@ -35,6 +35,9 @@ Tree" canvas artifact, artboards StyleD / AppLibrary / AppSheet / AppCreate).
 **Dark is the default** and is the hero look (user, 2026-12-07: the old "Hero" skin was renamed Dark and the original classic Dark removed; a saved
 "hero" or removed skin falls back to Dark via `skinOf`). A skin = CSS tokens under `:root[data-theme="<id>"]` + a layout (`data-layout`): "classic"
 (top bar) or "hero" (left sidebar: `Editor.tsx` / `Library.tsx` hero branches, `components/Hero.tsx`); Dark uses the hero layout, Parchment the classic one.
+**Plan (user, 2026-12-07): make Parchment identical to Dark but light** (the hero sidebar layout, the same menus; only colours differ, no top-bar
+variant). The Skin picker is already a Dark / Light switch with a cross-fade (`SkinPicker` in `components/Brand.tsx`); once both skins share the
+layout the switch only swaps colours. Until then Light still uses the classic layout.
 Creation in the hero layout uses `CreationStepper`'s `hero` prop (the character taking shape on the left).
 In-play tracking: systems declare `resources(c, d)` pools (5e: spell slots, pact slots refill on a
 short rest, sorcery points; `systems/dnd5e/resources.ts`); used amounts live in `character.spent`;
