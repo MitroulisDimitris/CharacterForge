@@ -214,6 +214,10 @@ def paragraphs(part, head_kinds):
     phb = any(x[0] == "para" for x in part)  # the PHB marks paragraphs by indent; the text files by a line per paragraph
     prev_kind = None
     for k, t, p, pdf in part:
+        if k == "table":  # a table read whole from the PDF (dmgtables.py)
+            out.append(json.loads(t))
+            prev_kind = k
+            continue
         # small print (a table's rows, a sidebar) never runs on from the text before it, nor the text from it
         if out and isinstance(out[-1], str) and (k == "small") != (prev_kind == "small") and k not in head_kinds:
             out.append("")

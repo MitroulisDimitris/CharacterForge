@@ -187,6 +187,96 @@ CHAPTERS = [
         ("massive-damage", "Massive Damage", "MASSIVE DAMAGE", None),
         ("morale", "Morale", "MORALE", None),
     ], "DMG"),
+    ("Running the Game (DMG)", range(235, 263), None, [
+        ("table-rules", "Table Rules", "TABLE RULES", None),
+        ("role-of-dice", "The Role of Dice", "THE ROLE OF DICE", None),
+        ("dmg-using-ability-scores", "Using Ability Scores (DMG)", "USING ABILITY SCORES", None),
+        ("dmg-ability-checks", "Ability Checks (DMG)", "ABILITY CHECKS", None),
+        ("dmg-attack-rolls", "Attack Rolls and Saving Throws (DMG)", "ATTACK ROLLS", None),
+        ("difficulty-class", "Difficulty Class", "DIFFICULTY CLASS", None),
+        ("dmg-proficiency", "Proficiency (DMG)", "PROFICIENCY", None),
+        ("dmg-advantage", "Advantage and Disadvantage (DMG)", "ADVANTAGE AND DISADVANTAGE", None),
+        ("awarding-inspiration", "Awarding Inspiration", "AWARDING INSPIRATION", None),
+        ("resolution", "Resolution and Consequences", "RESOLUTION AND CONSEQUENCES", None),
+        ("dmg-exploration", "Exploration (DMG)", "EXPLORATION", None),
+        ("dmg-social", "Social Interaction (DMG)", "SOCIAL INTERACTION", None),
+        ("objects", "Objects", "OBJECTS", None),
+        ("tracking-combat", "Tracking Combat", "COMBAT", None),
+        ("improvising-damage", "Improvising Damage", "IMPROVISING DAMAGE", None),
+        ("adjudicating-aoe", "Adjudicating Areas of Effect", "ADJUDICATING AREAS", None),
+        ("handling-mobs", "Handling Mobs", "HANDLING MOBS", None),
+        ("using-miniatures", "Using Miniatures", "USING MINIATURES", None),
+        ("reaction-timing", "Adjudicating Reaction Timing", "ADJUDICATING REACTION", None),
+        ("chases", "Chases", "CHASES", None),
+        ("chase-complications", "Chase Complications", "CHASE COMPLICATIONS", None),
+        ("siege-equipment", "Siege Equipment", "SIEGE EQUIPMENT", None),
+        ("diseases", "Diseases", "DISEASES", None),
+        ("poisons", "Poisons", "Given their insidious", None),
+        ("madness", "Madness", "MADNESS", None),
+        ("experience-points", "Experience Points", "EXPERIENCE POINTS", None),
+    ], "DMG"),
+    ("Adventure Environments (DMG)", range(99, 125), None, [
+        ("dungeons", "Dungeons", "DUNGEONS", None),
+        ("dungeon-creator", "Dungeon Creator", "DUNGEON CREATOR", None),
+        ("dungeon-purpose", "Dungeon Purpose and History", "DUNGEON PURPOSE", None),
+        ("dungeon-inhabitants", "Dungeon Inhabitants", "DUNGEON INHABITANTS", None),
+        ("mapping-a-dungeon", "Mapping a Dungeon", "MAPPING A DUNGEON", None),
+        ("dungeon-hazards", "Dungeon Hazards", "DUNGEON HAZARDS", None),
+        ("wilderness", "Wilderness", "WILDERNESS", None),
+        ("mapping-a-wilderness", "Mapping a Wilderness", "MAPPING A WILDERNESS", None),
+        ("wilderness-survival", "Wilderness Survival", "WILDERNESS SURVIVAL", None),
+        ("wilderness-hazards", "Wilderness Hazards", "WILDERNESS HAZARDS", None),
+        ("foraging", "Foraging", "FORAGING", None),
+        ("becoming-lost", "Becoming Lost", "BECOMING LOST", None),
+        ("dmg-settlements", "Settlements (DMG)", "SETTLEMENTS", None),
+        ("random-buildings", "Random Buildings", "RANDOM BUILDINGS", None),
+        ("mapping-a-settlement", "Mapping a Settlement", "MAPPING A SETTLEMENT", None),
+        ("urban-encounters", "Urban Encounters", "URBAN ENCOUNTERS", None),
+        ("unusual-environments", "Unusual Environments", "UNUSUAL ENVIRONMENTS", None),
+        ("the-sea", "The Sea", "THE SEA", None),
+        ("the-sky", "The Sky", "THE SKY", None),
+        ("traps", "Traps", "TRAPS", None),
+        ("complex-traps", "Complex Traps", "COMPLEX TRAPS", None),
+        ("collapsing-roof", "Collapsing Roof", "COLLAPSING ROOF", None),
+        ("falling-net", "Falling Net", "FALLING", None),
+        ("fire-breathing-statue", "Fire-Breathing Statue", "fiRE - BREATHL", None),
+        ("pits", "Pits", "PITS", None),
+        ("poison-darts", "Poison Darts", "POISON DARTS", None),
+        ("poison-needle", "Poison Needle", "POISON NEEDLE", None),
+        ("rolling-sphere", "Rolling Sphere", "ROLLING SPHERE", None),
+        ("sphere-of-annihilation", "Sphere of Annihilation", "SPHERE OF ANNIHILATION", None),
+    ], "DMG"),
+    ("Between Adventures (DMG)", range(125, 133), None, [
+        ("linking-adventures", "Linking Adventures", "LINKING ADVENTURES", None),
+        ("campaign-tracking", "Campaign Tracking", "CAMPAIGN TRACKING", None),
+        ("recurring-expenses", "Recurring Expenses", "RECURRING EXPENSES", None),
+        ("downtime-activities", "Downtime Activities", "DOWNTIME ACTIVITIES", None),
+        ("building-a-stronghold", "Building a Stronghold", "BUILDING A STRONGHOLD", None),
+        ("carousing", "Carousing", "CAROUSING", None),
+        ("crafting-a-magic-item", "Crafting a Magic Item", "CRAFTING A MAGIC ITEM", None),
+        ("gaining-renown", "Gaining Renown", "-__ .� ING RENOWN", None),
+        ("performing-sacred-rites", "Performing Sacred Rites", "PERFORMING SACRED RITES", None),
+        ("running-a-business", "Running a Business", "RUNNING A BUSINESS", None),
+        ("selling-magic-items", "Selling Magic Items", "SELLING MAGIC ITEMS", None),
+        ("sowing-rumors", "Sowing Rumors", "SOWING RUMORS", None),
+        ("training-to-gain-levels", "Training to Gain Levels", "RAINING TO GAIN", None),
+        ("creating-downtime-activities", "Creating Downtime Activities", "CREATING DOWNTIME", None),
+    ], "DMG"),
+    ("Treasure (DMG)", range(133, 150), None, [
+        ("types-of-treasure", "Types of Treasure", "TYPES OF TREASURE", None),
+        ("random-treasure", "Random Treasure", "RANDOM TREASURE", None),
+        ("gemstones", "Gemstones", "GEMSTONES", None),
+        ("art-objects", "Art Objects", "ART OBJECTS", None),
+        ("magic-items-rarity", "Magic Items: Rarity", "MAGIC ITEMS", None),
+        ("buying-and-selling", "Buying and Selling Magic Items", "BUYING AND SELLING", None),
+        ("identifying-a-magic-item", "Identifying a Magic Item", "IDENTIFYING A MAGIC ITEM", None),
+        ("attunement", "Attunement", "ATTUNEMENT", None),
+        ("cursed-items", "Cursed Items", "CURSED ITEMS", None),
+        ("wearing-and-wielding", "Wearing and Wielding Items", "WEARING AND WIELDING", None),
+        ("magic-item-resilience", "Magic Item Resilience", "MAGIC I T EM R ESILIENCE", None),
+        ("special-features", "Special Features", "SPECIAL FEATURES", None),
+        ("random-magic-items", "Random Magic Items", "RANDOM MAGIC ITEMS", None),
+    ], "DMG"),
 ]
 
 
@@ -230,6 +320,11 @@ def trinkets(part):
             break
     return classtext.paragraphs(intro, HEADS) + [{"table": [["d100", "Trinket"]] + rows}]
 
+
+# 8.2 is not finished: the text layer of DMG pp. 125-131 loses the first letters of many lines and the treasure tables need typing from the page
+# images (docs/wiki-complete.md "Task 8 status"); these chapters only build with --chapter, they are not written to the Wiki yet.
+PENDING = [c for c in CHAPTERS if c[0] in ("Between Adventures (DMG)", "Treasure (DMG)")]
+CHAPTERS = [c for c in CHAPTERS if c not in PENDING]
 
 BOOK_CODE = {"PHB": "PHB14", "XGE": "XGE", "TCE": "TCE", "DMG": "DMG"}
 
@@ -302,6 +397,8 @@ def apply_fixes(res):
             res[pid]["page"] = f["page"]
     # parts the two-column reading put on the wrong page: {"from", "start", "end" (paragraph starts), "to", "at": "start" | "end"}
     for m in moves:
+        if m["from"] not in res or m["to"] not in res:
+            continue
         src = res[m["from"]]["text"]
         a = next(n for n, x in enumerate(src) if isinstance(x, str) and x.startswith(m["start"]))
         b = next(n for n, x in enumerate(src) if n >= a and isinstance(x, str) and x.startswith(m["end"]))
@@ -338,15 +435,19 @@ def join_broken(parts):
     return out
 
 
-def build_all():
+def build_all(only=None):
     res = {}
-    for entry in CHAPTERS:
+    for entry in CHAPTERS + (PENDING if only else []):
         chapter, pdfs, stop, pages = entry[:4]
+        if only and chapter != only:  # a quick look at one chapter (--chapter "Name"); the fix-ups below still run
+            continue
         res.update(build_chapter(chapter, pdfs, stop, pages, entry[4] if len(entry) > 4 else "PHB"))
-    res = __import__("rulebook_xge").xge_tool_tables(res)
-    res = __import__("rulebook_xge").rebuild_from_md(res)
-    res = __import__("rulebook_dmg").fix_dmg(res)
-    res = __import__("rulebook_dmg_typed").add_typed(res)  # DMG pp. 267-268, typed from the page images
+    if not only:
+        res = __import__("rulebook_xge").xge_tool_tables(res)
+        res = __import__("rulebook_xge").rebuild_from_md(res)
+        res = __import__("rulebook_dmg").fix_dmg(res)
+        res = __import__("rulebook_dmg_typed").add_typed(res)
+    res = __import__("rulebook_dmg2").fix_dmg2(res)  # DMG pp. 267-268, typed from the page images
     res = apply_fixes(res)
     for p in res.values():
         p["text"] = join_broken([clean_all(x) for x in p["text"]]) if p["book"] != "PHB14" else [clean_all(x) for x in p["text"]]
@@ -368,7 +469,9 @@ def write(res):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    res = build_all()
+    res = build_all(sys.argv[sys.argv.index("--chapter") + 1] if "--chapter" in sys.argv else None)
+    if "--chapter" in sys.argv:
+        OUT = ROOT / "scripts/out/rulebook_part.json"
     OUT.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     if "--write" in sys.argv:
         write(res)

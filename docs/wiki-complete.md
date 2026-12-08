@@ -40,6 +40,31 @@ page images. Rule as always: content from the books only, tables and numbers che
 8. **DM material.** DMG chapters (traps, diseases, poisons, madness, objects, downtime, treasure tables), XGE DM tools
    (random encounters, traps, downtime, names), TCE (puzzles, sidekicks, supernatural regions) as a "Running the game"
    group in Rules or its own section.
+### Task 8 status (2026-12-08)
+
+- **8.3 Running the Game: done** (26 pages, `Running the Game (DMG)`, DMG pp. 235-262): table rules, role of dice, ability checks / attack rolls and saves / DCs /
+  proficiency / advantage / inspiration, resolution, exploration, social interaction, objects, combat tools (improvising damage, areas of effect, mobs, miniatures,
+  reaction timing), chases, siege equipment, diseases, poisons, madness (short-, long-term and indefinite tables), experience points.
+- **8.1 Adventure Environments: done** (29 pages, `Adventure Environments (DMG)`, pp. 99-124): dungeons (location, creator, purpose, history, inhabitants, features,
+  hazards), wilderness (travel, mapping, survival, hazards, foraging, becoming lost), settlements and random buildings, urban encounters, unusual environments, the sea,
+  the sky, traps and the sample traps.
+- **8.2 Between Adventures + Treasure: not done.** Prepared but kept out of the Wiki (`PENDING` in `rulebook.py`; build one with
+  `python scripts/rulebook.py --chapter "Between Adventures (DMG)"`): the chapter lists exist. What is left: (1) pp. 125-131 (linking adventures, campaign tracking,
+  recurring expenses, downtime activities): the text layer loses the first letters of many lines on those pages (the page's inner margin), so they must be typed from the
+  page images; (2) Treasure pp. 133-149: the individual and hoard d100 tables, gems and art objects, magic item tables A-I are tables the reader garbles (hoard tables have
+  a coins row + two columns); type them from the images, the `dN tables have all their rows` test checks the d-tables; (3) sentient items 214-218, artifact properties
+  219-221, Other Rewards 227-232 (supernatural gifts, epic boons) were not looked at yet.
+- **How 8.3 / 8.1 were made.** `phbpages.page_lines` (DMG pages outside 263-273) takes the shaded tables from `scripts/dmgtables.py` (PyMuPDF `find_tables` for the place,
+  the words for the cells, `fix_digits` for "ll" = 11), `rulebook.py` lists the pages (`CHAPTERS`), `rulebook_dmg2.py` + `rulebook_dmg2_fixes.py` correct what the scan
+  reader got wrong (operations `sub`, `bul`, `join`, `splithead`, `table`, `dtable`, ... documented at the top of `rulebook_dmg2.py`; `python scripts/_autofix.py "<chapter>"`
+  drops fixes the reader no longer needs), `rulebook_review.py <ids>` prints a built page for proofreading against the page image, `rulebook_suspect.py` lists leftover scan
+  marks, `ocrwarm.py DMG a b` fills the second-reading cache for a range (a page takes ~1 min the first time). Browser: `node scripts/qa-dmrules.mjs` (PC + phone).
+- **Checked by Claude, not by a script:** the typed tables (Ability Checks, Map Travel Pace, Tracking DCs, Conversation Reaction, Mob Attacks, Short-Term Madness,
+  Random Encounters at Sea, Airborne and Waterborne Vehicles, Underwater Encounter Distance, Damage Severity, Food and Water Needs, Foraging DCs) and the chase,
+  poison and madness tables against the page images; the other tables come from the text layer with digits repaired and are checked by the d-table row-count test only.
+  Prose slips were fixed where the second reading or a visible mark showed one; the pages were not read word by word against the scan. Not in the Wiki on purpose:
+  the chapter 8 intro (drop cap), pictures, "The Sky" text that exists in the text layer but not on the printed page (random encounters in the air).
+
 ### Task 8 plan (2026-12-08): DM material
 
 **Where it goes.** Same pipeline and the same Wiki place as task 7: Rules pages (`src/data/ruleBook.json` + `rule:bk-<id>` in

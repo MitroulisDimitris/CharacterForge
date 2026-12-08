@@ -290,9 +290,9 @@ Tick each one once you've looked at it in the app. Until then they count as buil
   - [x] 7. (2026-12-07; `scripts/rulebook.py`, `docs/wiki-complete.md` task 7 split, `scripts/qa-rules.mjs`) Rules chapters: 129 pages with the book's text, from PHB ch. 4-10 and appendix, Xanathar's ch. 2 rules and tools, Tasha's origin changes, DMG optional rules (+ Firearms, Explosives, Alien Technology typed from the page images 2026-12-08, `rulebook_dmg_typed.py`)
   - [ ] 7.11 (Claude re-read all three against 300-dpi crops of the scan 2026-12-08: text, numbers and tables match.) User proofreads the 3 typed DMG pages (Firearms, Explosives, Alien Technology; DMG pp. 267–268) in the Wiki → Rules → Optional Rules (DMG) against the scan; fixes go in `scripts/rulebook_dmg_typed.py`, then `python scripts/rulebook.py --write`
   - [ ] 8. DM material (DMG traps, diseases, poisons, madness, downtime, treasure; Xanathar's DM tools; Tasha's puzzles, sidekicks) — planned 2026-12-08 (`docs/wiki-complete.md` "Task 8 plan"), about 185 pages, order 8.3 → 8.1 → 8.2 → 8.6 → 8.7 → 8.4 → 8.5
-    - [ ] 8.3 DMG running the game (Table Rules, Ability Scores, Exploration, Social, Objects, Chases, Siege, Diseases, Poisons, Madness, XP; pp. 235-262)
-    - [ ] 8.1 DMG adventure environments (dungeons, wilderness, survival, settlements, unusual environments, traps; pp. 99-124)
-    - [ ] 8.2 DMG between adventures + treasure (downtime, expenses, random treasure tables, other rewards; pp. 125-134, 227-232)
+    - [x] 8.3 (2026-12-08, 26 pages; `docs/wiki-complete.md` "Task 8 status") DMG running the game (Table Rules, Ability Scores, Exploration, Social, Objects, Chases, Siege, Diseases, Poisons, Madness, XP; pp. 235-262)
+    - [x] 8.1 (2026-12-08, 29 pages) DMG adventure environments (dungeons, wilderness, survival, settlements, unusual environments, traps; pp. 99-124)
+    - [ ] 8.2 (not done: pp. 125-131 and the treasure tables must be typed from the page images; see "Task 8 status") DMG between adventures + treasure (downtime, expenses, random treasure tables, other rewards; pp. 125-134, 227-232)
     - [ ] 8.6 Xanathar's DM tools (encounter building, random encounters by terrain, traps, downtime, awarding magic items, names)
     - [ ] 8.7 Tasha's DM tools (group patrons, session zero, sidekicks, parleying, environmental hazards, puzzles)
     - [ ] 8.4 DMG workshop + appendices (creating monsters / spells / items, random dungeons, monster lists; pp. 273-309)

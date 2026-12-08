@@ -931,5 +931,390 @@
   "chapter": "Optional Rules (DMG)",
   "book": "DMG",
   "page": 273
+ },
+ {
+  "id": "table-rules",
+  "name": "Table Rules",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 235
+ },
+ {
+  "id": "role-of-dice",
+  "name": "The Role of Dice",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 236
+ },
+ {
+  "id": "dmg-using-ability-scores",
+  "name": "Using Ability Scores (DMG)",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 237
+ },
+ {
+  "id": "dmg-ability-checks",
+  "name": "Ability Checks (DMG)",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 237
+ },
+ {
+  "id": "dmg-attack-rolls",
+  "name": "Attack Rolls and Saving Throws (DMG)",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 238
+ },
+ {
+  "id": "difficulty-class",
+  "name": "Difficulty Class",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 238
+ },
+ {
+  "id": "dmg-proficiency",
+  "name": "Proficiency (DMG)",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 239
+ },
+ {
+  "id": "dmg-advantage",
+  "name": "Advantage and Disadvantage (DMG)",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 239
+ },
+ {
+  "id": "awarding-inspiration",
+  "name": "Awarding Inspiration",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 240
+ },
+ {
+  "id": "resolution",
+  "name": "Resolution and Consequences",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 242
+ },
+ {
+  "id": "dmg-exploration",
+  "name": "Exploration (DMG)",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 242
+ },
+ {
+  "id": "dmg-social",
+  "name": "Social Interaction (DMG)",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 244
+ },
+ {
+  "id": "objects",
+  "name": "Objects",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 246
+ },
+ {
+  "id": "tracking-combat",
+  "name": "Tracking Combat",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 247
+ },
+ {
+  "id": "improvising-damage",
+  "name": "Improvising Damage",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 249
+ },
+ {
+  "id": "adjudicating-aoe",
+  "name": "Adjudicating Areas of Effect",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 249
+ },
+ {
+  "id": "handling-mobs",
+  "name": "Handling Mobs",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 250
+ },
+ {
+  "id": "using-miniatures",
+  "name": "Using Miniatures",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 250
+ },
+ {
+  "id": "reaction-timing",
+  "name": "Adjudicating Reaction Timing",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 252
+ },
+ {
+  "id": "chases",
+  "name": "Chases",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 252
+ },
+ {
+  "id": "chase-complications",
+  "name": "Chase Complications",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 253
+ },
+ {
+  "id": "siege-equipment",
+  "name": "Siege Equipment",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 255
+ },
+ {
+  "id": "diseases",
+  "name": "Diseases",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 256
+ },
+ {
+  "id": "poisons",
+  "name": "Poisons",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 257
+ },
+ {
+  "id": "madness",
+  "name": "Madness",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 258
+ },
+ {
+  "id": "experience-points",
+  "name": "Experience Points",
+  "chapter": "Running the Game (DMG)",
+  "book": "DMG",
+  "page": 260
+ },
+ {
+  "id": "dungeons",
+  "name": "Dungeons",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 99
+ },
+ {
+  "id": "dungeon-creator",
+  "name": "Dungeon Creator",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 99
+ },
+ {
+  "id": "dungeon-purpose",
+  "name": "Dungeon Purpose and History",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 101
+ },
+ {
+  "id": "dungeon-inhabitants",
+  "name": "Dungeon Inhabitants",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 101
+ },
+ {
+  "id": "mapping-a-dungeon",
+  "name": "Mapping a Dungeon",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 102
+ },
+ {
+  "id": "dungeon-hazards",
+  "name": "Dungeon Hazards",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 105
+ },
+ {
+  "id": "wilderness",
+  "name": "Wilderness",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 106
+ },
+ {
+  "id": "mapping-a-wilderness",
+  "name": "Mapping a Wilderness",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 108
+ },
+ {
+  "id": "wilderness-survival",
+  "name": "Wilderness Survival",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 109
+ },
+ {
+  "id": "wilderness-hazards",
+  "name": "Wilderness Hazards",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 110
+ },
+ {
+  "id": "foraging",
+  "name": "Foraging",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 111
+ },
+ {
+  "id": "becoming-lost",
+  "name": "Becoming Lost",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 111
+ },
+ {
+  "id": "dmg-settlements",
+  "name": "Settlements (DMG)",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 112
+ },
+ {
+  "id": "random-buildings",
+  "name": "Random Buildings",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 113
+ },
+ {
+  "id": "mapping-a-settlement",
+  "name": "Mapping a Settlement",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 114
+ },
+ {
+  "id": "urban-encounters",
+  "name": "Urban Encounters",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 114
+ },
+ {
+  "id": "unusual-environments",
+  "name": "Unusual Environments",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 116
+ },
+ {
+  "id": "the-sea",
+  "name": "The Sea",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 117
+ },
+ {
+  "id": "the-sky",
+  "name": "The Sky",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 119
+ },
+ {
+  "id": "traps",
+  "name": "Traps",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 120
+ },
+ {
+  "id": "complex-traps",
+  "name": "Complex Traps",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 121
+ },
+ {
+  "id": "collapsing-roof",
+  "name": "Collapsing Roof",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 122
+ },
+ {
+  "id": "falling-net",
+  "name": "Falling Net",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 122
+ },
+ {
+  "id": "fire-breathing-statue",
+  "name": "Fire-Breathing Statue",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 122
+ },
+ {
+  "id": "pits",
+  "name": "Pits",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 122
+ },
+ {
+  "id": "poison-darts",
+  "name": "Poison Darts",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 123
+ },
+ {
+  "id": "poison-needle",
+  "name": "Poison Needle",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 123
+ },
+ {
+  "id": "rolling-sphere",
+  "name": "Rolling Sphere",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 123
+ },
+ {
+  "id": "sphere-of-annihilation",
+  "name": "Sphere of Annihilation",
+  "chapter": "Adventure Environments (DMG)",
+  "book": "DMG",
+  "page": 123
  }
 ]
