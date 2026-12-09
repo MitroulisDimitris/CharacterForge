@@ -1,0 +1,527 @@
+/* Aldric the innkeeper ("Help me choose", components/Innkeeper.tsx). Loads with the component, like tree.css.
+   The picture side stays the same in Dark and Light (a painting, like the level-up cards); the talk side uses the
+   skin's colours, so Light needs no overrides except the warm light spill, noted beside it. */
+
+.ik-backdrop {
+  z-index: 60;
+}
+.ik-box {
+  width: min(1100px, 100%);
+  height: min(660px, calc(100vh - 2rem));
+  display: flex;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  animation: ik-open 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* ---------- the scene ---------- */
+.ik-scene {
+  --px: 0;
+  --py: 0;
+  width: 420px;
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  background: #110e0c;
+}
+.ik-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0%;
+  pointer-events: none;
+  user-select: none;
+}
+.ik-enter,
+.ik-dark {
+  position: absolute;
+  inset: 0;
+}
+/* the first frame of the entrance, held until the pictures are ready */
+.ik-dark {
+  transform: scale(1.07);
+  filter: brightness(0.2) saturate(0.7);
+}
+.ik-enter {
+  animation: ik-enter 2.6s cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+.ik-far,
+.ik-near {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ik-far {
+  transform: translate(calc(var(--px) * -7px), calc(var(--py) * -3px));
+}
+.ik-near {
+  transform: translate(calc(var(--px) * 3px), calc(var(--py) * 1.5px));
+}
+.ik-bgdrift {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.05);
+  animation: ik-drift 12s ease-in-out infinite alternate;
+}
+.ik-breathe {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  animation: ik-breathe 5.5s ease-in-out 2.6s infinite;
+}
+.ik-nodA,
+.ik-nodB {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 90%;
+}
+.ik-nodA {
+  animation: ik-nodA 0.7s ease-in-out;
+}
+.ik-nodB {
+  animation: ik-nodB 0.7s ease-in-out;
+}
+.ik-lids {
+  opacity: 0;
+  animation: ik-blink 4.8s linear 2.4s infinite;
+}
+.ik-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.ik-la {
+  background: radial-gradient(circle at 6% 16%, rgba(255, 168, 70, 0.55), transparent 34%);
+  animation: ik-flickA 4.3s linear infinite;
+}
+.ik-lb {
+  background: radial-gradient(circle at 92% 22%, rgba(255, 140, 50, 0.4), transparent 38%);
+  animation: ik-flickB 6.1s linear infinite;
+}
+.ik-vig {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 80% 70% at 50% 38%, transparent 55%, rgba(8, 5, 3, 0.7) 100%);
+}
+.ik-mote {
+  position: absolute;
+  border-radius: 50%;
+  background: #ffd9a0;
+  box-shadow: 0 0 6px 1px rgba(255, 190, 110, 0.7);
+  opacity: 0;
+  pointer-events: none;
+}
+.ik-sign {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18px 22px;
+  background: linear-gradient(180deg, transparent, rgba(12, 8, 6, 0.92));
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c9b89a;
+}
+
+/* ---------- the talk ---------- */
+.ik-talkside {
+  flex: 1;
+  min-width: 0;
+  padding: 34px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  position: relative;
+  isolation: isolate;
+  overflow-y: auto;
+}
+/* lantern light falling on the table from the scene side */
+.ik-spill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 150, 60, 0.09), transparent 45%);
+  animation: ik-flickA 4.3s linear infinite;
+}
+:root[data-theme="light"] .ik-spill {
+  background: linear-gradient(90deg, rgba(214, 120, 30, 0.12), transparent 45%);
+}
+.ik-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ik-name {
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.06em;
+}
+:root[data-theme="light"] .ik-name {
+  color: #8a5a12;
+}
+.ik-role {
+  font-size: 13px;
+  color: var(--muted);
+}
+.ik-grow {
+  flex: 1;
+}
+.ik-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ik-dots > span {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--border);
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+.ik-dots > .done {
+  background: var(--gold);
+}
+.ik-dots > .now {
+  width: 22px;
+  background: var(--accent);
+}
+.ik-close {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+.ik-close:hover {
+  color: var(--text);
+}
+.ik-line {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.45;
+  color: var(--text);
+  max-width: 560px;
+}
+.ik-rest {
+  color: transparent;
+}
+.ik-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ik-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.ik-foot.ik-actions {
+  flex-direction: row;
+}
+.ik-actions .btn {
+  min-height: 44px;
+}
+.ik-gold {
+  color: var(--gold);
+}
+:root[data-theme="light"] .ik-gold {
+  color: #8a5a12;
+}
+.ik-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ik-chip {
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 18px;
+  text-align: left;
+  border-radius: 10px;
+  cursor: pointer;
+  font: 500 16px var(--font-body, Inter, sans-serif);
+  color: var(--text);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.ik-chip:hover {
+  border-color: var(--border-strong);
+}
+.ik-chip.on {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+.ik-mark {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  transform: rotate(45deg);
+  background: var(--border-strong);
+}
+.ik-chip.on .ik-mark {
+  background: var(--gold);
+}
+.ik-matches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+.ik-match {
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--class-color, var(--gold));
+  border-radius: 12px;
+  background: var(--surface-2);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ik-match > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ik-match strong {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 600;
+}
+.ik-match p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.ik-match p.small-text {
+  font-size: 13px;
+}
+.ik-match .btn {
+  margin-top: auto;
+  min-height: 44px;
+}
+.ik-upA > *,
+.ik-upB > * {
+  animation: ik-up 0.4s ease-out both;
+}
+.ik-upA > *:nth-child(2),
+.ik-upB > *:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.ik-upA > *:nth-child(3),
+.ik-upB > *:nth-child(3) {
+  animation-delay: 0.12s;
+}
+.ik-upA > *:nth-child(4),
+.ik-upB > *:nth-child(4) {
+  animation-delay: 0.18s;
+}
+.ik-upA > *:nth-child(5),
+.ik-upB > *:nth-child(5) {
+  animation-delay: 0.24s;
+}
+
+/* ---------- phones: the picture on top (his head and shoulders), the talk below ---------- */
+@media (max-width: 700px) {
+  .ik-backdrop {
+    padding: 0;
+  }
+  .ik-box {
+    flex-direction: column;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    border: 0;
+  }
+  .ik-scene {
+    width: auto;
+    height: min(270px, 36vh);
+  }
+  .ik-layer {
+    object-position: 50% 4%;
+  }
+  .ik-sign {
+    padding: 12px 16px;
+  }
+  /* bottom room so the last buttons clear the floating Feedback button */
+  .ik-talkside {
+    padding: 18px 16px 84px;
+    gap: 16px;
+  }
+  .ik-role {
+    display: none;
+  }
+  .ik-line {
+    font-size: 18px;
+  }
+  .ik-chip {
+    font-size: 15px;
+  }
+}
+
+/* ---------- motion ---------- */
+@keyframes ik-open {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ik-enter {
+  from {
+    transform: scale(1.07);
+    filter: brightness(0.2) saturate(0.7);
+  }
+  to {
+    transform: scale(1);
+    filter: brightness(1) saturate(1);
+  }
+}
+@keyframes ik-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.012);
+  }
+}
+/* two copies of the nod: switching between them restarts it on each new line */
+@keyframes ik-nodA {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(5px) rotate(-0.5deg);
+  }
+}
+@keyframes ik-nodB {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(5px) rotate(-0.5deg);
+  }
+}
+@keyframes ik-drift {
+  from {
+    transform: scale(1.05) translate(5px, 1px);
+  }
+  to {
+    transform: scale(1.05) translate(-5px, -1px);
+  }
+}
+@keyframes ik-blink {
+  0%,
+  19% {
+    opacity: 0;
+  }
+  20%,
+  21.6% {
+    opacity: 1;
+  }
+  22.6%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ik-flickA {
+  0% { opacity: 0.6; }
+  6% { opacity: 0.82; }
+  10% { opacity: 0.66; }
+  21% { opacity: 0.9; }
+  29% { opacity: 0.62; }
+  41% { opacity: 0.8; }
+  48% { opacity: 0.56; }
+  63% { opacity: 0.86; }
+  71% { opacity: 0.68; }
+  86% { opacity: 0.8; }
+  100% { opacity: 0.6; }
+}
+@keyframes ik-flickB {
+  0% { opacity: 0.5; }
+  13% { opacity: 0.68; }
+  27% { opacity: 0.46; }
+  38% { opacity: 0.7; }
+  55% { opacity: 0.52; }
+  69% { opacity: 0.74; }
+  81% { opacity: 0.5; }
+  100% { opacity: 0.5; }
+}
+@keyframes ik-moteL {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 0.75; }
+  50% { transform: translate(-16px, -120px); }
+  85% { opacity: 0.6; }
+  100% { transform: translate(0, -240px); opacity: 0; }
+}
+@keyframes ik-moteR {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 0.75; }
+  50% { transform: translate(14px, -120px); }
+  85% { opacity: 0.6; }
+  100% { transform: translate(0, -240px); opacity: 0; }
+}
+@keyframes ik-moteS {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 0.75; }
+  50% { transform: translate(4px, -120px); }
+  85% { opacity: 0.6; }
+  100% { transform: translate(0, -240px); opacity: 0; }
+}
+@keyframes ik-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ik-box,
+  .ik-enter,
+  .ik-bgdrift,
+  .ik-breathe,
+  .ik-nodA,
+  .ik-nodB,
+  .ik-lids,
+  .ik-la,
+  .ik-lb,
+  .ik-spill,
+  .ik-upA > *,
+  .ik-upB > * {
+    animation: none;
+  }
+  .ik-far,
+  .ik-near {
+    transition: none;
+  }
+  .ik-mote {
+    display: none;
+  }
+}

@@ -18,6 +18,10 @@ import { picksAt } from "../data/sorcerer";
 import { searchFilter } from "../../../search";
 import { bookPage, chipsOf, classIcon, loreOfClass, sparkText, useLore } from "../../../lore";
 import { LoreSpark, LoreStory } from "../../../components/Lore";
+import { LazyScreen, lazyNamed } from "../../../lazy";
+import { matchClasses, type HelperAnswers } from "../data2014/helper";
+
+const Innkeeper = lazyNamed(() => import("./Innkeeper"), "Innkeeper");
 
 /** Everything a class choice resets (picks that belong to the old class). */
 export const classResetPatch = (cls: ClassDef, level: number): Partial<Character> => ({
@@ -129,6 +133,11 @@ export function ClassPicker({ c, d, set, books }: TabProps<Character, Derived>) 
   const [details, setDetails] = useState(true);
   const top = useRef<HTMLDivElement>(null);
   const folded = !!picked && !browsing;
+  // "Help me choose": Aldric's answers stay while the step is open, so reopening the talk goes straight to the matches.
+  const [answers, setAnswers] = useState<HelperAnswers>({});
+  const [talking, setTalking] = useState(false);
+  const [marked, setMarked] = useState(false);
+  const suits = marked && Object.keys(answers).length ? new Set(matchClasses(answers, classes.map((k) => k.id)).map((m) => m.id)) : null;
   const done = () => {
     setBrowsing(false);
     requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
@@ -151,6 +160,36 @@ export function ClassPicker({ c, d, set, books }: TabProps<Character, Derived>) 
             Change
           </button>
         </div>
+      )}
+      {!folded && (
+        <div className="aldric-row">
+          <button type="button" className="aldric-ask" onClick={() => setTalking(true)}>
+            <img src={`${import.meta.env.BASE_URL}innkeeper/face.webp`} alt="" width={34} height={34} />
+            {suits ? "Talk to Aldric again" : "Not sure? Ask Aldric"}
+          </button>
+          {suits && (
+            <button type="button" className="btn ghost aldric-hide" onClick={() => setMarked(false)}>
+              Hide his picks
+            </button>
+          )}
+        </div>
+      )}
+      {talking && (
+        <LazyScreen inline fallback={null}>
+          <Innkeeper
+            classes={classes}
+            answers={answers}
+            onAnswers={(a) => (setAnswers(a), setMarked(true))}
+            onClose={() => setTalking(false)}
+            onChoose={(id) => {
+              const k = classes.find((x) => x.id === id);
+              if (k && k.id !== c.cls) set(classResetPatch(k, c.level));
+              setTalking(false);
+              setBrowsing(true);
+              setDetails(true);
+            }}
+          />
+        </LazyScreen>
       )}
       <WithPreview panel={<ClassProfileCard k={shown} previewing={!!hover && hover !== c.cls} />}>
         <div className={`option-grid compact-classes ${folded ? "folded" : ""}`}>
@@ -176,6 +215,7 @@ export function ClassPicker({ c, d, set, books }: TabProps<Character, Derived>) 
                   <strong>
                     {k.name} <span className="pill">d{k.hitDie}</span>
                     {k.book !== "PHB14" && <span className="pill">{k.book}</span>}
+                    {suits?.has(k.id) && <span className="fit-tag">Suits you</span>}
                   </strong>
                   <span>{k.summary}</span>
                   <small className="muted">

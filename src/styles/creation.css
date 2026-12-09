@@ -1123,3 +1123,41 @@
 :root[data-layout="hero"] .hero-side .steps {
   position: static;
 }
+
+/* ---------- "Not sure? Ask Aldric" above the class list (the talk itself: src/innkeeper.css) ---------- */
+.aldric-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 0.75rem;
+}
+.aldric-ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 16px 4px 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--gold);
+  font: 500 14px var(--font-body);
+  cursor: pointer;
+}
+.aldric-ask:hover {
+  border-color: var(--gold);
+}
+.aldric-ask img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex: none;
+}
+:root[data-theme="light"] .aldric-ask {
+  color: #8a5a12;
+}
+.aldric-hide {
+  min-height: 44px;
+  font-size: 13px;
+}

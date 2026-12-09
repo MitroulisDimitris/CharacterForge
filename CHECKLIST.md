@@ -9,6 +9,7 @@ Last updated: 2026-12-09 (code health: rules engine split into parts ready for m
 ## Waiting for your check (built 2026-11-24/25)
 Tick each one once you've looked at it in the app. Until then they count as built, not verified.
 
+- [ ] **Ask Aldric** (2026-12-09, mockup canvas "Help me choose — the innkeeper"): New character → Class → "Not sure? Ask Aldric". The innkeeper fades up out of the dark, breathes, blinks, nods at each new line; the bar drifts behind him and shifts against him when you move the mouse over the picture; lantern flicker and drifting dust. Four questions, one tap each (skip any); his 3 picks with a reason and "Choose …"; closing marks them "Suits you" in the list ("Hide his picks" removes the tags). Check on your phone (picture on top) and in Light
 - [x] Run `supabase/migrations/20261204_bonus_feats.sql` in the Supabase SQL editor (run by the user 2026-12-04)
 - [ ] **Inspiration** (2026-12-04): the star on the Sheet tab, under the numbers; tap when the DM gives it, tap again when you spend it (filled gold = you have it). The DM sees it on the Party card (★ Inspiration) and in the player's sheet; the PDF ticks its box
 - [ ] **Bonus feats on a character** (2026-12-04): Abilities tab, at the bottom: "+ Add a bonus feat", then the Bonus feats card (− / + for how many, pick each feat; its +1 and effects count like any feat); an empty slot is a to-do

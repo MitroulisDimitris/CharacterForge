@@ -17,3 +17,4 @@ __pycache__/
 test-results/
 reference/map-symbols/
 tsconfig.tsbuildinfo
+reference/innkeeper/
