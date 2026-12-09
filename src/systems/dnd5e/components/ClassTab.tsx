@@ -12,7 +12,7 @@ import { CLASS_PROFILES, STRENGTH_AXES } from "../data2014/profiles";
 import { PreviewHead, WithPreview, useHover } from "./Preview";
 import { SubclassPicker } from "./SubclassPicker";
 import { Radar } from "../../../components/Radar";
-import { Card, ChipPicker, Counter, Field, Segmented, Select } from "../../../components/ui";
+import { Card, ChipPicker, Counter, Field, Select } from "../../../components/ui";
 import { SKILL_INFO } from "../data/skillInfo";
 import { picksAt } from "../data/sorcerer";
 import { searchFilter } from "../../../search";
@@ -200,6 +200,7 @@ export function ClassTab(props: TabProps<Character, Derived>) {
   const is2014 = c.edition === "2014";
   const grantedElsewhere = d.skills.filter((s) => s.proficient && !s.sources.includes(CL.name)).map((s) => s.id);
   const conMod = mod(d.scores.CON);
+  const avgHp = CL.hitDie / 2 + 1;
   const subclasses = CL.subclasses.filter((s) => inBooks(books, s.book));
   const metamagic = (CL.sorcery?.metamagic ?? []).filter((m) => inBooks(books, m.book));
   const features = CL.features.filter((f) => inBooks(books, f.book));
@@ -547,15 +548,10 @@ export function ClassTab(props: TabProps<Character, Derived>) {
       )}
 
       <Card todo="hit-points" title="Hit Points" aside={<strong className="hp-total">{d.hpMax} HP</strong>}>
-        <p className="muted">At level 1 you get the maximum of your hit die ({CL.hitDie}) plus your Constitution modifier. Each later level adds a roll (or the average) plus CON.</p>
-        <Segmented
-          value={c.hpMethod}
-          options={[
-            { value: "average", label: `Average (${CL.hitDie / 2 + 1} per level)` },
-            { value: "rolled", label: "Rolled" },
-          ]}
-          onChange={(hpMethod) => set({ hpMethod })}
-        />
+        <p className="muted">
+          At level 1 you get the maximum of your hit die ({CL.hitDie}) plus your Constitution modifier.
+          {c.level > 1 ? ` Each later level adds the average (${avgHp}) plus CON. If you'd rather roll, enter the roll for that level.` : ` Each later level adds the average (${avgHp}) plus CON, unless you choose to roll it when you level up.`}
+        </p>
         <div className="hp-rows">
           <div className="hp-row">
             <span>Level 1</span>
@@ -564,30 +560,44 @@ export function ClassTab(props: TabProps<Character, Derived>) {
               {CL.hitDie} {conMod >= 0 ? "+" : "−"} {Math.abs(conMod)} CON
             </span>
           </div>
-          {Array.from({ length: c.level - 1 }, (_, i) => i + 2).map((l) => (
-            <div className="hp-row" key={l}>
-              <span>Level {l}</span>
-              {c.hpMethod === "rolled" ? (
-                <input
-                  type="number"
-                  min={1}
-                  max={CL.hitDie}
-                  value={c.hpRolls[l - 2] ?? 1}
-                  aria-label={`Hit die roll for level ${l}`}
-                  onChange={(e) => {
-                    const rolls = [...c.hpRolls];
-                    rolls[l - 2] = Math.min(CL.hitDie, Math.max(1, Number(e.target.value) || 1));
-                    set({ hpRolls: rolls });
-                  }}
-                />
-              ) : (
-                <span className="muted">{CL.hitDie / 2 + 1} (average)</span>
-              )}
-              <span>
-                {d.hpPerLevel[l - 2]} {conMod >= 0 ? "+" : "−"} {Math.abs(conMod)} CON
-              </span>
-            </div>
-          ))}
+          {Array.from({ length: c.level - 1 }, (_, i) => i + 2).map((l) => {
+            const rolled = d.hpRolled[l - 2];
+            const setRoll = (v: number) => {
+              const rolls = Array.from({ length: c.level - 1 }, (_, i) => c.hpRolls[i] ?? 0);
+              rolls[l - 2] = v;
+              set({ hpRolls: rolls });
+            };
+            return (
+              <div className="hp-row" key={l}>
+                <span>Level {l}</span>
+                {rolled ? (
+                  <span className="hp-roll">
+                    <input
+                      type="number"
+                      min={1}
+                      max={CL.hitDie}
+                      value={c.hpRolls[l - 2]}
+                      aria-label={`Hit die roll for level ${l}`}
+                      onChange={(e) => setRoll(Math.min(CL.hitDie, Math.max(1, Math.floor(Number(e.target.value)) || 1)))}
+                    />
+                    <button type="button" className="link" onClick={() => setRoll(0)}>
+                      Use the average
+                    </button>
+                  </span>
+                ) : (
+                  <span className="hp-roll">
+                    <span className="muted">{avgHp} (average)</span>
+                    <button type="button" className="link" onClick={() => setRoll(avgHp)}>
+                      I rolled instead
+                    </button>
+                  </span>
+                )}
+                <span>
+                  {d.hpPerLevel[l - 2]} {conMod >= 0 ? "+" : "−"} {Math.abs(conMod)} CON
+                </span>
+              </div>
+            );
+          })}
           {d.hpExtras.map((x) => (
             <div className="hp-row extra" key={x}>
               <span>{x}</span>

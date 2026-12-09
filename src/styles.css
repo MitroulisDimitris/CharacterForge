@@ -753,10 +753,16 @@ td {
 }
 .hp-row {
   display: grid;
-  grid-template-columns: 6rem 7rem 1fr;
+  grid-template-columns: 5rem minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.5rem;
   font-size: 0.9rem;
+}
+.hp-roll {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
 }
 .hp-row input {
   width: 4.5rem;
@@ -939,7 +945,7 @@ td {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
   .hp-row {
-    grid-template-columns: 5rem 5rem 1fr;
+    grid-template-columns: 4.2rem minmax(0, 1fr) auto;
   }
 }
 .stat {

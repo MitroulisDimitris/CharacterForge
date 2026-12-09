@@ -164,9 +164,9 @@ describe("2014 classes, levels 2-5", () => {
   });
 
   it("Level-up unlocks and level-down clean-up", () => {
-    expect(unlocks(build({ cls: "wizard" }), 2)).toEqual(["2:subclass", "2:spells", "2:spellbook"]); // INT + level: one more prepared
+    expect(unlocks(build({ cls: "wizard" }), 2)).toEqual(["2:subclass", "2:spells", "2:spellbook", "2:hp"]); // INT + level: one more prepared
     expect(unlocks(build({ cls: "paladin" }), 2)).toContain("2:style");
-    expect(unlocks(build({ cls: "warlock" }), 2)).toEqual(["2:spells", "2:invocations", "2:swap"]);
+    expect(unlocks(build({ cls: "warlock" }), 2)).toEqual(["2:spells", "2:invocations", "2:hp", "2:swap"]);
     expect(unlocks(build({ cls: "warlock" }), 3)).toContain("3:pact");
     expect(unlocks(build({ cls: "bard" }), 3)).toContain("3:expertise");
     const wl = build({ cls: "warlock", level: 5, invocations: ["armorOfShadows", "devilsSight", "beastSpeech"], pactBoon: "chain" });

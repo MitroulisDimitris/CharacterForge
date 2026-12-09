@@ -166,7 +166,17 @@ export const progression5e: Progression<Character, Derived> = {
       out.push({ id: `${level}:ranger`, level, title: level === 6 ? "Choose another favored enemy and terrain" : "Choose a third favored terrain", detail: "Pick them in the Ranger card on the Class tab.", tab: "class", isDone: (dd) => dd.warnings.every((w) => !/favored (enemy|terrain) \((6th|10th) level\)/.test(w.text)) });
     if (c.edition === "2014" && CL.id === "fighter" && c.subclass === "champion" && level === 10)
       out.push({ id: `${level}:style2`, level, title: "Choose an Additional Fighting Style", detail: "A second Fighting Style for your Champion.", tab: "class", isDone: (dd) => dd.warnings.every((w) => !w.text.startsWith("Additional Fighting Style")) });
-    if (c.hpMethod === "rolled" && level > 1) out.push({ id: `${level}:hp`, level, title: "Roll your hit die", detail: `Roll a d${CL.hitDie} for this level's hit points (your Constitution modifier is added for you).`, tab: "class" });
+    if (level > 1)
+      out.push({
+        id: `${level}:hp`,
+        level,
+        title: "Optional: roll your hit die",
+        detail: `You gain the average (${CL.hitDie / 2 + 1}) plus your Constitution modifier. If you'd rather leave it to the dice, roll a d${CL.hitDie} and enter it instead.`,
+        tab: "class",
+        section: "hit-points",
+        optional: true,
+        isDone: (dd) => !!dd.hpRolled[level - 2],
+      });
     // Known-spell casters (and the 2024 Sorcerer) may swap a spell when they level up.
     if (level > 1 && SP && level >= SP.startLevel && (SP.label === "Known" || c.edition === "2024"))
       out.push({ id: `${level}:swap`, level, title: "Optional: swap a spell", detail: `When you gain a level you may replace one cantrip and one spell with others from the ${CL.name.toLowerCase()} list.`, tab: "spells", optional: true });

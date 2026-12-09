@@ -22,7 +22,7 @@ const CASES: [string, Partial<Character>][] = [
   ["barbarian unarmored", { cls: "barbarian", level: 5, subclass: "berserker", species: "halfOrc14", background: "outlander14" }],
   ["monk unarmored, speed bonus", { cls: "monk", level: 6, subclass: "openHand", species: "human14", background: "hermit14" }],
   ["wizard in robes", { cls: "wizard", level: 3, subclass: "evocation", species: "dwarf14", lineage: "hill", background: "sage14" }],
-  ["rogue in studded leather, rolled HP", { cls: "rogue", level: 4, subclass: "thief", species: "human14", background: "criminalSpy2014", hpMethod: "rolled", hpRolls: [1, 8, 3], inventory: [item("Studded Leather")] }],
+  ["rogue in studded leather, rolled HP", { cls: "rogue", level: 4, subclass: "thief", species: "human14", background: "criminalSpy2014", hpRolls: [1, 8, 3], inventory: [item("Studded Leather")] }],
   ["cleric in a breastplate (medium armor caps DEX), exhaustion 2", { cls: "cleric", level: 3, subclass: "life", species: "human14", background: "acolyte14", inventory: [item("Breastplate"), item("Shield")], play: { exhaustion: 2 } }],
   ["fighter with exhaustion 5 and 4", { cls: "fighter", level: 6, subclass: "champion", species: "human14", background: "soldier14", inventory: [item("Plate")], play: { exhaustion: 5 } }],
   ["level 1 sorcerer", { cls: "sorcerer", level: 1, subclass: "draconic", species: "human14", background: "sage14" }],

@@ -14,10 +14,10 @@ const ids = (id: string, c: BaseCharacter, from: number, to: number) => unlocksB
 describe("D&D 2024 level-ups", () => {
   it("lists the right choices per level", () => {
     const c = parry("dnd2024");
-    expect(ids("dnd2024", c, 1, 2)).toEqual(["2:spells", "2:metamagic", "2:swap"]);
-    expect(ids("dnd2024", c, 2, 3)).toEqual(["3:subclass", "3:spells", "3:swap"]);
-    expect(ids("dnd2024", c, 3, 4)).toEqual(["4:cantrips", "4:spells", "4:asi", "4:swap"]);
-    expect(ids("dnd2024", c, 4, 5)).toEqual(["5:spells", "5:swap"]);
+    expect(ids("dnd2024", c, 1, 2)).toEqual(["2:spells", "2:metamagic", "2:hp", "2:swap"]);
+    expect(ids("dnd2024", c, 2, 3)).toEqual(["3:subclass", "3:spells", "3:hp", "3:swap"]);
+    expect(ids("dnd2024", c, 3, 4)).toEqual(["4:cantrips", "4:spells", "4:asi", "4:hp", "4:swap"]);
+    expect(ids("dnd2024", c, 4, 5)).toEqual(["5:spells", "5:hp", "5:swap"]);
   });
 
   it("knows Parry's level 5 choices are already made", () => {
@@ -49,8 +49,8 @@ describe("D&D 2024 level-ups", () => {
 describe("D&D 2014 level-ups", () => {
   it("Metamagic arrives at 3, subclass already at 1", () => {
     const c = parry("dnd2014");
-    expect(ids("dnd2014", c, 2, 3)).toEqual(["3:spells", "3:metamagic", "3:swap"]);
-    expect(ids("dnd2014", c, 1, 2)).toEqual(["2:spells", "2:swap"]);
+    expect(ids("dnd2014", c, 2, 3)).toEqual(["3:spells", "3:metamagic", "3:hp", "3:swap"]);
+    expect(ids("dnd2014", c, 1, 2)).toEqual(["2:spells", "2:hp", "2:swap"]);
   });
 });
 

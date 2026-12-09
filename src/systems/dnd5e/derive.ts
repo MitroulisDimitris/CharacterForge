@@ -472,16 +472,25 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   const hd = CL.hitDie;
   let hpMax = hd + mods.CON;
   const perLevel: number[] = [];
+  const hpRolled: boolean[] = [];
   let conAfterFirst = 0;
   for (let l = 2; l <= level; l++) {
-    const roll = c.hpMethod === "average" ? hd / 2 + 1 : Math.min(hd, Math.max(1, c.hpRolls[l - 2] ?? 1));
+    // the average of the die unless the player chose to roll that level
+    const made = c.hpRolls[l - 2] > 0;
+    const roll = made ? Math.min(hd, c.hpRolls[l - 2]) : hd / 2 + 1;
+    hpRolled.push(made);
     perLevel.push(roll);
     hpMax += Math.max(1, roll + mods.CON);
     conAfterFirst += Math.max(1, roll + mods.CON) - roll;
   }
   const hpLines: BreakdownLine[] = [{ label: `1st level: the highest roll of your hit die (d${hd})`, value: hd }, { label: "Constitution modifier at 1st level", value: mods.CON }];
   if (level > 1) {
-    hpLines.push({ label: c.hpMethod === "average" ? `Levels 2–${level}: ${level - 1} × the average of a d${hd} (${hd / 2 + 1})` : `Levels 2–${level}: your hit die rolls`, value: perLevel.reduce((a, b) => a + b, 0), note: c.hpMethod === "average" ? undefined : perLevel.join(", ") });
+    const nRolled = hpRolled.filter(Boolean).length;
+    hpLines.push({
+      label: nRolled === 0 ? `Levels 2–${level}: ${level - 1} × the average of a d${hd} (${hd / 2 + 1})` : nRolled === level - 1 ? `Levels 2–${level}: your hit die rolls` : `Levels 2–${level}: your rolls and the average of a d${hd} (${hd / 2 + 1})`,
+      value: perLevel.reduce((a, b) => a + b, 0),
+      note: nRolled === 0 ? undefined : perLevel.join(", "),
+    });
     hpLines.push({ label: `Constitution modifier × ${level - 1} level${level > 2 ? "s" : ""}`, value: conAfterFirst, note: conAfterFirst !== mods.CON * (level - 1) ? "You gain at least 1 hit point per level" : undefined });
   }
   const hpExtras: string[] = [];
@@ -1098,6 +1107,8 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
     /** Speed before exhaustion. */
     baseSpeed: speed,
     hpPerLevel: perLevel,
+    /** Which levels (from 2nd) use a roll the player made instead of the average. */
+    hpRolled,
     hpExtras,
     hitDice: `${level}d${hd}`,
     ac,

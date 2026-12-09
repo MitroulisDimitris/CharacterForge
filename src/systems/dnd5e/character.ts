@@ -83,8 +83,8 @@ export interface Character {
   /** Dragon ancestor (2014 Draconic), divine affinity, etc. */
   subclassOption: string;
 
-  hpMethod: "average" | "rolled";
-  /** Hit die rolls for levels 2..5 (index 0 = level 2). */
+  /** Hit points past level 1 default to the average of the hit die; a roll the player chose to make
+   *  instead is kept here per level (index 0 = level 2; 0 or missing = the average). */
   hpRolls: number[];
 
   species: string;
@@ -262,8 +262,7 @@ export function blankCharacter(edition: Edition): Character {
     cls: "sorcerer",
     subclass: "draconic",
     subclassOption: "",
-    hpMethod: "average",
-    hpRolls: [4, 4, 4, 4],
+    hpRolls: [],
     species: edition === "2014" ? "human14" : "human",
     lineage: "",
     size: "Medium",
@@ -390,10 +389,13 @@ export function freshCharacter2014(): Character {
 export function normalizeCharacter(raw: unknown, edition: Edition = "2024"): Character {
   const d = edition === "2014" ? parry2014() : defaultCharacter();
   if (!raw || typeof raw !== "object") return d;
-  const r = raw as Partial<Character>;
+  const { hpMethod: oldHpMethod, ...r } = raw as Partial<Character> & { hpMethod?: string };
+  // Older saves chose "average" or "rolled" for the whole character: average = no rolls, rolled keeps its rolls.
+  const hpRolls = oldHpMethod === "average" ? [] : Array.isArray(r.hpRolls) ? r.hpRolls.map((x) => (typeof x === "number" && x > 0 ? Math.floor(x) : 0)) : [];
   return {
     ...d,
     ...r,
+    hpRolls,
     edition,
     base: { ...d.base, ...(r.base ?? {}) },
     coins: { ...d.coins, ...(r.coins ?? {}) },
