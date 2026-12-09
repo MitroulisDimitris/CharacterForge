@@ -4,8 +4,10 @@ import type { Ability, AbilityScores, SkillId } from "./data/core";
 import type { FeatId, MagicInitiateList } from "./data/feats";
 import type { Edition } from "./rules";
 import { PARRY, clampLevel } from "../parry";
+import { SCHEMA_VERSION, migrate, schemaOf } from "./migrations";
 
-export const SCHEMA_VERSION = 2;
+// The save format's version and its steps live in migrations.ts.
+export { SCHEMA_VERSION };
 
 export type AbilityMethod = "standard" | "pointbuy" | "rolled" | "manual";
 export type CasterAbility = "INT" | "WIS" | "CHA";
@@ -385,13 +387,12 @@ export function freshCharacter2014(): Character {
   };
 }
 
-/** Fill in any fields missing from an older or hand-edited save. */
+/** Bring an older or hand-edited save up to date: the format steps (migrations.ts), then defaults for missing fields. */
 export function normalizeCharacter(raw: unknown, edition: Edition = "2024"): Character {
   const d = edition === "2014" ? parry2014() : defaultCharacter();
   if (!raw || typeof raw !== "object") return d;
-  const { hpMethod: oldHpMethod, ...r } = raw as Partial<Character> & { hpMethod?: string };
-  // Older saves chose "average" or "rolled" for the whole character: average = no rolls, rolled keeps its rolls.
-  const hpRolls = oldHpMethod === "average" ? [] : Array.isArray(r.hpRolls) ? r.hpRolls.map((x) => (typeof x === "number" && x > 0 ? Math.floor(x) : 0)) : [];
+  const r = migrate(raw as Record<string, unknown>) as Partial<Character>;
+  const hpRolls = Array.isArray(r.hpRolls) ? r.hpRolls.map((x) => (typeof x === "number" && x > 0 ? Math.floor(x) : 0)) : [];
   return {
     ...d,
     ...r,
@@ -416,7 +417,8 @@ export function normalizeCharacter(raw: unknown, edition: Edition = "2024"): Cha
     equipPicks: r.equipPicks && typeof r.equipPicks === "object" ? r.equipPicks : {},
     inventory: Array.isArray(r.inventory) ? r.inventory.map((i) => ({ ...i, id: i.id || newId() })) : d.inventory,
     level: clampLevel(r.level, edition === "2014" ? 10 : 5, d.level),
-    schema: SCHEMA_VERSION,
+    // a save from a newer copy of the app keeps its version (and its unknown fields, above)
+    schema: Math.max(schemaOf(r as Record<string, unknown>), SCHEMA_VERSION),
   };
 }
 

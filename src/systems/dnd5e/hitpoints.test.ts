@@ -38,12 +38,13 @@ describe("hit points default to the average", () => {
   });
 });
 
+// Saves from before 2026-12-09 carry schema 2 (step 2 → 3 in migrations.ts).
 describe("older saves", () => {
   it("'average' (the old default) means no rolls, even with leftover numbers", () => {
-    expect(normalizeCharacter({ ...barb(), hpMethod: "average", hpRolls: [4, 4, 4, 4] }, "2014").hpRolls).toEqual([]);
+    expect(normalizeCharacter({ ...barb(), schema: 2, hpMethod: "average", hpRolls: [4, 4, 4, 4] }, "2014").hpRolls).toEqual([]);
   });
   it("'rolled' keeps its rolls", () => {
-    const c = normalizeCharacter({ ...barb(), hpMethod: "rolled", hpRolls: [1, 8, 3] }, "2014");
+    const c = normalizeCharacter({ ...barb(), schema: 2, hpMethod: "rolled", hpRolls: [1, 8, 3] }, "2014");
     expect(c.hpRolls).toEqual([1, 8, 3]);
     expect("hpMethod" in c).toBe(false);
   });
