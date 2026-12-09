@@ -1,0 +1,652 @@
+/* Monster spells and builds. Its Light-skin overrides sit beside the rules they change (CLAUDE.md, UI rules). */
+/* ---------- Monster spells and builds (REQUIREMENTS 4.9; components/MonsterSpells.tsx, MonsterBuilds.tsx) ---------- */
+:root {
+  --spell: #8fb6e3;
+  --spell-ink: #d6e4f5;
+  --spell-bg: rgba(143, 182, 227, 0.08);
+  --spell-line: rgba(143, 182, 227, 0.45);
+  --spell-on-ink: #10161f;
+  --str-up: #f07a8c;
+  --str-down: #8fb6e3;
+  --str-off: #ecc46e;
+}
+:root[data-theme="light"] {
+  --spell: #2f5f93;
+  --spell-ink: #1f3d60;
+  --spell-bg: rgba(47, 95, 147, 0.07);
+  --spell-line: rgba(47, 95, 147, 0.45);
+  --spell-on-ink: #fff;
+  --str-up: #a3182c;
+  --str-down: #2f5f93;
+  --str-off: #7a5208;
+}
+.msp-sec {
+  margin: 0.9rem 0;
+  border: 1px solid var(--spell-line);
+  border-left: 4px solid var(--spell);
+  border-radius: 12px;
+  background: var(--spell-bg);
+  padding: 0.85rem 1rem;
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.msp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.msp-head > div:first-child {
+  display: grid;
+  gap: 2px;
+}
+.msp-kicker {
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--spell);
+}
+.msp-head strong {
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+}
+.msp-nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.msp-save {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+.msp-intro {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.msp {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+.msp-row {
+  border-top: 1px solid var(--spell-line);
+  padding: 8px 0;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.msp-row:first-child {
+  border-top: 0;
+}
+.msp-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px 14px;
+}
+.msp-label {
+  flex: 0 0 150px;
+  display: grid;
+  gap: 2px;
+  padding-top: 8px;
+}
+.msp-uses {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.msp-uses small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.msp-pips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.msp-pip {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.msp-pip::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  box-sizing: border-box;
+}
+.msp-pip.full::before {
+  border-color: var(--gold);
+  background: radial-gradient(circle at 40% 35%, #f3d58c, #c9952f);
+  box-shadow: 0 0 7px rgba(212, 166, 74, 0.35);
+}
+.msp-pip:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+  border-radius: 50%;
+}
+.msp-pills {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.msp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--spell-line);
+  background: var(--spell-bg);
+  color: var(--spell-ink);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-align: left;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.msp-pill:hover {
+  border-color: var(--spell);
+}
+.msp-pill.on {
+  background: var(--spell);
+  border-color: var(--spell);
+  color: var(--spell-on-ink);
+}
+.msp-pill.unknown {
+  cursor: default;
+  border-style: dashed;
+  color: var(--muted);
+}
+.msp.editing .msp-pill {
+  border-style: dashed;
+}
+.msp.editing .msp-pill.on {
+  border-style: solid;
+}
+.msp-pill small {
+  font-weight: 500;
+  opacity: 0.8;
+}
+.msp-pill.other {
+  border-color: var(--border-strong);
+  background: transparent;
+  color: var(--text);
+}
+.msp-conc {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid #b9a3e8;
+  color: #b9a3e8;
+  font-size: 11px;
+  font-weight: 700;
+}
+:root[data-theme="light"] .msp-conc {
+  border-color: #5b3d99;
+  color: #5b3d99;
+}
+.msp-pill.on .msp-conc {
+  border-color: currentColor;
+  color: inherit;
+}
+.msp-add {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px dashed var(--gold);
+  background: transparent;
+  color: var(--gold);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.msp-card,
+.msp-pick {
+  border: 1px solid var(--spell-line);
+  border-top: 3px solid var(--spell);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 12px 14px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+.msp-pick {
+  border-top-color: var(--gold);
+  border-color: var(--border-strong);
+}
+.msp-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.msp-card-head > div {
+  display: grid;
+  gap: 2px;
+}
+.msp-card-head strong {
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+}
+.msp-card-head span {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.msp-card p {
+  margin: 0;
+}
+.msp-facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 6px;
+}
+.msp-facts div {
+  background: var(--surface-2);
+  border-radius: 8px;
+  padding: 6px 10px;
+  min-width: 0;
+}
+.msp-facts dt {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+.msp-facts dd {
+  margin: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.msp-rolls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.msp-scaled {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+.msp-higher {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.msp-cast {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.msp-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.msp-pick-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.msp-all {
+  border-top: 1px dashed var(--border-strong);
+  padding-top: 10px;
+  display: grid;
+  gap: 8px;
+}
+.msp-warn-line {
+  margin: 0;
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  color: var(--str-off);
+  font-size: 0.86rem;
+}
+.msp-warn-line svg {
+  flex: none;
+  margin-top: 2px;
+}
+.msp-levels {
+  flex-wrap: wrap;
+}
+.msp-search {
+  min-height: 44px;
+  max-width: 320px;
+}
+.msp-after {
+  margin: 6px 0 0;
+  font-size: 0.86rem;
+  white-space: pre-line;
+}
+
+/* ⚠ ↑ / ↓ / ≈ */
+.str-mark {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.str-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  min-width: 44px;
+  justify-content: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: transparent;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.str-btn svg {
+  color: var(--str-off);
+}
+.str-btn b {
+  font-size: 1rem;
+  line-height: 1;
+}
+.str-mark.up .str-btn {
+  color: var(--str-up);
+}
+.str-mark.down .str-btn {
+  color: var(--str-down);
+}
+.str-mark.off .str-btn {
+  color: var(--str-off);
+}
+.str-note {
+  display: block;
+  flex-basis: 100%;
+  order: 5;
+  width: 100%;
+  max-width: 520px;
+  box-sizing: border-box;
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+/* Build picker on the monster page */
+.build-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 0.75rem 0;
+}
+.build-bar > .str-mark {
+  align-self: center;
+  margin: 0;
+}
+.build-bar > .auth-error {
+  flex-basis: 100%;
+  margin: 0;
+}
+.build-pick {
+  position: relative;
+  display: grid;
+  gap: 4px;
+}
+.build-label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+.build-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: min(240px, 100%);
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.build-btn small {
+  color: var(--muted);
+  font-weight: 500;
+}
+.build-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(320px, calc(100vw - 32px));
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  display: grid;
+}
+.build-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.build-item:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.build-item.on {
+  background: color-mix(in srgb, var(--gold) 16%, transparent);
+  border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+}
+.build-item-text {
+  display: grid;
+  min-width: 0;
+}
+.build-item-text small {
+  color: var(--muted);
+}
+.build-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.build-mark svg {
+  color: var(--str-off);
+}
+.build-mark b {
+  font-size: 1.05rem;
+}
+.build-mark.up b {
+  color: var(--str-up);
+}
+.build-mark.down b {
+  color: var(--str-down);
+}
+.build-mark.off b {
+  color: var(--str-off);
+}
+.build-menu-foot {
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+  padding-top: 4px;
+  display: grid;
+}
+.build-menu-foot button {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.build-menu-foot button:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.build-menu-foot button.danger {
+  color: var(--err, #f08a9a);
+}
+.build-name {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+}
+.build-name .auth-field {
+  flex: 1 1 200px;
+  margin: 0;
+}
+.build-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 0.75rem;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
+}
+.build-edit-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Spells inside an expanded monster in the fight */
+.fight-spells {
+  border: 1px solid var(--spell-line);
+  border-left: 4px solid var(--spell);
+  border-radius: 10px;
+  background: var(--spell-bg);
+  overflow: hidden;
+}
+.fight-spells-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fight-spells-head > span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.fight-spells-head strong {
+  color: var(--spell-ink);
+}
+.fight-spells-head small {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.fight-spells-head svg {
+  flex: none;
+  transition: transform 0.2s;
+}
+.fight-spells-head svg.flip {
+  transform: rotate(180deg);
+}
+.fight-spells-body {
+  padding: 0 12px 10px;
+  display: grid;
+  gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .msp-label {
+    flex-basis: 100%;
+    padding-top: 0;
+  }
+  .msp-sec {
+    padding: 0.75rem;
+  }
+  .build-bar {
+    align-items: stretch;
+  }
+  .build-pick,
+  .build-btn {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fight-spells-head svg {
+    transition: none;
+  }
+}
+

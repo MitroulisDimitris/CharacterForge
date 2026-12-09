@@ -1,0 +1,113 @@
+/* My characters (the library) and the new-character wizard. Its Light-skin overrides sit beside the rules they change (CLAUDE.md, UI rules). */
+/* ---------- Library / wizard ---------- */
+.page-title {
+  font-family: var(--font-head);
+  font-size: 1.35rem;
+  margin: 0;
+}
+.brand-btn {
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+  color: var(--gold);
+  font-family: var(--font-head);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.system-badge {
+  display: inline-block;
+  font-family: "Inter", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  background: var(--gold-soft);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  white-space: nowrap;
+  justify-self: start;
+}
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 1rem;
+}
+.char-card {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  overflow: hidden;
+}
+.char-open {
+  display: grid;
+  gap: 0.35rem;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 1rem 1.1rem 0.4rem;
+  cursor: pointer;
+}
+.char-open:hover .char-name {
+  color: var(--accent-strong);
+}
+.char-name {
+  font-family: var(--font-head);
+  font-size: 1.2rem;
+}
+.char-books {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.char-open .counter {
+  justify-self: start;
+  margin-left: 0;
+}
+.char-actions {
+  display: flex;
+  gap: 1rem;
+  padding: 0.5rem 1.1rem 0.8rem;
+  border-top: 1px solid var(--border);
+}
+.link.danger {
+  color: var(--err);
+}
+.empty {
+  text-align: center;
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  padding: 2.5rem 1rem;
+}
+.wizard {
+  max-width: 980px;
+}
+.option-grid.wide {
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+}
+.book-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.book-list .check {
+  white-space: normal;
+  align-items: flex-start;
+}
+.book-list input {
+  margin-top: 0.25rem;
+}
+.note {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+}
+.credits {
+  font-size: 0.75rem;
+  margin-top: 1.25rem;
+}
+

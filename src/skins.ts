@@ -1,8 +1,8 @@
 // Skins: how the app looks. A skin is a colour/texture set (CSS tokens under
-// :root[data-theme="<id>"] in styles.css) plus a layout:
+// :root[data-theme="<id>"] in src/styles/theme.css or skins.css) plus a layout:
 //   "classic" — top bar + content + summary column (the original layout)
 //   "hero"    — left hero sidebar with the character (see the UI rules in CLAUDE.md)
-// To add a skin: add an entry here and its tokens in styles.css.
+// To add a skin: add an entry here and its tokens in src/styles/ (theme.css).
 
 export type SkinId = "dark" | "light";
 export type SkinLayout = "classic" | "hero";

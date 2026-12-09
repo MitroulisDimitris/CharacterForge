@@ -4,7 +4,7 @@ import App from "./App";
 import { FeedbackWidget } from "./components/Feedback";
 import { DiceProvider } from "./components/Dice";
 import "./fonts.css";
-import "./styles.css";
+import "./styles/index.css";
 import { startTrail } from "./trail";
 
 startTrail();

@@ -1,0 +1,869 @@
+/* The hero layout: left sidebar, crest, character sidebar, ⋯ menu, phone top bar. Its Light-skin overrides sit beside the rules they change (CLAUDE.md, UI rules). */
+/* ---------- hero layout ---------- */
+.hero-shell {
+  display: flex;
+  min-height: 100vh;
+}
+.hero-side {
+  width: 290px;
+  flex: none;
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 20px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: linear-gradient(180deg, #221a14, #15110e);
+  border-right: 1px solid var(--border);
+}
+.hero-main {
+  flex: 1;
+  min-width: 0;
+  padding: 18px 28px 48px;
+}
+@media (max-width: 860px) {
+  .hero-shell {
+    flex-direction: column;
+  }
+  .hero-side {
+    width: auto;
+    height: auto;
+    position: static;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-main {
+    padding: 14px 16px 40px;
+  }
+}
+.hero-back {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.hero-back:hover {
+  color: var(--text);
+}
+.hero-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+.hero-sub {
+  color: var(--muted);
+  font-size: 14px;
+}
+.hero-system {
+  font-size: 12px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 10px;
+  background: transparent;
+  font-family: var(--font-body);
+}
+button.hero-system {
+  cursor: pointer;
+}
+button.hero-system:hover {
+  border-color: var(--gold);
+  color: var(--text);
+}
+
+/* crest with level ring */
+.crest {
+  position: relative;
+  align-self: center;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.crest-ring {
+  position: absolute;
+  inset: 0;
+}
+.crest-track {
+  fill: none;
+  stroke: var(--surface-3);
+  stroke-width: 5;
+}
+.crest-fill {
+  fill: none;
+  stroke: var(--accent-strong);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.crest-core {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #ecc46e;
+  background: radial-gradient(circle at 40% 30%, #4a1d24, #1a1210 75%);
+  border: 2px solid #8a5d12;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.6), 0 0 24px rgba(192, 53, 74, 0.25);
+}
+.crest-level {
+  position: absolute;
+  bottom: -6px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  border: 2px solid #15110e;
+  white-space: nowrap;
+}
+
+/* character sheet sidebar */
+.hero-id {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  margin-top: 4px;
+}
+.hero-name {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 2px 6px;
+}
+.hero-name:hover,
+.hero-name:focus {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  outline: none;
+}
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 7px 2px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+.hero-stat span {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.hero-stat strong {
+  font-size: 17px;
+}
+.hero-more-stats summary,
+.hero-summary summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gold);
+  padding: 2px 0;
+}
+.hero-more-stats dl {
+  margin: 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.hero-more-stats dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px dashed var(--border);
+  padding-bottom: 3px;
+}
+.hero-more-stats dt {
+  color: var(--muted);
+}
+.hero-more-stats dd {
+  margin: 0;
+  font-weight: 600;
+}
+.hero-summary[open] > summary {
+  margin-bottom: 8px;
+}
+.hero-todo {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+.hero-todo.has {
+  background: var(--gold-soft);
+  border-color: rgba(212, 166, 74, 0.45);
+  box-shadow: 0 0 18px rgba(212, 166, 74, 0.12);
+}
+.hero-todo.has .hero-label {
+  color: #ecc46e;
+}
+.hero-todo ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hero-todo li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.hero-todo li .link {
+  text-align: left;
+}
+.hero-todo .btn {
+  align-self: flex-start;
+}
+.hero-dismiss {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.hero-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hero-levelup {
+  min-height: 44px;
+}
+.hero-foot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hero-saved {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+.hero-main > .tabs {
+  margin-bottom: 1rem;
+}
+.hero-main > .tabs button {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  letter-spacing: 0;
+  padding: 0.7rem 0.9rem;
+  border-bottom-width: 3px;
+}
+.hero-main > .tabs button.on {
+  border-bottom-color: var(--accent-strong);
+}
+
+/* "⋯" menu */
+.more {
+  position: relative;
+}
+.more-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.more-btn:hover,
+.more-btn[aria-expanded="true"] {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.more-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  min-width: 210px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+.hero-foot .more-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.more-menu > button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.more-menu > button:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+.more-menu > button.danger {
+  color: #f6b3bd;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 8px 8px;
+}
+.more-row {
+  padding: 8px 10px 4px;
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+}
+
+/* library */
+.hero-new {
+  min-height: 46px;
+}
+.hero-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hero-filter .hero-label {
+  padding: 0 10px 6px;
+}
+.hero-filter button {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hero-filter button:hover {
+  background: var(--surface);
+}
+.hero-filter button.on {
+  background: var(--gold-soft);
+  color: #ecc46e;
+  font-weight: 600;
+}
+.hero-count {
+  color: var(--muted);
+}
+.hero-side .hero-foot .link {
+  text-align: left;
+}
+.hero-page-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 10px 0 18px;
+}
+.hero-page-head h1 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 30px;
+}
+.hero-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+  gap: 18px;
+}
+.hero-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.03), transparent 60%), var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+.hero-card:hover {
+  border-color: var(--border-strong);
+}
+.hero-card.has-todo {
+  border-color: rgba(212, 166, 74, 0.55);
+}
+.hero-card-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hero-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.hero-card-text strong {
+  font-family: var(--font-head);
+  font-size: 20px;
+}
+.hero-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+}
+.hero-todo-chip {
+  font-weight: 700;
+  color: #1c1815;
+  background: #ecc46e;
+  border-radius: 999px;
+  padding: 1px 9px;
+  box-shadow: 0 0 12px rgba(212, 166, 74, 0.45);
+}
+
+/* new character + guided creation: the step list becomes a vertical rail on the left */
+:root[data-layout="hero"] .creation {
+  grid-template-columns: 230px minmax(0, 1fr);
+  align-items: start;
+}
+:root[data-layout="hero"] .steps {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  position: sticky;
+  top: 1rem;
+  background: linear-gradient(180deg, #221a14, #15110e);
+}
+:root[data-layout="hero"] .step {
+  border-radius: 10px;
+  border-color: transparent;
+  background: transparent;
+  justify-content: flex-start;
+}
+:root[data-layout="hero"] .step.on {
+  background: var(--gold-soft);
+  border-color: rgba(212, 166, 74, 0.45);
+  color: #ecc46e;
+  font-weight: 700;
+}
+:root[data-layout="hero"] .step.on .step-n {
+  background: var(--gold);
+  color: #1c1815;
+  box-shadow: 0 0 12px rgba(212, 166, 74, 0.6);
+}
+@media (max-width: 860px) {
+  :root[data-layout="hero"] .creation {
+    grid-template-columns: 1fr;
+  }
+  :root[data-layout="hero"] .steps {
+    flex-direction: row;
+    flex-wrap: wrap;
+    position: static;
+  }
+}
+
+/* ---------- Phone top bar (UI rule 10, 2026-11-16): the hero sidebar becomes a compact sticky bar;
+   the rest folds out with the "Details" / "Menu" button. Desktop is unchanged. ---------- */
+.hero-side-toggle {
+  display: none;
+}
+.hero-side-extra {
+  display: contents;
+}
+@media (max-width: 860px) {
+  .hero-side {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 8px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+  .hero-side.open {
+    position: static;
+  }
+  .hero-side > .crest,
+  .hero-side > .crest-btn {
+    zoom: 0.4;
+  }
+  .hero-side > .crest .crest-level,
+  .hero-side > .crest-btn .crest-level,
+  .hero-side > .crest-btn .crest-cam {
+    display: none;
+  }
+  .hero-back {
+    font-size: 22px;
+    padding: 4px 6px 4px 0;
+    min-height: 44px;
+  }
+  .hero-back .back-label {
+    display: none;
+  }
+  .hero-side > .hero-id,
+  .hero-side > .session-id {
+    align-items: flex-start;
+    text-align: left;
+    gap: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .hero-side > .hero-id .hero-name {
+    font-size: 17px;
+    text-align: left;
+    padding: 0 4px;
+  }
+  .hero-side > .hero-id .hero-sub,
+  .hero-side > .session-id .hero-sub {
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .hero-side > .hero-id .hero-system,
+  .hero-side > .session-id .hero-system,
+  .hero-side > .session-id .session-status {
+    display: none;
+  }
+  .hero-side > .session-id h1 {
+    font-size: 17px;
+    grid-column: auto;
+  }
+  .session-side {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .hero-side-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+  }
+  .toggle-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 8px rgba(212, 166, 74, 0.8);
+  }
+  .hero-side-extra {
+    display: none;
+  }
+  .hero-side.open .hero-side-extra {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    grid-column: 1 / -1;
+    padding: 8px 0 6px;
+  }
+  .hero-side.open .hero-side-extra .hero-foot {
+    margin-top: 0;
+  }
+  /* Library bar: brand · New character · Menu */
+  .hero-side > .brand {
+    grid-column: 1 / 3;
+  }
+  .hero-side > .hero-new {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+}
+
+/* ---------- Main menu (My characters · Sessions · Wiki) + phone ☰ drawer (REQUIREMENTS 4.7) ---------- */
+.main-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.main-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.main-nav-link:hover {
+  color: var(--text);
+  background: var(--gold-soft);
+}
+.main-nav-link.on {
+  color: var(--text);
+  font-weight: 600;
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.main-nav-count {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+.wiki-nav-secs {
+  margin: 4px 0 4px 22px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.wiki-nav-sec {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.wiki-nav-sec:hover {
+  color: var(--text);
+}
+.wiki-nav-sec.on {
+  color: var(--text);
+  font-weight: 600;
+  background: var(--gold-soft);
+}
+.wiki-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  display: inline-block;
+}
+/* Classic skins: the links sit in the top bar */
+.topbar .main-nav {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.topbar .main-nav-link {
+  width: auto;
+  min-height: 40px;
+}
+.topbar .main-nav-link.on {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.menu-btn,
+.drawer-head,
+.drawer-scrim,
+.drawer-title,
+.drawer-only {
+  display: none;
+}
+@media (max-width: 860px) {
+  .drawer-side {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  /* The bar is sticky with its own layer, so the menu and the dimmed page live inside it (menu on
+     top); while open the bar lifts above the page. */
+  .drawer-side.open {
+    position: sticky;
+    z-index: 1199;
+  }
+  .drawer-side > .brand {
+    grid-column: auto;
+  }
+  .menu-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -8px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .menu-btn:hover {
+    background: var(--surface-2);
+  }
+  .drawer-side .hero-side-extra,
+  .drawer-side.open .hero-side-extra {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: min(300px, 84vw);
+    box-sizing: border-box;
+    padding: 0 14px 18px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 2;
+    background: linear-gradient(180deg, #221a14, #15110e);
+    border-right: 1px solid var(--border);
+    box-shadow: 24px 0 60px rgba(0, 0, 0, 0.55);
+    transform: translateX(-104%);
+    visibility: hidden;
+    transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.26s;
+  }
+  .drawer-side.open .hero-side-extra {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 10px 0;
+    background: #221a14;
+    border-bottom: 1px solid var(--border);
+  }
+  .drawer-x {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .drawer-x:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+  .drawer-side .main-nav-link {
+    font-size: 15px;
+    min-height: 50px;
+  }
+  .drawer-side .wiki-nav-sec {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .drawer-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: rgba(5, 3, 2, 0.62);
+    touch-action: none;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .drawer-scrim.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .drawer-only {
+    display: block;
+  }
+  .drawer-title {
+    display: block;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--text);
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* The Wiki bar: ☰ · section name */
+  .wiki-side > .brand {
+    display: none;
+  }
+  /* The Sessions page bar: ☰ · Sessions */
+  .sess-side.drawer-side {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  /* A session's bar: ☰ · its name (the menu has the way back) */
+  .session-side.drawer-side {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .session-side.drawer-side > .side-top {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer-side .hero-side-extra,
+  .drawer-scrim {
+    transition: none !important;
+  }
+}
+

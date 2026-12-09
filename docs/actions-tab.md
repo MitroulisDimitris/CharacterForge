@@ -101,7 +101,7 @@ Rough size: data and its hand check about half the work; engine and UI the other
 - Rules pages repaired on the way: Opportunity Attacks lost the end of its sentence to the Contests page and Two-Weapon Fighting was on the wrong page
   (`rulebook-fixes.json` `_moves` with the new `join`, `rulebook.py`).
 - Engine `src/systems/dnd5e/actions.ts` (`actionsOf`), tests `actions.test.ts` (golden fighter, rogue, monk, sorcerer, cleric, conditions, concentration, and a check
-  that every table entry still names a feature the sheet can show). UI `components/ActionsTab.tsx`, styles at the end of `styles.css`.
+  that every table entry still names a feature the sheet can show). UI `components/ActionsTab.tsx`, styles in `src/styles/actions.css`.
 - Browser: `node scripts/qa-actions.mjs` (PC + phone, Dark + Light, contrast list, sideways scroll; five characters incl. poisoned + prone + exhaustion and stunned).
 
 ## Known limits

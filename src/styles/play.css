@@ -1,0 +1,437 @@
+/* In-play tracking: resource pips, the player's own tracker (HP, conditions). Its Light-skin overrides sit beside the rules they change (CLAUDE.md, UI rules). */
+/* ---------- In-play resources: tappable pips (components/ResourcePips.tsx), all skins ---------- */
+.in-play {
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.pools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pool {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, auto) 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+.pools.compact .pool {
+  grid-template-columns: 1fr auto;
+}
+.pools.compact .pool-label {
+  grid-column: 1 / -1;
+}
+.pool-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.pool-label.slot {
+  color: #8fb6e3;
+}
+.pool-label.points {
+  color: var(--gold);
+}
+.pool-pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pip {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  background: transparent;
+  border: 2px solid var(--border-strong);
+}
+.pip.slot.on {
+  background: #8fb6e3;
+  border-color: #8fb6e3;
+  box-shadow: 0 0 8px rgba(143, 182, 227, 0.45);
+}
+.pip.points {
+  border-radius: 50%;
+}
+.pip.points.on {
+  background: var(--gold);
+  border-color: var(--gold);
+  box-shadow: 0 0 8px rgba(212, 166, 74, 0.45);
+}
+:root[data-theme="light"] .pip.slot.on {
+  background: #3f6fa3;
+  border-color: #3f6fa3;
+  box-shadow: none;
+}
+:root[data-theme="light"] .pool-label.slot {
+  color: #2f5c8c;
+}
+.pip:hover {
+  border-color: var(--text);
+}
+.pool-count {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.pool-rests {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.hero-pools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+/* ---------- The player's own tracker (components/InPlay.tsx, src/play.ts) ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.play-hp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  min-width: 0;
+}
+.hero-side > .play-hp {
+  align-self: stretch;
+}
+.play-hp-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.play-hp-num {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.play-hp-num strong {
+  font-size: 1.6rem;
+  color: var(--text);
+}
+.play-hp-num em {
+  margin-left: 6px;
+  font-style: normal;
+  font-weight: 700;
+  color: #8fb6e3;
+}
+:root[data-theme="light"] .play-hp-num em {
+  color: #2f5c8c;
+}
+.play-hp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 6px;
+}
+.play-amount input,
+.play-type select {
+  width: 100%;
+  min-height: 40px;
+  box-sizing: border-box;
+}
+.play-hp-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.play-hp-btns .btn {
+  min-height: 40px;
+}
+.play-down {
+  min-height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--err);
+  background: color-mix(in srgb, var(--err) 14%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.play-crit {
+  font-size: 0.85rem;
+  white-space: normal;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.play-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  font-size: 0.88rem;
+}
+.in-play {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+.in-play-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.in-play-private {
+  font-size: 0.8rem;
+}
+.play-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+}
+.play-label {
+  flex: 0 0 120px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.play-small {
+  font-size: 0.82rem;
+}
+.play-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cond-chip {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.cond-chip.on {
+  border-color: var(--err);
+  background: color-mix(in srgb, var(--err) 14%, transparent);
+  font-weight: 600;
+}
+.cond-chip.add {
+  border-style: dashed;
+  color: var(--muted);
+}
+.in-play .cond-toggle {
+  flex-basis: 100%;
+}
+.play-conc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+.play-conc select {
+  min-height: 40px;
+  max-width: 100%;
+}
+.play-conc-other {
+  display: flex;
+  gap: 6px;
+}
+.play-conc-other input {
+  min-height: 40px;
+}
+.play-saves {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--err);
+  background: color-mix(in srgb, var(--err) 8%, transparent);
+}
+.save-pips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.save-pips > span {
+  width: 80px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.save-pip {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: transparent;
+  cursor: pointer;
+}
+.save-pip.ok.on {
+  background: #6fbf73;
+  border-color: #6fbf73;
+}
+.save-pip.fail.on {
+  background: var(--err);
+  border-color: var(--err);
+}
+.play-rest {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+}
+.play-typed {
+  display: inline-flex;
+  gap: 6px;
+}
+.play-typed input {
+  width: 9.5rem;
+  min-height: 40px;
+}
+.play-rests {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.pip.feature {
+  border-radius: 50%;
+}
+.pip.feature.on {
+  background: #6fbf73;
+  border-color: #6fbf73;
+  box-shadow: 0 0 8px rgba(111, 191, 115, 0.4);
+}
+.pool-label.feature {
+  color: #8fd694;
+}
+:root[data-theme="light"] .pool-label.feature {
+  color: #2e6b32;
+}
+:root[data-theme="light"] .pip.feature.on {
+  background: #3f8a44;
+  border-color: #3f8a44;
+  box-shadow: none;
+}
+.in-play .pip {
+  width: 28px;
+  height: 28px;
+}
+.pool-stepper strong {
+  min-width: 2rem;
+  text-align: center;
+}
+@media (pointer: coarse) {
+  .in-play .pip {
+    width: 34px;
+    height: 34px;
+  }
+  .stepper button {
+    width: 44px;
+    height: 44px;
+  }
+}
+.hero-side > .play-hp {
+  width: 100%;
+  box-sizing: border-box;
+}
+.play-hp-row > *,
+.play-hp-btns > * {
+  min-width: 0;
+}
+/* Phone top bar: HP is its own full-width row under the name, kept short. */
+@media (max-width: 860px) {
+  .hero-side > .play-hp.compact {
+    grid-column: 1 / -1;
+    order: 1;
+    padding: 8px 10px;
+    gap: 6px;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .hero-side.open > .hero-side-extra {
+    order: 2;
+  }
+  .hero-side > .play-hp.compact .play-hp-top {
+    grid-column: 1;
+    gap: 8px;
+  }
+  .hero-side > .play-hp.compact .play-hp-top .hero-label {
+    display: none;
+  }
+  .hero-side > .play-hp.compact .play-hp-num strong {
+    font-size: 1.25rem;
+  }
+  .hero-side > .play-hp.compact .hp-bar {
+    grid-column: 2;
+  }
+  .hero-side > .play-hp.compact .play-down,
+  .hero-side > .play-hp.compact .play-hp-row,
+  .hero-side > .play-hp.compact .play-hp-btns,
+  .hero-side > .play-hp.compact .play-crit,
+  .hero-side > .play-hp.compact .play-note {
+    grid-column: 1 / -1;
+  }
+  .hero-side > .play-hp.compact .play-hp-row {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  }
+  .hero-side > .play-hp.compact .play-hp-btns .btn {
+    flex: 1 1 0;
+  }
+}
+@media (max-width: 640px) {
+  .play-label {
+    flex-basis: 100%;
+  }
+}
+
+/* The three HP buttons stay on one row in the sidebar, also when a scrollbar appears. */
+.hero-side {
+  scrollbar-gutter: stable;
+}
+.play-hp .play-hp-btns {
+  flex-wrap: nowrap;
+}
+.play-hp .play-hp-btns .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-left: 6px;
+  padding-right: 6px;
+  white-space: nowrap;
+}
+/* Long damage rules ("Immune to bludgeoning, piercing, and slashing from nonmagical attacks") wrap. */
+.check.live-hint {
+  white-space: normal;
+  align-items: flex-start;
+}
+.check.live-hint input {
+  margin-top: 3px;
+  flex: none;
+}
+

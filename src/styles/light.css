@@ -1,0 +1,103 @@
+/* Light fix-ups for the places above that use Dark colours directly (the sidebar, gold on dark, the crest). Its Light-skin overrides sit beside the rules they change (CLAUDE.md, UI rules). */
+/* ======================================================================
+   Light = Dark on parchment. The rules above use the Dark colours directly in a few places (the sidebar, gold on dark,
+   the crest); these put the white versions of them back. Everything else follows the tokens.
+   ====================================================================== */
+:root[data-theme="light"] .hero-side,
+:root[data-theme="light"][data-layout="hero"] .steps,
+:root[data-theme="light"] .drawer-side {
+  background: linear-gradient(180deg, #f3e8cc, #e8d9b6);
+}
+:root[data-theme="light"] .drawer-head {
+  background: var(--surface);
+}
+:root[data-theme="light"] .drawer-side {
+  box-shadow: 24px 0 60px rgba(60, 40, 20, 0.2);
+}
+:root[data-theme="light"] .crest-core {
+  color: var(--gold);
+  background: radial-gradient(circle at 40% 30%, var(--surface), var(--surface-3) 75%);
+  box-shadow: inset 0 0 14px rgba(184, 46, 67, 0.12), 0 4px 16px rgba(184, 46, 67, 0.18);
+}
+:root[data-theme="light"] .crest-level {
+  border-color: var(--surface);
+}
+:root[data-theme="light"] .hero-todo.has .hero-label,
+:root[data-theme="light"] .hero-filter button.on,
+:root[data-theme="light"][data-layout="hero"] .step.on {
+  color: var(--gold);
+}
+:root[data-theme="light"] .hero-todo-chip,
+:root[data-theme="light"] .fit-tag {
+  color: #fff;
+  background: var(--gold);
+  box-shadow: none;
+}
+:root[data-theme="light"][data-layout="hero"] .step.on .step-n {
+  color: #fff;
+  box-shadow: none;
+}
+:root[data-theme="light"] .more-menu > button.danger {
+  color: var(--err);
+}
+:root[data-theme="light"] .tip-line {
+  color: var(--ok);
+}
+/* the class colours of the Progression tab are made for its dark stage; outside it, Light uses the gold */
+:root[data-theme="light"] .pt-progress strong {
+  color: var(--gold) !important;
+}
+/* the To do count sits on the gold: white text, as on the sidebar chip */
+:root[data-theme="light"] .todo-count {
+  color: #fff;
+}
+/* the Wiki section colours are made for dark panels; on parchment the pale ones (Classes, Spells) need a darker icon */
+:root[data-theme="light"] .wiki-card .mon-icon svg {
+  filter: brightness(0.6) saturate(1.3);
+}
+
+/* the map builder opens on parchment in Light (its page gets ?theme=light) */
+:root[data-theme="light"] .map-editor,
+:root[data-theme="light"] .map-editor-cover {
+  background: #efe3c4;
+  color: #2f2111;
+}
+
+/* Phones: the bonus feats stepper moves to the drawer (it squeezed the session name in the top bar to "TE / ST"),
+   and the session tabs (Lookup, Party, Encounters, Rolls, Notes) are tighter so Notes isn't cut off. */
+@media (max-width: 860px) {
+  .hero-side > .session-id .session-feats {
+    display: none;
+  }
+  .hero-side > .session-id h1 {
+    align-self: stretch;
+  }
+  .hero-main > .tabs button {
+    padding: 0.6rem 0.5rem;
+    font-size: 0.78rem;
+  }
+  .hero-main > .tabs {
+    gap: 0;
+    justify-content: space-between;
+  }
+}
+
+/* the Wiki page's line (kind, book, page) is inked in the section colour; the pale ones need darkening on parchment */
+:root[data-theme="light"] .wiki-page .wiki-line {
+  color: color-mix(in srgb, var(--mon) 40%, #2f2111) !important;
+}
+
+/* pale tints (spell level, item rarity, concentration) are inked darker on parchment */
+:root[data-theme="light"] .rarity-letter,
+:root[data-theme="light"] .mon-icon.spell-lvl {
+  color: color-mix(in srgb, var(--tint, #8a6a35) 42%, #2f2111) !important;
+  border-color: color-mix(in srgb, var(--tint, #8a6a35) 55%, #6b5a42) !important;
+}
+:root[data-theme="light"] .lk-tag.conc {
+  color: #5b3f9a;
+  border-color: #5b3f9a;
+}
+:root[data-theme="light"] .easy-easy {
+  color: var(--ok);
+}
+

@@ -1,0 +1,753 @@
+/* Dice: 3D table, roll chips, dice at the table. Its Light-skin overrides sit beside the rules they change (CLAUDE.md, UI rules). */
+/* ---------- Dice: 3D table, result window, roll chips, Next roll, free roller (REQUIREMENTS 4.6) ---------- */
+.dice-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2000;
+}
+.dice-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+@keyframes dicePop {
+  0% { opacity: 0; transform: translateY(14px) scale(0.92); }
+  60% { opacity: 1; transform: translateY(-2px) scale(1.02); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes diceOut {
+  to { opacity: 0; transform: translateY(10px) scale(0.97); }
+}
+@keyframes diceCount {
+  0% { opacity: 0; transform: scale(0.6); }
+  70% { transform: scale(1.08); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes diceGlow {
+  0%, 100% { text-shadow: 0 0 18px rgba(240, 207, 134, 0.35); }
+  50% { text-shadow: 0 0 30px rgba(240, 207, 134, 0.7); }
+}
+.dice-card {
+  position: absolute;
+  right: 28px;
+  bottom: 28px;
+  width: 318px;
+  box-sizing: border-box;
+  pointer-events: auto;
+  padding: 14px 18px 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--gold);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  color: var(--text);
+  font-family: "Inter", system-ui, sans-serif;
+  animation: dicePop 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.dice-card.leaving {
+  animation: diceOut 0.32s ease-in forwards;
+}
+.dice-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.dice-card-label {
+  flex: 1;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+  padding-top: 6px;
+}
+.dice-card-x {
+  margin: -6px -10px 0 0;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+.dice-card-x:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.dice-card-total {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: -6px;
+}
+.dice-card-total strong {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 60px;
+  line-height: 1;
+  color: var(--text);
+  animation: diceCount 0.45s 0.05s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+.dice-card.gold .dice-card-total strong {
+  color: #f6e4bc;
+  animation: diceCount 0.45s 0.05s cubic-bezier(0.2, 0.9, 0.3, 1.3) both, diceGlow 1.6s 0.5s ease-in-out infinite;
+}
+:root[data-theme="light"] .dice-card.gold .dice-card-total strong {
+  color: var(--gold);
+}
+.dice-card-total span {
+  font-size: 15px;
+  color: var(--gold);
+  font-weight: 600;
+}
+.dice-card-note {
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.dice-card.gold .dice-card-note {
+  color: var(--gold);
+}
+.dice-card-lines {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.dice-card-lines div {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.dice-card-lines dt {
+  min-width: 52px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.dice-card-lines dd {
+  margin: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.dice-card-sub {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+.dice-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+.dice-again {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  color: var(--gold);
+  border-color: var(--gold);
+}
+@media (max-width: 720px) {
+  .dice-card {
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    width: auto;
+  }
+  .dice-card-total strong {
+    font-size: 52px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dice-card,
+  .dice-card.leaving,
+  .dice-card-total strong,
+  .dice-card.gold .dice-card-total strong {
+    animation: none;
+  }
+}
+
+/* Gold roll chips: anything you can roll */
+.roll-chip {
+  font: inherit;
+  font-weight: 600;
+  color: var(--gold);
+  background: var(--gold-soft);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  border-radius: 7px;
+  padding: 1px 8px 1px 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.5;
+  vertical-align: baseline;
+}
+.roll-chip:hover {
+  background: color-mix(in srgb, var(--gold) 26%, transparent);
+}
+.roll-chip:focus-visible,
+.roll-box:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.roll-chip.fire {
+  color: #ffb27a;
+  border-color: rgba(232, 120, 60, 0.6);
+  background: rgba(232, 120, 60, 0.12);
+}
+:root[data-theme="light"] .roll-chip.fire {
+  color: #a8430f;
+}
+.roll-chip strong {
+  font-weight: 700;
+}
+.mini-list .roll-chip {
+  padding: 0 7px;
+  min-width: 40px;
+  justify-content: center;
+}
+/* Ability boxes and stat tiles that roll */
+.roll-box {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.roll-box:hover {
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+.roll-box .ability-mod,
+.stat.roll-box strong {
+  color: var(--gold);
+}
+.stat.roll-box {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+.stat.roll-box:hover {
+  border-color: var(--gold);
+}
+.attack-rolls {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.attack-rolls li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--border);
+}
+.attack-rolls li:first-child {
+  border-top: 0;
+}
+.attack-rolls-name {
+  font-weight: 600;
+  flex: 1 1 120px;
+}
+.attack-rolls-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+@media (pointer: coarse) {
+  .roll-chip {
+    min-height: 36px;
+    padding: 2px 10px 2px 8px;
+  }
+}
+
+/* Monster page rolls */
+.mon-roll-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.roll-chip.mon-num-roll {
+  padding: 0 8px;
+  font-size: inherit;
+}
+.mon-numbers small .roll-chip {
+  font-size: 12px;
+}
+
+/* Dice at the table (2026-11-24): the player's roller on the session page and the DM's Rolls tab
+   (components/TableDice.tsx, systems/dnd5e/components/TableRolls.tsx). */
+.dice-card-shared {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--ok);
+}
+.tab-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  vertical-align: middle;
+}
+.player-table {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+.player-table-main {
+  flex: 999 1 420px;
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.player-table-log {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.player-table-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.player-table-id {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.player-table-id strong {
+  font-family: var(--font-head);
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+.player-table-mode {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.table-roll-groups {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.table-roll-groups button {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.table-roll-groups button.on {
+  border-color: var(--accent-strong, var(--accent));
+  background: var(--accent-soft, var(--surface-2));
+  color: var(--text);
+  font-weight: 600;
+}
+.table-roll-rows {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 10px;
+}
+.table-roll-rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.table-roll-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.table-roll-name small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.table-roll-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.table-roll-chips .roll-chip {
+  min-height: 40px;
+}
+.table-roll-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.table-roll-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.table-roll-line.nat20 {
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+}
+.table-roll-time {
+  flex: none;
+  width: 44px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.table-roll-who {
+  flex: none;
+  width: 150px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  min-width: 0;
+}
+.table-roll-who span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.table-roll-what {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.table-roll-what small {
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.table-roll-tag {
+  flex: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+.table-roll-line.nat20 .table-roll-tag,
+.table-roll-line.crit .table-roll-tag {
+  color: var(--gold);
+  font-weight: 600;
+}
+.table-roll-line.nat1 .table-roll-tag {
+  color: var(--err);
+  font-weight: 600;
+}
+.table-roll-total {
+  flex: none;
+  min-width: 44px;
+  text-align: right;
+  font-family: var(--font-head);
+  font-size: 22px;
+}
+.table-roll-line.nat20 .table-roll-total,
+.table-roll-line.crit .table-roll-total {
+  color: var(--gold);
+}
+.table-roll-line.nat1 .table-roll-total {
+  color: var(--err);
+}
+.table-roll-list.compact .table-roll-line {
+  padding: 8px 10px;
+  gap: 8px;
+}
+.table-roll-list.compact .table-roll-total {
+  font-size: 18px;
+}
+.host-rolls {
+  display: grid;
+  gap: 14px;
+}
+.host-rolls-filter {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.host-rolls-filter button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.host-rolls-filter button.on {
+  border-color: var(--gold);
+  background: var(--gold-soft, color-mix(in srgb, var(--gold) 14%, transparent));
+}
+.host-rolls-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.host-rolls-who {
+  flex: 1 1 180px;
+  display: grid;
+  gap: 2px;
+}
+.host-rolls-stats {
+  display: flex;
+  gap: 22px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.host-rolls-stats span {
+  display: grid;
+  justify-items: center;
+}
+.host-rolls-stats strong {
+  font-size: 20px;
+  color: var(--text);
+}
+.host-rolls-stats .nat20 strong {
+  color: var(--gold);
+}
+.host-rolls-stats .nat1 strong {
+  color: var(--err);
+}
+@media (max-width: 640px) {
+  .table-roll-who {
+    width: auto;
+    max-width: 110px;
+  }
+  .table-roll-who span {
+    display: none;
+  }
+  .table-roll-time {
+    width: 38px;
+  }
+  .table-roll-line:not(.nat20):not(.nat1):not(.crit) .table-roll-tag {
+    display: none;
+  }
+}
+
+/* A new roll slides in from the top and pushes the list down, like a new message (2026-11-24). */
+.table-roll-line.arrive {
+  animation: roll-arrive 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards, roll-arrive-glow 1.2s ease-out;
+  overflow: hidden;
+}
+@keyframes roll-arrive {
+  from {
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: -6px;
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    max-height: 120px;
+    margin-top: 0;
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes roll-arrive-glow {
+  from {
+    background: color-mix(in srgb, var(--gold) 16%, var(--surface));
+  }
+  to {
+    background: var(--surface);
+  }
+}
+/* A faint line under a roll that came after a pause of a minute or more. */
+.table-roll-gap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.table-roll-gap::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .table-roll-line.arrive {
+    animation: none;
+  }
+  .crest-hp .crest-fill {
+    transition: none;
+  }
+}
+
+/* The player's "Your rolls tonight": compact rows in a box that scrolls on its own, so the list
+   never pushes "Who's playing" down (feedback 2026-11-24). */
+.player-table {
+  align-items: flex-start;
+}
+.my-roll-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 4px 0 0;
+  display: grid;
+  gap: 4px;
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.my-roll {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.my-roll-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.my-roll-label {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.my-roll-text small {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.my-roll-total {
+  flex: none;
+  font-family: var(--font-head);
+  font-size: 17px;
+}
+.my-roll.nat20 .my-roll-total,
+.my-roll.crit .my-roll-total {
+  color: var(--gold);
+}
+.my-roll.nat1 .my-roll-total {
+  color: var(--err);
+}
+.player-table-log .side-label {
+  margin: 0;
+}
+.player-table-log > h2,
+.host-rolls > h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Player's session page (2026-11-24, feedback): the character and its rolls on the left, tonight's
+   rolls fill the right side: the whole height, newest on top, older ones fade out at the bottom (no
+   scroll box). On phones the column goes under the rest. */
+.player-table {
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+.player-table-main {
+  flex: 999 1 520px;
+}
+.player-table-log {
+  flex: 1 1 300px;
+  max-width: 420px;
+  position: sticky;
+  top: 12px;
+  align-self: flex-start;
+  height: calc(100vh - 24px);
+  height: calc(100dvh - 24px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent);
+}
+.table-roll-list.mine .table-roll-line {
+  padding: 8px 12px;
+  gap: 10px;
+}
+.table-roll-list.mine .table-roll-total {
+  font-size: 20px;
+}
+@media (max-width: 900px) {
+  .player-table-log {
+    position: static;
+    max-width: none;
+    height: auto;
+    max-height: 70vh;
+  }
+}
+
+/* Result card with a damage animation (components/Dice.tsx + DamageFx `big`; src/damageFx.css): the
+   number on the right, the effect across the whole card, the top edge in the type's colour. */
+.dice-card.has-fx {
+  border-top-color: rgb(var(--lc));
+}
+.dice-card.has-fx .dice-card-lines {
+  border-top: 0;
+  padding-top: 0;
+}
+/* .fx-row would make the card position: relative; it stays anchored to the corner. */
+.dice-card.fx-row {
+  position: absolute;
+}
+

@@ -1,0 +1,288 @@
+/* The Spells tab. Its Light-skin overrides sit beside the rules they change (CLAUDE.md, UI rules). */
+/* ---------- Spells ---------- */
+.spell-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: center;
+}
+.spell-stats > div {
+  display: grid;
+}
+.spell-stats strong {
+  font-family: var(--font-head);
+  font-size: 1.3rem;
+}
+.spell-stats span {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.spell-stats > div:last-child {
+  display: flex;
+  gap: 0.3rem;
+}
+.spell-filter {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.spell-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.spell-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.4rem 0.5rem;
+}
+.spell-list li:hover {
+  background: var(--surface-2);
+}
+.spell-list li.on {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.spell-list li.granted {
+  opacity: 0.6;
+}
+.spell-pick {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+.spell-pick input {
+  margin-top: 0.3rem;
+}
+.granted-mark {
+  color: var(--gold);
+  margin-top: 0.1rem;
+}
+.spell-line {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.spell-name {
+  font-weight: 600;
+}
+.spell-name abbr {
+  text-decoration: none;
+  font-size: 0.68rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 0 0.25rem;
+  margin-left: 0.35rem;
+  color: var(--muted);
+  font-family: "Inter", sans-serif;
+}
+.spell-meta {
+  font-size: 0.8rem;
+  color: var(--gold);
+}
+.spell-desc {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ---------- Spells tab: "Your spells" compact rows (all skins) ---------- */
+.spell-views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.spell-views > .muted {
+  flex: 1 1 280px;
+  font-size: 0.9rem;
+}
+.spell-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.spell-group > h3.hero-label,
+.spell-group > summary.hero-label {
+  margin: 0;
+  padding-left: 4px;
+  color: #8fb6e3;
+}
+:root[data-theme="light"] .spell-group > h3.hero-label,
+:root[data-theme="light"] .spell-group > summary.hero-label {
+  color: #2f5c8c;
+}
+.spellbook-rest > summary {
+  cursor: pointer;
+  margin-bottom: 6px;
+}
+.spell-row {
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.spell-row[open] {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+.spell-row > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+.spell-row > summary::-webkit-details-marker {
+  display: none;
+}
+.spell-chip {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #8fb6e3;
+  border: 2px solid #8fb6e3;
+}
+:root[data-theme="light"] .spell-chip {
+  color: #2f5c8c;
+  border-color: #2f5c8c;
+}
+.spell-row-name {
+  font-weight: 600;
+}
+.spell-row-meta {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tag {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+  cursor: help;
+}
+.tag.conc {
+  color: #b9a3e8;
+  border-color: #b9a3e8;
+}
+:root[data-theme="light"] .tag.conc {
+  color: #5b3f9a;
+  border-color: #5b3f9a;
+}
+.tag.granted {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.spell-chev {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.spell-row[open] .spell-chev {
+  transform: rotate(90deg);
+}
+.spell-row-body {
+  padding: 0 14px 12px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.spell-row-body p {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .spell-row > summary {
+    flex-wrap: wrap;
+  }
+  .spell-row-meta {
+    flex-basis: 100%;
+    order: 5;
+    padding-left: 42px;
+  }
+  .spell-row-body {
+    padding-left: 14px;
+  }
+}
+
+/* "Coming later" line and the folded level table (show only what is available now) */
+.coming-later {
+  margin: 0;
+  padding: 0.2rem 0.25rem;
+  font-size: 0.9rem;
+}
+.level-table-wrap {
+  margin-top: 0.75rem;
+}
+.level-table-wrap > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+
+/* Spell rows: the meta line carries dice chips, so it wraps instead of cutting them off. */
+.spell-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  white-space: normal;
+  overflow: visible;
+}
+.spell-meta-bit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.spell-row-meta .roll-chip,
+.spell-row-body .roll-chip {
+  vertical-align: baseline;
+}
+
+/* How many spells and cantrips can still be chosen (user feedback, 2026-12-09). */
+.spell-quota {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+@media (max-width: 820px) {
+  .spell-quota {
+    position: static;
+  }
+}
+.spell-left.done {
+  color: var(--green, #6fbf73);
+}
+

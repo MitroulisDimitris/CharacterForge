@@ -381,7 +381,7 @@ Spells: levels 0–3 only (enough for character level 5).
 - **Skins** (`src/skins.ts`): Hero (sidebar layout, the reference look), Dark (default), Parchment.
   A skin = CSS tokens under `:root[data-theme=…]` + a layout (`data-layout`: classic | hero).
   Hero branches live in `Editor.tsx`, `Library.tsx`, `CreationStepper.tsx`. Keep all three working.
-- Styles: one file, `src/styles.css` (newer sections appended at the end, each with a comment).
+- Styles: one file per feature in `src/styles/`, in cascade order in `src/styles/index.css` (2026-12-09; see `docs/code-health.md`).
 
 ## 4. Rules data: where it came from and how it was checked
 

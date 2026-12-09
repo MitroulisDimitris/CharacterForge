@@ -1,0 +1,180 @@
+/* Book text: spells' full text, book tables. Its Light-skin overrides sit beside the rules they change (CLAUDE.md, UI rules). */
+/* A spell's full book text (src/spellText.ts, components/SpellParts.tsx) */
+.spell-full {
+  display: grid;
+  gap: 0.5rem;
+}
+.spell-full p,
+.lk-text .spell-block p {
+  margin: 0;
+}
+.spell-bullet {
+  position: relative;
+  padding-left: 1.1em;
+}
+.spell-bullet::before {
+  content: "•";
+  position: absolute;
+  left: 0.2em;
+  color: var(--gold);
+}
+.spell-ref {
+  font-size: 0.82rem;
+}
+.spell-table {
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  min-width: 12rem;
+  margin: 0.2rem 0;
+}
+.spell-table th,
+.spell-table td {
+  text-align: left;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.spell-table th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+/* Wide book tables (Teeth of Dahlver-Nar: 4 columns of sentences) don't fit a phone: each row stacks, the first cell as
+   its title, the others under it with their column name. */
+@media (max-width: 600px) {
+  .spell-table.wide,
+  .spell-table.wide tbody,
+  .spell-table.wide tr,
+  .spell-table.wide td {
+    display: block;
+  }
+  .spell-table.wide thead {
+    display: none;
+  }
+  .spell-table.wide tr {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .spell-table.wide td {
+    border: 0;
+    padding: 2px 0;
+  }
+  .spell-table.wide td:first-child {
+    font-weight: 700;
+  }
+  .spell-table.wide td + td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+}
+/* a table of many short cells (spell slots by level) keeps its columns and scrolls inside its own box on phones */
+.spell-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+.spell-table-scroll .spell-table {
+  white-space: nowrap;
+}
+/* A class table (levels 1-20, up to 15 columns, docs/wiki-complete.md task 5) stays a table on phones and scrolls
+   sideways inside its own box: stacked, its 20 rows would be 300 lines long. The page itself never scrolls sideways. */
+.wiki-classtable {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.wiki-classtable .spell-table {
+  white-space: nowrap;
+}
+.wiki-classtable .spell-table td:nth-child(3) {
+  white-space: normal;
+  min-width: 11rem;
+}
+@media (max-width: 600px) {
+  .wiki-classtable .spell-table.wide {
+    display: table;
+    max-width: none;
+  }
+  .wiki-classtable .spell-table.wide thead {
+    display: table-header-group;
+  }
+  .wiki-classtable .spell-table.wide tbody {
+    display: table-row-group;
+  }
+  .wiki-classtable .spell-table.wide tr {
+    display: table-row;
+    padding: 0;
+  }
+  .wiki-classtable .spell-table.wide td {
+    display: table-cell;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .wiki-classtable .spell-table.wide td:first-child {
+    font-weight: 400;
+  }
+  .wiki-classtable .spell-table.wide td + td::before {
+    content: none;
+  }
+}
+/* any other table that's still too wide scrolls inside itself, never the page */
+.wiki-text .spell-table {
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .wiki-text .spell-table:not(.wide) {
+    display: block;
+    overflow-x: auto;
+  }
+}
+.spell-block {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  margin: 0.3rem 0;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid #e0485e;
+  background: var(--surface-2);
+  font-size: 0.88rem;
+}
+.spell-block-name {
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+}
+.spell-block-kind {
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.spell-block-head {
+  margin: 6px 0 0;
+  font-family: var(--font-head);
+  font-size: 0.9rem;
+  color: #e0485e;
+  border-bottom: 1px solid var(--border);
+}
+.spell-block-abilities {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  margin: 4px 0;
+  text-align: center;
+}
+.spell-block-abilities dt {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.spell-block-abilities dd {
+  margin: 0;
+  font-size: 0.8rem;
+}
+@media (max-width: 420px) {
+  .spell-block-abilities {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+

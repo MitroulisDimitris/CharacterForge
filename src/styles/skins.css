@@ -1,0 +1,133 @@
+/* The Dark skin: its tokens and the places it looks different, the skin picker and the Dark / Light switch. Its Light-skin overrides sit beside the rules they change (CLAUDE.md, UI rules). */
+/* ======================================================================
+   Skin: "Dark" (skins.ts; called "Hero" until 2026-12-07). Tokens + the hero layout (data-layout="hero").
+   Rules for this look: CLAUDE.md, "UI rules".
+   ====================================================================== */
+:root[data-theme="dark"] {
+  --bg: #110e0c;
+  --bg-glow: radial-gradient(900px 600px at 75% 0%, rgba(140, 30, 45, 0.18), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.015) 0 1px, transparent 1px 14px);
+  --surface: #1c1815;
+  --surface-2: #251f1a;
+  --surface-3: #2f2720;
+  --border: #3b3027;
+  --border-strong: #5a4636;
+  --text: #ede4d4;
+  --muted: #a3927f;
+  --accent: #c0354a;
+  --accent-strong: #e0485e;
+  --accent-soft: rgba(192, 53, 74, 0.16);
+  --gold: #d4a64a;
+  --gold-soft: rgba(212, 166, 74, 0.14);
+  --ok: #6fbf73;
+  --warn: #e0a83a;
+  --err: #e5555f;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 30px rgba(0, 0, 0, 0.4);
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-head: "Cinzel", "EB Garamond", Georgia, serif;
+  --radius: 12px;
+  color-scheme: dark;
+}
+:root[data-theme="dark"] .btn.primary {
+  background: linear-gradient(180deg, #e0485e, #a8283a);
+  box-shadow: 0 0 18px rgba(224, 72, 94, 0.3);
+}
+:root[data-theme="dark"] .card {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.025), transparent 60%), var(--surface);
+}
+:root[data-theme="light"] .btn.primary {
+  background: linear-gradient(180deg, #d2415a, #a8283a);
+  box-shadow: 0 4px 14px rgba(184, 46, 67, 0.25);
+}
+
+/* Skin picker (all skins) */
+.skin-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.skin-pick select {
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+}
+
+/* Dark / Light switch (the Skin picker while there are two skins). The knob is a crescent moon in the dark look and slides over,
+   filling out to a full disc, in the light look. */
+.skin-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0 0.25rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: 700 0.72rem/1 var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.skin-lbl {
+  transition: color 0.3s ease;
+}
+.skin-switch.dark .skin-lbl-dark,
+.skin-switch.light .skin-lbl-light {
+  color: var(--text);
+}
+.skin-track {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  transition: background-color 0.3s ease;
+}
+.skin-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: inset -6px 0 0 0 var(--surface-3);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.skin-switch.light .skin-knob {
+  transform: translateX(20px);
+  box-shadow: inset 0 0 0 0 var(--surface-3);
+}
+.skin-switch:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+/* the look changes with a cross-fade (View Transitions where they exist, else this colour fade) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+}
+:root.skin-fade *:not(.skin-knob),
+:root.skin-fade *:not(.skin-knob)::before,
+:root.skin-fade *:not(.skin-knob)::after {
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, fill 0.4s ease, stroke 0.4s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skin-knob,
+  .skin-lbl,
+  .skin-track {
+    transition: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+

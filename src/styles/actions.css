@@ -1,0 +1,233 @@
+/* The Actions tab (docs/actions-tab.md). Its Light-skin overrides sit beside the rules they change (CLAUDE.md, UI rules). */
+/* ---------- Actions tab (docs/actions-tab.md): what you can do on your turn ---------- */
+.actions-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.actions-jump {
+  display: none;
+}
+.actions-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.actions-anchor {
+  min-width: 0;
+  scroll-margin-top: 120px;
+}
+.actions-group .card-aside {
+  font-size: 12px;
+}
+.actions-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.actions-row {
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.actions-row:first-child {
+  border-top: 0;
+}
+.actions-row-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+.actions-row-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+  min-width: 0;
+}
+button.actions-row-name {
+  cursor: pointer;
+  min-height: 44px;
+  justify-content: center;
+}
+button.actions-row-name:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.actions-name {
+  font-weight: 600;
+}
+button.actions-row-name .actions-name::after {
+  content: " ›";
+  color: var(--muted);
+  transition: transform 0.15s;
+  display: inline-block;
+}
+.actions-row.open button.actions-row-name .actions-name::after {
+  transform: rotate(90deg);
+}
+.actions-src {
+  font-size: 12px;
+  color: var(--muted);
+}
+.actions-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.actions-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.actions-chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.actions-chip.on {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.actions-chip.off {
+  opacity: 0.55;
+}
+.actions-chip:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.actions-cost,
+.actions-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.actions-cost {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.actions-tag.warn {
+  color: var(--err, #e5555f);
+  border-color: var(--err, #e5555f);
+}
+.actions-row.off .actions-name,
+.actions-row.off .actions-src {
+  opacity: 0.55;
+}
+.actions-why {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.actions-detail {
+  margin: 6px 0 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.actions-detail p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.actions-note,
+.actions-tip {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.actions-tip {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+.actions-spells {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-strong);
+}
+.actions-spells h4 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.actions-effects {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+}
+.actions-effects.blocked {
+  border-color: var(--err, #e5555f);
+}
+.actions-effects ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13.5px;
+}
+.actions-blocked {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: var(--err, #e5555f);
+}
+@media (max-width: 860px) {
+  .actions-jump {
+    display: flex;
+    gap: 6px;
+    position: sticky;
+    top: 44px;
+    z-index: 4;
+    padding: 6px 0;
+    background: var(--bg);
+    overflow-x: auto;
+  }
+  .actions-jump button {
+    flex: none;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+  }
+  .actions-anchor {
+    scroll-margin-top: 110px;
+  }
+}
+
