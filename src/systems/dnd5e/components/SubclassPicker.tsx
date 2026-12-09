@@ -11,7 +11,7 @@ import { ChangeList, PreviewHead, WithPreview, useHover } from "./Preview";
 import { useState } from "react";
 import { AldricStrip, AskAldric } from "../../../components/AldricStrip";
 import { CLASS_QUESTIONS } from "../data2014/helper";
-import { SUBCLASS_HELP, beginnerSub, matchSubclasses, subKey } from "../data2014/subclassHelper";
+import { SUBCLASS_HELP, beginnerSub, matchSubclasses, questionsFor, subKey } from "../data2014/subclassHelper";
 
 /** What the subclass choice means, in plain words. */
 const WHAT: Record<string, string> = {
@@ -45,12 +45,14 @@ export function SubclassPicker({ c, d, set, books }: TabProps<Character, Derived
   // Aldric: open by himself when he already knows something (the class answers, or earlier subclass answers).
   const helper = c.helper ?? {};
   const help = SUBCLASS_HELP[CL.id];
-  const subAnswered = !!help?.questions.some((x) => helper[subKey(CL.id, x.id)]);
+  // only the answers that lead to a subclass from the chosen books
+  const shownQuestions = questionsFor(CL.id, subs.map((s) => s.id));
+  const subAnswered = shownQuestions.some((x) => x.options.some((o) => o[0] === helper[subKey(CL.id, x.id)]));
   const [aldric, setAldric] = useState(() => !!help && (subAnswered || CLASS_QUESTIONS.some((x) => helper[x.id])));
   const matches = help && aldric ? matchSubclasses(CL.id, helper, subs.map((s) => s.id)) : [];
   const suits = new Set(matches.map((m) => m.id));
   const top = matches[0] && subs.find((s) => s.id === matches[0].id);
-  const told = helper.track && matches.length && !subAnswered ? ` You told me you like ${helper.track === "simple" ? "it simple" : helper.track === "some" ? "a few choices" : "lots of options"}, so I’ve marked a few already.` : subAnswered ? "" : " Two questions and I’ll mark the ones I’d pick.";
+  const told = helper.track && matches.length && !subAnswered ? ` You told me you like ${helper.track === "simple" ? "it simple" : helper.track === "some" ? "a few choices" : "lots of options"}, so I’ve marked a few already.` : subAnswered || !shownQuestions.length ? "" : ` ${shownQuestions.length === 1 ? "One question" : "Two questions"} and I’ll mark the ones I’d pick.`;
   const aldricLine = (level > 1 ? `Level ${level}! Time to settle what kind of ${CL.name.toLowerCase()} you are.` : `${/^[aeiou]/i.test(CL.name) ? "An" : "A"} ${CL.name.toLowerCase()}, then. Next is ${what}.`) + told;
 
   const panel = shown ? (
@@ -117,7 +119,7 @@ export function SubclassPicker({ c, d, set, books }: TabProps<Character, Derived
         (aldric ? (
           <AldricStrip
             line={aldricLine}
-            questions={help.questions}
+            questions={shownQuestions}
             answer={(id) => helper[subKey(CL.id, id)]}
             onAnswer={(id, v) => {
               const next = { ...helper };

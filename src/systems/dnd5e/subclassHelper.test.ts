@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CLASSES_2014 } from "./data2014/classes";
-import { SUBCLASS_HELP, beginnerSub, matchSubclasses, subKey } from "./data2014/subclassHelper";
+import { SUBCLASS_HELP, beginnerSub, matchSubclasses, questionsFor, subKey } from "./data2014/subclassHelper";
 
 /** Every way to answer a class's two subclass questions and the class "how much to keep track of" one (any skipped). */
 function allAnswers(cls: string): Record<string, string>[] {
@@ -63,5 +63,18 @@ describe("subclass helper (Aldric)", () => {
   it("only suggests allowed subclasses", () => {
     const phb = CLASSES_2014.find((k) => k.id === "wizard")!.subclasses.filter((s) => s.book === "PHB14").map((s) => s.id);
     for (const a of allAnswers("wizard")) for (const m of matchSubclasses("wizard", a, phb)) expect(phb).toContain(m.id);
+  });
+
+  it("with any choice of books, every answer shown leads to an allowed subclass", () => {
+    const combos = [["PHB14"], ["PHB14", "XGE"], ["PHB14", "TCE"], ["PHB14", "XGE", "TCE"]];
+    for (const books of combos)
+      for (const c of CLASSES_2014.filter((k) => books.includes(k.book ?? "PHB14"))) {
+        const ids = c.subclasses.filter((s) => books.includes(s.book)).map((s) => s.id);
+        const shown = questionsFor(c.id, ids);
+        expect(shown.length, `${books.join("+")} ${c.id}: questions`).toBeGreaterThanOrEqual(1);
+        for (const qu of shown)
+          for (const [a, label] of qu.options) expect(matchSubclasses(c.id, { [subKey(c.id, qu.id)]: a }, ids).length, `${books.join("+")} ${c.id} "${label}"`).toBeGreaterThanOrEqual(1);
+        if (books.length === 3) expect(shown.map((x) => x.options.length)).toEqual(SUBCLASS_HELP[c.id].questions.map((x) => x.options.length));
+      }
   });
 });

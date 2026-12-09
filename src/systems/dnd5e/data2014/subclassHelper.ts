@@ -383,6 +383,19 @@ export interface SubMatch {
 }
 
 /**
+ * The questions to show for the allowed subclasses (`ids`: the books the player chose): only answers that lead to at
+ * least one of them, and only questions that still offer a choice (2+ answers). With all three books, all of them.
+ */
+export function questionsFor(cls: string, ids: string[]): SubQuestion[] {
+  const help = SUBCLASS_HELP[cls];
+  if (!help) return [];
+  const subs = ids.map((id) => help.subs[id]).filter(Boolean);
+  return help.questions
+    .map((x) => ({ ...x, options: x.options.filter(([a]) => subs.some((p) => p.tags.includes(a))) }))
+    .filter((x) => x.options.length >= 2);
+}
+
+/**
  * The best subclasses for the answers (`helper`: the character's saved answers, class ones included) among the
  * given ids (the allowed ones, in the list's order): up to 3, or 2 when a class has 4 or fewer, each matching at
  * least one answer (so it has a reason). Nothing answered: none.

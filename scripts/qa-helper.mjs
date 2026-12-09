@@ -154,6 +154,34 @@ try {
     check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: race: no sideways scroll`);
     await p.evaluate(() => localStorage.removeItem("character-forge:theme"));
   }
+  // ---------- PHB only: the strip offers only answers that lead to a PHB subclass ----------
+  {
+    const tag = "PHB only";
+    await p.setViewport({ width: 1370, height: 900 });
+    await p.goto(BASE, { waitUntil: "networkidle2" });
+    await wait(1200);
+    if (await p.evaluate(() => !!document.querySelector('[role="tab"]'))) { await clickB("My characters"); await wait(1000); }
+    await clickB("New character"); await wait(1500);
+    await clickB("^Start over"); await wait(500);
+    await clickB("D&D 5e — 2014"); await wait(400);
+    for (const book of ["Xanathar", "Tasha"])
+      await p.evaluate((b) => { const box = [...document.querySelectorAll("label")].find((l) => l.textContent.includes(b))?.querySelector("input[type=checkbox]"); if (box?.checked) box.click(); }, book);
+    await wait(300);
+    await clickB("Build my character"); await wait(1800);
+    await clickB("^See all"); await wait(700);
+    const cleric = await p.evaluate(() => { const o = [...document.querySelectorAll(".option")].find((o) => /^Cleric/.test(o.querySelector("strong")?.textContent.trim() ?? "")); o?.click(); return !!o; });
+    check(cleric, `${tag}: Cleric picked`);
+    await wait(1200);
+    // no answers yet on this new character: open the strip from the subclass list's own "Ask Aldric" (the last one)
+    if (!(await p.$(".aldric-strip"))) { await p.evaluate(() => [...document.querySelectorAll(".aldric-row .aldric-ask")].pop()?.click()); await wait(800); }
+    const chips = await p.evaluate(() => [...document.querySelectorAll(".aldric-strip .aldric-q button")].map((b) => b.textContent.trim()));
+    check(chips.length > 0 && !chips.includes("A shield for the whole party") && !chips.includes("Peace and friendship"), `${tag}: Cleric chips without the Tasha's-only answers (${chips.join(", ")})`);
+    await clickB("^Healing$"); await wait(800);
+    const marked = await p.evaluate(() => [...document.querySelectorAll(".option-grid:not(.compact-classes) .option .fit-tag")].filter((t) => t.textContent === "Suits you").map((t) => t.closest(".option").querySelector("strong").firstChild.textContent.trim()));
+    check(marked.length >= 1 && !marked.some((m) => /Grave|Peace|Twilight|Forge|Order/.test(m)), `${tag}: "Healing" marks PHB domains only (${marked.join(", ")})`);
+    await shot("phb-only-cleric");
+  }
+
   // ---------- level-up: a Fighter reaching level 3 ----------
   for (const [w, h] of [[1370, 900], [390, 844]]) {
     const tag = `level-up ${w < 600 ? "phone" : "PC"}`;
