@@ -10,6 +10,9 @@ import { AbilityPreview, WithPreview, useHover } from "./Preview";
 import { Heritage } from "./Heritage";
 import { deriveWith } from "../preview";
 import { SKILL_INFO } from "../data/skillInfo";
+import { useState } from "react";
+import { AldricStrip, AskAldric } from "../../../components/AldricStrip";
+import { RACE_HELP, RACE_QUESTIONS, matchRaces, raceKey } from "../data2014/raceHelper";
 
 const asiSummary = (fixed: Partial<Record<Ability, number>> | undefined) =>
   Object.entries(fixed ?? {})
@@ -61,6 +64,18 @@ export function SpeciesTab({ c, d, set, books }: TabProps<Character, Derived>) {
   const before = previewId ? d : c.species ? deriveWith(c, { species: "", lineage: "", legacyAsi: [], customAsi: [] }, books) : d;
   const shownSp = R.species.find((x) => x.id === (previewId ?? c.species));
 
+  // Aldric ("Help me choose", data2014/raceHelper.ts): 2014 races only; open by himself once the player has talked to him.
+  const helper = c.helper ?? {};
+  const helpable = is2014 && list.some((s) => RACE_HELP[s.id]);
+  const raceAnswered = RACE_QUESTIONS.some((q) => helper[raceKey(q.id)]);
+  const [aldric, setAldric] = useState(() => helpable && Object.keys(helper).length > 0);
+  const lineageName = (race: string, l: string) => R.species.find((x) => x.id === race)?.lineages?.find((x) => x.id === l)?.name ?? l;
+  const matches = helpable && aldric ? matchRaces(helper, list.map((s) => s.id), (id) => !!fits(list.find((s) => s.id === id)!), d.cls.name, lineageName) : [];
+  const suits = new Set(matches.map((m) => m.id));
+  const top = matches[0];
+  const topRace = top && list.find((s) => s.id === top.id);
+  const topName = topRace ? (top.lineage ? lineageName(top.id, top.lineage) : topRace.name) : "";
+
   return (
     <div className="stack">
       <Card todo="species" title={word}>
@@ -79,12 +94,45 @@ export function SpeciesTab({ c, d, set, books }: TabProps<Character, Derived>) {
             </>
           }
         >
+        {helpable &&
+          (aldric ? (
+            <AldricStrip
+              line={`Now, who walked through my door?${raceAnswered ? "" : " Two quick ones and I’ll mark the folk I’d bet on."}`}
+              questions={RACE_QUESTIONS}
+              answer={(id) => helper[raceKey(id)]}
+              onAnswer={(id, v) => {
+                const next = { ...helper };
+                if (v) next[raceKey(id)] = v;
+                else delete next[raceKey(id)];
+                set({ helper: next });
+              }}
+              onHide={() => setAldric(false)}
+              pick={
+                topRace
+                  ? {
+                      name: topName,
+                      // Tasha's lets the bonuses move, so a race that doesn't raise the class's ability can still fit (plan, step 4)
+                      reason:
+                        top.reason.replace(/ \(try the [^)]*\)$/, "") +
+                        (books.includes("TCE") && !fits(topRace) ? `. With “Customize your origin” below, its bonuses can go where ${/^[aeiou]/i.test(d.cls.name) ? "an" : "a"} ${d.cls.name.toLowerCase()} needs them` : ""),
+                      chosen: c.species === top.id && (!top.lineage || c.lineage === top.lineage),
+                      onChoose: () => set({ ...speciesPatch(top.id), ...(top.lineage ? { lineage: top.lineage } : {}) }),
+                    }
+                  : undefined
+              }
+            />
+          ) : (
+            <div className="aldric-row">
+              <AskAldric onClick={() => setAldric(true)} />
+            </div>
+          ))}
         <div className="option-grid">
           {list.map((s) => (
             <button type="button" key={s.id} className={`option ${c.species === s.id ? "on" : ""}`} aria-pressed={c.species === s.id} onClick={() => pickSpecies(s.id)} {...bind(s.id)}>
               <strong>
                 {s.name}
                 {fits(s) && <span className="fit-tag">Good for {d.cls.name}</span>}
+                {suits.has(s.id) && <span className="fit-tag">Suits you</span>}
               </strong>
               <span>
                 {s.sizes.join("/")} · {s.speed} ft{s.darkvision ? ` · Darkvision ${s.darkvision} ft` : ""}

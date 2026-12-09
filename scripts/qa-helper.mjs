@@ -134,6 +134,24 @@ try {
     check(!!pickName && (await p.evaluate((n) => [...document.querySelectorAll(".option.on")].some((o) => o.textContent.includes(n)), pickName)), `${tag}: "Choose ${pickName}" picks it`);
     const smallStrip = await p.evaluate(() => [...document.querySelectorAll(".aldric-strip button")].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 44).map((b) => b.textContent.trim() || b.getAttribute("aria-label")));
     check(smallStrip.length === 0, `${tag}: the strip's buttons are at least 44 px (${smallStrip.join(", ") || "all"})`);
+    // the race step: he's already talked to them, so the strip is open
+    check(await clickB("^Next: Race"), `${tag}: on to the race step`);
+    await wait(1500);
+    check(await p.evaluate(() => !!document.querySelector(".aldric-strip")), `${tag}: race: Aldric's strip is open`);
+    await p.evaluate(() => document.querySelector(".aldric-strip")?.scrollIntoView({ block: "start" }));
+    await clickB("^Quick and nimble$"); await wait(500);
+    await clickB("^Elves, dwarves, the old folk$"); await wait(800);
+    const raceTags = await p.evaluate(() => [...document.querySelectorAll(".option .fit-tag")].filter((t) => t.textContent === "Suits you").map((t) => t.closest(".option").querySelector("strong").firstChild.textContent.trim()));
+    check(raceTags.length >= 1 && raceTags.length <= 3 && raceTags[0] !== undefined && raceTags.includes("Elf"), `${tag}: race: marks ${raceTags.join(", ")}`);
+    const racePick = await p.evaluate(() => document.querySelector(".aldric-pick")?.textContent ?? "");
+    check(/I.d pick Wood Elf/.test(racePick), `${tag}: race: "${racePick.slice(0, 90)}"`);
+    await shot(`${skin}-${w}-6-race-strip`);
+    await clickB("^Choose Wood Elf$"); await wait(900);
+    const raceSet = await p.evaluate(() => ({ on: document.querySelector(".option.on strong")?.firstChild.textContent.trim(), sub: [...document.querySelectorAll("select")].map((x) => x.selectedOptions[0]?.textContent).find((t) => /Elf|Drow/.test(t ?? "")) }));
+    check(raceSet.on === "Elf" && raceSet.sub === "Wood Elf", `${tag}: race: "Choose Wood Elf" picks Elf, Wood Elf (${raceSet.on}, ${raceSet.sub})`);
+    const smallRace = await p.evaluate(() => [...document.querySelectorAll(".aldric-strip button")].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 44).map((b) => b.textContent.trim() || b.getAttribute("aria-label")));
+    check(smallRace.length === 0, `${tag}: race: the strip's buttons are at least 44 px (${smallRace.join(", ") || "all"})`);
+    check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: race: no sideways scroll`);
     await p.evaluate(() => localStorage.removeItem("character-forge:theme"));
   }
   // ---------- level-up: a Fighter reaching level 3 ----------

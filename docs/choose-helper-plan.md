@@ -109,7 +109,15 @@ Tasha's custom origin is mentioned in the reason when it would let a race fit th
      by itself at level-up with picks already marked from "keep it simple / lots of options".
    - UI: the shared strip `components/AldricStrip.tsx` (also `AskAldric`), styles `.aldric-*` in `styles/creation.css`.
      Not in the Progression tree's subclass pick (that panel stays as it is).
-4. Race profiles and the race helper.
+4. **Done 2026-12-09:** race profiles and the race helper (the same strip, on the race step, 2014 races only).
+   - `data2014/raceHelper.ts`: two questions ("What's your character like?", "And to look at?"); the third ("helps your
+     class") is answered for them: +1 for a race that raises the class's main ability (the "Good for <Class>" test), named
+     in the reason. Profiles are a reading of each race's traits and bonuses in `races.ts`, not book text.
+   - Changed from the plan: "A bit of everything" added to the first question (humans, half-elves, custom lineage), and
+     "Elves, dwarves, the old folk" to the looks (they fit none of the three planned answers). Darkvision and speed are not
+     scored. A subrace is named when exactly one fits the first answer ("I'd pick Wood Elf"); Choose sets it too.
+   - With Tasha's allowed, a pick that doesn't raise the class's ability says its bonuses can move ("Customize your origin").
+   - Tests `raceHelper.test.ts`; browser check in `qa-helper.mjs` (creation, after the Cleric).
 5. Browser round PC + phone, Dark + Light; CHECKLIST and CLAUDE.md notes.
 
 ## Questions for you
