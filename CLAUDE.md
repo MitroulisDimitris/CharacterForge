@@ -16,6 +16,32 @@ non-SRD book content stays in.
   This overrides any default attribution. Commit messages are just the change.
 - Commit or push only when the user asks.
 
+## Keeping the code clean (user, 2026-12-09: "the project will become too tangled")
+
+Follow these on every change; what's left to fix is in `docs/code-health.md`.
+
+- **One topic per file.** Add code where its topic lives; don't append to whatever file is open. When a file
+  grows past ~800 lines or starts mixing topics, split it, and say so, instead of adding more.
+- **Styles:** new CSS goes in the feature's file in `src/styles/` with its Light override right beside it. A new
+  screen gets a new file in `src/styles/index.css` (before `light.css`). No dark-only colours without a Light override.
+- **Rules engine:** a new rule goes in its part in `systems/dnd5e/derive/` (or a new part). Keep the character level
+  (`x.level`) and the class level (`k.level`) apart, so multiclassing keeps working. Every new number gets a test line.
+- **Refactors change nothing.** Prove it: `scripts/derive-snapshot.ts` (record, then `compare`) for the engine,
+  `scripts/css-order-check.mjs` + `scripts/qa-css-compare.mjs --settle 1500 --full` for CSS.
+- **Reuse before writing:** look for an existing helper first (`searchList`, `useSmoothHeight`, `ScoreInfo`, `RollChip`,
+  `Card`, `WithPreview`…). Two copies of the same logic means one helper.
+- **Keep the download small:** a big new screen loads on demand (`lazyNamed` + `LazyScreen` from `src/lazy.tsx`), and
+  nothing on the first page imports it; check with `node scripts/bundle-size.mjs`. Big data is fetched from `public/`.
+- **Deploys run the tests:** `npm run build` stops on a failing test. Keep tests free of git-ignored files (`reference/`,
+  `.env.local`) and of the network, or the deploy fails.
+- **Saved data:** a change to the character format (rename, removal, new meaning) gets a numbered step in
+  `systems/dnd5e/migrations.ts` (rules at its top) and a test; a new field only needs its default in `normalizeCharacter`.
+- **Done means checked:** `npx tsc --noEmit`, `npm test`, and the feature's browser script (test account) pass
+  before saying it's done. Say what couldn't be checked.
+- **CLAUDE.md holds rules and where things are,** in a line or two each. Dated history and long write-ups go in
+  `HANDOFF.md` or `docs/`.
+- **Commits:** one feature or fix per commit (only when the user asks).
+
 ## Product direction (from the user — keep following this)
 
 This app should **follow the player as the campaign continues and help them learn the rules**.
@@ -38,7 +64,7 @@ Tree" canvas artifact, artboards StyleD / AppLibrary / AppSheet / AppCreate).
 **Light = Dark on parchment** (user, 2026-12-07 "in white"; done 2026-12-08; recoloured 2026-12-08 to beige parchment, option B of `scripts/qa-light-parchment.mjs`, because white burned their eyes; paper picture `src/paper.jpg` from their book page): same layout, menus, screens and phone views, only colours differ, so the
 switch only swaps colours and the whole page cross-fades (`SkinPicker` in `components/Brand.tsx`). Light was called Parchment (a saved
 "parchment" maps to Light in `skinOf`). Colours come from the tokens under `:root[data-theme="light"]`; places that hard-code Dark colours
-(sidebar gradient, gold-on-dark, crest) have `:root[data-theme="light"]` overrides at the end of `styles.css`. New CSS must not hard-code
+(sidebar gradient, gold-on-dark, crest) have `:root[data-theme="light"]` overrides in `src/styles/light.css` or beside the rule. New CSS must not hard-code
 dark-only colours without a Light override. Check both looks with `scripts/qa-light-tour.mjs` and `scripts/qa-light-sheet.mjs`
 (screenshots + a contrast list for Light). The Progression stage and the map builder follow Light too (the map builder reads `?theme=light`, set in `Workshop.tsx`; edit `scripts/mapicons/builder.html`, then `node scripts/mapicons/sprites.mjs --app`). Only the level-up celebration cards and the damage animations stay dark. Light QA scripts: `qa-light-*.mjs`.
 Creation in the hero layout uses `CreationStepper`'s `hero` prop (the character taking shape on the left).
@@ -288,6 +314,15 @@ it would log them out. Use the test account (`CF_TEST_EMAIL` / `CF_TEST_PASSWORD
   New Open5e queries can take minutes, so never fetch from it at runtime. Magic item effects from item
   names: `dnd5e/magicItems.ts` (inventory `equipped` missing = worn, `attuned`).
 
+- **Styles (2026-12-09): one file per feature in `src/styles/`**, imported in cascade order by `src/styles/index.css`
+  (`src/styles.css` is gone). New CSS goes in its feature's file with its Light override beside it; a new screen gets a
+  new file in `index.css` (before `light.css`). Moving rules between files can change which rule wins: check with
+  `node scripts/css-order-check.mjs <old.css> src/styles/index.css --strict` and `scripts/qa-css-compare.mjs` (see `docs/code-health.md`).
+- **The 5e rules engine is split into parts** (2026-12-09): `derive.ts` builds a context and calls one part per topic in
+  `systems/dnd5e/derive/` (abilities, skills, hitPoints, spellcasting, attacks…). Parts take the class as a `ClassView`
+  (`derive/context.ts`) and keep the character level (`x.level`) apart from the class level (`k.level`), ready for
+  multiclassing. Before an engine refactor run `npx vite-node scripts/derive-snapshot.ts` (records 793 sheets), after it
+  `… derive-snapshot.ts compare` (must report 0 differ). What else is worth fixing: `docs/code-health.md`.
 - D&D 5e classes share one shape (`data/classes.ts` → `ClassDef`); the engine (`derive.ts`,
   `progression.ts`) works from it, so a new class is data plus its level-1 choices.
 - Each rule set is a plugin under `src/systems/<id>/` implementing `GameSystem` (`src/systems/types.ts`), registered in `src/systems/registry.ts`.
