@@ -12077,3 +12077,8 @@ button.actions-row-name .actions-name::after {
 .spell-left.done {
   color: var(--green, #6fbf73);
 }
+
+/* Host / Join on the Sessions page itself, as on My characters (user, 2026-12-09) */
+.sess-page-actions .btn {
+  min-height: 44px;
+}

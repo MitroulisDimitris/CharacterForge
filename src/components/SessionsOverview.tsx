@@ -185,6 +185,14 @@ export function SessionsPage({
 
   const body = (
     <section className="sess-page" aria-label="All sessions">
+      <div className="sess-strip-actions sess-page-actions">
+        <button type="button" className="btn small" onClick={onHost}>
+          Host a session
+        </button>
+        <button type="button" className="btn small" onClick={onJoin}>
+          Join a session
+        </button>
+      </div>
       <div className="sess-controls">
         <div className="segmented sess-who" role="radiogroup" aria-label="Show">
           {(["all", "host", "player"] as Who[]).map((w) => (
@@ -213,16 +221,6 @@ export function SessionsPage({
       {list.length === 0 ? (
         <div className="sess-none">
           <p className="muted">{rows.length ? "No sessions match. Try “All”." : "No sessions yet. Host one for your table, or join one with the code your DM sent you."}</p>
-          {!rows.length && (
-            <span className="sess-strip-actions">
-              <button type="button" className="btn" onClick={onHost}>
-                Host a session
-              </button>
-              <button type="button" className="btn" onClick={onJoin}>
-                Join a session
-              </button>
-            </span>
-          )}
         </div>
       ) : (
         <div className="sess-table" role="table" aria-label="Sessions">
