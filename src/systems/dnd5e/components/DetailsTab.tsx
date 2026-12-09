@@ -36,9 +36,6 @@ export function DetailsTab({ c, d, set }: TabProps<Character, Derived>) {
           <Field label="Character name">
             <input value={c.name} onChange={(e) => set({ name: e.target.value })} />
           </Field>
-          <Field label="Player name">
-            <input value={c.playerName} onChange={(e) => set({ playerName: e.target.value })} />
-          </Field>
           {c.edition === "2014" && <NameSuggest speciesId={c.species} gender={c.details.gender} onPick={(name) => set({ name })} />}
           {SHORT.map(([k, label]) => (
             <Field key={k} label={label}>
