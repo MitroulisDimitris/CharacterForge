@@ -2,7 +2,7 @@
 // backgrounds, feats and rules, with one search. Spells and monsters are the session Lookup's own
 // lists and pages, minus the session actions; items and spells can be added to a character.
 // Mockups: "Dice and Items" canvas, rows C and D.
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { addRecent, allMonsters, allSpells, favorites, isFavorite, recent, toggleFavorite, type LookupKind, type LookupRef, type MonsterBrief, type SpellBrief } from "../lookup";
 import { CONDITIONS, EXHAUSTION } from "../live";
 import { CHIPS, RULE_BOOK, RULE_PAGES, SECTIONS, bookLabel, featReq, localEntries, rules2014, sectionOf, type WikiEntry, type WikiSection } from "../wiki";
@@ -23,12 +23,21 @@ import { fewestMistakes, makeQuery, NOT_NAME, searchFilter } from "../search";
 import { BookChips, useBook } from "./BookChips";
 import { bookCounts } from "../wikiBooks";
 import { useWikiTexts } from "../wikiText";
+import { CLASS_PROFILES } from "../systems/dnd5e/data2014/profiles";
+import { RACE_LOOK, bookPage, chipsOf, classArt, classIcon, loreOfClass, loreOfRace, raceKeyOf, sparkText, useLore } from "../lore";
+import { LoreRows, LoreSpark } from "./Lore";
 import { SpellParts } from "./SpellParts";
 import type { SpellPart } from "../spellText";
 
 const KIND_OF: Record<WikiSection, LookupKind> = { spells: "spell", monsters: "monster", items: "item", classes: "class", races: "race", backgrounds: "background", feats: "feat", rules: "rule" };
 const SECTION_OF: Record<LookupKind, WikiSection> = { spell: "spells", monster: "monsters", item: "items", class: "classes", race: "races", background: "backgrounds", feat: "feats", rule: "rules", condition: "rules" };
 
+/** The entry's small icon: a class gets its own emblem in its colour, the rest the section's icon. */
+const EntryIcon = ({ e, S, size }: { e: WikiEntry; S: { icon: string; color: string }; size: number }) => {
+  const color = e.sec === "classes" ? (CLASS_PROFILES[e.id]?.color ?? S.color) : S.color;
+  if (e.sec !== "classes") return <Icon d={S.icon} color={S.color} size={size} />;
+  return <i className="wiki-glyph" style={{ width: size + 4, height: size + 4, background: color, ["--m" as string]: `url(${classIcon(e.id)})` }} />;
+};
 const Icon = ({ d, color, size = 20 }: { d: string; color: string; size?: number }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke={color} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d={d} />
@@ -368,8 +377,8 @@ function LocalBrowse({ sec, start }: { sec: WikiSection; start?: string }) {
           <div className="mon-rows">
             {list.map((e) => (
               <button key={e.id} type="button" className={`mon-row ${cur?.id === e.id ? "on" : ""}`} aria-current={cur?.id === e.id ? "page" : undefined} onClick={() => setOpenId(cur?.id === e.id ? null : e.id)}>
-                <span className="mon-icon" aria-hidden="true" style={{ width: 44, height: 44, background: `${S.color}1a`, borderColor: `${S.color}55` }}>
-                  <Icon d={S.icon} color={S.color} />
+                <span className="mon-icon" aria-hidden="true" style={{ width: 44, height: 44, background: `${(e.sec === "classes" && CLASS_PROFILES[e.id]?.color) || S.color}1a`, borderColor: `${(e.sec === "classes" && CLASS_PROFILES[e.id]?.color) || S.color}55` }}>
+                  <EntryIcon e={e} S={S} size={20} />
                 </span>
                 <span className="mon-row-text">
                   <strong>{e.name}</strong>
@@ -394,8 +403,8 @@ function LocalBrowse({ sec, start }: { sec: WikiSection; start?: string }) {
                 ‹ {S.label}
               </button>
               <header className="wiki-page-head">
-                <span className="mon-icon" aria-hidden="true" style={{ width: 60, height: 60, background: `${S.color}1a`, borderColor: `${S.color}66` }}>
-                  <Icon d={S.icon} color={S.color} size={30} />
+                <span className="mon-icon" aria-hidden="true" style={{ width: 60, height: 60, background: `${(cur.sec === "classes" && CLASS_PROFILES[cur.id]?.color) || S.color}1a`, borderColor: `${(cur.sec === "classes" && CLASS_PROFILES[cur.id]?.color) || S.color}66` }}>
+                  <EntryIcon e={cur} S={S} size={30} />
                 </span>
                 <div className="wiki-page-title">
                   <h2>{cur.name}</h2>
@@ -460,6 +469,7 @@ function EntryBody({ e }: { e: WikiEntry }) {
   const R = rules2014;
   // The book's own words for feats, races and backgrounds (public/wiki-text-2014.json), once loaded.
   const texts = useWikiTexts();
+  const lore = useLore();
   if (e.sec === "classes") {
     const c = R.classes.find((x) => x.id === e.id)!;
     const byLevel = new Map<number, { name: string; text: string }[]>();
@@ -472,6 +482,12 @@ function EntryBody({ e }: { e: WikiEntry }) {
     return (
       <>
         <p className="wiki-lead">{c.summary}</p>
+        {loreOfClass(lore, c.id) && (
+          <div className="wiki-lore" style={{ "--class-color": CLASS_PROFILES[c.id]?.color } as CSSProperties}>
+            <LoreSpark key={c.id} text={sparkText(loreOfClass(lore, c.id)!)} credit={bookPage(loreOfClass(lore, c.id)!)} image={classArt(c.id)} />
+            <LoreRows title="Lore" chips={chipsOf(loreOfClass(lore, c.id))} />
+          </div>
+        )}
         <Tiles
           tiles={[
             ["Hit die", `d${c.hitDie}`],
@@ -554,8 +570,16 @@ function EntryBody({ e }: { e: WikiEntry }) {
     const asi = Object.entries(s.asi?.fixed ?? {})
       .map(([k, v]) => `+${v} ${k}`)
       .join(", ");
+    const rl = loreOfRace(lore, s.id);
+    const rk = raceKeyOf(s.id);
     return (
       <>
+        {rl && rk && (
+          <div className="wiki-lore">
+            <LoreSpark key={s.id} text={sparkText(rl)} credit={bookPage(rl)} tint={RACE_LOOK[rk].tint} />
+            <LoreRows title="Lore" chips={chipsOf(rl)} />
+          </div>
+        )}
         <Tiles
           tiles={[
             ["Ability scores", asi || (s.asi?.chooseCount ? `+1 to ${s.asi.chooseCount} of your choice` : "")],

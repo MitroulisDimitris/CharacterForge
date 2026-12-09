@@ -2,6 +2,7 @@ import type { Character, Details } from "../character";
 import type { Derived } from "../derive";
 import type { TabProps } from "../../types";
 import { Card, Field } from "../../../components/ui";
+import { BackstoryQuestions, NameSuggest } from "./DetailsLore";
 
 const SHORT: [keyof Details, string][] = [
   ["alignment", "Alignment"],
@@ -26,7 +27,7 @@ const LONG: [keyof Details, string, number][] = [
   ["notes", "Additional notes", 3],
 ];
 
-export function DetailsTab({ c, set }: TabProps<Character, Derived>) {
+export function DetailsTab({ c, d, set }: TabProps<Character, Derived>) {
   const setD = (k: keyof Details, v: string) => set({ details: { ...c.details, [k]: v } });
   return (
     <div className="stack">
@@ -38,6 +39,7 @@ export function DetailsTab({ c, set }: TabProps<Character, Derived>) {
           <Field label="Player name">
             <input value={c.playerName} onChange={(e) => set({ playerName: e.target.value })} />
           </Field>
+          {c.edition === "2014" && <NameSuggest speciesId={c.species} gender={c.details.gender} onPick={(name) => set({ name })} />}
           {SHORT.map(([k, label]) => (
             <Field key={k} label={label}>
               <input value={c.details[k]} onChange={(e) => setD(k, e.target.value)} />
@@ -45,6 +47,7 @@ export function DetailsTab({ c, set }: TabProps<Character, Derived>) {
           ))}
         </div>
       </Card>
+      {c.edition === "2014" && <BackstoryQuestions classId={d.cls.id} backstory={c.details.backstory} onUse={(v) => setD("backstory", v)} />}
       <Card todo="story" title="Personality & story">
         <div className="grid-2">
           {LONG.map(([k, label, rows]) => (

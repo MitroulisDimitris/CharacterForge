@@ -1,0 +1,62 @@
+// Lore in the app: class scene + "Meet the X" chips, heritage card, name suggestions, backstory question, Wiki rows.
+// node scripts/qa-lore-ui.mjs [light] [phone]  → test-results/lore-ui/
+import fs from "fs";
+import puppeteer from "puppeteer-core";
+const BASE = "http://localhost:5173";
+const light = process.argv.includes("light"), phone = process.argv.includes("phone");
+const env = Object.fromEntries(fs.readFileSync(".env.local", "utf8").split(/\r?\n/).filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim().replace(/^["']|["']$/g, "")]));
+const tag = `${light ? "light" : "dark"}-${phone ? "phone" : "desk"}`;
+const OUT = `test-results/lore-ui/${tag}`;
+fs.mkdirSync(OUT, { recursive: true });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const b = await puppeteer.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true, args: ["--no-sandbox"] });
+const p = await b.newPage(); p.on("dialog", (d) => d.accept());
+p.on("pageerror", (e) => console.log("PAGEERROR", e.message));
+p.on("console", (m) => m.type() === "error" && console.log("CONSOLE", m.text().slice(0, 200)));
+await p.setViewport(phone ? { width: 390, height: 844, isMobile: true, hasTouch: true } : { width: 1370, height: 900 });
+if (light) await p.evaluateOnNewDocument(() => localStorage.setItem("character-forge:theme", "light"));
+await p.goto(BASE, { waitUntil: "networkidle2" });
+if (await p.$('input[type="email"]')) { await p.type('input[type="email"]', env.CF_TEST_EMAIL); await p.type('input[type="password"]', env.CF_TEST_PASSWORD); await p.click('button[type="submit"]'); }
+await p.waitForSelector(".main-nav-link, .brand, [class*=hero]", { timeout: 20000 });
+await wait(800);
+const clickText = (re) => p.evaluate((s) => { const el = [...document.querySelectorAll("button, a")].find((x) => new RegExp(s, "i").test(x.textContent.trim()) && x.offsetParent); el?.click(); return !!el; }, re);
+const hoverText = async (re) => { const h = await p.evaluateHandle((s) => [...document.querySelectorAll("button")].find((x) => new RegExp(s, "i").test(x.textContent.trim()) && x.offsetParent), re); const el = h.asElement(); if (el) await el.hover(); return !!el; };
+let n = 1;
+const shot = async (name) => { await p.screenshot({ path: `${OUT}/${String(n++).padStart(2, "0")}-${name}.png`, fullPage: false }); };
+const overflow = async (label) => console.log(label, "h-scroll:", await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1));
+await clickText("New character"); await wait(1500);
+await clickText("^Start over"); await wait(500);
+await clickText("D&D 5e — 2014"); await wait(400);
+await clickText("Build my character"); await wait(1800);
+await hoverText("^Barbarian"); await wait(900);
+await shot("class-hover"); await overflow("class-hover");
+await clickText("^Barbarian"); await wait(700);
+await shot("class-picked");
+console.log("chips:", await p.evaluate(() => [...document.querySelectorAll(".lore-chip")].map((x) => x.textContent)));
+await clickText("^Another scene"); await wait(500);
+await clickText("^Rage|The Rage|Barbarian"); // harmless
+await p.evaluate(() => document.querySelector(".lore-chip")?.click()); await wait(500);
+await shot("class-chip-open"); await overflow("class-chip-open");
+await clickText("^Next"); await wait(1200);
+await hoverText("^Dwarf"); await wait(900);
+await shot("race-hover"); await overflow("race-hover");
+await clickText("^Dwarf"); await wait(800);
+await shot("race-picked"); await overflow("race-picked");
+for (let i = 0; i < 8 && !(await p.evaluate(() => !!document.querySelector(".name-suggest"))); i++) { if (!(await clickText("^Next"))) break; await wait(1000); }
+await wait(500);
+await p.evaluate(() => document.querySelector(".name-suggest button")?.click()); await wait(500);
+await shot("details-suggest"); await overflow("details");
+console.log("names:", await p.evaluate(() => [...document.querySelectorAll(".name-chip")].map((x) => x.textContent)));
+await clickText("Start my backstory"); await wait(400);
+console.log("backstory:", await p.evaluate(() => [...document.querySelectorAll("textarea")].map((t) => t.value).filter(Boolean)));
+await shot("details-after");
+await p.goto(BASE, { waitUntil: "networkidle2" }); await wait(1200);
+await clickText("^Cancel"); await wait(800);
+await clickText("^Wiki"); await wait(1500);
+await clickText("^Classes"); await wait(1200);
+await clickText("^Barbarian"); await wait(1500);
+await shot("wiki-barbarian"); await overflow("wiki-barbarian");
+await clickText("^Wiki"); await wait(800); await clickText("^Races"); await wait(1200);
+await clickText("^Dwarf"); await wait(1500);
+await shot("wiki-dwarf"); await overflow("wiki-dwarf");
+await b.close();

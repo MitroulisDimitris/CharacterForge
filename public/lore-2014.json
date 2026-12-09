@@ -1,0 +1,2061 @@
+{
+ "race:dwarf": {
+  "id": "race:dwarf",
+  "name": "Dwarf",
+  "book": "PHB14",
+  "page": 18,
+  "quote": [
+   "\"Yer late, elf!\" came the rough edge of a familiar voice. Bruenor Battlehammer walked up the back of his dead foe, disregarding the fact that the heavy monster lay on top of his elven friend. In spite of the added discomfort, the dwarf's long, pointed, often-broken nose and gray-streaked though still-fiery red beard came as a welcome sight to Drizzt. \"Knew I'd find ye in trouble if I came out an' looked for ye!\""
+  ],
+  "by": "R. A. Salvatore, The Crystal Shard",
+  "intro": [
+   "Kingdoms rich in ancient grandeur, halls carved into the roots of mountains, the echoing of picks and hammers in deep mines and blazing forges, a commitment to clan and tradition, and a burning hatred of goblins and orcs—these common threads unite all dwarves."
+  ],
+  "sections": [
+   {
+    "head": "Short and Stout",
+    "parts": [
+     "Bold and hardy, dwarves are known as skilled warriors, miners, and workers of stone and metal. Though they stand well under 5 feet tall, dwarves are so broad and compact that they can weigh as much as a human standing nearly two feet taller. Their courage and endurance are also easily a match for any of the larger folk. Dwarven skin ranges from deep brown to a paler hue tinged with red, but the most common shades are light brown or deep tan, like certain tones of earth. Their hair, worn long but in simple styles, is usually black, gray, or brown, though paler dwarves often have red hair. Male dwarves value their beards highly and groom them carefully."
+    ]
+   },
+   {
+    "head": "Long Memory, Long Grudges",
+    "parts": [
+     "Dwarves can live to be more than 400 years old, so the oldest living dwarves often remember a very different world. For example, some of the oldest dwarves living in Citadel Felbarr (in the world of the Forgotten Realms) can recall the day, more than three centuries ago, when orcs conquered the fortress and drove them into an exile that lasted over 250 years. This longevity grants them a perspective on the world that shorter-lived races such as humans and halflings lack.",
+     "Dwarves are solid and enduring like the mountains they love, weathering the passage of centuries with stoic endurance and little change. They respect the traditions of their clans, tracing their ancestry back to the founding of their most ancient strongholds in the youth of the world, and don't abandon those traditions lightly. Part of those traditions is devotion to the gods of the dwarves, who uphold the dwarven ideals of industrious labor, skill in battle, and devotion to the forge.",
+     "Individual dwarves are determined and loyal, true to their word and decisive in action, sometimes to the point of stubbornness. Many dwarves have a strong sense of justice, and they are slow to forget wrongs they have suffered. A wrong done to one dwarf is a wrong done to the dwarf's entire clan, so what begins as one dwarf's hunt for vengeance can become a full-blown clan feud."
+    ]
+   },
+   {
+    "head": "Clans and Kingdoms",
+    "parts": [
+     "Dwarven kingdoms stretch deep beneath the mountains where the dwarves mine gems and precious metals and forge items of wonder. They love the beauty and artistry of precious metals and fine jewelry, and in some dwarves this love festers into avarice. Whatever wealth they can't find in their mountains, they gain through trade. They dislike boats, so enterprising humans and halflings frequently handle trade in dwarven goods along water routes. Trustworthy members of other races are welcome in dwarf settlements, though some areas are off limits even to them.",
+     "The chief unit of dwarven society is the clan, and dwarves highly value social standing. Even dwarves who live far from their own kingdoms cherish their clan identities and affiliations, recognize related dwarves, and invoke their ancestors' names in oaths and curses. To be clanless is the worst fate that can befall a dwarf.",
+     "Dwarves in other lands are typically artisans, especially weaponsmiths, armorers, and jewelers. Some become mercenaries or bodyguards, highly sought after for their courage and loyalty."
+    ]
+   },
+   {
+    "head": "Gods, Gold, and Clan",
+    "parts": [
+     "Dwarves who take up the adventuring life might be motivated by a desire for treasure—for its own sake, for a specific purpose, or even out of an altruistic desire to help others. Other dwarves are driven by the command or inspiration of a deity, a direct calling or simply a desire to bring glory to one of the dwarf gods. Clan and ancestry are also important motivators. A dwarf might seek to restore a clan's lost honor, avenge an ancient wrong the clan suffered, or earn a new place within the clan after having been exiled. Or a dwarf might search for the axe wielded by a mighty ancestor, lost on the field of battle centuries ago.",
+     {
+      "sub": "Slow to Trust"
+     },
+     "Dwarves get along passably well with most other races. \"The difference between an acquaintance and a friend is about a hundred years,\" is a dwarf saying that might be hyperbole, but certainly points to how difficult it can be for a member of a short-lived race like humans to earn a dwarf's trust.",
+     "Elves. \" It's not wise to depend on the elves. No telling what an elf will do next; when the hammer meets the orc's head, they're as apt to start singing as to pull out a sword. They're flighty and frivolous. Two things to be said for them, though: They don't have many smiths, but the ones they have do very fine work. And when orcs or goblins come streaming down out of the mountains, an elf's good to have at your back. Not as good as a dwarf, maybe, but no doubt they hate the orcs as much as we do.\"",
+     "Halflings. \"Sure, they're pleasant folk. But show me a halfling hero. An empire, a triumphant army. Even a treasure for the ages made by halfling hands. Nothing. How can you take them seriously?\"",
+     "Humans. \"You take the time to get to know a human, and by then the human's on her deathbed. If you're lucky, she's got kin—a daughter or granddaughter, maybe—who's got hands and heart as good as hers. That's when you can make a human friend. And watch them go! They set their hearts on something, they'll get it, whether it's a dragon's hoard or an empire's throne. You have to admire that kind of dedication, even if it gets them in trouble more often than not.\""
+    ]
+   }
+  ],
+  "names": {
+   "intro": [
+    "A dwarf's name is granted by a clan elder, in accordance with tradition. Every proper dwarven name has been used and reused down through the generations. A dwarf's name belongs to the clan, not to the individual. A dwarf who misuses or brings shame to a clan name is stripped of the name and forbidden by law to use any dwarven name in its place."
+   ],
+   "lists": [
+    {
+     "label": "Male Names",
+     "names": "Adrik, Alberich, Baern, Barendd, Brottor, Bruenor, Dain, Darrak, Delg, Eberk, Einkil, Fargrim, Flint, Gardain, Harbek, Kildrak, Morgran, Orsik, Oskar, Rangrim, Rurik, Taklinn, Thoradin, Thorin, Tordek, Traubon, Travok, Ulfgar, Veit, Vondal"
+    },
+    {
+     "label": "Female Names",
+     "names": "Amber, Artin, Audhild, Bardryn, Dagnal, Diesa, Eldeth, Falkrunn, Finellen, Gunnloda, Gurdis, Helja, Hlin, Kathra, Kristryd, Ilde, Liftrasa, Mardred, Riswynn, Sannl, Torbera, Torgga, Vistra"
+    },
+    {
+     "label": "Clan Names",
+     "names": "Balderk, Battlehammer, Brawnanvil, Dankil, Fireforge, Frostbeard, Gorunn, Holderhek, Ironfist, Loderr, Lutgehr, Rumnaheim, Strakeln, Torunn, Ungart"
+    }
+   ]
+  },
+  "subraces": {
+   "intro": "Two main subraces of dwarves populate the worlds of D&D: hill dwarves and mountain dwarves. Choose one of these subraces.",
+   "page": 20,
+   "list": [
+    {
+     "name": "Hill Dwarf",
+     "parts": [
+      "As a hill dwarf, you have keen senses, deep intuition, and remarkable resilience. The gold dwarves of Faerûn in their mighty southern kingdom are hill dwarves, as are the exiled Neidar and the debased Klar of Krynn in the Dragonlance setting."
+     ]
+    },
+    {
+     "name": "Mountain Dwarf",
+     "parts": [
+      "As a mountain dwarf, you're strong and hardy, accustomed to a difficult life in rugged terrain. You're probably on the tall side (for a dwarf), and tend toward lighter coloration. The shield dwarves of northern Faerûn, as well as the ruling Hylar clan and the noble Daewar clan of Dragonlance, are mountain dwarves."
+     ]
+    }
+   ]
+  },
+  "spark": "Bold and hardy, dwarves are known as skilled warriors, miners, and workers of stone and metal.",
+  "namePools": [
+   {
+    "label": "Dwarf",
+    "male": [
+     "Adrik",
+     "Alberich",
+     "Baern",
+     "Barendd",
+     "Brottor",
+     "Bruenor",
+     "Dain",
+     "Darrak",
+     "Delg",
+     "Eberk",
+     "Einkil",
+     "Fargrim",
+     "Flint",
+     "Gardain",
+     "Harbek",
+     "Kildrak",
+     "Morgran",
+     "Orsik",
+     "Oskar",
+     "Rangrim",
+     "Rurik",
+     "Taklinn",
+     "Thoradin",
+     "Thorin",
+     "Tordek",
+     "Traubon",
+     "Travok",
+     "Ulfgar",
+     "Veit",
+     "Vondal"
+    ],
+    "female": [
+     "Amber",
+     "Artin",
+     "Audhild",
+     "Bardryn",
+     "Dagnal",
+     "Diesa",
+     "Eldeth",
+     "Falkrunn",
+     "Finellen",
+     "Gunnloda",
+     "Gurdis",
+     "Helja",
+     "Hlin",
+     "Kathra",
+     "Kristryd",
+     "Ilde",
+     "Liftrasa",
+     "Mardred",
+     "Riswynn",
+     "Sannl",
+     "Torbera",
+     "Torgga",
+     "Vistra"
+    ],
+    "other": [],
+    "family": [
+     "Balderk",
+     "Battlehammer",
+     "Brawnanvil",
+     "Dankil",
+     "Fireforge",
+     "Frostbeard",
+     "Gorunn",
+     "Holderhek",
+     "Ironfist",
+     "Loderr",
+     "Lutgehr",
+     "Rumnaheim",
+     "Strakeln",
+     "Torunn",
+     "Ungart"
+    ],
+    "familyFirst": false
+   }
+  ]
+ },
+ "race:elf": {
+  "id": "race:elf",
+  "name": "Elf",
+  "book": "PHB14",
+  "page": 21,
+  "quote": [
+   "\"I have never imagined such beauty existed,\" Goldmoon said softly. The day's march had been difficult, but the reward at the end was beyond their dreams. The companions stood on a high cliff over the fabled city of Qualinost.",
+   "Four slender spires rose from the city's corners like glistening spindles, their brilliant white stone marbled with shining silver. Graceful arches, swooping from spire to spire, soared through the air. Crafted by ancient dwarven metalsmiths, they were strong enough to hold the weight of an army, yet they appeared so delicate that a bird lighting on them might overthrow the balance. These glistening arches were the city's only boundaries; there was no wall around Qualinost. The elven city opened its arms lovingly to the wilderness."
+  ],
+  "by": "Margaret Weis & Tracy Hickman, Dragons of Autumn Twilight",
+  "intro": [
+   "Elves are a magical people of otherworldly grace, living in the world but not entirely part of it. They live in places of ethereal beauty, in the midst of ancient forests or in silvery spires glittering with faerie light, where soft music drifts through the air and gentle fragrances waft on the breeze. Elves love nature and magic, art and artistry, music and poetry, and the good things of the world."
+  ],
+  "sections": [
+   {
+    "head": "Slender and Graceful",
+    "parts": [
+     "With their unearthly grace and fine features, elves appear hauntingly beautiful to humans and members of many other races. They are slightly shorter than humans on average, ranging from well under 5 feet tall to just over 6 feet. They are more slender than humans, weighing only 100 to 145 pounds. Males and females are about the same height, and males are only marginally heavier than females.",
+     "Elves' coloration encompasses the normal human range and also includes skin in shades of copper, bronze, and almost bluish-white, hair of green or blue, and eyes like pools of liquid gold or silver. Elves have no facial and little body hair. They favor elegant clothing in bright colors, and they enjoy simple yet lovely jewelry."
+    ]
+   },
+   {
+    "head": "A Timeless Perspective",
+    "parts": [
+     "Elves can live well over 700 years, giving them a broad perspective on events that might trouble the shorter-lived races more deeply. They are more often amused than excited, and more likely to be curious than greedy. They tend to remain aloof and unfazed by petty happenstance. When pursuing a goal, however, whether adventuring on a mission or learning a new skill or art, elves can be focused and relentless. They are slow to make friends and enemies, and even slower to forget them. They reply to petty insults with disdain and to serious insults with vengeance.",
+     "Like the branches of a young tree, elves are flexible in the face of danger. They trust in diplomacy and compromise to resolve differences before they escalate to violence. They have been known to retreat from intrusions into their woodland homes, confident that they can simply wait the invaders out. But when the need arises, elves reveal a stern martial side, demonstrating skill with sword, bow, and strategy."
+    ]
+   },
+   {
+    "head": "Hidden Woodland Realms",
+    "parts": [
+     "Most elves dwell in small forest villages hidden among the trees. Elves hunt game, gather food, and grow vegetables, and their skill and magic allow them to support themselves without the need for clearing and plowing land. They are talented artisans, crafting finely worked clothes an dart objects. Their contact with outsiders is usually limited, though a few elves make a good living by trading crafted items for metals (which they have no interest in mining).",
+     "Elves encountered outside their own lands are commonly traveling minstrels, artists, or sages. Human nobles compete for the services of elf instructors to teach swordplay or magic to their children."
+    ]
+   },
+   {
+    "head": "Exploration and Adventure",
+    "parts": [
+     "Elves take up adventuring out of wanderlust. Since they are so long-lived, they can enjoy centuries of exploration and discovery. They dislike the pace of human society, which is regimented from day to day but constantly changing over decades, so they find careers that let them travel freely and set their own pace. Elves also enjoy exercising their martial prowess or gaining greater magical power, and adventuring allows them to do so. Some might join with rebels fighting against oppression, and others might become champions of moral causes."
+    ]
+   },
+   {
+    "head": "Haughty but Gracious",
+    "aside": true,
+    "parts": [
+     "Although they can be haughty, elves are generally gracious even to those who fall short of their high expectations—which is most non-elves. Still, they can find good in just about anyone.",
+     "Dwarves. \" Dwarves are dull, clumsy oafs. But what they lack in humor, sophistication, and manners, they make up in valor. And I must admit, their best smiths produce art that approaches elven quality.\"",
+     "Halflings. \" Halflings are people of simple pleasures, and that is not a quality to scorn. They're good folk, they care for each other and tend their gardens, and they have proven themselves tougher than they seem when the need arises.\"",
+     "Humans. \"All that haste, their ambition and drive to accomplish something before their brief lives pass away—human endeavors seem so futile sometimes. But then you look at what they have accomplished, and you have to appreciate their achievements. If only they could slow down and learn some refinement.\""
+    ]
+   }
+  ],
+  "names": {
+   "intro": [
+    "Elves are considered children until they declare themselves adults, some time after the hundredth birthday, and before this period they are called by child names.",
+    "On declaring adulthood, an elf selects an adult name, although those who knew him or her as a youngster might continue to use the child name. Each elf's adult name is a unique creation, though it might reflect the names of respected individuals or other family members. Little distinction exists between male names and female names; the groupings here reflect only general tendencies. In addition, every elf bears a family name, typically a combination of other Elvish words. Some elves traveling among humans translate their family names into Common, but others retain the Elvish version."
+   ],
+   "lists": [
+    {
+     "label": "Child Names",
+     "names": "Ara, Bryn, Del, Eryn, Faen, Innil, Lael, Mella, Naill, Naeris, Phann, Rael, Rinn, Sai, Syllin, Thia, Vall"
+    },
+    {
+     "label": "Male Adult Names",
+     "names": "Adran, Aelar, Aramil, Arannis, Aust, Beiro, Berrian, Carric, Enialis, Erdan, Erevan, Galinndan, Hadarai, Heian, Himo, Immeral, Ivellios, Laucian, Mindartis, Paelias, Peren, Quarion, Riardon, Rolen, Soveliss, Thamior, Tharivol, Theren, Varis"
+    },
+    {
+     "label": "Female Adult Names",
+     "names": "Adrie, Althaea, Anastrianna, Andraste, Antinua, Bethrynna, Birel, Caelynn, Drusilia, Enna, Felosial, Ielenia, Jelenneth, Keyleth, Leshanna, Lia, Meriele, Mialee, Naivara, Quelenna, Quillathe, Sariel, Shanairra, Shava, Silaqui, Theirastra, Thia, Vadania, Valanthe, Xanaphia"
+    },
+    {
+     "label": "Family Names (Common Translations)",
+     "names": "Amakiir (Gemflower), Amastacia (Starflower), Galanodel (Moonwhisper), Holimion (Diamonddew), Ilphelkiir (Gemblossom), Liadon (Silverfrond), Meliamne (Oakenheel), Nai'lo (Nightbreeze), Siannodel (Moonbrook), Xiloscient (Goldpetal)"
+    }
+   ]
+  },
+  "subraces": {
+   "intro": "Ancient divides among the elven people resulted in three main subraces: high elves, wood elves, and dark elves, who are commonly called drow. Choose one of these subraces. In some worlds, these subraces are divided still further (such as the sun elves and moon elves of the Forgotten Realms), so if you wish, you can choose a narrower subrace.",
+   "page": 23,
+   "list": [
+    {
+     "name": "High Elf",
+     "parts": [
+      "As a high elf, you have a keen mind and a mastery of at least the basics of magic. In many of the worlds of D&D, there are two kinds of high elves. One type (which includes the gray elves and valley elves of Greyhawk, the Silvanesti of Dragonlance, and the sun elves of the Forgotten Realms) is haughty and reclusive, believing themselves to be superior to non-elves and even other elves. The other type (including the high elves of Greyhawk, the Qualinesti of Dragonlance, and the moon elves of the Forgotten Realms) are more common and more friendly, and often encountered among humans and other races.",
+      "The sun elves of Faerûn (also called gold elves or sunrise elves) have bronze skin and hair of copper, black, or golden blond. Their eyes are golden, silver, or black. Moon elves (also called silver elves or gray elves) are much paler, with alabaster skin sometimes tinged with blue. They often have hair of silver-white, black, or blue, but various shades of blond, brown, and red are not uncommon. Their eyes are blue or green and flecked with gold."
+     ]
+    },
+    {
+     "name": "Wood Elf",
+     "parts": [
+      "As a wood elf, you have keen senses and intuition, and your fleet feet carry you quickly and stealthily through your native forests. This category includes the wild elves (grugach) of Greyhawk and the Kagonesti of Dragonlance, as well as the races called wood elves in Greyhawk and the Forgotten Realms. In Faerûn, wood elves (also called wild elves, green elves, or forest elves) are reclusive and distrusting of non-elves.",
+      "Wood elves' skin tends to be copperish in hue, sometimes with traces of green. Their hair tends toward browns and blacks, but it is occasionally blond or copper-colored. Their eyes are green, brown, or hazel."
+     ]
+    },
+    {
+     "name": "Dark Elf (Drow)",
+     "parts": [
+      "Descended from an earlier subrace of dark-skinned elves, the drow were banished from the surface world for following the goddess Lolth down the path to evil and corruption. Now they have built their own civilization in the depths of the Underdark, patterned after the Way of Lolth. Also called dark elves, the drow have black skin that resembles polished obsidian and stark white or pale yellow hair. They commonly have very pale eyes (so pale as to be mistaken for white) in shades of lilac, silver, pink, red, and blue. They tend to be smaller and thinner than most elves.",
+      "Drow adventurers are rare, and the race does not exist in all worlds. Check with your Dungeon Master to see if you can play a drow character."
+     ]
+    }
+   ]
+  },
+  "spark": "Elves are a magical people of otherworldly grace, living in the world but not entirely part of it.",
+  "namePools": [
+   {
+    "label": "Elf",
+    "male": [
+     "Adran",
+     "Aelar",
+     "Aramil",
+     "Arannis",
+     "Aust",
+     "Beiro",
+     "Berrian",
+     "Carric",
+     "Enialis",
+     "Erdan",
+     "Erevan",
+     "Galinndan",
+     "Hadarai",
+     "Heian",
+     "Himo",
+     "Immeral",
+     "Ivellios",
+     "Laucian",
+     "Mindartis",
+     "Paelias",
+     "Peren",
+     "Quarion",
+     "Riardon",
+     "Rolen",
+     "Soveliss",
+     "Thamior",
+     "Tharivol",
+     "Theren",
+     "Varis"
+    ],
+    "female": [
+     "Adrie",
+     "Althaea",
+     "Anastrianna",
+     "Andraste",
+     "Antinua",
+     "Bethrynna",
+     "Birel",
+     "Caelynn",
+     "Drusilia",
+     "Enna",
+     "Felosial",
+     "Ielenia",
+     "Jelenneth",
+     "Keyleth",
+     "Leshanna",
+     "Lia",
+     "Meriele",
+     "Mialee",
+     "Naivara",
+     "Quelenna",
+     "Quillathe",
+     "Sariel",
+     "Shanairra",
+     "Shava",
+     "Silaqui",
+     "Theirastra",
+     "Thia",
+     "Vadania",
+     "Valanthe",
+     "Xanaphia"
+    ],
+    "other": [
+     {
+      "label": "Child",
+      "names": [
+       "Ara",
+       "Bryn",
+       "Del",
+       "Eryn",
+       "Faen",
+       "Innil",
+       "Lael",
+       "Mella",
+       "Naill",
+       "Naeris",
+       "Phann",
+       "Rael",
+       "Rinn",
+       "Sai",
+       "Syllin",
+       "Thia",
+       "Vall"
+      ]
+     }
+    ],
+    "family": [
+     "Amakiir",
+     "Amastacia",
+     "Galanodel",
+     "Holimion",
+     "Ilphelkiir",
+     "Liadon",
+     "Meliamne",
+     "Nai'lo",
+     "Siannodel",
+     "Xiloscient"
+    ],
+    "familyFirst": false
+   }
+  ]
+ },
+ "race:halfling": {
+  "id": "race:halfling",
+  "name": "Halfling",
+  "book": "PHB14",
+  "page": 26,
+  "quote": [
+   "Regis the halfling, the only one of his kind for hundreds of miles in any direction, locked his fingers behind his head and leaned back against the mossy blanket of the tree trunk. Regis was short, even by the standards of his diminutive race, with the fluff of his curly brown locks barely cresting the three-foot mark, but his belly was amply thickened by his love of a good meal, or several, as the opportunities presented themselves. The crooked stick that served as his fishing pole rose up above him, clenched between two of his toes, and hung out over the quiet lake, mirrored perfectly in the glassy surface of Maer Dualdon."
+  ],
+  "by": "R.A. Salvatore, The Crystal Shard",
+  "intro": [
+   "The comforts of home are the goals of most halflings' lives: a place to settle in peace and quiet, far from marauding monsters and clashing armies; a blazing fire and a generous meal; fine drink and fine conversation. Though some halflings live out their days in remote agricultural communities, others form nomadic bands that travel constantly, lured by the open road and the wide horizon to discover the wonders of new lands and peoples. But even these wanderers love peace, food, hearth, and home, though home might be a wagon jostling along an dirt road or a raft floating downriver."
+  ],
+  "sections": [
+   {
+    "head": "Small and Practical",
+    "parts": [
+     "The diminutive halflings survive in a world full of larger creatures by avoiding notice or, barring that, avoiding offense. Standing about 3 feet tall, they appear relatively harmless and so have managed to survive for centuries in the shadow of empires and on the edges of wars and political strife. They are inclined to be stout, weighing between 40 and 45 pounds.",
+     "Halflings' skin ranges from tan to pale with a ruddy cast, and their hair is usually brown or sandy brown and wavy. They have brown or hazel eyes. Halfling men often sport long sideburns, but beards are rare among them and mustaches even more so. They like to wear simple, comfortable, and practical clothes, favoring bright colors.",
+     "Halfling practicality extends beyond their clothing. They're concerned with basic needs and simple pleasures and have little use for ostentation. Even the wealthiest of halflings keep their treasures locked in a cellar rather than on display for all to see. They have a knack for finding the most straightforward solution to a problem, and have little patience for dithering."
+    ]
+   },
+   {
+    "head": "Kind and Curious",
+    "parts": [
+     "Halflings are an affable and cheerful people. They cherish the bonds of family and friendship as well as the comforts of hearth and home, harboring few dreams of gold or glory. Even adventurers among them usually venture into the world for reasons of community, friendship, wanderlust, or curiosity. They love discovering new things, even simple things, such as an exotic food or an unfamiliar style of clothing.",
+     "Halflings are easily moved to pity and hate to see any living thing suffer. They are generous, happily sharing what they have even in lean times."
+    ]
+   },
+   {
+    "head": "Blend into the Crowd",
+    "parts": [
+     "Halflings are adept at fitting into a community of humans, dwarves, or elves, making themselves valuable and welcome. The combination of their inherent stealth and their unassuming nature helps halflings to avoid unwanted attention.",
+     "Halflings work readily with others, and they are loyal to their friends, whether halfling or otherwise. They can display remarkable ferocity when their friends, families, or communities are threatened."
+    ]
+   },
+   {
+    "head": "Pastoral Pleasantries",
+    "parts": [
+     "Most halflings live in small, peaceful communities with large farms and well-kept groves. They rarely build kingdoms of their own or even hold much land beyond their quiet shires. They typically don't recognize any sort of halfling nobility or royalty, instead looking to family elders to guide them. Families preserve their traditional ways despite the rise and fall of empires.",
+     "Many halflings live among other races, where the halflings' hard work and loyal outlook offer them abundant rewards and creature comforts. Some halfling communities travel as a way of life, driving wagons or guiding boats from place to place and maintaining no permanent home.",
+     {
+      "sub": "Affable and Positive"
+     },
+     "Halflings try to get along with everyone else and are loath to make sweeping generalizations—especially negative ones.",
+     "Dwarves. \"Dwarves make loyal friends, and you can count on them to keep their word. But would it hurt them to smile once in a while?\" Elves. \"They're so beautiful! Their faces, their music, their grace and all. It's like they stepped out of a wonderful dream. But there's no telling what's going on behind their smiling faces—surely more than they ever let on.\"",
+     "Humans. \" Humans are a lot like us, really. At least some of them are. Step out of the castles and keeps, go talk to the farmers and herders and you'll find good, solid folk. Not that there's anything wrong with the barons and soldiers—you have to admire their conviction. And by protecting their own lands, they protect us as well.\""
+    ]
+   },
+   {
+    "head": "Exploring Opportunities",
+    "parts": [
+     "Halflings usually set out on the adventurer's path to defend their communities, support their friends, or explore a wide and wonder-filled world. For them, adventuring is less a career than an opportunity or sometimes a necessity."
+    ]
+   }
+  ],
+  "names": {
+   "intro": [
+    "A halfling has a given name, a family name, and possibly a nickname. Family names are often nicknames that stuck so tenaciously they have been passed down through the generations."
+   ],
+   "lists": [
+    {
+     "label": "Male Names",
+     "names": "Alton, Ander, Cade, Corrin, Eldon, Errich, Finnan, Garret, Lindal, Lyle, Merric, Milo, Osborn, Perrin, Reed, Roscoe, Wellby"
+    },
+    {
+     "label": "Female Names",
+     "names": "Andry, Bree, Callie, Cora, Euphemia, Jillian, Kithri, Lavinia, Lidda, Merla, Nedda, Paela, Portia, Seraphina, Shaena, Trym, Vani, Verna"
+    },
+    {
+     "label": "Family Names",
+     "names": "Brushgather, Goodbarrel, Greenbottle, High-hill, Hilltopple, Leagallow, Tealeaf, Thorngage, Tosscobble, Underbough"
+    }
+   ]
+  },
+  "subraces": {
+   "intro": "The two main kinds of halfling, lightfoot and stout, are more like closely related families than true subraces. Choose one of these subraces.",
+   "page": 28,
+   "list": [
+    {
+     "name": "Lightfoot",
+     "parts": [
+      "As a lightfoot halfling, you can easily hide from notice, even using other people as cover. You're inclined to be affable and get along well with others. In the Forgotten Realms, lightfoot halflings have spread the farthest and thus are the most common variety.",
+      "Lightfoots are more prone to wanderlust than other halflings, and often dwell alongside other races or take up a nomadic life. In the world of Greyhawk, these halflings are called hairfeet or tallfellows."
+     ]
+    },
+    {
+     "name": "Stout",
+     "parts": [
+      "As a stout halfling, you're hardier than average and have some resistance to poison. Some say that stouts have dwarven blood. In the Forgotten Realms, these halflings are called stronghearts, and they're most common in the south."
+     ]
+    }
+   ]
+  },
+  "spark": "The comforts of home are the goals of most halflings' lives.",
+  "namePools": [
+   {
+    "label": "Halfling",
+    "male": [
+     "Alton",
+     "Ander",
+     "Cade",
+     "Corrin",
+     "Eldon",
+     "Errich",
+     "Finnan",
+     "Garret",
+     "Lindal",
+     "Lyle",
+     "Merric",
+     "Milo",
+     "Osborn",
+     "Perrin",
+     "Reed",
+     "Roscoe",
+     "Wellby"
+    ],
+    "female": [
+     "Andry",
+     "Bree",
+     "Callie",
+     "Cora",
+     "Euphemia",
+     "Jillian",
+     "Kithri",
+     "Lavinia",
+     "Lidda",
+     "Merla",
+     "Nedda",
+     "Paela",
+     "Portia",
+     "Seraphina",
+     "Shaena",
+     "Trym",
+     "Vani",
+     "Verna"
+    ],
+    "other": [],
+    "family": [
+     "Brushgather",
+     "Goodbarrel",
+     "Greenbottle",
+     "High-hill",
+     "Hilltopple",
+     "Leagallow",
+     "Tealeaf",
+     "Thorngage",
+     "Tosscobble",
+     "Underbough"
+    ],
+    "familyFirst": false
+   }
+  ]
+ },
+ "race:human": {
+  "id": "race:human",
+  "name": "Human",
+  "book": "PHB14",
+  "page": 29,
+  "quote": [
+   "These were the stories of a restless people who long ago took to the seas and rivers in longboats, first to pillage and terrorize, then to settle. Yet there was an energy, a love of adventure, that sang from every page. Long into the night Liriel read, lighting candle after precious candle.",
+   "She'd never given much thought to humans, but these stories fascinated her. In these yellowed pages were tales of bold heroes, strange and fierce animals, mighty primitive gods, and a magic that was part and fabric of that distant land."
+  ],
+  "by": "Elaine Cunningham, Daughter of the Drow",
+  "intro": [
+   "In the reckonings of most worlds, humans are the youngest of the common races, late to arrive on the world scene and short-lived in comparison to dwarves, elves, and dragons. Perhaps it is because of their shorter lives that they strive to achieve as much as they can in the years they are given. Or maybe they feel they have something to prove to the elder races, and that's why they build their mighty empires on the foundation of conquest and trade. Whatever drives them, humans are the innovators, the achievers, and the pioneers of the worlds."
+  ],
+  "sections": [
+   {
+    "head": "A Broad Spectrum",
+    "parts": [
+     "With their penchant for migration and conquest, humans are more physically diverse than other common races. There is no typical human. An individual can stand from 5 feet to a little over 6 feet tall and weigh from 125 to 250 pounds. Human skin shades range from nearly black to very pale, and hair colors from black to blond (curly, kinky, or straight); males might sport facial hair that is sparse or thick. A lot of humans have a dash of nonhuman blood, revealing hints of elf, orc, or other lineages. Humans reach adulthood in their late teens and rarely live even a single century."
+    ]
+   },
+   {
+    "head": "Variety in All Things",
+    "parts": [
+     "Humans are the most adaptable and ambitious people among the common races. They have widely varying tastes, morals, and customs in the many different lands where they have settled. When they settle, though, they stay: they build cities to last for the ages, and great kingdoms that can persist for long centuries. An individual human might have a relatively short life span, but a human nation or culture preserves traditions with origins far beyond the reach of any single human's memory. They live fully in the present—making them well suited to the adventuring life—but also plan for the future, striving to leave a lasting legacy. Individually and as a group, humans are adaptable opportunists, and they stay alert to changing political and social dynamics.",
+     {
+      "sub": "Everyone's Second-Best Friends"
+     },
+     "Just as readily as they mix with each other, humans mingle with members of other races. They get along with almost everyone, though they might not be close to many. Humans serve as ambassadors, diplomats, magistrates, merchants, and functionaries of all kinds.",
+     "Dwarves. \"They're stout folk, stalwart friends, and true to their word. Their greed for gold is their downfall, though.\"",
+     "Elves. \"It's best not to wander into elven woods. They don't like intruders, and you'll as likely be bewitched as peppered with arrows. Still, if an elf can get past that damned racial pride and actually treat you like an equal, you can learn a lot from them.\"",
+     "Halflings. \"It's hard to beat a meal in a halfling home, as long as you don't crack your head on the ceiling—good food and good stories in front of a nice, warm fire. If halflings had a shred of ambition, they might really amount to something.\""
+    ]
+   },
+   {
+    "head": "Lasting Institutions",
+    "parts": [
+     "Where a single elf or dwarf might take on the responsibility of guarding a special location or a powerful secret, humans found sacred orders and institutions for such purposes. While dwarf clans and halfling elders pass on the ancient traditions to each new generation, human temples, governments, libraries, and codes of law fix their traditions in the bedrock of history. Humans dream of immortality, but (except for those few who seek undeath or divine ascension to escape death's clutches) they achieve it by ensuring that they will be remembered when they are gone.",
+     "Although some humans can be xenophobic, in general their societies are inclusive. Human lands welcome large numbers of nonhumans compared to the proportion of humans who live in nonhuman lands."
+    ]
+   },
+   {
+    "head": "Exemplars of Ambition",
+    "parts": [
+     "Humans who seek adventure are the most daring and ambitious members of a daring and ambitious race. They seek to earn glory in the eyes of their fellows by amassing power, wealth, and fame. More than other people, humans champion causes rather than territories or groups."
+    ]
+   },
+   {
+    "head": "Human Names and Ethnicities",
+    "parts": [
+     "Having so much more variety than other cultures, humans as a whole have no typical names. Some human parents give their children names from other languages, such as Dwarvish or Elvish (pronounced more or less correctly), but most parents give names that are linked to their region's culture or to the naming traditions of their ancestors.",
+     "The material culture and physical characteristics of humans can change wildly from region to region.",
+     "In the Forgotten Realms, for example, the clothing, architecture, cuisine, music, and literature are different in the northwestern lands of the Silver Marches than in distant Turmish or Impiltur to the east—and even more distinctive in far-off Kara-Tur. Human physical characteristics, though, vary according to the ancient migrations of the earliest humans, so that the humans of the Silver Marches have every possible variation of coloration and features.",
+     "In the Forgotten Realms, nine human ethnic groups are widely recognized, though over a dozen others are found in more localized areas of Faerun. These groups, and the typical names of their members, can be used as inspiration no matter which world your human is in.",
+     {
+      "sub": "Calishite"
+     },
+     "Shorter and slighter in build than most other humans, Calishites have dusky brown skin, hair, and eyes. They're found primarily in southwest Faerun.",
+     "Calishite Names: (Male) Aseir, Bardeid, Haseid, Khemed, Mehmen, Sudeiman, Zasheir; (female) Atala, Ceidil, Hama, Jasmal, Meilil, Seipora, Yasheira, Zasheida; (surnames) Basha, Dumein, Jassan, Khalid, Mostana, Pashar, Rein",
+     {
+      "sub": "Chondathan"
+     },
+     "Chondathans are slender, tawny-skinned folk with brown hair that ranges from almost blond to almost black. Most are tall and have green or brown eyes, but these traits are hardly universal. Humans of Chondathan descent dominate the central lands of Faerun. around the Inner Sea.",
+     "Chondathan Names: (Male) Darvin, Dorn, Evendur, Gorstag, Grim, Helm, Malark, Morn, Randal, Stedd; (female) Arveene, Esvele, Jhessail, Kerri, Lureene, Miri, Rowan, Shandri, Tessele; (surnames) Amblecrown, Buckman, Dundragon, Evenwood, Greycastle, Tallstag",
+     {
+      "sub": "Damaran"
+     },
+     "Found primarily in the northwest of Faerun, Damarans are of moderate height and build, with skin hues ranging from tawny to fair. Their hair is usually brown or black, and their eye color varies widely, though brown is most common.",
+     "Damaran Names: (Male) Bor, Fodel, Glar, Grigor, Igan, Ivor, Kosef, Mival, Orel, Pavel, Sergor; (female) Alethra, Kara, Katernin, Mara, Natali, Olma, Tana, Zora; (surnames) Bersk, Chernin, Dotsk, Kulenov, Marsk, Nemetsk, Shemov, Starag",
+     {
+      "sub": "Illuskan"
+     },
+     "Illuskans are tall, fair-skinned folk with blue or steely gray eyes. Most have raven-black hair, but those who inhabit the extreme northwest have blond, red, or light brown hair.",
+     "Illuskan Names: (Male) Ander, Blath, Bran, Frath, Geth, Lander, Luth, Malcer, Stor, Taman, Urth; (female) Amafrey, Betha, Cefrey, Kethra, Mara, Olga, Silifrey, Westra; (surnames) Brightwood, Helder, Hornraven, Lackman, Stormwind, Windrivver",
+     {
+      "sub": "Mulan"
+     },
+     "Dominant in the eastern and southeastern shores of the Inner Sea, the Mulan are generally tall, slim, and amber-skinned, with eyes of hazel or brown. Their hair ranges from black to dark brown, but in the lands where the Mulan are most prominent, nobles and many other Mulan shave off all their hair.",
+     "Mulan Names: (Male) Aoth, Bareris, Ehput-Ki, Kethoth, Mumed, Ramas, So-Kehur, Thazar-De, Urhur; (female) Arizima, Chathi, Nephis, Nulara, Murithi, Sefris, Thola, Umara, Zolis; (surnames) Ankhalab, Anskuld, Fezim, Hahpet, Nathandem, Sepret, Uuthrakt",
+     {
+      "sub": "Rashemi"
+     },
+     "Most often found east of the Inner Sea and often intermingled with the Mulan, Rashem is tend to be short, stout, and muscular. They usually have dusky skin, dark eyes, and thick black hair.",
+     "Rashemi Names: (Male) Borivik, Faurgar, Jandar, Kanithar, Madislak, Ralmevik, Shaumar, Vladislak; (female) Fyevarra, Hulmarra, Immith, Imzel, Navarra, Shevarra, Tammith. Yuldra; (surnames) Chergoba, Dyernina, Iltazyara, Murnyethara, Stayanoga, Ulmokina",
+     {
+      "sub": "Shou"
+     },
+     "The Shou are the most numerous and powerful ethnic group in Kara-Tur, far to the east of Faerun. They are yellowish-bronze in hue, with black hair and dark eyes. Shou surnames are usually presented before the given name.",
+     "Shou Names: (Male) An, Chen, Chi, Fai, Jiang, Jun, Lian, Long, Meng, On, Shan, Shui, Wen; (female) Bai, Chao, Jia, Lei, Mei, Qiao, Shui, Tai; (surnames) Chien, Huang, Kao, Kung, Lao, Ling, Mei, Pin, Shin, Sum, Tan, Wan",
+     {
+      "sub": "Tethyrian"
+     },
+     "Widespread along the entire Sword Coast at the western edge of Faerun, Tethyrians are of medium build and height, with dusky skin that tends to grow fairer the farther north they dwell. Their hair and eye color varies widely, but brown hair and blue eyes are the most common. Tethyrians primarily use Chondathan names.",
+     {
+      "sub": "Turami"
+     },
+     "Native to the southern shore of the Inner Sea, the Turami people are generally tall and muscular, with dark mahogany skin, curly black hair, and dark eyes.",
+     "Turami Names: (Male) Anton, Diero, Marcon, Pieron, Rimardo, Romero, Salazar, Umbero; (female) Balama, Dona, Faila, Jalana, Luisa, Marta, Quara, Selise, Vonda; (surnames) Agosto, Astorio, Calabra, Domine, Falone, Marivaldi, Pisacar, Ramondo"
+    ]
+   }
+  ],
+  "spark": "…humans are the youngest of the common races, late to arrive on the world scene.",
+  "namePools": [
+   {
+    "label": "Calishite",
+    "male": [
+     "Aseir",
+     "Bardeid",
+     "Haseid",
+     "Khemed",
+     "Mehmen",
+     "Sudeiman",
+     "Zasheir"
+    ],
+    "female": [
+     "Atala",
+     "Ceidil",
+     "Hama",
+     "Jasmal",
+     "Meilil",
+     "Seipora",
+     "Yasheira",
+     "Zasheida"
+    ],
+    "other": [],
+    "family": [
+     "Basha",
+     "Dumein",
+     "Jassan",
+     "Khalid",
+     "Mostana",
+     "Pashar",
+     "Rein"
+    ],
+    "familyFirst": false
+   },
+   {
+    "label": "Chondathan",
+    "male": [
+     "Darvin",
+     "Dorn",
+     "Evendur",
+     "Gorstag",
+     "Grim",
+     "Helm",
+     "Malark",
+     "Morn",
+     "Randal",
+     "Stedd"
+    ],
+    "female": [
+     "Arveene",
+     "Esvele",
+     "Jhessail",
+     "Kerri",
+     "Lureene",
+     "Miri",
+     "Rowan",
+     "Shandri",
+     "Tessele"
+    ],
+    "other": [],
+    "family": [
+     "Amblecrown",
+     "Buckman",
+     "Dundragon",
+     "Evenwood",
+     "Greycastle",
+     "Tallstag"
+    ],
+    "familyFirst": false
+   },
+   {
+    "label": "Damaran",
+    "male": [
+     "Bor",
+     "Fodel",
+     "Glar",
+     "Grigor",
+     "Igan",
+     "Ivor",
+     "Kosef",
+     "Mival",
+     "Orel",
+     "Pavel",
+     "Sergor"
+    ],
+    "female": [
+     "Alethra",
+     "Kara",
+     "Katernin",
+     "Mara",
+     "Natali",
+     "Olma",
+     "Tana",
+     "Zora"
+    ],
+    "other": [],
+    "family": [
+     "Bersk",
+     "Chernin",
+     "Dotsk",
+     "Kulenov",
+     "Marsk",
+     "Nemetsk",
+     "Shemov",
+     "Starag"
+    ],
+    "familyFirst": false
+   },
+   {
+    "label": "Illuskan",
+    "male": [
+     "Ander",
+     "Blath",
+     "Bran",
+     "Frath",
+     "Geth",
+     "Lander",
+     "Luth",
+     "Malcer",
+     "Stor",
+     "Taman",
+     "Urth"
+    ],
+    "female": [
+     "Amafrey",
+     "Betha",
+     "Cefrey",
+     "Kethra",
+     "Mara",
+     "Olga",
+     "Silifrey",
+     "Westra"
+    ],
+    "other": [],
+    "family": [
+     "Brightwood",
+     "Helder",
+     "Hornraven",
+     "Lackman",
+     "Stormwind",
+     "Windrivver"
+    ],
+    "familyFirst": false
+   },
+   {
+    "label": "Mulan",
+    "male": [
+     "Aoth",
+     "Bareris",
+     "Ehput-Ki",
+     "Kethoth",
+     "Mumed",
+     "Ramas",
+     "So-Kehur",
+     "Thazar-De",
+     "Urhur"
+    ],
+    "female": [
+     "Arizima",
+     "Chathi",
+     "Nephis",
+     "Nulara",
+     "Murithi",
+     "Sefris",
+     "Thola",
+     "Umara",
+     "Zolis"
+    ],
+    "other": [],
+    "family": [
+     "Ankhalab",
+     "Anskuld",
+     "Fezim",
+     "Hahpet",
+     "Nathandem",
+     "Sepret",
+     "Uuthrakt"
+    ],
+    "familyFirst": false
+   },
+   {
+    "label": "Rashemi",
+    "male": [
+     "Borivik",
+     "Faurgar",
+     "Jandar",
+     "Kanithar",
+     "Madislak",
+     "Ralmevik",
+     "Shaumar",
+     "Vladislak"
+    ],
+    "female": [
+     "Fyevarra",
+     "Hulmarra",
+     "Immith",
+     "Imzel",
+     "Navarra",
+     "Shevarra",
+     "Tammith",
+     "Yuldra"
+    ],
+    "other": [],
+    "family": [
+     "Chergoba",
+     "Dyernina",
+     "Iltazyara",
+     "Murnyethara",
+     "Stayanoga",
+     "Ulmokina"
+    ],
+    "familyFirst": false
+   },
+   {
+    "label": "Shou",
+    "male": [
+     "An",
+     "Chen",
+     "Chi",
+     "Fai",
+     "Jiang",
+     "Jun",
+     "Lian",
+     "Long",
+     "Meng",
+     "On",
+     "Shan",
+     "Shui",
+     "Wen"
+    ],
+    "female": [
+     "Bai",
+     "Chao",
+     "Jia",
+     "Lei",
+     "Mei",
+     "Qiao",
+     "Shui",
+     "Tai"
+    ],
+    "other": [],
+    "family": [
+     "Chien",
+     "Huang",
+     "Kao",
+     "Kung",
+     "Lao",
+     "Ling",
+     "Mei",
+     "Pin",
+     "Shin",
+     "Sum",
+     "Tan",
+     "Wan"
+    ],
+    "familyFirst": true
+   },
+   {
+    "label": "Turami",
+    "male": [
+     "Anton",
+     "Diero",
+     "Marcon",
+     "Pieron",
+     "Rimardo",
+     "Romero",
+     "Salazar",
+     "Umbero"
+    ],
+    "female": [
+     "Balama",
+     "Dona",
+     "Faila",
+     "Jalana",
+     "Luisa",
+     "Marta",
+     "Quara",
+     "Selise",
+     "Vonda"
+    ],
+    "other": [],
+    "family": [
+     "Agosto",
+     "Astorio",
+     "Calabra",
+     "Domine",
+     "Falone",
+     "Marivaldi",
+     "Pisacar",
+     "Ramondo"
+    ],
+    "familyFirst": false
+   }
+  ]
+ },
+ "race:dragonborn": {
+  "id": "race:dragonborn",
+  "name": "Dragonborn",
+  "book": "PHB14",
+  "page": 32,
+  "quote": [
+   "Her father stood on the first of the three stairs that led down from the portal, unmoving. The scales of his face had grown paler around the edges, but Clanless Mehen still looked as if he could wrestle down a dire bear himself. His familiar well-worn armor was gone, replaced by violet-tinted scale armor with bright silvery tracings. There was a blazon on his arm as well, the mark of some foreign house. The sword at his back was the same, though, the one he had carried since even before he had found the twins left in swaddling at the gates of Arush Vayem. father's face was a skill she'd been fortunate to learn. A human who couldn't spot the shift of her eyes or Havilar's would certainly see only the indifference of a dragon in Clanless Mehen's face. But the shift of scales, the arch of a ridge, the set of his eyes, the gape of his teeth—her father's face spoke volumes.",
+   "But every scale of it, this time, seemed completely still— the indifference of a dragon, even to Farideh."
+  ],
+  "by": "Erin M. Evans, The Adversary",
+  "intro": [
+   "Born of dragons, as their name proclaims, the dragonborn walk proudly through a world that greets them with fearful incomprehension. Shaped by draconic gods or the dragons themselves, dragonborn originally hatched from dragon eggs as a unique race, combining the best attributes of dragons and humanoids. Some dragonborn are faithful servants to true dragons, others form the ranks of soldiers in great wars, and still others find themselves adrift, with no clear calling in life."
+  ],
+  "sections": [
+   {
+    "head": "Proud Dragon Kin",
+    "parts": [
+     "Dragonborn look very much like dragons standing erect in humanoid form, though they lack wings or a tail. The first dragonborn had scales of vibrant hues matching the colors of their dragon kin, but generations of interbreeding have created a more uniform appearance. Their small, fine scales are usually brass or bronze in color, sometimes ranging to scarlet, rust, gold, or copper-green. They are tall and strongly built, often standing close to 6 1/2 feet tall and weighing 300 pounds or more. Their hands and feet are strong, talonlike claws with three fingers and a thumb on each hand.",
+     "The blood of a particular type of dragon runs very strong through some dragonborn clans. These dragonborn often boast scales that more closely match those of their dragon ancestor—bright red, green, blue, or white, lustrous black, or gleaming metallic gold, silver, brass, copper, or bronze."
+    ]
+   },
+   {
+    "head": "Self-Sufficient Clans",
+    "parts": [
+     "To any dragonborn, the clan is more important than life itself. Dragonborn owe their devotion and respect to their clan above all else, even the gods. Each dragonborn's conduct reflects on the honor of his or her clan, and bringing dishonor to the clan can result in expulsion and exile. Each dragonborn knows his or her station and duties within the clan, and honor demands maintaining the bounds of that position.",
+     "A continual drive for self-improvement reflects the self-sufficiency of the race as a whole. Dragonborn value skill and excellence in all endeavors. They hate to fail, and they push themselves to extreme efforts before they give up on something. A dragonborn holds mastery of a particular skill as a lifetime goal. Members of other races who share the same commitment find it easy to earn the respect of a dragonborn.",
+     "Though all dragonborn strive to be self-sufficient, they recognize that help is sometimes needed in difficult situations. But the best source for such help is the clan, and when a clan needs help, it turns to another dragonborn clan before seeking aid from other races—or even from the gods."
+    ]
+   },
+   {
+    "head": "Uncommon Races",
+    "aside": true,
+    "parts": [
+     "The dragonborn and the rest of the races in this chapter are uncommon. They don't exist in every world of D&D, and even where they are found, they are less widespread than dwarves, elves, halflings, and humans.",
+     "In the cosmopolitan cities of the D&D multiverse, most people hardly look twice at members of even the most exotic races. But the small towns and villages that dot the countryside are different. The common folk aren't accustomed to seeing members of these races, and they react accordingly.",
+     "Dragonborn. It's easy to assume that a dragonborn is a monster, especially if his or her scales betray a chromatic heritage. Unless the dragonborn starts breathing fire and causing destruction, though, people are likely to respond with caution rather than outright fear.",
+     "Gnome. Gnomes don't look like a threat and can quickly disarm suspicion with good humor. The common folk are often curious about gnomes, likely never having seen one before, but they are rarely hostile or fearful.",
+     "Half-Elf. Although many people have never seen a half-elf, virtually everyone knows they exist. A half-elf stranger's arrival is followed by gossip behind the half-elf's back and stolen glances across the common room, rather than any confrontation or open curiosity.",
+     "Half-Orc. It's usually safe to assume that a half-orc is belligerent and quick to anger, so people watch themselves around an unfamiliar half-orc. Shopkeepers might surreptitiously hide valuable or fragile goods when a half-orc comes in, and people slowly clear out of a tavern, assuming a fight will break out soon.",
+     "Tiefling. Half-orcs are greeted with a practical caution, but tieflings are the subject of supernatural fear. The evil of their heritage is plainly visible in their features, and as far as most people are concerned, a tiefling could very well be a devil straight from the Nine Hells. People might make warding signs as a tiefling approaches, cross the street to avoid passing near, or bar shop doors before a tiefling can enter."
+    ]
+   }
+  ],
+  "names": {
+   "intro": [
+    "Dragonborn have personal names given at birth, but they put their clan names first as a mark of honor. A childhood name or nickname is often used among clutchmates as a descriptive term or a term of endearment. The name might recall an event or center on a habit."
+   ],
+   "lists": [
+    {
+     "label": "Male Names",
+     "names": "Arjhan, Balasar, Bharash, Donaar, Ghesh, Heskan, Kriv, Medrash, Mehen, Nadarr, Pandjed, Patrin, Rhogar, Shamash, Shedinn, Tarhun, Torinn"
+    },
+    {
+     "label": "Female Names",
+     "names": "Akra, Biri, Daar, Farideh, Harann, Flavilar, Jheri, Kava, Korinn, Mishann, Nala, Perra, Raiann, Sora, Surina, Thava, Uadjit"
+    },
+    {
+     "label": "Childhood Names",
+     "names": "Climber, Earbender, Leaper, Pious, Shieldbiter, Zealous"
+    },
+    {
+     "label": "Clan Names",
+     "names": "Clethtinthiallor, Daardendrian, Delmirev, Drachedandion, Fenkenkabradon, Kepeshkmolik, Kerrhylon, Kimbatuul, Linxakasendalor, Myastan, Nemmonis, Norixius, Ophinshtalajiir, Prexijandilin, Shestendeliath, Turnuroth, Verthisathurgiesh, Yarjerit"
+    }
+   ]
+  },
+  "spark": "Born of dragons, as their name proclaims, the dragonborn walk proudly through a world that greets them with fearful incomprehension.",
+  "namePools": [
+   {
+    "label": "Dragonborn",
+    "male": [
+     "Arjhan",
+     "Balasar",
+     "Bharash",
+     "Donaar",
+     "Ghesh",
+     "Heskan",
+     "Kriv",
+     "Medrash",
+     "Mehen",
+     "Nadarr",
+     "Pandjed",
+     "Patrin",
+     "Rhogar",
+     "Shamash",
+     "Shedinn",
+     "Tarhun",
+     "Torinn"
+    ],
+    "female": [
+     "Akra",
+     "Biri",
+     "Daar",
+     "Farideh",
+     "Harann",
+     "Flavilar",
+     "Jheri",
+     "Kava",
+     "Korinn",
+     "Mishann",
+     "Nala",
+     "Perra",
+     "Raiann",
+     "Sora",
+     "Surina",
+     "Thava",
+     "Uadjit"
+    ],
+    "other": [
+     {
+      "label": "Childhood",
+      "names": [
+       "Climber",
+       "Earbender",
+       "Leaper",
+       "Pious",
+       "Shieldbiter",
+       "Zealous"
+      ]
+     }
+    ],
+    "family": [
+     "Clethtinthiallor",
+     "Daardendrian",
+     "Delmirev",
+     "Drachedandion",
+     "Fenkenkabradon",
+     "Kepeshkmolik",
+     "Kerrhylon",
+     "Kimbatuul",
+     "Linxakasendalor",
+     "Myastan",
+     "Nemmonis",
+     "Norixius",
+     "Ophinshtalajiir",
+     "Prexijandilin",
+     "Shestendeliath",
+     "Turnuroth",
+     "Verthisathurgiesh",
+     "Yarjerit"
+    ],
+    "familyFirst": true
+   }
+  ]
+ },
+ "race:gnome": {
+  "id": "race:gnome",
+  "name": "Gnome",
+  "book": "PHB14",
+  "page": 35,
+  "quote": [
+   "Skinny and flaxen-haired, his skin walnut brown and his eyes a startling turquoise, Burgell stood half as tall as Aeron and had to climb up on a stool to look out the peephole. Like most habitations in Oeble, that particular tenement had been built for humans, and smaller residents coped with the resulting awkwardness as best they could.",
+   "But at least the relative largeness of the apartment gave Burgell room to pack in all his gnome-sized gear. The front room was his workshop, and it contained a bewildering miscellany of tools: hammers, chisels, saws, lockpicks, tinted lenses, jeweler's loupes, and jars of powdered and shredded ingredients for casting spells. A fat gray cat, the mage's familiar, lay curled atop a grimoire. It opened its eyes, gave Aeron a disdainful yellow stare, then appeared to go back to sleep."
+  ],
+  "by": "Richard Lee Byers, The Black Bouquet",
+  "intro": [
+   "A constant hum of busy activity pervades the warrens and neighborhoods where gnomes form their close-knit communities. Louder sounds punctuate the hum: a crunch of grinding gears here, a minor explosion there, a yelp of surprise or triumph, and especially bursts of laughter. Gnomes take delight in life, enjoying every moment of invention, exploration, investigation, creation, and play."
+  ],
+  "sections": [
+   {
+    "head": "Vibrant Expression",
+    "parts": [
+     "A gnome's energy and enthusiasm for living shines through every inch of his or her tiny body. Gnomes average slightly over 3 feet tall and weigh 40 to 45 pounds. Their tan or brown faces are usually adorned with broad smiles (beneath their prodigious noses), and their bright eyes shine with excitement. Their fair hair has a tendency to stick out in every direction, as if expressing the gnome's insatiable interest in everything around.",
+     "A gnome's personality is writ large in his or her appearance. A male gnome's beard, in contrast to his wild hair, is kept carefully trimmed but often styled into curious forks or neat points. A gnome's clothing, though usually made in modest earth tones, is elaborately decorated with embroidery, embossing, or gleaming jewels."
+    ]
+   },
+   {
+    "head": "Delighted Dedication",
+    "parts": [
+     "As far as gnomes are concerned, being alive is a wonderful thing, and they squeeze every ounce of enjoyment out of their three to five centuries of life. Humans might wonder about getting bored over the course of such a long life, and elves take plenty of time to savor the beauties of the world in their long years, but gnomes seem to worry that even with all that time, they can't get in enough of the things they want to do and see.",
+     "Gnomes speak as if they can't get the thoughts out of their heads fast enough. Even as they offer ideas and opinions on a range of subjects, they still manage to listen carefully to others, adding the appropriate exclamations of surprise and appreciation along the way.",
+     "Though gnomes love jokes of all kinds, particularly puns and pranks, they're just as dedicated to the more serious tasks they undertake. Many gnomes are skilled engineers, alchemists, tinkers, and inventors. They're willing to make mistakes and laugh at themselves in the process of perfecting what they do, taking bold (sometimes foolhardy) risks and dreaming large."
+    ]
+   },
+   {
+    "head": "Bright Burrows",
+    "parts": [
+     "Gnomes make their homes in hilly, wooded lands. They live underground but get more fresh air than dwarves do, enjoying the natural, living world on the surface whenever they can. Their homes are well hidden by both clever construction and simple illusions. Welcome visitors are quickly ushered into the bright, warm burrows. Those who are not welcome are unlikely to find the burrows in the first place.",
+     "Gnomes who settle in human lands are commonly gemcutters, engineers, sages, or tinkers. Some human families retain gnome tutors, ensuring that their pupils enjoy a mix of serious learning and delighted enjoyment. A gnome might tutor several generations of a single human family over the course of his or her long life."
+    ]
+   },
+   {
+    "head": "Seeing the World",
+    "parts": [
+     "Curious and impulsive, gnomes might take up adventuring as a way to see the world or for the love of exploring. As lovers of gems and other fine items, some gnomes take to adventuring as a quick, if dangerous, path to wealth. Regardless of what spurs them to adventure, gnomes who adopt this way of life eke as much enjoyment out of it as they do out of any other activity they undertake, sometimes to the great annoyance of their adventuring companions."
+    ]
+   },
+   {
+    "head": "Deep Gnomes",
+    "aside": true,
+    "parts": [
+     "A third subrace of gnomes, the deep gnomes (or svirfneblin), live in small communities scattered in the Underdark. Unlike the duergar and the drow, svirfneblin are as good as their surface cousins. However, their humor and enthusiasm are dampened by their oppressive environment, and their inventive expertise is directed mostly toward stonework."
+    ]
+   }
+  ],
+  "names": {
+   "intro": [
+    "Gnomes love names, and most have half a dozen or so. A gnome's mother, father, clan elder, aunts, and uncles each give the gnome a name, and various nicknames from just about everyone else might or might not stick over time. Gnome names are typically variants on the names of ancestors or distant relatives, though some are purely new inventions. When dealing with humans and others who are \"stuffy\" about names, a gnome learns to use no more than three names: a personal name, a clan name, and a nickname, choosing the one in each category that's the most fun to say."
+   ],
+   "lists": [
+    {
+     "label": "Male Names",
+     "names": "Alston, Alvyn, Boddynock, Brocc, Burgell, Dimble, Eldon, Erky, Fonkin, Frug, Gerbo, Gimble, Glim, Jebeddo, Kellen, Namfoodle, Orryn, Roondar, Seebo, Sindri, Warryn, Wrenn, Zook"
+    },
+    {
+     "label": "Female Names",
+     "names": "Bimpnottin, Breena, Caramip, Carlin, Donella, Duvamil, Ella, Ellyjobell, Ellywick, Lilli, Loopmottin, Lorilla, Mardnab, Nissa, Nyx, Oda, Orla, Roywyn, Shamil, Tana, Waywocket, Zanna"
+    },
+    {
+     "label": "Clan Names",
+     "names": "Beren, Daergel, Folkor, Garrick, Nackle, Murnig, Ningel, Raulnor, Scheppen, Timbers, Turen"
+    },
+    {
+     "label": "Nicknames",
+     "names": "Aleslosh, Ashhearth, Badger, Cloak, Doublelock, Filchbatter, Fnipper, Ku, Nim, Oneshoe, Pock, Sparklegem, Stumbleduck"
+    }
+   ]
+  },
+  "subraces": {
+   "intro": "Two subraces of gnomes are found among the worlds of D&D: forest gnomes and rock gnomes. Choose one of these subraces.",
+   "page": 36,
+   "list": [
+    {
+     "name": "Forest Gnome",
+     "parts": [
+      "As a forest gnome, you have a natural knack for illusion and inherent quickness and stealth. In the worlds of D&D, forest gnomes are rare and secretive. They gather in hidden communities in sylvan forests, using illusions and trickery to conceal themselves from threats or to mask their escape should they be detected. Forest gnomes tend to be friendly with other good-spirited woodland folk, and they regard elves and good fey as their most important allies. These gnomes also befriend small forest animals and rely on them for information about threats that might prowl their lands."
+     ]
+    },
+    {
+     "name": "Rock Gnome",
+     "parts": [
+      "As a rock gnome, you have a natural inventiveness and hardiness beyond that of other gnomes. Most gnomes in the worlds of D&D are rock gnomes, including the tinker gnomes of the Dragonlance setting."
+     ]
+    }
+   ]
+  },
+  "spark": "A constant hum of busy activity pervades the warrens and neighborhoods where gnomes form their close-knit communities.",
+  "namePools": [
+   {
+    "label": "Gnome",
+    "male": [
+     "Alston",
+     "Alvyn",
+     "Boddynock",
+     "Brocc",
+     "Burgell",
+     "Dimble",
+     "Eldon",
+     "Erky",
+     "Fonkin",
+     "Frug",
+     "Gerbo",
+     "Gimble",
+     "Glim",
+     "Jebeddo",
+     "Kellen",
+     "Namfoodle",
+     "Orryn",
+     "Roondar",
+     "Seebo",
+     "Sindri",
+     "Warryn",
+     "Wrenn",
+     "Zook"
+    ],
+    "female": [
+     "Bimpnottin",
+     "Breena",
+     "Caramip",
+     "Carlin",
+     "Donella",
+     "Duvamil",
+     "Ella",
+     "Ellyjobell",
+     "Ellywick",
+     "Lilli",
+     "Loopmottin",
+     "Lorilla",
+     "Mardnab",
+     "Nissa",
+     "Nyx",
+     "Oda",
+     "Orla",
+     "Roywyn",
+     "Shamil",
+     "Tana",
+     "Waywocket",
+     "Zanna"
+    ],
+    "other": [
+     {
+      "label": "Nicknames",
+      "names": [
+       "Aleslosh",
+       "Ashhearth",
+       "Badger",
+       "Cloak",
+       "Doublelock",
+       "Filchbatter",
+       "Fnipper",
+       "Ku",
+       "Nim",
+       "Oneshoe",
+       "Pock",
+       "Sparklegem",
+       "Stumbleduck"
+      ]
+     }
+    ],
+    "family": [
+     "Beren",
+     "Daergel",
+     "Folkor",
+     "Garrick",
+     "Nackle",
+     "Murnig",
+     "Ningel",
+     "Raulnor",
+     "Scheppen",
+     "Timbers",
+     "Turen"
+    ],
+    "familyFirst": false
+   }
+  ]
+ },
+ "race:halfElf": {
+  "id": "race:halfElf",
+  "name": "Half-Elf",
+  "book": "PHB14",
+  "page": 38,
+  "quote": [
+   "Flint squinted into the setting sun. He thought he saw the figure of a man striding up the path. Standing, Flint drew back into the shadow of a tall pine to see better. The man's walk was marked by an easy grace—an elvish grace, Flint would have said; yet the man's body had the thickness and tight muscles of a human, while the facial hair was definitely humankind's. All the dwarf could see of the man's face beneath a green hood was tan skin and a brownish-red beard. A longbow was slung over one shoulder and a sword hung at his left side. He was dressed in soft leather, carefully tooled in the intricate designs the elves loved. But no elf in the world of Krynn could grow a beard... no elf, but...",
+   "\"Tanis?\" said Flint hesitantly as the man neared.",
+   "\"The same.\" The newcomer's bearded face split in a wide grin. He held open his arms and, before the dwarf could stop him, engulfed Flint in a hug that lifted him off the ground. The dwarf clasped his old friend close for a brief instant, then, remembering his dignity, squirmed and freed himself from the half-elf's embrace."
+  ],
+  "by": "Margaret Weis and Tracy Hickman, Dragons of Autumn Twilight",
+  "intro": [
+   "Walking in two worlds but truly belonging to neither, half-elves combine what some say are the best qualities of their elf and human parents: human curiosity, inventiveness, and ambition tempered by the refined senses, love of nature, and artistic tastes of the elves. Some half-elves live among humans, set apart by their emotional and physical differences, watching friends and loved ones age while time barely touches them. Others live with the elves, growing restless as they reach adulthood in the timeless elven realms, while their peers continue to live as children. Many half-elves, unable to fit into either society, choose lives of solitary wandering or join with other misfits and outcasts in the adventuring life."
+  ],
+  "sections": [
+   {
+    "head": "Of Two Worlds",
+    "parts": [
+     "To humans, half-elves look like elves, and to elves, they look human. In height, they're on par with both parents, though they're neither as slender as elves nor as broad as humans. They range from under 5 feet to about 6 feet tall, and from 100 to 180 pounds, with men only slightly taller and heavier than women. Half-elf men do have facial hair, and sometimes grow beards to mask their elven ancestry. Half-elven coloration and features lie somewhere between their human and elf parents, and thus show a variety even more pronounced than that found among either race. They tend to have the eyes of their elven parents."
+    ]
+   },
+   {
+    "head": "Diplomats or Wanderers",
+    "parts": [
+     "Half-elves have no lands of their own, though they are welcome in human cities and some what less welcome in elven forests. In large cities in regions where elves and humans interact often, half-elves are sometimes numerous enough to form small communities of their own. They enjoy the company of other half-elves, the only people who truly understand what it is to live between these two worlds.",
+     "In most parts of the world, though, half-elves are uncommon enough that one might live for years without meeting another. Some half-elves prefer to avoid company altogether, wandering the wilds as trappers, foresters, hunters, or adventurers and visiting civilization only rarely. Like elves, they are driven by the wanderlust that comes of their longevity. Others, in contrast, throw themselves into the thick of society, putting their charisma and social skills to great use in diplomatic roles or as swindlers."
+    ]
+   },
+   {
+    "head": "Excellent Ambassadors",
+    "aside": true,
+    "parts": [
+     "Many half-elves learn at an early age to get along with everyone, defusing hostility and finding common ground. As a race, they have elven grace without elven aloofness and human energy without human boorishness. They often make excellent ambassadors and go-betweens (except between elves and humans, since each side suspects the half-elf of favoring the other)."
+    ]
+   }
+  ],
+  "names": {
+   "intro": [
+    "Half-elves use either human or elven naming conventions. As if to emphasize that they don't really fit in to either society, half-elves raised among humans are often given elven names, and those raised among elves often take human names."
+   ],
+   "lists": []
+  },
+  "spark": "Walking in two worlds but truly belonging to neither…",
+  "namePools": []
+ },
+ "race:halfOrc": {
+  "id": "race:halfOrc",
+  "name": "Half-Orc",
+  "book": "PHB14",
+  "page": 40,
+  "quote": [
+   "The warchief Mhurren roused himself from his sleeping-furs and his women and pulled a short hauberk of heavy steel rings over his thick, well-muscled torso. He usually rose before most of his warriors, since he had a strong streak of human blood in him, and he found the daylight less bothersome than most of his tribe did. Among the Bloody Skulls, a warrior was judged by his strength, his fierceness, and his wits. Human ancestry was no blemish against a warrior—provided he was every bit as strong, enduring, and bloodthirsty as his full-blooded kin. Half-orcs who were weaker than their orc comrades didn't last long among the Bloody Skulls or any other orc tribe for that matter. But it was often true that a bit of human blood gave a warrior just the right mix of cunning, ambition, and self-discipline to go far indeed, as Mhurren had. He was master of a tribe that could muster two thousand spears, and the strongest chief in Thar."
+  ],
+  "by": "Richard Baker, Swordmage",
+  "intro": [
+   "Whether united under the leadership of a mighty warlock or having fought to a standstill after years of conflict, orc and human tribes sometimes form alliances, joining forces into a larger horde to the terror of civilized lands nearby. When these alliances are sealed by marriages, half-orcs are born. Some half-orcs rise to become proud chiefs of orc tribes, their human blood giving them an edge over their full-blooded orc rivals. Some venture into the world to prove their worth among humans and other more civilized races. Many of these become adventurers, achieving greatness for their mighty deeds and notoriety for their barbaric customs and savage fury."
+  ],
+  "sections": [
+   {
+    "head": "Scarred and Strong",
+    "parts": [
+     "Half-orcs' grayish pigmentation, sloping foreheads, jutting jaws, prominent teeth, and towering builds make their orcish heritage plain for all to see. Half-orcs stand between 6 and 7 feet tall and usually weigh between 180 and 250 pounds. Orcs regard battle scars as tokens of pride and ornamental scars as things of beauty. Other scars, though, mark an orc or half-orc as a former slave or a disgraced exile. Any half-orc who has lived among or near orcs has scars, whether they are marks of humiliation or of pride, recounting their past exploits and injuries. Such a half-orc living among humans might display these scars proudly or hide them in shame."
+    ]
+   },
+   {
+    "head": "The Mark of Gruumsh",
+    "parts": [
+     "The one-eyed god Gruumsh created the orcs, and even those orcs who turn away from his worship can't fully escape his influence. The same is true of half-orcs, though their human blood moderates the impact of their orcish heritage. Some half-orcs hear the whispers of Gruumsh in their dreams, calling them to unleash the rage that simmers within them. Others feel Gruumsh's exultation when they join in melee combat—and either exult along with him or shiver with fear and loathing. Half-orcs are not evil by nature, but evil does lurk within them, whether they embrace it or rebel against it.",
+     "Beyond the rage of Gruumsh, half-orcs feel emotion powerfully. Rage doesn't just quicken their pulse, it makes their bodies burn. An insult stings like acid, and sadness saps their strength. But they laugh loudly and heartily, and simple bodily pleasures—feasting, drinking, wrestling, drumming, and wild dancing—fill their hearts with joy. They tend to be short-tempered and sometimes sullen, more inclined to action than contemplation and to fighting than arguing. The most accomplished half-orcs are those with enough self-control to get by in a civilized land."
+    ]
+   },
+   {
+    "head": "Tribes and Slums",
+    "parts": [
+     "Half-orcs most often live among orcs. Of the other races, humans are most likely to accept half-orcs, and halforcs almost always live in human lands when not living among orc tribes. Whether proving themselves among rough barbarian tribes or scrabbling to survive in the slums of larger cities, half-orcs get by on their physical might, their endurance, and the sheer determination they inherit from their human ancestry."
+    ]
+   },
+   {
+    "head": "Grudging Acceptance",
+    "aside": true,
+    "parts": [
+     "Each half-orc finds a way to gain acceptance from those who hate orcs. Some are reserved, trying not to draw attention to themselves. A few demonstrate piety and good-heartedness as publicly as they can (whether or not such demonstrations are genuine). And some simply try to be so tough that others just avoid them."
+    ]
+   }
+  ],
+  "names": {
+   "intro": [
+    "Half-orcs usually have names appropriate to the culture in which they were raised. A half-orc who wants to fit in among humans might trade an orc name for a human name. Some half-orcs with human names decide to adopt a guttural orc name because they think it makes them more intimidating."
+   ],
+   "lists": [
+    {
+     "label": "Male Orc Names",
+     "names": "Dench, Feng, Gell, Henk, Holg, Imsh, Keth, Krusk, Mhurren, Ront, Shump, Thokk"
+    },
+    {
+     "label": "Female Orc Names",
+     "names": "Baggi, Emen, Engong, Kansif, Myev, Neega, Ovak, Ownka, Shautha, Sutha, Vola, Volen, Yevelda"
+    }
+   ]
+  },
+  "spark": "Half-orcs are not evil by nature, but evil does lurk within them, whether they embrace it or rebel against it.",
+  "namePools": [
+   {
+    "label": "Half-Orc",
+    "male": [
+     "Dench",
+     "Feng",
+     "Gell",
+     "Henk",
+     "Holg",
+     "Imsh",
+     "Keth",
+     "Krusk",
+     "Mhurren",
+     "Ront",
+     "Shump",
+     "Thokk"
+    ],
+    "female": [
+     "Baggi",
+     "Emen",
+     "Engong",
+     "Kansif",
+     "Myev",
+     "Neega",
+     "Ovak",
+     "Ownka",
+     "Shautha",
+     "Sutha",
+     "Vola",
+     "Volen",
+     "Yevelda"
+    ],
+    "other": [],
+    "family": [],
+    "familyFirst": false
+   }
+  ]
+ },
+ "race:tiefling": {
+  "id": "race:tiefling",
+  "name": "Tiefling",
+  "book": "PHB14",
+  "page": 42,
+  "quote": [
+   "\"But you do see the way people look at you, devil's child.\"",
+   "Those black eyes, cold as a winter storm, were staring right into her heart and the sudden seriousness in his voice jolted her.",
+   "\"What is it they say?\" he asked. \"One's a curiosity, two's a conspiracy—\"",
+   "\"Three's a curse,\" she finished. \"You think I haven't heard that rubbish before?\"",
+   "\"I know you have.\" When she glared at him, he added, \"It's not as if I'm plumbing the depths of your mind, dear girl. That is the burden of every tiefling. Some break under it, some make it the millstone around their neck, some revel in it.\" He tilted his head again, scrutinizing her, with that wicked glint in his eyes. \"You fight it, don't you? Like a little wildcat, I wager. Every little jab and comment just sharpens your claws.\""
+  ],
+  "by": "Erin M. Evans, Brimstone Angels",
+  "intro": [
+   "To be greeted with stares and whispers, to suffer violence and insult on the street, to see mistrust and fear in every eye: this is the lot of the tiefling. And to twist the knife, tieflings know that this is because a pact struck generations ago infused the essence of Asmodeus—overlord of the Nine Hells—into their bloodline. Their appearance and their nature are not their fault but the result of an ancient sin, for which they and their children and their children's children will always be held accountable."
+  ],
+  "sections": [
+   {
+    "head": "Infernal Bloodline",
+    "parts": [
+     "Tieflings are derived from human bloodlines, and in the broadest possible sense, they still look human. However, their infernal heritage has left a clear imprint on their appearance. Tieflings have large horns that take any of a variety of shapes: some have curling horns like a ram, others have straight and tall horns like a gazelle's, and some spiral upward like an antelopes' horns. They have thick tails, four to five feet long, which lash or coil around their legs when they get upset or nervous. Their canine teeth are sharply pointed, and their eyes are solid colors—black, red, white, silver, or gold—with no visible sclera or pupil. Their skin tones cover the full range of human coloration, but also include various shades of red. Their hair, cascading down from behind their horns, is usually dark, from black or brown to dark red, blue, or purple."
+    ]
+   },
+   {
+    "head": "Self-Reliant and Suspicious",
+    "parts": [
+     "Tieflings subsist in small minorities found mostly in human cities or towns, often in the roughest quarters of those places, where they grow up to be swindlers, thieves, or crime lords. Sometimes they live among other minority populations in enclaves where they are treated with more respect.",
+     "Lacking a homeland, tieflings know that they have to make their own way in the world and that they have to be strong to survive. They are not quick to trust anyone who claims to be a friend, but when a tiefling's companions demonstrate that they trust him or her, the tiefling learns to extend the same trust to them. And once a tiefling gives someone loyalty, the tiefling is a firm friend or ally for life."
+    ]
+   },
+   {
+    "head": "Mutual Mistrust",
+    "aside": true,
+    "parts": [
+     "People tend to be suspicious of tieflings, assuming that their infernal heritage has left its mark on their personality and morality, not just their appearance. Shopkeepers keep a close eye on their goods when tieflings enter their stores, the town watch might follow a tiefling around for a while, and demagogues blame tieflings for strange happenings. The reality, though, is that a tiefling's bloodline doesn't affect his or her personality to any great degree. Years of dealing with mistrust does leave its mark on most tieflings, and they respond to it in different ways. Some choose to live up to the wicked stereotype, but others are virtuous. Most are simply very aware of how people respond to them. After dealing with this mistrust throughout youth, a tiefling often develops the ability to overcome prejudice through charm or intimidation."
+    ]
+   }
+  ],
+  "names": {
+   "intro": [
+    "Tiefling names fall into three broad categories. Tieflings born into another culture typically have names reflective of that culture. Some have names derived from the Infernal language, passed down through generations, that reflect their fiendish heritage. And some younger tieflings, striving to find a place in the world, adopt a name that signifies a virtue or other concept and then try to embody that concept. For some, the chosen name is a noble quest. For others, it's a grim destiny."
+   ],
+   "lists": [
+    {
+     "label": "Male Infernal Names",
+     "names": "Akmenos, Amnon, Barakas, Damakos, Ekemon, Iados, Kairon, Leucis, Melech, Mordai, Morthos, Pelaios, Skamos, Therai"
+    },
+    {
+     "label": "Female Infernal Names",
+     "names": "Akta, Anakis, Bryseis, Criella, Damaia, Ea, Kallista, Lerissa, Makaria, Nemeia, Orianna, Phelaia, Rieta"
+    },
+    {
+     "label": "\"Virtue\" Names",
+     "names": "Art, Carrion, Chant, Creed, Despair, Excellence, Fear, Glory, Hope, Ideal, Music, Nowhere, Open, Poetry, Quest, Random, Reverence, Sorrow, Temerity, Torment, Weary"
+    }
+   ]
+  },
+  "spark": "…to see mistrust and fear in every eye: this is the lot of the tiefling.",
+  "namePools": [
+   {
+    "label": "Tiefling",
+    "male": [
+     "Akmenos",
+     "Amnon",
+     "Barakas",
+     "Damakos",
+     "Ekemon",
+     "Iados",
+     "Kairon",
+     "Leucis",
+     "Melech",
+     "Mordai",
+     "Morthos",
+     "Pelaios",
+     "Skamos",
+     "Therai"
+    ],
+    "female": [
+     "Akta",
+     "Anakis",
+     "Bryseis",
+     "Criella",
+     "Damaia",
+     "Ea",
+     "Kallista",
+     "Lerissa",
+     "Makaria",
+     "Nemeia",
+     "Orianna",
+     "Phelaia",
+     "Rieta"
+    ],
+    "other": [
+     {
+      "label": "\"Virtue\"",
+      "names": [
+       "Art",
+       "Carrion",
+       "Chant",
+       "Creed",
+       "Despair",
+       "Excellence",
+       "Fear",
+       "Glory",
+       "Hope",
+       "Ideal",
+       "Music",
+       "Nowhere",
+       "Open",
+       "Poetry",
+       "Quest",
+       "Random",
+       "Reverence",
+       "Sorrow",
+       "Temerity",
+       "Torment",
+       "Weary"
+      ]
+     }
+    ],
+    "family": [],
+    "familyFirst": false
+   }
+  ]
+ },
+ "class:barbarian": {
+  "id": "class:barbarian",
+  "name": "Barbarian",
+  "book": "PHB14",
+  "page": 46,
+  "scenes": [
+   "A tall human tribesman strides through a blizzard, draped in fur and hefting his axe. He laughs as he charges toward the frost giant who dared poach his people's elk herd.",
+   "A half-orc snarls at the latest challenger to her authority over their savage tribe, ready to break his neck with her bare hands as she did to the last six rivals.",
+   "Frothing at the mouth, a dwarf slams his helmet into the face of his drow foe, then turns to drive his armored elbow into the gut of another."
+  ],
+  "intro": [
+   "These barbarians, different as they might be, are defined by their rage: unbridled, unquenchable, and unthinking fury. More than a mere emotion, their anger is the ferocity of a cornered predator, the unrelenting assault of a storm, the churning turmoil of the sea.",
+   "For some, their rage springs from a communion with fierce animal spirits. Others draw from a roiling reservoir of anger at a world full of pain. For every barbarian, rage is a power that fuels not just a battle frenzy but also uncanny reflexes, resilience, and feats of strength."
+  ],
+  "sections": [
+   {
+    "head": "Primal Instinct",
+    "parts": [
+     "People of towns and cities take pride in how their civilized ways set them apart from animals, as if denying one's own nature was a mark of superiority. To a barbarian, though, civilization is no virtue, but a sign of weakness. The strong embrace their animal nature—keen instincts, primal physicality, and ferocious rage. Barbarians are uncomfortable when hedged in by walls and crowds. They thrive in the wilds of their homelands: the tundra, jungle, or grasslands where their tribes live and hunt.",
+     "Barbarians come alive in the chaos of combat. They can enter a berserk state where rage takes over, giving them superhuman strength and resilience. A barbarian can draw on this reservoir of fury only a few times without resting, but those few rages are usually sufficient to defeat whatever threats arise."
+    ]
+   },
+   {
+    "head": "A Life of Danger",
+    "parts": [
+     "Not every member of the tribes deemed \"barbarians\" by scions of civilized society has the barbarian class. A true barbarian among these people is as uncommon as a skilled fighter in a town, and he or she plays a similar role as a protector of the people and a leader in times of war. Life in the wild places of the world is fraught with peril: rival tribes, deadly weather, and terrifying monsters. Barbarians charge headlong into that danger so that their people don't have to.",
+     "Their courage in the face of danger makes barbarians perfectly suited for adventuring. Wandering is often a way of life for their native tribes, and the rootless life of the adventurer is little hardship for a barbarian. Some barbarians miss the close-knit family structures of the tribe, but eventually find them replaced by the bonds formed among the members of their adventuring parties."
+    ]
+   },
+   {
+    "head": "Creating a Barbarian",
+    "parts": [
+     "When creating a barbarian character, think about where your character comes from and his or her place in the world. Talk with your DM about an appropriate origin for your barbarian. Did you come from a distant land, making you a stranger in the area of the campaign? Or is the campaign set in a rough-and-tumble frontier where barbarians are common?",
+     "What led you to take up the adventuring life? Were you lured to settled lands by the promise of riches? Did you join forces with soldiers of those lands to face a shared threat? Did monsters or an invading horde drive you out of your homeland, making you a rootless refugee? Perhaps you were a prisoner of war, brought in chains to \"civilized\" lands and only now able to win your freedom. Or you might have been cast out from your people because of a crime you committed, a taboo you violated, or a coup that removed you from a position of authority.",
+     {
+      "sub": "Quick Build"
+     },
+     "You can make a barbarian quickly by following these suggestions. First, put your highest ability score in Strength, followed by Constitution. Second, choose the outlander background."
+    ]
+   }
+  ],
+  "spark": "Barbarians come alive in the chaos of combat."
+ },
+ "class:bard": {
+  "id": "class:bard",
+  "name": "Bard",
+  "book": "PHB14",
+  "page": 51,
+  "scenes": [
+   "Humming as she traces her fingers over an ancient monument in a long-forgotten ruin, a half-elf in rugged leathers finds knowledge springing into her mind, conjured forth by the magic of her song—knowledge of the people who constructed the monument and the mythic saga it depicts.",
+   "A stern human warrior bangs his sword rhythmically against his scale mail, setting the tempo for his war chant and exhorting his companions to bravery and heroism. The magic of his song fortifies and emboldens them.",
+   "Laughing as she tunes her cittern, a gnome weaves her subtle magic over the assembled nobles, ensuring that her companions' words will be well received."
+  ],
+  "intro": [
+   "Whether scholar, skald, or scoundrel, a bard weaves magic through words and music to inspire allies, demoralize foes, manipulate minds, create illusions, and even heal wounds."
+  ],
+  "sections": [
+   {
+    "head": "Music and Magic",
+    "parts": [
+     "In the worlds of D&D, words and music are not just vibrations of air, but vocalizations with power all their own. The bard is a master of song, speech, and the magic they contain. Bards say that the multiverse was spoken into existence, that the words of the gods gave it shape, and that echoes of these primordial Words of Creation still resound throughout the cosmos. The music of bards is an attempt to snatch and harness those echoes, subtly woven into their spells and powers.",
+     "The greatest strength of bards is their sheer versatility. Many bards prefer to stick to the sidelines in combat, using their magic to inspire their allies and hinder their foes from a distance. But bards are capable of defending themselves in melee if necessary, using their magic to bolster their swords and armor. Their spells lean toward charms and illusions rather than blatantly destructive spells. They have a wide-ranging knowledge of many subjects and a natural aptitude that lets them do almost anything well. Bards become masters of the talents they set their minds to perfecting, from musical performance to esoteric knowledge."
+    ]
+   },
+   {
+    "head": "Learning from Experience",
+    "parts": [
+     "True bards are not common in the world. Not every minstrel singing in a tavern or jester cavorting in a royal court is a bard. Discovering the magic hidden in music requires hard study and some measure of natural talent that most troubadours and jongleurs lack. It can be hard to spot the difference between these performers and true bards, though. A bard's life is spent wandering across the land gathering lore, telling stories, and living on the gratitude of audiences, much like any other entertainer. But a depth of knowledge, a level of musical skill, and a touch of magic set bards apart from their fellows.",
+     "Only rarely do bards settle in one place for long, and their natural desire to travel—to find new tales to tell, new skills to learn, and new discoveries beyond the horizon—makes an adventuring career a natural calling. Every adventure is an opportunity to learn, practice a variety of skills, enter long-forgotten tombs, discover lost works of magic, decipher old tomes, travel to strange places, or encounter exotic creatures. Bards love to accompany heroes to witness their deeds firsthand. A bard who can tell an awe-inspiring story from personal experience earns renown among other bards. Indeed, after telling so many stories about heroes accomplishing mighty deeds, many bards take these themes to heart and assume heroic roles themselves."
+    ]
+   },
+   {
+    "head": "Creating a Bard",
+    "parts": [
+     "Bards thrive on stories, whether those stories are true or not. Your character's background and motivations are not as important as the stories that he or she tells about them. Perhaps you had a secure and mundane childhood. There's no good story to be told about that, so you might paint yourself as an orphan raised by a hag in a dismal swamp. Or your childhood might be worthy of a story. Some bards acquire their magical music through extraordinary means, including the inspiration of fey or other supernatural creatures.",
+     "Did you serve an apprenticeship, studying under a master, following the more experienced bard until you were ready to strike out on your own? Or did you attend a college where you studied bardic lore and practiced your musical magic? Perhaps you were a young runaway or orphan, befriended by a wandering bard who became your mentor. Or you might have been a spoiled noble child tutored by a master. Perhaps you stumbled into the clutches of a hag, making a bargain for a musical gift in addition to your life and freedom, but at what cost?",
+     {
+      "sub": "Quick Build"
+     },
+     "You can make a bard quickly by following these suggestions. First, Charisma should be your highest ability score, followed by Dexterity. Second, choose the entertainer background. Third, choose the dancing lights and vicious mockery cantrips, along with the following 1st-level spells: charm person, detect magic, healing word, and thunderwave."
+    ]
+   }
+  ],
+  "spark": "Bards thrive on stories, whether those stories are true or not."
+ },
+ "class:cleric": {
+  "id": "class:cleric",
+  "name": "Cleric",
+  "book": "PHB14",
+  "page": 56,
+  "scenes": [
+   "Arms and eyes upraised toward the sun and a prayer on his lips, an elf begins to glow with an inner light that spills out to heal his battle-worn companions.",
+   "Chanting a song of glory, a dwarf swings his axe in wide swaths to cut through the ranks of orcs arrayed against him, shouting praise to the gods with every foe's fall.",
+   "Calling down a curse upon the forces of undeath, a human lifts her holy symbol as light pours from it to drive back the zombies crowding in on her companions."
+  ],
+  "intro": [
+   "Clerics are intermediaries between the mortal world and the distant planes of the gods. As varied as the gods they serve, clerics strive to embody the handiwork of their deities. No ordinary priest, a cleric is imbued with divine magic."
+  ],
+  "sections": [
+   {
+    "head": "Healers and Warriors",
+    "parts": [
+     "Divine magic, as the name suggests, is the power of the gods, flowing from them into the world. Clerics are conduits for that power, manifesting it as miraculous effects. The gods don't grant this power to everyone who seeks it, but only to those chosen to fulfill a high calling.",
+     "Harnessing divine magic doesn't rely on study or training. A cleric might learn formulaic prayers and ancient rites, but the ability to cast cleric spells relies on devotion and an intuitive sense of a deity's wishes.",
+     "Clerics combine the helpful magic of healing and inspiring their allies with spells that harm and hinder foes. They can provoke awe and dread, lay curses of plague or poison, and even call down flames from heaven to consume their enemies. For those evildoers who will benefit most from a mace to the head, clerics depend on their combat training to let them wade into melee with the power of the gods on their side."
+    ]
+   },
+   {
+    "head": "Divine Agents",
+    "parts": [
+     "Not every acolyte or officiant at a temple or shrine is a cleric. Some priests are called to a simple life of temple service, carrying out their gods' will through prayer and sacrifice, not by magic and strength of arms. In some cities, priesthood amounts to a political office, viewed as a stepping stone to higher positions of authority and involving no communion with a god at all. True clerics are rare in most hierarchies.",
+     "When a cleric takes up an adventuring life, it is usually because his or her god demands it. Pursuing the goals of the gods often involves braving dangers beyond the walls of civilization, smiting evil or seeking holy relics in ancient tombs. Many clerics are also expected to protect their deities' worshipers, which can mean fighting rampaging orcs, negotiating peace between warring nations, or sealing a portal that would allow a demon prince to enter the world.",
+     "Most adventuring clerics maintain some connection to established temples and orders of their faiths. A temple might ask for a cleric's aid, or a high priest might be in a position to demand it."
+    ]
+   },
+   {
+    "head": "Creating a Cleric",
+    "parts": [
+     "As you create a cleric, the most important question to consider is which deity to serve and what principles you want your character to embody. Appendix B includes lists of many of the gods of the multiverse. Check with your DM to learn which deities are in your campaign.",
+     "Once you've chosen a deity, consider your cleric's relationship to that god. Did you enter this service willingly? Or did the god choose you, impelling you into service with no regard for your wishes? How do the temple priests of your faith regard you: as a champion or a troublemaker? What are your ultimate goals? Does your deity have a special task in mind for you? Or are you striving to prove yourself worthy of a great quest?",
+     {
+      "sub": "Quick Build"
+     },
+     "You can make a cleric quickly by following these suggestions. First, Wisdom should be your highest ability score, followed by Strength or Constitution. Second, choose the acolyte background."
+    ]
+   }
+  ],
+  "spark": "Clerics are intermediaries between the mortal world and the distant planes of the gods."
+ },
+ "class:druid": {
+  "id": "class:druid",
+  "name": "Druid",
+  "book": "PHB14",
+  "page": 64,
+  "scenes": [
+   "Holding high a gnarled staff wreathed with holly, an elf summons the fury of the storm and calls down explosive bolts of lightning to smite the torch-carrying orcs who threaten her forest.",
+   "Crouching out of sight on a high tree branch in the form of a leopard, a human peers out of the jungle at the strange construction of a temple of Evil Elemental Air, keeping a close eye on the cultists' activities.",
+   "Swinging a blade formed of pure fire, a half-elf charges into a mass of skeletal soldiers, sundering the unnatural magic that gives the foul creatures the mocking semblance of life."
+  ],
+  "intro": [
+   "Whether calling on the elemental forces of nature or emulating the creatures of the animal world, druids are an embodiment of nature's resilience, cunning, and fury. They claim no mastery over nature. Instead, they see themselves as extensions of nature's indomitable will."
+  ],
+  "sections": [
+   {
+    "head": "Power of Nature",
+    "parts": [
+     "Druids revere nature above all, gaining their spells and other magical powers either from the force of nature itself or from a nature deity. Many druids pursue a mystic spirituality of transcendent union with nature rather than devotion to a divine entity, while others serve gods of wild nature, animals, or elemental forces. The ancient druidic traditions are sometimes called the Old Faith, in contrast to the worship of gods in temples and shrines.",
+     "Druid spells are oriented toward nature and animals-the power of tooth and claw, of sun and moon, of fire and storm. Druids also gain the ability to take on animal forms, and some druids make a particular study of this practice, even to the point where they prefer animal form to their natural form."
+    ]
+   },
+   {
+    "head": "Preserve the Balance",
+    "parts": [
+     "For druids, nature exists in a precarious balance. The four elements that make up a world—air, earth, fire, and water—must remain in equilibrium. If one element were to gain power over the others, the world could be destroyed, drawn into one of the elemental planes and broken apart into its component elements. Thus, druids oppose cults of Elemental Evil and others who promote one element to the exclusion of others.",
+     "Druids are also concerned with the delicate ecological balance that sustains plant and animal life, and the need for civilized folk to live in harmony with nature, not in opposition to it. Druids accept that which is cruel in nature, and they hate that which is unnatural, including aberrations (such as beholders and mind flayers) and undead (such as zombies and vampires). Druids sometimes lead raids against such creatures, especially when the monsters encroach on the druids' territory.",
+     "Druids are often found guarding sacred sites or watching over regions of unspoiled nature. But when a significant danger arises, threatening nature's balance or the lands they protect, druids take on a more active role in combating the threat, as adventurers."
+    ]
+   },
+   {
+    "head": "Creating a Druid",
+    "parts": [
+     "When making a druid, consider why your character has such a close bond with nature. Perhaps your character lives in a society where the Old Faith still thrives, or was raised by a druid after being abandoned in the depths of a forest. Perhaps your character had a dramatic encounter with the spirits of nature, coming face to face with a giant eagle or dire wolf and surviving the experience. Maybe your character was born during an epic storm or a volcanic eruption, which was interpreted as a sign that becoming a druid was part of your character's destiny.",
+     "Have you always been an adventurer as part of your druidic calling, or did you first spend time as a caretaker of a sacred grove or spring? Perhaps your homeland was befouled by evil, and you took up an adventuring life in hopes of finding a new home or purpose.",
+     {
+      "sub": "Quick Build"
+     },
+     "You can make a druid quickly by following these suggestions. First, Wisdom should be your highest ability score, followed by Constitution. Second, choose the hermit background."
+    ]
+   }
+  ],
+  "spark": "…druids are an embodiment of nature's resilience, cunning, and fury."
+ },
+ "class:fighter": {
+  "id": "class:fighter",
+  "name": "Fighter",
+  "book": "PHB14",
+  "page": 70,
+  "scenes": [
+   "A human in clanging plate armor holds her shield before her as she runs toward the massed goblins. An elf behind her, clad in studded leather armor, peppers the goblins with arrows loosed from his exquisite bow. The half-orc nearby shouts orders, helping the two combatants coordinate their assault to the best advantage.",
+   "A dwarf in chain mail interposes his shield between the ogre's club and his companion, knocking the deadly blow aside. His companion, a half-elf in scale armor, swings two scimitars in a blinding whirl as she circles the ogre, looking for a blind spot in its defenses.",
+   "A gladiator fights for sport in an arena, a master with his trident and net, skilled at toppling foes and moving them around for the crowd's delight—and his own tactical advantage. His opponent's sword flares with blue light an instant before she sends lightning flashing forth to smite him."
+  ],
+  "intro": [
+   "All of these heroes are fighters, perhaps the most diverse class of characters in the worlds of Dungeons & Dragons. Questing knights, conquering overlords, royal champions, elite foot soldiers, hardened mercenaries, and bandit kings—as fighters, they all share an unparalleled mastery with weapons and armor, and a thorough knowledge of the skills of combat. And they are well acquainted with death, both meting it out and staring it defiantly in the face."
+  ],
+  "sections": [
+   {
+    "head": "Well-Rounded Specialists",
+    "parts": [
+     "Fighters learn the basics of all combat styles. Every fighter can swing an axe, fence with a rapier, wield a longsword or a greatsword, use a bow, and even trap foes in a net with some degree of skill. Likewise, a fighter is adept with shields and every form of armor. Beyond that basic degree of familiarity, each fighter specializes in a certain style of combat. Some concentrate on archery, some on fighting with two weapons at once, and some on augmenting their martial skills with magic. This combination of broad general ability and extensive specialization makes fighters superior combatants on battlefields and in dungeons alike."
+    ]
+   },
+   {
+    "head": "Trained for Danger",
+    "parts": [
+     "Not every member of the city watch, the village militia, or the queen's army is a fighter. Most of these troops are relatively untrained soldiers with only the most basic combat knowledge. Veteran soldiers, military officers, trained bodyguards, dedicated knights, and similar figures are fighters.",
+     "Some fighters feel drawn to use their training as adventurers. The dungeon delving, monster slaying, and other dangerous work common among adventurers is second nature for a fighter, not all that different from the life he or she left behind. There are greater risks, perhaps, but also much greater rewards—few fighters in the city watch have the opportunity to discover a magic flame tongue sword, for example.",
+     {
+      "sub": "Creating a Fighter"
+     }
+    ]
+   },
+   {
+    "head": "Creating a Fighter",
+    "parts": [
+     "As you build your fighter, think about two related elements of your character's background: Where did you get your combat training, and what set you apart from the mundane warriors around you? Were you particularly ruthless? Did you get extra help from a mentor, perhaps because of your exceptional dedication? What drove you to this training in the first place? A threat to your homeland, a thirst for revenge, or a need to prove yourself might all have been factors.",
+     "You might have enjoyed formal training in a noble's army or in a local militia. Perhaps you trained in a war academy, learning strategy, tactics, and military history. Or you might be self-taught-unpolished but well tested. Did you take up the sword as a way to escape the limits of life on a farm, or are you following a proud family tradition? Where did you acquire your weapons and armor? They might have been military issue or family heirlooms, or perhaps you scrimped and saved for years to buy them. Your armaments are now among your most important possessions—the only things that stand between you and death's embrace.",
+     {
+      "sub": "Quick Build"
+     },
+     "You can make a fighter quickly by following these suggestions. First, make Strength or Dexterity your highest ability score, depending on whether you want to focus on melee weapons or on archery (or finesse weapons). Your next-highest score should be Constitution, or Intelligence if you plan to adopt the Eldritch Knight martial archetype. Second, choose the soldier background."
+    ]
+   }
+  ],
+  "spark": "…fighters, perhaps the most diverse class of characters in the worlds of Dungeons & Dragons."
+ },
+ "class:monk": {
+  "id": "class:monk",
+  "name": "Monk",
+  "book": "PHB14",
+  "page": 76,
+  "scenes": [
+   "Her fists a blur as they deflect an incoming hail of arrows, a half-elf springs over a barricade and throws herself into the massed ranks of hobgoblins on the other side. She whirls among them, knocking their blows aside and sending them reeling, until at last she stands alone.",
+   "Taking a deep breath, a human covered in tattoos settles into a battle stance. As the first charging orcs reach him, he exhales and a blast of fire roars from his mouth, engulfing his foes.",
+   "Moving with the silence of the night, a black-clad halfling steps into a shadow beneath an arch and emerges from another inky shadow on a balcony a stone's throw away. She slides her blade free of its clothwrapped scabbard and peers through the open window at the tyrant prince, so vulnerable in the grip of sleep."
+  ],
+  "intro": [
+   "Whatever their discipline, monks are united in their ability to magically harness the energy that flows in their bodies. Whether channeled as a striking display of combat prowess or a subtler focus of defensive ability and speed, this energy infuses all that a monk does."
+  ],
+  "sections": [
+   {
+    "head": "The Magic of Ki",
+    "parts": [
+     "Monks make careful study of a magical energy that most monastic traditions call ki. This energy is an element of the magic that suffuses the multiverse—specifically, the element that flows through living bodies. Monks harness this power within themselves to create magical effects and exceed their bodies' physical capabilities, and some of their special attacks can hinder the flow of ki in their opponents. Using this energy, monks channel uncanny speed and strength into their unarmed strikes. As they gain experience, their martial training and their mastery of ki gives them more power over their bodies and the bodies of their foes."
+    ]
+   },
+   {
+    "head": "Training and Asceticism",
+    "parts": [
+     "Small walled cloisters dot the landscapes of the worlds of D&D, tiny refuges from the flow of ordinary life, where time seems to stand still. The monks who live there seek personal perfection through contemplation and rigorous training. Many entered the monastery as children, sent to live there when their parents died, when food couldn't be found to support them, or in return for some kindness that the monks had performed for their families.",
+     "Some monks live entirely apart from the surrounding population, secluded from anything that might impede their spiritual progress. Others are sworn to isolation, emerging only to serve as spies or assassins at the command of their leader, a noble patron, or some other mortal or divine power.",
+     "The majority of monks don't shun their neighbors, making frequent visits to nearby towns or villages and exchanging their service for food and other goods. As versatile warriors, monks often end up protecting their neighbors from monsters or tyrants.",
+     "For a monk, becoming an adventurer means leaving a structured, communal lifestyle to become a wanderer. This can be a harsh transition, and monks don't undertake it lightly. Those who leave their cloisters take their work seriously, approaching their adventures as personal tests of their physical and spiritual growth. As a rule, monks care little for material wealth and are driven by a desire to accomplish a greater mission than merely slaying monsters and plundering their treasure."
+    ]
+   },
+   {
+    "head": "Creating a Monk",
+    "parts": [
+     "As you make your monk character, think about your connection to the monastery where you learned your skills and spent your formative years. Were you an orphan or a child left on the monastery's threshold? Did your parents promise you to the monastery in gratitude for a service performed by the monks? Did you enter this secluded life to hide from a crime you committed? Or did you choose the monastic life for yourself?",
+     "Consider why you left. Did the head of your monastery choose you for a particularly important mission beyond the cloister? Perhaps you were cast out because of some violation of the community's rules. Did you dread leaving, or were you happy to go? Is there something you hope to accomplish outside the monastery? Are you eager to return to your home?",
+     "As a result of the structured life of a monastic community and the discipline required to harness ki, monks are almost always lawful in alignment.",
+     {
+      "sub": "Quick Build"
+     },
+     "You can make a monk quickly by following these suggestions. First, make Dexterity your highest ability score, followed by Wisdom. Second, choose the hermit background."
+    ]
+   }
+  ],
+  "spark": "Whatever their discipline, monks are united in their ability to magically harness the energy that flows in their bodies."
+ },
+ "class:paladin": {
+  "id": "class:paladin",
+  "name": "Paladin",
+  "book": "PHB14",
+  "page": 82,
+  "scenes": [
+   "Clad in plate armor that gleams in the sunlight despite the dust and grime of long travel, a human lays down her sword and shield and places her hands on a mortally wounded man. Divine radiance shines from her hands, the man's wounds knit closed, and his eyes open wide with amazement.",
+   "A dwarf crouches behind an outcrop, his black cloak making him nearly invisible in the night, and watches an orc war band celebrating its recent victory. Silently, he stalks into their midst and whispers an oath, and two orcs are dead before they even realize he is there.",
+   "Silver hair shining in a shaft of light that seems to illuminate only him, an elf laughs with exultation. His spear flashes like his eyes as he jabs again and again at a twisted giant, until at last his light overcomes its hideous darkness."
+  ],
+  "intro": [
+   "Whatever their origin and their mission, paladins are united by their oaths to stand against the forces of evil. Whether sworn before a god's altar and the witness of a priest, in a sacred glade before nature spirits and fey beings, or in a moment of desperation and grief with the dead as the only witness, a paladin's oath is a powerful bond. It is a source of power that turns a devout warrior into a blessed champion."
+  ],
+  "sections": [
+   {
+    "head": "The Cause of Righteousness",
+    "parts": [
+     "A paladin swears to uphold justice and righteousness, to stand with the good things of the world against the encroaching darkness, and to hunt the forces of evil wherever they lurk. Different paladins focus on various aspects of the cause of righteousness, but all are bound by the oaths that grant them power to do their sacred work. Although many paladins are devoted to gods of good, a paladin's power comes as much from a commitment to justice itself as it does from a god.",
+     "Paladins train for years to learn the skills of combat, mastering a variety of weapons and armor. Even so, their martial skills are secondary to the magical power they wield: power to heal the sick and injured, to smite the wicked and the undead, and to protect the innocent and those who join them in the fight for justice."
+    ]
+   },
+   {
+    "head": "Beyond the Mundane Life",
+    "parts": [
+     "Almost by definition, the life of a paladin is an adventuring life. Unless a lasting injury has taken him or her away from adventuring for a time, every paladin lives on the front lines of the cosmic struggle against evil. Fighters are rare enough among the ranks of the militias and armies of the world, but even fewer people can claim the true calling of a paladin. When they do receive the call, these warriors turn from their former occupations and take up arms to fight evil. Sometimes their oaths lead them into the service of the crown as leaders of elite groups of knights, but even then their loyalty is first to the cause of righteousness, not to crown and country.",
+     "Adventuring paladins take their work seriously. A delve into an ancient ruin or dusty crypt can be a quest driven by a higher purpose than the acquisition of treasure. Evil lurks in dungeons and primeval forests, and even the smallest victory against it can tilt the cosmic balance away from oblivion."
+    ]
+   },
+   {
+    "head": "Creating a Paladin",
+    "parts": [
+     "The most important aspect of a paladin character is the nature of his or her holy quest. Although the class features related to your oath don't appear until you reach 3rd level, plan ahead for that choice by reading the oath descriptions at the end of the class. Are you a devoted servant of good, loyal to the gods of justice and honor, a holy knight in shining armor venturing forth to smite evil? Are you a glorious champion of the light, cherishing everything beautiful that stands against the shadow, a knight whose oath descends from traditions older than many of the gods? Or are you an embittered loner sworn to take vengeance on those who have done great evil, sent as an angel of death by the gods or driven by your need for revenge? Appendix B lists many deities worshiped by paladins throughout the multiverse, such as Torm, Tyr, Heironeous, Paladine, Kiri-Jolith, Dol Arrah, the Silver Flame, Bahamut, Athena, Re-Horakhty, and Heimdall.",
+     "How did you experience your call to serve as a paladin? Did you hear a whisper from an unseen god or angel while you were at prayer? Did another paladin sense the potential within you and decide to train you as a squire? Or did some terrible event—the destruction of your home, perhaps—drive you to your quests? Perhaps you stumbled into a sacred grove or a hidden elven enclave and found yourself called to protect all such refuges of goodness and beauty. Or you might have known from your earliest memories that the paladin's life was your calling, almost as if you had been sent into the world with that purpose stamped on your soul.",
+     "As guardians against the forces of wickedness, paladins are rarely of any evil alignment. Most of them walk the paths of charity and justice. Consider how your alignment colors the way you pursue your holy quest and the manner in which you conduct yourself before gods and mortals. Your oath and alignment might be in harmony, or your oath might represent standards of behavior that you have not yet attained.",
+     {
+      "sub": "Quick Build"
+     },
+     "You can make a paladin quickly by following these suggestions. First, Strength should be your highest ability score, followed by Charisma. Second, choose the noble background."
+    ]
+   }
+  ],
+  "spark": "Whatever their origin and their mission, paladins are united by their oaths to stand against the forces of evil."
+ },
+ "class:ranger": {
+  "id": "class:ranger",
+  "name": "Ranger",
+  "book": "PHB14",
+  "page": 89,
+  "scenes": [
+   "Rough and wild looking, a human stalks alone through the shadows of trees, hunting the orcs he knows are planning a raid on a nearby farm. Clutching a shortsword in each hand, he becomes a whirlwind of steel, cutting down one enemy after another.",
+   "After tumbling away from a cone of freezing air, an elf finds her feet and draws back her bow to loose an arrow at the white dragon. Shrugging off the wave of fear that emanates from the dragon like the cold of its breath, she sends one arrow after another to find the gaps between the dragon's thick scales.",
+   "Holding his hand high, a half-elf whistles to the hawk that circles high above him, calling the bird back to his side. Whispering instructions in Elvish, he points to the owlbear he's been tracking and sends the hawk to distract the creature while he readies his bow."
+  ],
+  "intro": [
+   "Far from the bustle of cities and towns, past the hedges that shelter the most distant farms from the terrors of the wild, amid the dense-packed trees of trackless forests and across wide and empty plains, rangers keep their unending watch."
+  ],
+  "sections": [
+   {
+    "head": "Deadly Hunters",
+    "parts": [
+     "Warriors of the wilderness, rangers specialize in hunting the monsters that threaten the edges of civilization—humanoid raiders, rampaging beasts and monstrosities, terrible giants, and deadly dragons. They learn to track their quarry as a predator does, moving stealthily through the wilds and hiding themselves in brush and rubble. Rangers focus their combat training on techniques that are particularly useful against their specific favored foes.",
+     "Thanks to their familiarity with the wilds, rangers acquire the ability to cast spells that harness nature's power, much as a druid does. Their spells, like their combat abilities, emphasize speed, stealth, and the hunt. A ranger's talents and abilities are honed with deadly focus on the grim task of protecting the borderlands."
+    ]
+   },
+   {
+    "head": "Independent Adventurers",
+    "parts": [
+     "Though a ranger might make a living as a hunter, a guide, or a tracker, a ranger's true calling is to defend the outskirts of civilization from the ravages of monsters and humanoid hordes that press in from the wild. In some places, rangers gather in secretive orders or join forces with druidic circles. Many rangers, though, are independent almost to a fault, knowing that, when a dragon or a band of orcs attacks, a ranger might be the first—and possibly the last—line of defense.",
+     "This fierce independence makes rangers well suited to adventuring, since they are accustomed to life far from the comforts of a dry bed and a hot bath. Faced with city-bred adventurers who grouse and whine about the hardships of the wild, rangers respond with some mixture of amusement, frustration, and compassion. But they quickly learn that other adventurers who can carry their own weight in a fight against civilization's foes are worth any extra burden. Coddled city folk might not know how to feed themselves or find fresh water in the wild, but they make up for it in other ways."
+    ]
+   },
+   {
+    "head": "Creating a Ranger",
+    "parts": [
+     "As you create your ranger character, consider the nature of the training that gave you your particular capabilities. Did you train with a single mentor, wandering the wilds together until you mastered the ranger's ways? Did you leave your apprenticeship, or was your mentor slain—perhaps by the same kind of monster that became your favored enemy? Or perhaps you learned your skills as part of a band of rangers affiliated with a druidic circle, trained in mystic paths as well as wilderness lore. You might be self-taught, a recluse who learned combat skills, tracking, and even a magical connection to nature through the necessity of surviving in the wilds.",
+     "What's the source of your particular hatred of a certain kind of enemy? Did a monster kill someone you loved or destroy your home village? Or did you see too much of the destruction these monsters cause and commit yourself to reining in their depredations? Is your adventuring career a continuation of your work in protecting the borderlands, or a significant change?",
+     "What made you join up with a band of adventurers? Do you find it challenging to teach new allies the ways of the wild, or do you welcome the relief from solitude that they offer?",
+     {
+      "sub": "Quick Build"
+     },
+     "You can make a ranger quickly by following these suggestions. First, make Dexterity your highest ability score, followed by Wisdom. (Some rangers who focus on two-weapon fighting make Strength higher than Dexterity.) Second, choose the outlander background."
+    ]
+   }
+  ],
+  "spark": "…rangers keep their unending watch."
+ },
+ "class:rogue": {
+  "id": "class:rogue",
+  "name": "Rogue",
+  "book": "PHB14",
+  "page": 94,
+  "scenes": [
+   "Signaling for her companions to wait, a halfling creeps forward through the dungeon hall. She presses a near to the door, then pulls out a set of tools and picks the lock in the blink of an eye. Then she disappears into the shadows as her fighter friend moves forward to kick the door open.",
+   "A human lurks in the shadows of an alley while his accomplice prepares for her part in the ambush. When their target—a notorious slaver—passes the alleyway, the accomplice cries out, the slaver comes to investigate, and the assassin's blade cuts his throat before he can make a sound.",
+   "Suppressing a giggle, a gnome waggles her fingers and magically lifts the key ring from the guard's belt. In a moment, the keys are in her hand, the cell door is open, and she and her companions are free to make their escape."
+  ],
+  "intro": [
+   "Rogues rely on skill, stealth, and their foes' vulnerabilities to get the upper hand in any situation. They have a knack for finding the solution to just about any problem, demonstrating a resourcefulness and versatility that is the cornerstone of any successful adventuring party."
+  ],
+  "sections": [
+   {
+    "head": "Skill and Precision",
+    "parts": [
+     "Rogues devote as much effort to mastering the use of a variety of skills as they do to perfecting their combat abilities, giving them a broad expertise that few other characters can match. Many rogues focus on stealth and deception, while others refine the skills that help them in a dungeon environment, such as climbing, finding and disarming traps, and opening locks.",
+     "When it comes to combat, rogues prioritize cunning over brute strength. A rogue would rather make one precise strike, placing it exactly where the attack will hurt the target most, than wear an opponent down with a barrage of attacks. Rogues have an almost supernatural knack for avoiding danger, and a few learn magical tricks to supplement their other abilities."
+    ]
+   },
+   {
+    "head": "A Shady Living",
+    "parts": [
+     "Every town and city has its share of rogues. Most of them live up to the worst stereotypes of the class, making a living as burglars, assassins, cutpurses, and con artists. Often, these scoundrels are organized into thieves' guilds or crime families. Plenty of rogues operate independently, but even they sometimes recruit apprentices to help them in their scams and heists. A few rogues make an honest living as locksmiths, investigators, or exterminators, which can be a dangerous job in a world where dire rats—and wererats—haunt the sewers.",
+     "As adventurers, rogues fall on both sides of the law. Some are hardened criminals who decide to seek their fortune in treasure hoards, while others take up a life of adventure to escape from the law. Some have learned and perfected their skills with the explicit purpose of infiltrating ancient ruins and hidden crypts in search of treasure."
+    ]
+   },
+   {
+    "head": "Creating a Rogue",
+    "parts": [
+     "As you create your rogue character, consider the character's relationship to the law. Do you have a criminal past—or present? Are you on the run from the law or from an angry thieves' guild master? Or did you leave your guild in search of bigger risks and bigger rewards? Is it greed that drives you in your adventures, or some other desire or ideal?",
+     "What was the trigger that led you away from your previous life? Did a great con or heist gone terribly wrong cause you to reevaluate your career? Maybe you were lucky and a successful robbery gave you the coin you needed to escape the squalor of your life. Did wanderlust finally call you away from your home? Perhaps you suddenly found yourself cut off from your family or your mentor, and you had to find a new means of support. Or maybe you made a new friend—another member of your adventuring party—who showed you new possibilities for earning a living and employing your particular talents.",
+     {
+      "sub": "Quick Build"
+     },
+     "You can make a rogue quickly by following these suggestions. First. Dexterity should be your highest ability score. Make Intelligence your next-highest if you want to excel at Investigation or plan to take up the Arcane Trickster archetype. Choose Charisma instead if you plan to emphasize deception and social interaction. Second, choose the charlatan background."
+    ]
+   }
+  ],
+  "spark": "Rogues rely on skill, stealth, and their foes' vulnerabilities to get the upper hand in any situation."
+ },
+ "class:sorcerer": {
+  "id": "class:sorcerer",
+  "name": "Sorcerer",
+  "book": "PHB14",
+  "page": 99,
+  "scenes": [
+   "Golden eyes flashing, a human stretches out her hand and unleashes the dragonfire that burns in her veins. As an inferno rages around her foes, leathery wings spread from her back and she takes to the air.",
+   "Long hair whipped by a conjured wind, a half-elf spreads his arms wide and throws his head back. Lifting him momentarily off the ground, a wave of magic surges up in him, through him, and out from him in a mighty blast of lightning.",
+   "Crouching behind a stalagmite, a halfling points a finger at a charging troglodyte. A blast of fire springs from her finger to strike the creature. She ducks back behind the rock formation with a grin, unaware that her wild magic has turned her skin bright blue."
+  ],
+  "intro": [
+   "Sorcerers carry a magical birthright conferred upon them by an exotic bloodline, some otherworldly influence, or exposure to unknown cosmic forces. One can't study sorcery as one learns a language, any more than one can learn to live a legendary life. No one chooses sorcery; the power chooses the sorcerer."
+  ],
+  "sections": [
+   {
+    "head": "Raw Magic",
+    "parts": [
+     "Magic is a part of every sorcerer, suffusing body, mind, and spirit with a latent power that waits to be tapped. Some sorcerers wield magic that springs from an ancient bloodline infused with the magic of dragons. Others carry a raw, uncontrolled magic within them, a chaotic storm that manifests in unexpected ways.",
+     "The appearance of sorcerous powers is wildly unpredictable. Some draconic bloodlines produce exactly one sorcerer in every generation, but in other lines of descent every individual is a sorcerer. Most of the time, the talents of sorcery appear as apparent flukes. Some sorcerers can't name the origin of their power, while others trace it to strange events in their own lives. The touch of a demon, the blessing of a dryad at a baby's birth, or a taste of the water from a mysterious spring might spark the gift of sorcery. So too might the gift of a deity of magic, exposure to the elemental forces of the Inner Planes or the maddening chaos of Limbo, or a glimpse into the inner workings of reality.",
+     "Sorcerers have no use for the spellbooks and ancient tomes of magic lore that wizards rely on, nor do they rely on a patron to grant their spells as warlocks do. By learning to harness and channel their own inborn magic, they can discover new and staggering ways to unleash that power."
+    ]
+   },
+   {
+    "head": "Unexplained Powers",
+    "parts": [
+     "Sorcerers are rare in the world, and it's unusual to find a sorcerer who is not involved in the adventuring life in some way. People with magical power seething in their veins soon discover that the power doesn't like to stay quiet. A sorcerer's magic wants to be wielded, and it has a tendency to spill out in unpredictable ways if it isn't called on.",
+     "Sorcerers often have obscure or quixotic motivations driving them to adventure. Some seek a greater understanding of the magical force that infuses them, or the answer to the mystery of its origin. Others hope to find a way to get rid of it, or to unleash its full potential. Whatever their goals, sorcerers are every bit as useful to an adventuring party as wizards, making up for a comparative lack of breadth in their magical knowledge with enormous flexibility in using the spells they know."
+    ]
+   },
+   {
+    "head": "Creating a Sorcerer",
+    "parts": [
+     "The most important question to consider when creating your sorcerer is the origin of your power. As a starting character, you'll choose an origin that ties to a draconic bloodline or the influence of wild magic, but the exact source of your power is up to you to decide. Is it a family curse, passed down to you from distant ancestors? Or did some extraordinary event leave you blessed with inherent magic but perhaps scarred as well?",
+     "How do you feel about the magical power coursing through you? Do you embrace it, try to master it, or revel in its unpredictable nature? Is it a blessing or a curse? Did you seek it out, or did it find you? Did you have the option to refuse it, and do you wish you had? What do you intend to do with it? Perhaps you feel like you've been given this power for some lofty purpose. Or you might decide that the power gives you the right to do what you want, to take what you want from those who lack such power. Perhaps your power links you to a powerful individual in the world—the fey creature that blessed you at birth, the dragon who put a drop of its blood into your veins, the lich who created you as an experiment, or the deity who chose you to carry this power.",
+     {
+      "sub": "Quick Build"
+     },
+     "You can make a sorcerer quickly by following these suggestions. First, Charisma should be your highest ability score, followed by Constitution. Second, choose the hermit background. Third, choose the light, prestidigitation, ray of frost, and shocking grasp cantrips, along with the 1st-level spells shield and magic missile."
+    ]
+   }
+  ],
+  "spark": "Sorcerers carry a magical birthright conferred upon them by an exotic bloodline, some otherworldly influence, or exposure to unknown cosmic forces."
+ },
+ "class:warlock": {
+  "id": "class:warlock",
+  "name": "Warlock",
+  "book": "PHB14",
+  "page": 105,
+  "scenes": [
+   "With a pseudodragon curled on his shoulder, a young elf in golden robes smiles warmly, weaving a magical charm into his honeyed words and bending the palace sentinel to his will.",
+   "As flames spring to life in her hands, a wizened human whispers the secret name of her demonic patron, infusing her spell with fiendish magic.",
+   "Shifting his gaze between a battered tome and the odd alignment of the stars overhead, a wild-eyed tiefling chants the mystic ritual that will open a doorway to a distant world."
+  ],
+  "intro": [
+   "Warlocks are seekers of the knowledge that lies hidden in the fabric of the multiverse. Through pacts made with mysterious beings of supernatural power, warlocks unlock magical effects both subtle and spectacular. Drawing on the ancient knowledge of beings such as fey nobles, demons, devils, hags, and alien entities of the Far Realm, warlocks piece together arcane secrets to bolster their own power."
+  ],
+  "sections": [
+   {
+    "head": "Sworn and Beholden",
+    "parts": [
+     "A warlock is defined by a pact with an otherworldly being. Sometimes the relationship between warlock and patron is like that of a cleric and a deity, though the beings that serve as patrons for warlocks are not gods. A warlock might lead a cult dedicated to a demon prince, an archdevil, or an utterly alien entity—beings not typically served by clerics. More often, though, the arrangement is similar to that between a master and an apprentice. The warlock learns and grows in power, at the cost of occasional services performed on the patron's behalf.",
+     "The magic bestowed on a warlock ranges from minor but lasting alterations to the warlock's being (such as the ability to see in darkness or to read any language) to access to powerful spells. Unlike bookish wizards, warlocks supplement their magic with some facility at hand-to-hand combat. They are comfortable in light armor and know how to use simple weapons."
+    ]
+   },
+   {
+    "head": "Delvers into Secrets",
+    "parts": [
+     "Warlocks are driven by an insatiable need for knowledge and power, which compels them into their pacts and shapes their lives. This thirst drives warlocks into their pacts and shapes their later careers as well.",
+     "Stories of warlocks binding themselves to fiends are widely known. But many warlocks serve patrons that are not fiendish. Sometimes a traveler in the wilds comes to a strangely beautiful tower, meets its fey lord or lady, and stumbles into a pact without being fully aware of it. And sometimes, while poring over tomes of forbidden lore, a brilliant but crazed student's mind is opened to realities beyond the material world and to the alien beings that dwell in the outer void.",
+     "Once a pact is made, a warlock's thirst for knowledge and power can't be slaked with mere study and research. No one makes a pact with such a mighty patron if he or she doesn't intend to use the power thus gained. Rather, the vast majority of warlocks spend their days in active pursuit of their goals, which typically means some kind of adventuring. Furthermore, the demands of their patrons drive warlocks toward adventure."
+    ]
+   },
+   {
+    "head": "Creating a Warlock",
+    "parts": [
+     "As you make your warlock character, spend some time thinking about your patron and the obligations that your pact imposes upon you. What led you to make the pact, and how did you make contact with your patron?",
+     "Were you seduced into summoning a devil, or did you seek out the ritual that would allow you to make contact with an alien elder god? Did you search for your patron, or did your patron find and choose you? Do you chafe under the obligations of your pact or serve joyfully in anticipation of the rewards promised to you?",
+     "Work with your DM to determine how big a part your pact will play in your character's adventuring career.",
+     "Your patron's demands might drive you into adventures, or they might consist entirely of small favors you can do between adventures.",
+     "What kind of relationship do you have with your patron? Is it friendly, antagonistic, uneasy, or romantic? How important does your patron consider you to be? What part do you play in your patron's plans? Do you know other servants of your patron?",
+     "How does your patron communicate with you? If you have a familiar, it might occasionally speak with your patron's voice. Some warlocks find messages from their patrons etched on trees, mingled among tea leaves, or adrift in the clouds—messages that only the warlock can see. Otherwarlocks converse with their patrons in dreams or waking visions, or deal only with intermediaries.",
+     {
+      "sub": "Quick Build"
+     },
+     "You can make a warlock quickly by following these suggestions. First, Charisma should be your highest ability score, followed by Constitution. Second, choose the charlatan background. Third, choose the eldritch blast and chill touch cantrips, along with the 1st-level spells ray of sickness and witch bolt."
+    ]
+   }
+  ],
+  "spark": "Warlocks are seekers of the knowledge that lies hidden in the fabric of the multiverse."
+ },
+ "class:wizard": {
+  "id": "class:wizard",
+  "name": "Wizard",
+  "book": "PHB14",
+  "page": 112,
+  "scenes": [
+   "Clad in the silver robes that denote her station, an elf closes her eyes to shut out the distractions of the battlefield and begins her quiet chant. Fingers weaving in front of her, she completes her spell and launches a tiny bead of fire toward the enemy ranks, where it erupts into a conflagration that engulfs the soldiers.",
+   "Checking and rechecking his work, a human scribes an intricate magic circle in chalk on the bare stone floor, then sprinkles powdered iron along every line and graceful curve. When the circle is complete, he drones a long incantation. A hole opens in space inside the circle, bringing a whiff of brimstone from the otherworldly plane beyond.",
+   "Crouching on the floor in a dungeon intersection, a gnome tosses a handful of small bones inscribed with mystic symbols, muttering a few words of power over them. Closing his eyes to see the visions more clearly, he nods slowly, then opens his eyes and points down the passage to his left."
+  ],
+  "intro": [
+   "Wizards are supreme magic-users, defined and united as a class by the spells they cast. Drawing on the subtle weave of magic that permeates the cosmos, wizards cast spells of explosive fire, arcing lightning, subtle deception, and brute-force mind control. Their magic conjures monsters from other planes of existence, glimpses the future, or turns slain foes into zombies. Their mightiest spells change one substance into another, call meteors down from the sky, or open portals to other worlds."
+  ],
+  "sections": [
+   {
+    "head": "Scholars of the Arcane",
+    "parts": [
+     "Wild and enigmatic, varied in form and function, the power of magic draws students who seek to master its mysteries. Some aspire to become like the gods, shaping reality itself. Though the casting of a typical spell requires merely the utterance of a few strange words, fleeting gestures, and sometimes a pinch or clump of exotic materials, these surface components barely hint at the expertise attained after years of apprenticeship and countless hours of study.",
+     "Wizards live and die by their spells. Everything else is secondary. They learn new spells as they experiment and grow in experience. They can also learn them from other wizards, from ancient tomes or inscriptions, and from ancient creatures (such as the fey) that are steeped in magic."
+    ]
+   },
+   {
+    "head": "The Lure of Knowledge",
+    "parts": [
+     "Wizards' lives are seldom mundane. The closest a wizard is likely to come to an ordinary life is working as a sage or lecturer in a library or university, teaching others the secrets of the multiverse. Other wizards sell their services as diviners, serve in military forces, or pursue lives of crime or domination.",
+     "But the lure of knowledge and power calls even the most unadventurous wizards out of the safety of their libraries and laboratories and into crumbling ruins and lost cities. Most wizards believe that their counterparts in ancient civilizations knew secrets of magic that have been lost to the ages, and discovering those secrets could unlock the path to a power greater than any magic available in the present age."
+    ]
+   },
+   {
+    "head": "Creating a Wizard",
+    "parts": [
+     "Creating a wizard character demands a backstory dominated by at least one extraordinary event. How did your character first come into contact with magic? How did you discover you had an aptitude for it? Do you have a natural talent, or did you simply study hard and practice incessantly? Did you encounter a magical creature or an ancient tome that taught you the basics of magic?",
+     "What drew you forth from your life of study? Did your first taste of magical knowledge leave you hungry for more? Have you received word of a secret repository of knowledge not yet plundered by any other wizard? Perhaps you're simply eager to put your newfound magical skills to the test in the face of danger.",
+     {
+      "sub": "Quick Build"
+     },
+     "You can make a wizard quickly by following these suggestions. First, Intelligence should be your highest ability score, followed by Constitution or Dexterity. If you plan to join the School of Enchantment, make Charisma your next-best score. Second, choose the sage background. Third, choose the mage hand, light, and ray of frost cantrips, along with the following 1st-level spells for your spellbook: burning hands, charm person, feather fall, mage armor, magic missile, and sleep."
+    ]
+   }
+  ],
+  "spark": "Wizards are supreme magic-users, defined and united as a class by the spells they cast."
+ },
+ "class:artificer": {
+  "id": "class:artificer",
+  "name": "artificer",
+  "book": "TCE",
+  "page": 9,
+  "intro": [
+   "Masters of invention, artificers use ingenuity and magic to unlock extraordinary capabilities in objects. They see magic as a complex system waiting to be decoded and then harnessed in their spells and inventions.",
+   "Artificers use a variety of tools to channel their arcane power. To cast a spell, an artificer might use alchemist's supplies to create a potent elixir, calligrapher's supplies to inscribe a sigil of power, or tinker's tools to craft a temporary charm. The magic of artificers is tied to their tools and their talents, and few other characters can produce the right tool for a job as well as an artificer."
+  ],
+  "sections": [
+   {
+    "head": "Artificers in Many Worlds",
+    "parts": [
+     "Throughout the D&D multiverse, artificers create inventions and magic items of peace and war. Many lives have been brightened or saved because of the work of kind artificers, but countless lives have also been lost because of the mass destruction unleashed by certain artificers' creations.",
+     "In the Forgotten Realms, the island of Lantan is home to many artificers, and in the world of Dragonlance, tinker gnomes are often members of this class. The strange technologies in the Barrier Peaks of the world of Greyhawk have inspired some folk to walk the path of the artificer, and in Mystara, various nations employ artificers to keep airships and other wondrous devices operational.",
+     "Artificers in the City of Sigil share discoveries from throughout the multiverse, and from there, the gnome artificer Vi runs a cosmos-spanning business that hires adventurers to fix problems that others deem unfixable. In Vi's home world, Eberron, magic is harnessed as a form of science and deployed throughout society, largely as a result of the wondrous ingenuity of artificers."
+    ]
+   }
+  ],
+  "spark": "They see magic as a complex system waiting to be decoded and then harnessed in their spells and inventions."
+ }
+}

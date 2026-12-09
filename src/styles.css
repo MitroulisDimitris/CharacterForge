@@ -12082,3 +12082,367 @@ button.actions-row-name .actions-name::after {
 .sess-page-actions .btn {
   min-height: 44px;
 }
+
+/* ---- Lore: scenes, chips, Wiki rows (docs/lore-plan.md) ---- */
+.lore-scene {
+  --lore: var(--lore-tint, var(--class-color, var(--accent)));
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--lore);
+  border-radius: 0 12px 12px 0;
+  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--lore) 10%, transparent);
+}
+.lore-scene blockquote {
+  margin: 0;
+  font-family: "Crimson Pro", Georgia, serif;
+  font-style: italic;
+  font-size: 18px;
+  line-height: 1.42;
+  color: var(--text);
+  animation: lore-in 0.35s ease both;
+}
+.lore-scene figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.lore-next,
+.lore-more {
+  background: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--muted);
+  font: inherit;
+  padding: 0 14px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.lore-next:hover,
+.lore-more:hover {
+  color: var(--text);
+  border-color: var(--gold);
+}
+.lore-more {
+  min-height: 36px;
+  color: var(--gold);
+  margin-top: 4px;
+}
+@keyframes lore-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lore-scene blockquote {
+    animation: none;
+  }
+}
+.lore-story {
+  --lore: var(--lore-tint, var(--class-color, var(--accent)));
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--lore);
+  border-radius: 12px;
+  padding: 10px 12px 12px;
+  background: var(--surface-2);
+}
+.lore-story-head {
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+.lore-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lore-chip {
+  background: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13.5px;
+  padding: 0 14px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.lore-chip:hover {
+  color: var(--text);
+}
+.lore-chip.on {
+  color: var(--text);
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+.lore-open {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-3);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.lore-open p {
+  margin: 0 0 8px;
+}
+.lore-open p:last-of-type {
+  margin-bottom: 0;
+}
+.lore-rows {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  margin: 14px 0;
+}
+.lore-rows header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.lore-rows h3 {
+  margin: 0;
+  font-size: 14px;
+  color: var(--gold);
+}
+.lore-row + .lore-row {
+  border-top: 1px solid var(--border);
+}
+.lore-row > button {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  padding: 10px 16px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.lore-row-arrow {
+  color: var(--gold);
+  width: 12px;
+  flex: none;
+}
+.lore-row-teaser {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.lore-row-body {
+  padding: 0 16px 14px 40px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.lore-row-body p {
+  margin: 0 0 8px;
+}
+@media (max-width: 820px) {
+  .lore-row > button {
+    flex-wrap: wrap;
+    gap: 2px 10px;
+  }
+  .lore-row-teaser {
+    flex-basis: 100%;
+    padding-left: 22px;
+  }
+}
+.heritage {
+  border-top: 3px solid var(--lore-tint);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.heritage-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--lore-tint);
+}
+.heritage-head strong {
+  font-family: var(--font-head);
+  font-size: 19px;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+.heritage .lab {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.heritage-head .lab {
+  margin-left: auto;
+}
+.heritage-sub p {
+  margin: 4px 0 0;
+  font-family: "Crimson Pro", Georgia, serif;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.heritage-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.heritage-names .lab {
+  flex-basis: 100%;
+}
+.name-suggest {
+  grid-column: 1 / -1;
+  margin-top: -6px;
+}
+.name-suggest-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--gold);
+  border-radius: 12px;
+  background: var(--surface-2);
+  max-width: 520px;
+}
+.name-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.name-chip,
+.name-more {
+  min-height: 44px;
+  padding: 0 14px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+}
+.name-more {
+  background: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--muted);
+}
+.lore-question {
+  font-family: "Crimson Pro", Georgia, serif;
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.4;
+  margin: 0 0 12px;
+}
+.lore-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lore-story.bare {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.lore-story.bare .lore-chip {
+  min-height: 44px;
+  font-size: 13px;
+  padding: 0 12px;
+}
+.heritage .lore-scene blockquote {
+  font-size: 17px;
+}
+/* Too cramped for the (i) card: the character-so-far column during creation (user feedback 2026-12-09) */
+.sum-wide .score-info,
+.sum-narrow .score-info,
+.cr-sheet-body .score-info {
+  display: none;
+}
+/* The step list in the creation sidebar scrolls with the rest: sticky, the stats slid over it (user feedback 2026-12-09) */
+:root[data-layout="hero"] .hero-side .steps {
+  position: static;
+}
+/* the class picture beside its one-line summary */
+.lore-scene.has-img {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+}
+.lore-scene-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.lore-img {
+  flex: none;
+  width: 136px;
+  aspect-ratio: 3 / 4;
+  height: auto;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: #e8e2d6;
+}
+:root[data-theme="light"] .lore-img {
+  mix-blend-mode: multiply;
+  border-color: transparent;
+}
+.wiki-lore .lore-img {
+  width: 176px;
+}
+@media (max-width: 860px) {
+  .lore-img,
+  .wiki-lore .lore-img {
+    width: 104px;
+  }
+}
+/* the class icon: a tinted silhouette in the class colour on a dark tile */
+.lore-img.lore-icon {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--lore) 30%, #1c1815), #15110e 75%);
+  border-color: color-mix(in srgb, var(--lore) 45%, var(--border));
+}
+.lore-icon i {
+  width: 74%;
+  aspect-ratio: 1;
+  background: var(--lore);
+  -webkit-mask: var(--m) center / contain no-repeat;
+  mask: var(--m) center / contain no-repeat;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+}
+:root[data-theme="light"] .lore-img.lore-icon {
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--lore) 22%, #fbf3e2), #ecdfc4 80%);
+  mix-blend-mode: normal;
+  border-color: color-mix(in srgb, var(--lore) 40%, #cdb98f);
+}
+:root[data-theme="light"] .lore-icon i {
+  background: color-mix(in srgb, var(--lore) 78%, #2a1d12);
+  filter: none;
+}
+.wiki-glyph {
+  display: block;
+  -webkit-mask: var(--m) center / contain no-repeat;
+  mask: var(--m) center / contain no-repeat;
+}
+:root[data-theme="light"] .wiki-glyph {
+  filter: brightness(0.62) saturate(1.25);
+}

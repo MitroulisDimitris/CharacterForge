@@ -7,6 +7,7 @@ import type { TabProps } from "../../types";
 import { FeatChoicesEditor } from "./FeatChoicesEditor";
 import { Card, ChipPicker, Counter, Field, Segmented, Select } from "../../../components/ui";
 import { AbilityPreview, WithPreview, useHover } from "./Preview";
+import { Heritage } from "./Heritage";
 import { deriveWith } from "../preview";
 import { SKILL_INFO } from "../data/skillInfo";
 
@@ -65,6 +66,8 @@ export function SpeciesTab({ c, d, set, books }: TabProps<Character, Derived>) {
       <Card todo="species" title={word}>
         <WithPreview
           panel={
+            <>
+            {shownSp && is2014 && <Heritage speciesId={shownSp.id} lineageId={shownSp.id === c.species ? c.lineage : undefined} />}
             <AbilityPreview
               before={before}
               after={after}
@@ -73,6 +76,7 @@ export function SpeciesTab({ c, d, set, books }: TabProps<Character, Derived>) {
               chips={shownSp ? [...shownSp.traits.map((t) => t.name), ...(shownSp.lineages ? [`${shownSp.lineages.length} ${(shownSp.lineageLabel ?? "lineage").toLowerCase()} options`] : [])] : []}
               empty={`Hover a ${word.toLowerCase()} to see exactly what it changes.`}
             />
+            </>
           }
         >
         <div className="option-grid">

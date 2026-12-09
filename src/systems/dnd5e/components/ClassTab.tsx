@@ -16,6 +16,8 @@ import { Card, ChipPicker, Counter, Field, Segmented, Select } from "../../../co
 import { SKILL_INFO } from "../data/skillInfo";
 import { picksAt } from "../data/sorcerer";
 import { searchFilter } from "../../../search";
+import { bookPage, chipsOf, classIcon, loreOfClass, sparkText, useLore } from "../../../lore";
+import { LoreSpark, LoreStory } from "../../../components/Lore";
 
 /** Everything a class choice resets (picks that belong to the old class). */
 export const classResetPatch = (cls: ClassDef, level: number): Partial<Character> => ({
@@ -52,6 +54,7 @@ export const classResetPatch = (cls: ClassDef, level: number): Partial<Character
 /** A class's strengths chart and key facts (the preview panel on PC, inline under the picked class on phones). */
 function ClassProfileCard({ k, previewing, small, onDone }: { k: ClassDef; previewing: boolean; small?: boolean; onDone?: () => void }) {
   const prof = CLASS_PROFILES[k.id];
+  const lore = loreOfClass(useLore(), k.id);
   if (!prof) return null;
   const best = STRENGTH_AXES.map((n, i) => [n, prof.strengths[i]] as const)
     .sort((x, y) => y[1] - x[1])
@@ -60,6 +63,8 @@ function ClassProfileCard({ k, previewing, small, onDone }: { k: ClassDef; previ
   return (
     <div className={`preview-card ${small ? "cls-inline" : ""}`} style={{ "--class-color": prof.color } as CSSProperties}>
       {!small && <PreviewHead title={k.name} previewing={previewing} />}
+      {lore && <LoreSpark key={`spark-${k.id}`} text={sparkText(lore)} credit={bookPage(lore)} icon={classIcon(k.id)} />}
+      {!small && lore && <LoreStory key={`story-${k.id}`} title={`Meet the ${k.name}`} chips={chipsOf(lore)} />}
       <Radar
         axes={[...STRENGTH_AXES]}
         values={prof.strengths}
@@ -211,6 +216,7 @@ export function ClassTab(props: TabProps<Character, Derived>) {
       {is2014 && c.level === 1 && (
         <Card todo="class" title="Class" aside={<span className="muted">Changing it clears your class choices</span>}>
           <ClassPicker {...props} />
+          <p className="credits muted">Class icons: Delapouite and Lorc, game-icons.net (CC BY 3.0).</p>
         </Card>
       )}
 
