@@ -88,6 +88,9 @@ export interface Character {
   /** Hit points past level 1 default to the average of the hit die; a roll the player chose to make
    *  instead is kept here per level (index 0 = level 2; 0 or missing = the average). */
   hpRolls: number[];
+  /** Answers given to Aldric ("Help me choose"): the class questions (fight, out, magic, track) and the subclass
+   *  ones (`sub.<class>.<question>`, data2014/subclassHelper.ts), so the subclass helper at level-up can reuse them. */
+  helper?: Record<string, string>;
 
   species: string;
   lineage: string;
@@ -397,6 +400,7 @@ export function normalizeCharacter(raw: unknown, edition: Edition = "2024"): Cha
     ...d,
     ...r,
     hpRolls,
+    helper: r.helper && typeof r.helper === "object" ? Object.fromEntries(Object.entries(r.helper).filter(([, v]) => typeof v === "string")) : {},
     edition,
     base: { ...d.base, ...(r.base ?? {}) },
     coins: { ...d.coins, ...(r.coins ?? {}) },

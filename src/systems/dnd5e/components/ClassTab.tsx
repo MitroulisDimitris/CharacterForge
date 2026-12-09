@@ -19,7 +19,8 @@ import { searchFilter } from "../../../search";
 import { bookPage, chipsOf, classIcon, loreOfClass, sparkText, useLore } from "../../../lore";
 import { LoreSpark, LoreStory } from "../../../components/Lore";
 import { LazyScreen, lazyNamed } from "../../../lazy";
-import { matchClasses, type HelperAnswers } from "../data2014/helper";
+import { AskAldric } from "../../../components/AldricStrip";
+import { CLASS_QUESTIONS, matchClasses, type HelperAnswers } from "../data2014/helper";
 
 const Innkeeper = lazyNamed(() => import("./Innkeeper"), "Innkeeper");
 
@@ -133,10 +134,12 @@ export function ClassPicker({ c, d, set, books }: TabProps<Character, Derived>) 
   const [details, setDetails] = useState(true);
   const top = useRef<HTMLDivElement>(null);
   const folded = !!picked && !browsing;
-  // "Help me choose": Aldric's answers stay while the step is open, so reopening the talk goes straight to the matches.
-  const [answers, setAnswers] = useState<HelperAnswers>({});
+  // "Help me choose": Aldric's answers are saved on the character (reopening goes straight to the matches, and the
+  // subclass helper at level-up reuses them).
+  const answers: HelperAnswers = Object.fromEntries(CLASS_QUESTIONS.map((x) => [x.id, c.helper?.[x.id]]).filter(([, v]) => v));
+  const setAnswers = (a: HelperAnswers) => set({ helper: { ...c.helper, ...a } });
   const [talking, setTalking] = useState(false);
-  const [marked, setMarked] = useState(false);
+  const [marked, setMarked] = useState(() => Object.keys(answers).length > 0);
   const suits = marked && Object.keys(answers).length ? new Set(matchClasses(answers, classes.map((k) => k.id)).map((m) => m.id)) : null;
   const done = () => {
     setBrowsing(false);
@@ -163,10 +166,7 @@ export function ClassPicker({ c, d, set, books }: TabProps<Character, Derived>) 
       )}
       {!folded && (
         <div className="aldric-row">
-          <button type="button" className="aldric-ask" onClick={() => setTalking(true)}>
-            <img src={`${import.meta.env.BASE_URL}innkeeper/face.webp`} alt="" width={34} height={34} />
-            {suits ? "Talk to Aldric again" : "Not sure? Ask Aldric"}
-          </button>
+          <AskAldric again={!!suits} onClick={() => setTalking(true)} />
           {suits && (
             <button type="button" className="btn ghost aldric-hide" onClick={() => setMarked(false)}>
               Hide his picks

@@ -5,9 +5,17 @@
 //  - "range + puzzles + lots of magic + lots of options" suggests the Wizard and the Sorcerer;
 //  - closing marks exactly 3 classes "Suits you"; reopening goes straight to the matches; "Choose" picks the class;
 //  - no page error, no horizontal scroll, buttons ≥ 44 px.
+// Subclasses (Aldric's strip, components/AldricStrip.tsx):
+//  - creation: after the class talk, picking Cleric shows the strip open (he knows the answers); a tap marks
+//    "Suits you" and his pick's "Choose" button picks it;
+//  - level-up: a level 2 Fighter who told him "keep it simple" levels to 3: the strip opens by itself with the
+//    simple archetypes already marked; answering changes the marks; "Choose" picks the archetype.
 // Screenshots → test-results/helper/.   node scripts/qa-helper.mjs [http://localhost:5173]
 import fs from "fs";
+import os from "os";
+import path from "path";
 import puppeteer from "puppeteer-core";
+import { cleanupQA } from "./qa-cleanup.mjs";
 
 const BASE = process.argv[2] ?? "http://localhost:5173";
 const OUT = "test-results/helper";
@@ -112,11 +120,72 @@ try {
     await p.waitForSelector(".ik-match", { timeout: 5000 }).catch(() => {});
     await clickB("^Choose Wizard"); await wait(900);
     check(await p.evaluate(() => /Wizard/.test(document.querySelector(".option.on")?.textContent ?? "")), `${tag}: "Choose Wizard" picks the Wizard`);
+    // a class that picks its subclass at level 1: the strip is already open (he knows the class answers)
+    await p.evaluate(() => [...document.querySelectorAll(".compact-classes .option")].find((o) => /^Cleric/.test(o.querySelector("strong")?.textContent.trim() ?? ""))?.click());
+    await wait(1200);
+    check(await p.evaluate(() => !!document.querySelector(".aldric-strip")), `${tag}: Cleric: Aldric's strip is open by the Divine Domains`);
+    await p.evaluate(() => document.querySelector(".aldric-strip")?.scrollIntoView({ block: "start" }));
+    await clickB("^Healing$"); await wait(800);
+    const clericTags = await p.evaluate(() => [...document.querySelectorAll(".option-grid:not(.compact-classes) .option .fit-tag")].filter((t) => t.textContent === "Suits you").map((t) => t.closest(".option").querySelector("strong").firstChild.textContent.trim()));
+    check(clericTags.length >= 1 && clericTags.length <= 3 && clericTags.includes("Life Domain"), `${tag}: "Healing" marks ${clericTags.join(", ")}`);
+    const pickName = await p.evaluate(() => document.querySelector(".aldric-pick strong")?.textContent ?? "");
+    await shot(`${skin}-${w}-5-subclass-strip`);
+    await clickB(`^Choose ${pickName}$`); await wait(900);
+    check(!!pickName && (await p.evaluate((n) => [...document.querySelectorAll(".option.on")].some((o) => o.textContent.includes(n)), pickName)), `${tag}: "Choose ${pickName}" picks it`);
+    const smallStrip = await p.evaluate(() => [...document.querySelectorAll(".aldric-strip button")].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 44).map((b) => b.textContent.trim() || b.getAttribute("aria-label")));
+    check(smallStrip.length === 0, `${tag}: the strip's buttons are at least 44 px (${smallStrip.join(", ") || "all"})`);
     await p.evaluate(() => localStorage.removeItem("character-forge:theme"));
   }
+  // ---------- level-up: a Fighter reaching level 3 ----------
+  for (const [w, h] of [[1370, 900], [390, 844]]) {
+    const tag = `level-up ${w < 600 ? "phone" : "PC"}`;
+    await p.setViewport({ width: w, height: h, isMobile: w < 600, hasTouch: w < 600 });
+    await p.goto(BASE, { waitUntil: "networkidle2" });
+    await wait(1200);
+    if (await p.evaluate(() => !!document.querySelector('[role="tab"]'))) { await clickB("My characters"); await wait(1000); }
+    // the page reopens the unfinished new character from the class passes: leave it
+    if (await p.evaluate(() => /New character/i.test(document.body.textContent) && !document.querySelector(".main-nav-link"))) { await clickB("^Cancel$"); await wait(1200); }
+    const name = `QA Aldric Fighter ${w}`;
+    const file = path.join(os.tmpdir(), "qa-helper.json");
+    fs.writeFileSync(file, JSON.stringify({ format: "character-forge", system: "dnd2014", books: ["PHB14", "XGE", "TCE"], character: { edition: "2014", name, cls: "fighter", fightingStyle: "defense", classSkills: ["athletics", "perception"], species: "human14", background: "soldier14", level: 2, helper: { fight: "close", track: "simple" } } }));
+    const input = await p.waitForSelector('input[type="file"][accept*="json"]', { timeout: 10000 }).catch(() => null);
+    if (!input) { await shot(`levelup-${w}-0-no-import`); check(false, `${tag}: the library's import is there`); continue; }
+    await input.uploadFile(file);
+    await wait(2500);
+    const at = await p.evaluate((n) => { const el = [...document.querySelectorAll("*")].find((x) => x.children.length === 0 && x.textContent.trim() === n && x.offsetParent); el?.scrollIntoView({ block: "center" }); const r = el?.getBoundingClientRect(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null; }, name);
+    if (!at) { check(false, `${tag}: the QA fighter is in the library`); continue; }
+    await p.mouse.click(...at); await wait(2500);
+    // (on phones the button sits in the folded side panel; the strip is what's tested here)
+    const up = await p.evaluate(() => { const b = document.querySelector(".hero-levelup"); b?.click(); return !!b; });
+    if (!up) await shot(`levelup-${w}-0-sheet`);
+    check(up, `${tag}: Level up opens`);
+    await wait(1200);
+    await clickB("^Level up & choose now"); await wait(1200);
+    for (let n = 0; n < 6 && !(await p.$(".modal-backdrop .aldric-strip")); n++) { await clickB("^Done, next"); await wait(1000); }
+    const strip = await p.evaluate(() => document.querySelector(".modal-backdrop .aldric-strip")?.textContent ?? "");
+    check(/marked a few already/.test(strip), `${tag}: the strip opens by itself in the level-up window, picks already marked`);
+    const simple = await p.evaluate(() => [...document.querySelectorAll(".modal-backdrop .option .fit-tag")].filter((t) => t.textContent === "Suits you").map((t) => t.closest(".option").querySelector("strong").firstChild.textContent.trim()));
+    check(simple.length >= 1 && simple.every((x) => ["Champion", "Samurai"].includes(x)), `${tag}: "keep it simple" marks the simple archetypes (${simple.join(", ")})`);
+    await p.evaluate(() => document.querySelector(".modal-backdrop .aldric-strip")?.scrollIntoView({ block: "start" })); await wait(400);
+    await shot(`levelup-${w}-1-strip`);
+    await clickB("^Guard my friends$"); await wait(800);
+    const guard = await p.evaluate(() => [...document.querySelectorAll(".modal-backdrop .option .fit-tag")].filter((t) => t.textContent === "Suits you").map((t) => t.closest(".option").querySelector("strong").firstChild.textContent.trim()));
+    check(guard.includes("Cavalier") || guard.includes("Rune Knight") || guard.includes("Psi Warrior"), `${tag}: "Guard my friends" marks ${guard.join(", ")}`);
+    const pickName = await p.evaluate(() => document.querySelector(".modal-backdrop .aldric-pick strong")?.textContent ?? "");
+    await p.evaluate(() => document.querySelector(".modal-backdrop .aldric-strip")?.scrollIntoView({ block: "start" })); await wait(400);
+    await shot(`levelup-${w}-2-answered`);
+    await clickB(`^Choose ${pickName}$`); await wait(900);
+    check(!!pickName && (await p.evaluate((n) => [...document.querySelectorAll(".modal-backdrop .option.on")].some((o) => o.textContent.includes(n)), pickName)), `${tag}: "Choose ${pickName}" picks it`);
+    const wide = await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    check(wide, `${tag}: no sideways scroll`);
+    await p.keyboard.press("Escape"); await wait(600);
+  }
   check(errors.length === 0, `no page errors${errors.length ? ": " + errors.join(" | ") : ""}`);
+} catch (e) {
+  check(false, `the script stopped: ${e.message}`);
 } finally {
   await browser.close();
+  console.log(`cleaned: ${(await cleanupQA().catch(() => [])).length}`);
   console.log(failed ? `\n${failed} failed` : "\nall passed");
   process.exit(failed ? 1 : 0);
 }

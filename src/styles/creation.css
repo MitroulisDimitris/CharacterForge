@@ -1161,3 +1161,118 @@
   min-height: 44px;
   font-size: 13px;
 }
+
+/* Aldric's short strip (components/AldricStrip.tsx): the subclass picker, next the race step */
+.aldric-strip {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 0.9rem;
+  padding: 14px 52px 14px 14px;
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--gold);
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(255, 150, 60, 0.07), transparent 40%), var(--surface);
+}
+:root[data-theme="light"] .aldric-strip {
+  border-left-color: #a8761f;
+  background: linear-gradient(90deg, rgba(214, 120, 30, 0.1), transparent 40%), var(--surface);
+}
+.aldric-face {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+}
+.aldric-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.aldric-says {
+  margin: 0;
+  line-height: 1.45;
+}
+.aldric-name {
+  font-family: var(--font-head);
+  font-weight: 600;
+  color: var(--gold);
+  margin-right: 4px;
+}
+:root[data-theme="light"] .aldric-name {
+  color: #8a5a12;
+}
+.aldric-q {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.aldric-q-line {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.aldric-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.aldric-chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: 500 14px var(--font-body);
+  cursor: pointer;
+}
+.aldric-chip:hover {
+  border-color: var(--border-strong);
+}
+.aldric-chip.on {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+.aldric-pick {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 14px;
+}
+.aldric-pick .btn {
+  min-height: 44px;
+}
+.aldric-x {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.aldric-x:hover {
+  color: var(--text);
+}
+@media (max-width: 520px) {
+  .aldric-strip {
+    padding: 12px 46px 12px 12px;
+    gap: 10px;
+  }
+  .aldric-face {
+    width: 44px;
+    height: 44px;
+  }
+}

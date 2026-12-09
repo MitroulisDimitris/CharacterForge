@@ -98,7 +98,17 @@ Tasha's custom origin is mentioned in the reason when it would let a race fit th
    Light. Tag wording "Suits you". Answers live while the step is open (not saved on the character yet: that comes with
    the subclass helper). Scoring change from the tests: a class with the opposite magic amount now loses 6 (was 3), so
    "lots of magic" never suggests a Fighter.
-3. Subclass profiles (101) and the subclass helper, in creation and level-up; retire `BEGINNER`.
+3. **Done 2026-12-09:** subclass profiles (101) and the subclass helper, in creation and level-up; `BEGINNER` retired.
+   - `data2014/subclassHelper.ts`: per class two questions that split its subclasses, and a profile per subclass (`tags`
+     matched by the answers, `level` = how much to keep track of, `beginner` = the same 13 Beginner-friendly picks as before).
+     Tags read from each subclass's features in `data2014/subclasses.ts`. Changed from the plan: no new "how it plays"
+     sentence per subclass (the existing `summary` is shown), so no game text was written from memory.
+   - Only subclasses that match something said are marked (up to 3; 2 when a class has 4 or fewer), so a clear answer
+     ("dragon blood") can give a single pick. Tests `subclassHelper.test.ts` (every subclass reachable, no dead answers).
+   - Answers are saved on the character (`Character.helper`: class answers + `sub.<class>.<question>`), so the strip opens
+     by itself at level-up with picks already marked from "keep it simple / lots of options".
+   - UI: the shared strip `components/AldricStrip.tsx` (also `AskAldric`), styles `.aldric-*` in `styles/creation.css`.
+     Not in the Progression tree's subclass pick (that panel stays as it is).
 4. Race profiles and the race helper.
 5. Browser round PC + phone, Dark + Light; CHECKLIST and CLAUDE.md notes.
 
@@ -106,5 +116,5 @@ Tasha's custom origin is mentioned in the reason when it would let a race fit th
 
 - Should the helper open by itself the first time someone makes a character (no characters yet), or always stay behind
   the "Help me choose" link?
-- Race: are looks a fair question, or should race suggestions be about how they play only?
+- ~~Race: are looks a fair question?~~ User, 2026-12-09: yes, looks is a fair question.
 - Wording: is "Suits you" right for the tag, or something else ("Your match", "Good fit")?
