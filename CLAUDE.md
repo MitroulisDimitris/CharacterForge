@@ -204,12 +204,14 @@ it would log them out. Use the test account (`CF_TEST_EMAIL` / `CF_TEST_PASSWORD
   (crops from the MM scan) → `mmclean.py` (text out; public-domain plates from `mmart_pd.py` copied unaltered) → `mmart_app.py`.
   Gallery to inspect: `reference/monster-art/index.html` (`mmart_index.py`; git-ignored folder). Crop boxes, hand
   fixes and public-domain picks are kept in `scripts/mmart-data/`. Full write-up: `docs/monster-art.md`.
-- **Map builder = Workshop (beta) in the app since 2026-12-02; next: painted mountains.** Read `docs/map-builder.md` first
+- **Map builder = Workshop (beta) in the app since 2026-12-02; layers, painted mountains and 84 pieces since 2026-12-09.** Read `docs/map-builder.md` first
   (§0 = how it's wired: `components/Workshop.tsx`, `src/maps.ts`, table/bucket `maps`, the builder in an iframe from
   `public/map-builder/`; edit `scripts/mapicons/builder.html`, then `node scripts/mapicons/sprites.mjs --app`).
   Shortcuts in the demo use `keyOf(e)` (key position, `e.code`): the user types with a Greek layout. Painted style chosen; sprites
   from `scripts/mapicons/` (gen.js builders, sprites.mjs: from above, 8 turns, 1 unit = 10 ft, 70 px a square);
   demo page source `scripts/mapicons/builder.html`, run from `reference/map-symbols/builder/index.html`.
+  A quick look at new pieces: `node scripts/mapicons/preview.mjs <ids> --scale=1`. Browser check `node scripts/qa-maplayers.mjs`
+  (old maps must look the same; layers; all ready maps build).
 - **Levels 6–10 (done 2026-12-03, user's request):** plan, book notes and per-task write-ups in `docs/levels-6-10.md`.
   Class tables `data2014/tables.ts` (`TABLE_MAX_LEVEL`); features 6–10 `data2014/features610.ts` (merged by `with610` in
   `data2014/classes.ts`, also 7th/9th subclass spells); 4th/5th spells `data2014/spells45.ts`. Tests `levels610.test.ts`,

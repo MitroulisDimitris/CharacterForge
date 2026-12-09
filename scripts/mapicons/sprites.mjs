@@ -43,12 +43,30 @@ const CATALOGUE = {
   Props: {
     barrel: [{}, {}], crate: [{}, {}], crates: [{}, {}], sacks: [{}, {}], chest: [{}], cart: [{}, {}], stall: [{}, {}, {}, {}],
     campfire: [{}], brazier: [{}], cauldron: [{}], statue: [{}], gravestone: [{}, {}, {}], gravestone2: [{}, {}],
-    signpost: [{}], lamppost: [{}], boat: [{}], bridge: [{}],
+    signpost: [{}], lamppost: [{}], boat: [{}], bridge: [{}], baskets: [{}, {}],
+    banner: [{ color: 0x7a2a2a, label: "red" }, { color: 0x2f4f7a, label: "blue" }, { color: 0x3f6a3a, label: "green" }],
   },
-  Furniture: { table: [{}, {}], roundtable: [{}], chair: [{}, {}], bench: [{}], bed: [{}, {}, {}], bookshelf: [{}, {}] },
+  Furniture: {
+    table: [{}, {}], roundtable: [{}], chair: [{}, {}], bench: [{}], bed: [{}, {}, {}], bookshelf: [{}, {}],
+    bar: [{}], fireplace: [{}], stove: [{}], wardrobe: [{}],
+    rug: [{ colors: ["#8a2f2f", "#5a1c1c", "#d9b36a"], label: "red" }, { colors: ["#2f4f7a", "#1c2f4a", "#d9c49a"], label: "blue" }, { colors: ["#4f6a3a", "#2f401f", "#e0c98a"], label: "green" }],
+  },
+  Dungeon: {
+    dwall: [{}, {}], cavewall: [{}, {}], pillar: [{ label: "whole" }, { broken: true, label: "broken" }], stairs: [{ label: "stone" }, { wood: true, label: "wood" }],
+    rubble: [{}, {}, {}], portcullis: [{}], irondoor: [{}], trapdoor: [{}], sarcophagus: [{}], altar: [{ label: "stone" }, { dark: true, label: "dark" }],
+  },
+  Water: { pier: [{}], ship: [{ label: "brown" }, { hull: 0x3a2a1c, sail: 0xd8ccb0, label: "dark" }, { sail: 0xa8442f, label: "red sails" }] },
+  Animals: { horse: [{ coat: 0x7a4a2a, label: "bay" }, { coat: 0x2e2420, label: "black" }, { coat: 0xc9c2b6, label: "grey" }], horsecart: [{ label: "bay horse" }, { coat: 0xc9c2b6, label: "grey horse" }] },
   "Fences and walls": { fence: [{}, {}], picket: [{}], lowwall: [{}, {}], hedge: [{}, {}], wall: [{}, {}], woodwall: [{}], door: [{}] },
+  Land: {
+    mountain: [{ look: "snowy", label: "snowy" }, { look: "rocky", label: "rocky" }, { look: "green", label: "green" }, { look: "desert", label: "desert" }],
+    range: [{ look: "snowy", label: "snowy" }, { look: "rocky", label: "rocky" }, { look: "green", label: "green" }, { look: "desert", label: "desert" }],
+    hill: [{ look: "grass", label: "grassy" }, { look: "dry", label: "dry" }, { look: "desert", label: "sandy" }],
+    crag: [{ look: "rocky", label: "grey" }, { look: "desert", label: "red" }],
+    cliff: [{ look: "rocky", label: "grey" }, { look: "desert", label: "red" }],
+  },
 };
-const NATURAL = new Set(["oak", "pine", "birch", "willow", "deadtree", "palm", "bush", "rock", "log", "stump", "flowers", "grass", "reeds", "haystack", "sacks", "crates", "gravestone", "gravestone2"]);
+const NATURAL = new Set(["mountain", "range", "hill", "crag", "rubble", "oak", "pine", "birch", "willow", "deadtree", "palm", "bush", "rock", "log", "stump", "flowers", "grass", "reeds", "haystack", "sacks", "crates", "gravestone", "gravestone2"]);
 const only = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 // The builder page's source lives in the repo (scripts/mapicons/builder.html); the folder it runs from, next to its
 // pictures, is git-ignored. Every run copies it there; --page only copies it.
@@ -110,7 +128,10 @@ for (const [group, objs] of Object.entries(CATALOGUE)) {
       for (const rot of ROTS) {
         const r = await page.evaluate((spec) => window.renderSprite(spec), { object: obj, variant, seed: 100 * i + obj.length * 7 + 3, rot });
         fs.writeFileSync(path.join(dir, `${rot}.webp`), Buffer.from(r.url.split(",")[1], "base64"));
-        rots.push({ f: `assets/${obj}-${i + 1}/${rot}.webp`, w: r.w, h: r.h, ax: r.ax, ay: r.ay });
+        // sizes are kept in the builder's units (140 px a unit, 14 px a foot); a big picture drawn with fewer pixels
+        // per unit (mountains) says so in k = its pixels per builder pixel
+        const k = r.ppu / 140, u = (x) => +(x / k).toFixed(1);
+        rots.push({ f: `assets/${obj}-${i + 1}/${rot}.webp`, w: u(r.w), h: u(r.h), ax: u(r.ax), ay: u(r.ay), ...(k !== 1 ? { k: +k.toFixed(4) } : {}) });
         n++;
       }
       entry.versions.push({ label: label ?? Object.values(variant).filter((x) => typeof x === "string").join(", "), rots });

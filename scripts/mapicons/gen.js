@@ -459,6 +459,260 @@ const PROPS = {
   } },
 };
 for (const [k, v] of Object.entries(PROPS)) OBJECTS[k] = v;
+
+// ---------- the land: painted mountains, hills, cliffs (user, 2026-12-02: big maps need real mountains) ----------
+// A height field with seeded value noise, coloured by height and steepness (grass → rock → snow), its foot fading to
+// nothing so it sits on any ground. Big pictures: `ppu` (pixels per unit) is lower than the usual 140.
+function noise2(seed) {
+  const r = rng(seed), P = new Float32Array(256 * 256); for (let i = 0; i < P.length; i++) P[i] = r();
+  const at = (x, y) => P[((y & 255) << 8) | (x & 255)];
+  const n = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    return (at(xi, yi) * (1 - u) + at(xi + 1, yi) * u) * (1 - v) + (at(xi, yi + 1) * (1 - u) + at(xi + 1, yi + 1) * u) * v; };
+  return { fbm: (x, y, o = 5) => { let s = 0, a = 0.5, f = 1; for (let i = 0; i < o; i++) { s += a * n(x * f, y * f); a *= 0.5; f *= 2.03; } return s; },
+    ridge: (x, y, o = 5) => { let s = 0, a = 0.5, f = 1; for (let i = 0; i < o; i++) { s += a * (1 - Math.abs(n(x * f, y * f) * 2 - 1)); a *= 0.5; f *= 2.03; } return s; } };
+}
+const smooth01 = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const LAND = {
+  snowy: { foot: 0x7b7a62, rock: 0x8a8379, dark: 0x5f5a54, snow: 0xf2f5f7, snowAt: 0.58 },
+  rocky: { foot: 0x857a5c, rock: 0x948a7a, dark: 0x625a4e, snow: null },
+  green: { foot: 0x5f8443, rock: 0x7f8a63, dark: 0x56603f, snow: null, grassy: 0.55 },
+  desert: { foot: 0xc79a64, rock: 0xb3764a, dark: 0x7d4c30, snow: null },
+  dry: { foot: 0x9a9354, rock: 0x8f8a5c, dark: 0x6b6a44, snow: null, grassy: 0.8 },
+  grass: { foot: 0x6a9149, rock: 0x6f8f4a, dark: 0x4f6e38, snow: null, grassy: 1 },
+};
+/** peaks: [[x, z, height, radius]] in units; the land is the sum of the peaks, roughened by ridged noise. */
+function landMesh(g, rnd, o) {
+  const N = noise2(Math.floor(rnd() * 1e6)), pal = LAND[o.look], rough = o.rough ?? 0.55;
+  const ext = o.ext, seg = o.seg ?? 150, geo = new THREE.PlaneGeometry(ext[0] * 2, ext[1] * 2, seg, Math.round((seg * ext[1]) / ext[0]));
+  geo.rotateX(-Math.PI / 2);
+  const p = geo.attributes.position, H = Math.max(...o.peaks.map((k) => k[2]));
+  const fade = new Float32Array(p.count), warp = o.warp ?? 0.35, floor = o.floor ?? 0.07;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i);
+    // a twisted outline: the peaks are measured from a warped point
+    const wx = x + (N.fbm(x * 0.22 + 3, z * 0.22) - 0.5) * ext[0] * warp, wz = z + (N.fbm(x * 0.22, z * 0.22 + 11) - 0.5) * ext[1] * warp;
+    let h = 0;
+    for (const [px, pz, ph, pr] of o.peaks) { const d = Math.hypot(wx - px, wz - pz) / pr; if (d < 1) h = Math.max(h, ph * Math.pow(1 - d, o.pow ?? 1.35)); }
+    h = Math.min(h, H * 1.15);
+    const shape = h / H;
+    h *= 1 - rough + rough * (0.2 + 1.25 * N.ridge(wx * 0.5 + 13, wz * 0.5 + 7));
+    h += (N.fbm(x * 1.4, z * 1.4) - 0.5) * 0.18 * H * shape;
+    h -= floor * H; // the foot follows the land: where it's lower than this, there's no mountain
+    fade[i] = smooth01(0, 0.22 * H, h + 0.04 * H) * (1 - smooth01(0.9, 0.99, Math.max(Math.abs(x) / ext[0], Math.abs(z) / ext[1])));
+    p.setY(i, Math.max(0, h) * fade[i]);
+  }
+  geo.computeVertexNormals();
+  const nrm = geo.attributes.normal, col = new Float32Array(p.count * 4);
+  const C = (hex) => new THREE.Color(hex), foot = C(pal.foot), rock = C(pal.rock), dark = C(pal.dark), snow = pal.snow && C(pal.snow), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const t = p.getY(i) / H, steep = 1 - nrm.getY(i), j = N.fbm(p.getX(i) * 3 + 5, p.getZ(i) * 3) - 0.5;
+    c.copy(foot).lerp(rock, smooth01(0.05, (pal.grassy ?? 0.25) + 0.15, t + j * 0.15 + steep * 0.5));
+    c.lerp(dark, smooth01(0.35, 0.75, steep + j * 0.2) * 0.55);
+    if (snow) c.lerp(snow, smooth01(pal.snowAt - 0.06, pal.snowAt + 0.06, t + j * 0.18 - steep * 0.35));
+    c.offsetHSL(0, 0, j * 0.06);
+    col.set([c.r, c.g, c.b, fade[i]], i * 4);
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 4));
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, roughness: 0.95, metalness: 0 }));
+  m.castShadow = m.receiveShadow = true; g.add(m); return m;
+}
+const LAND_OBJECTS = {
+  mountain: { group: "Land", name: "Mountain", layer: "land", ppu: 36, build(g, rnd, v) {
+    const pk = [[0, 0, 7.5, 8]]; for (let i = 0; i < 4; i++) { const a = rnd() * 6.28, r = 2.5 + rnd() * 2.5; pk.push([Math.cos(a) * r, Math.sin(a) * r, 3 + rnd() * 2.5, 3.5 + rnd() * 1.5]); }
+    landMesh(g, rnd, { look: v.look ?? "snowy", ext: [11.5, 11.5], peaks: pk });
+  } },
+  range: { group: "Land", name: "Mountain range", layer: "land", ppu: 30, build(g, rnd, v) {
+    const pk = []; for (let i = 0; i < 8; i++) pk.push([-12 + i * 3.4 + (rnd() - 0.5) * 1.5, (rnd() - 0.5) * 3, 4 + rnd() * 3.5, 4.5 + rnd() * 1.5]);
+    landMesh(g, rnd, { look: v.look ?? "snowy", ext: [19, 10.5], peaks: pk, seg: 200, warp: 0.25 });
+  } },
+  hill: { group: "Land", name: "Hill", layer: "land", ppu: 50, build(g, rnd, v) {
+    const pk = [[0, 0, 2.6, 5.5]]; for (let i = 0; i < 2; i++) { const a = rnd() * 6.28; pk.push([Math.cos(a) * 2.8, Math.sin(a) * 2.8, 1.5 + rnd() * 0.8, 3.2 + rnd()]); }
+    landMesh(g, rnd, { look: v.look ?? "grass", ext: [9, 9], peaks: pk, rough: 0.4, seg: 120, pow: 1.2, floor: 0.05, warp: 0.5 });
+  } },
+  crag: { group: "Land", name: "Rocky outcrop", layer: "land", ppu: 60, build(g, rnd, v) {
+    const pk = [[0, 0, 2.2, 2.6], [1.2, 0.6, 1.5, 1.8], [-1, -0.8, 1.3, 1.6]];
+    landMesh(g, rnd, { look: v.look ?? "rocky", ext: [3.8, 3.8], peaks: pk, rough: 0.8, seg: 90 });
+  } },
+  cliff: { group: "Land", name: "Cliff (20 ft)", layer: "low", line: 2, build(g, rnd, v) {
+    // a rock face along x, its top edge ragged; the drop faces south (+z)
+    const N = noise2(Math.floor(rnd() * 1e6)), geo = new THREE.BoxGeometry(2.04, 0.9, 0.7, 40, 8, 10), p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      p.setZ(i, z + (N.fbm(x * 3, y * 3) - 0.5) * 0.35 + (z > 0 ? (0.45 - y) * 0.25 : 0)); p.setY(i, y + (y > 0 ? (N.fbm(x * 2 + 9, z * 2) - 0.5) * 0.35 : 0)); }
+    geo.translate(0, 0.45, 0); geo.computeVertexNormals();
+    add(g, geo, material(LAND[v.look ?? "rocky"].rock, "stone", rnd, 2), 0, 0, 0);
+  } },
+};
+for (const [k, v] of Object.entries(LAND_OBJECTS)) OBJECTS[k] = v;
+
+// ---------- more pieces (user, 2026-12-09): dungeon kit, interiors, docks and ships, horses, market goods ----------
+// Same rules as PROPS: 1 unit = 10 ft, line pieces run along x, doors face south (+z).
+const iron = (rnd, c = 0x3b3a38) => material(c, null, rnd);
+const flame = (g, x, y, z, s = 1) => { add(g, new THREE.ConeGeometry(0.07 * s, 0.18 * s, 7), new THREE.MeshBasicMaterial({ color: 0xff8a2a }), x, y + 0.09 * s, z); add(g, new THREE.ConeGeometry(0.04 * s, 0.11 * s, 7), new THREE.MeshBasicMaterial({ color: 0xffe066 }), x, y + 0.06 * s, z); };
+function rugTexture(rnd, base, edge, motif) {
+  const c = document.createElement("canvas"); c.width = 128; c.height = 192; const x = c.getContext("2d");
+  x.fillStyle = edge; x.fillRect(0, 0, 128, 192); x.fillStyle = base; x.fillRect(10, 10, 108, 172);
+  x.strokeStyle = motif; x.lineWidth = 3; x.strokeRect(18, 18, 92, 156);
+  x.fillStyle = motif; x.beginPath(); x.moveTo(64, 50); x.lineTo(92, 96); x.lineTo(64, 142); x.lineTo(36, 96); x.closePath(); x.fill();
+  x.fillStyle = base; x.beginPath(); x.moveTo(64, 72); x.lineTo(78, 96); x.lineTo(64, 120); x.lineTo(50, 96); x.closePath(); x.fill();
+  for (let i = 0; i < 400; i++) { x.fillStyle = `rgba(0,0,0,${rnd() * 0.08})`; x.fillRect(rnd() * 128, rnd() * 192, 2, 2); }
+  for (let i = 0; i < 128; i += 6) { x.fillStyle = edge; x.fillRect(i, 0, 3, 4); x.fillRect(i, 188, 3, 4); } // fringe
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function horseBody(g, rnd, coat, x = 0, z = 0, ry = 0) {
+  const h = new THREE.Group(); h.position.set(x, 0, z); h.rotation.y = ry; g.add(h);
+  const m = material(coat, null, rnd), dk = material(new THREE.Color(coat).multiplyScalar(0.45).getHex(), null, rnd);
+  add(h, new THREE.CapsuleGeometry(0.1, 0.32, 4, 10).rotateX(Math.PI / 2), m, 0, 0.3, 0);
+  for (const [lx, lz] of [[-0.06, 0.15], [0.06, 0.15], [-0.06, -0.15], [0.06, -0.15]]) add(h, new THREE.CylinderGeometry(0.025, 0.02, 0.22, 6), dk, lx, 0.11, lz);
+  const neck = add(h, new THREE.CapsuleGeometry(0.055, 0.16, 4, 8), m, 0, 0.42, 0.24); neck.rotation.x = 0.7;
+  add(h, new THREE.CapsuleGeometry(0.045, 0.13, 4, 8).rotateX(Math.PI / 2 - 0.4), m, 0, 0.47, 0.36);
+  add(h, new THREE.BoxGeometry(0.03, 0.05, 0.2), dk, 0, 0.47, 0.2); // mane
+  const tail = add(h, new THREE.CylinderGeometry(0.012, 0.03, 0.2, 5), dk, 0, 0.28, -0.25); tail.rotation.x = -0.5;
+}
+const PIECES = {
+  // --- dungeon
+  dwall: { group: "Dungeon", name: "Dungeon wall (5 ft)", layer: "high", line: 0.5, build(g, rnd) {
+    add(g, new THREE.BoxGeometry(0.5, 1.0, 0.24), stoneM(rnd, 0x6f6a63), 0, 0.5, 0);
+    for (let i = 0; i < 3; i++) add(g, new THREE.BoxGeometry(0.165, 0.06, 0.26), material(0x5d5852, null, rnd), -0.165 + i * 0.165, 1.02, 0, (rnd() - 0.5) * 0.06);
+  } },
+  cavewall: { group: "Dungeon", name: "Cave wall (10 ft)", layer: "high", line: 1, build(g, rnd) {
+    for (let i = 0; i < 6; i++) add(g, blob(0.2 + rnd() * 0.08, rnd, 1.6), material(0x6b6359 + Math.floor(rnd() * 3) * 0x040404, null, rnd), -0.45 + i * 0.18, 0.28 + rnd() * 0.1, (rnd() - 0.5) * 0.12);
+  } },
+  pillar: { group: "Dungeon", name: "Pillar", layer: "high", build(g, rnd, v) {
+    const c = v.broken ? 0x8a857c : 0x9a958c;
+    add(g, new THREE.BoxGeometry(0.34, 0.1, 0.34), stoneM(rnd, c), 0, 0.05, 0);
+    add(g, new THREE.CylinderGeometry(0.12, 0.13, v.broken ? 0.45 : 1.1, 14), material(c, "stone", rnd, 2), 0, v.broken ? 0.32 : 0.65, 0);
+    if (v.broken) { for (let i = 0; i < 3; i++) add(g, new THREE.CylinderGeometry(0.12, 0.12, 0.22, 12).rotateZ(Math.PI / 2), material(c, "stone", rnd), 0.25 + i * 0.12, 0.12, (rnd() - 0.5) * 0.3, rnd() * 3); }
+    else add(g, new THREE.BoxGeometry(0.32, 0.08, 0.32), stoneM(rnd, c), 0, 1.24, 0);
+  } },
+  stairs: { group: "Dungeon", name: "Stairs up (10 ft)", layer: "low", build(g, rnd, v) {
+    // climbing toward the north (−z): each step a little higher
+    // each step lighter than the one below, with a dark edge, so the climb reads from above
+    for (let i = 0; i < 8; i++) {
+      const c = new THREE.Color(v.wood ? 0x8a6038 : 0x8f8a82).multiplyScalar(0.62 + i * 0.06).getHex();
+      add(g, new THREE.BoxGeometry(0.5, 0.06 + i * 0.06, 0.125), v.wood ? wood(rnd, c) : material(c, null, rnd), 0, (0.06 + i * 0.06) / 2, 0.44 - i * 0.125);
+      add(g, new THREE.BoxGeometry(0.5, 0.005, 0.012), material(0x2a2622, null, rnd), 0, 0.06 + i * 0.06 + 0.002, 0.44 - i * 0.125 + 0.057);
+    }
+    for (const s of [-1, 1]) add(g, new THREE.BoxGeometry(0.05, 0.55, 1.0), v.wood ? wood(rnd, 0x6e4a2a) : stoneM(rnd, 0x77726a), s * 0.275, 0.275, 0);
+  } },
+  rubble: { group: "Dungeon", name: "Rubble", layer: "low", build(g, rnd) {
+    for (let i = 0; i < 14; i++) { const r = 0.03 + rnd() * 0.07; add(g, new THREE.DodecahedronGeometry(r, 0), material(0x8a857c + Math.floor(rnd() * 3) * 0x050505, null, rnd), (rnd() - 0.5) * 0.6, r * 0.6, (rnd() - 0.5) * 0.6, rnd() * 3); }
+    add(g, new THREE.BoxGeometry(0.2, 0.08, 0.12), stoneM(rnd), 0.1, 0.04, 0.05, 0.6);
+  } },
+  portcullis: { group: "Dungeon", name: "Portcullis (10 ft)", layer: "high", line: 1, build(g, rnd) {
+    for (const x of [-0.45, 0.45]) add(g, new THREE.BoxGeometry(0.12, 1.1, 0.28), stoneM(rnd, 0x7a756d), x, 0.55, 0);
+    for (let i = 0; i < 7; i++) add(g, new THREE.BoxGeometry(0.025, 0.9, 0.025), iron(rnd), -0.33 + i * 0.11, 0.45, 0);
+    for (const y of [0.25, 0.55, 0.85]) add(g, new THREE.BoxGeometry(0.8, 0.025, 0.025), iron(rnd), 0, y, 0);
+  } },
+  irondoor: { group: "Dungeon", name: "Iron door (5 ft)", layer: "high", line: 0.5, build(g, rnd) {
+    for (const x of [-0.22, 0.22]) add(g, new THREE.BoxGeometry(0.06, 1.0, 0.24), stoneM(rnd, 0x6f6a63), x, 0.5, 0);
+    add(g, new THREE.BoxGeometry(0.38, 0.72, 0.05), iron(rnd, 0x4a4744), 0, 0.36, 0);
+    for (const y of [0.15, 0.5]) add(g, new THREE.BoxGeometry(0.38, 0.03, 0.06), iron(rnd, 0x2e2c2a), 0, y, 0.005);
+  } },
+  trapdoor: { group: "Dungeon", name: "Trapdoor", layer: "ground", build(g, rnd) {
+    add(g, new THREE.BoxGeometry(0.34, 0.02, 0.34), wood(rnd, 0x6e4a2a), 0, 0.01, 0);
+    for (const z of [-0.1, 0.1]) add(g, new THREE.BoxGeometry(0.36, 0.022, 0.03), iron(rnd), 0, 0.012, z);
+    add(g, new THREE.TorusGeometry(0.035, 0.008, 6, 12).rotateX(Math.PI / 2), iron(rnd), 0.12, 0.025, 0);
+  } },
+  sarcophagus: { group: "Dungeon", name: "Sarcophagus", layer: "low", build(g, rnd) {
+    add(g, new THREE.BoxGeometry(0.32, 0.26, 0.7), stoneM(rnd, 0x9d978c), 0, 0.13, 0);
+    add(g, new THREE.BoxGeometry(0.34, 0.06, 0.72), material(0xaaa398, "stone", rnd), 0, 0.29, 0);
+    add(g, new THREE.CapsuleGeometry(0.06, 0.36, 4, 8).rotateX(Math.PI / 2), material(0xb5afa3, null, rnd), 0, 0.34, 0.02); // the carved figure
+    add(g, new THREE.SphereGeometry(0.055, 10, 8), material(0xb5afa3, null, rnd), 0, 0.34, -0.25);
+  } },
+  altar: { group: "Dungeon", name: "Altar", layer: "low", build(g, rnd, v) {
+    add(g, new THREE.BoxGeometry(0.6, 0.3, 0.32), stoneM(rnd, v.dark ? 0x4e4a47 : 0xa39d92), 0, 0.15, 0);
+    add(g, new THREE.BoxGeometry(0.66, 0.05, 0.38), material(v.dark ? 0x3e3a38 : 0xb3ada2, "stone", rnd), 0, 0.32, 0);
+    if (v.dark) add(g, new THREE.BoxGeometry(0.3, 0.008, 0.2), material(0x7a1f1f, null, rnd), 0.05, 0.35, 0.02, 0.3);
+    else add(g, new THREE.BoxGeometry(0.5, 0.008, 0.12), material(0xe8dcc0, null, rnd), 0, 0.35, 0);
+    for (const x of [-0.24, 0.24]) { add(g, new THREE.CylinderGeometry(0.02, 0.025, 0.08, 8), material(0xf0e6cc, null, rnd), x, 0.39, -0.08); flame(g, x, 0.43, -0.08, 0.5); }
+  } },
+  // --- interiors
+  bar: { group: "Furniture", name: "Bar counter (10 ft)", layer: "low", line: 1, build(g, rnd) {
+    add(g, new THREE.BoxGeometry(1.0, 0.36, 0.22), wood(rnd, 0x6a4626), 0, 0.18, 0);
+    add(g, new THREE.BoxGeometry(1.02, 0.04, 0.28), wood(rnd, 0x8a5e36), 0, 0.38, -0.02);
+    for (let i = 0; i < 3; i++) add(g, new THREE.CylinderGeometry(0.025, 0.022, 0.06, 8), material([0xc9a25a, 0x9a7246, 0xd8ccb0][i], null, rnd), -0.3 + i * 0.3 + rnd() * 0.08, 0.43, -0.04);
+  } },
+  fireplace: { group: "Furniture", name: "Fireplace", layer: "high", build(g, rnd) {
+    add(g, new THREE.BoxGeometry(0.7, 0.75, 0.24), stoneM(rnd, 0x8a837a), 0, 0.375, -0.06);
+    add(g, new THREE.BoxGeometry(0.42, 0.34, 0.1), material(0x1e1a17, null, rnd), 0, 0.17, 0.07);
+    add(g, new THREE.BoxGeometry(0.8, 0.05, 0.3), material(0x6a4626, "planks", rnd), 0, 0.5, -0.02); // mantel
+    add(g, new THREE.BoxGeometry(0.62, 0.02, 0.2), stoneM(rnd, 0x77706a), 0, 0.01, 0.18); // hearth
+    for (let i = 0; i < 2; i++) add(g, new THREE.CylinderGeometry(0.025, 0.025, 0.26, 6).rotateZ(Math.PI / 2), wood(rnd, 0x5a3e24), 0, 0.04 + i * 0.04, 0.08, i * 0.5);
+    flame(g, 0, 0.05, 0.09, 1.1);
+  } },
+  rug: { group: "Furniture", name: "Rug", layer: "ground", build(g, rnd, v) {
+    const [base, edge, motif] = v.colors ?? ["#8a2f2f", "#5a1c1c", "#d9b36a"];
+    add(g, new THREE.BoxGeometry(0.55, 0.008, 0.82), new THREE.MeshStandardMaterial({ map: rugTexture(rnd, base, edge, motif), roughness: 1 }), 0, 0.004, 0);
+  } },
+  stove: { group: "Furniture", name: "Kitchen stove", layer: "low", build(g, rnd) {
+    add(g, new THREE.BoxGeometry(0.5, 0.32, 0.3), stoneM(rnd, 0x8a837a), 0, 0.16, 0);
+    add(g, new THREE.BoxGeometry(0.52, 0.03, 0.32), iron(rnd, 0x2e2c2a), 0, 0.335, 0);
+    add(g, new THREE.CylinderGeometry(0.07, 0.07, 0.08, 12), iron(rnd, 0x45403a), -0.12, 0.39, 0);
+    add(g, new THREE.CylinderGeometry(0.08, 0.06, 0.03, 12), iron(rnd, 0x45403a), 0.12, 0.36, 0.02);
+    add(g, new THREE.CylinderGeometry(0.04, 0.04, 0.5, 8), iron(rnd, 0x3a3836), 0.18, 0.6, -0.1);
+  } },
+  wardrobe: { group: "Furniture", name: "Wardrobe", layer: "low", build(g, rnd) {
+    add(g, new THREE.BoxGeometry(0.4, 0.7, 0.2), wood(rnd, 0x6a4626), 0, 0.35, 0);
+    add(g, new THREE.BoxGeometry(0.44, 0.04, 0.24), wood(rnd, 0x5a3a1e), 0, 0.72, 0);
+    add(g, new THREE.BoxGeometry(0.005, 0.6, 0.005), material(0x2a1a0e, null, rnd), 0, 0.35, 0.101);
+  } },
+  // --- water
+  pier: { group: "Water", name: "Pier (10 ft)", layer: "low", line: 1, build(g, rnd) {
+    for (let i = 0; i < 8; i++) add(g, new THREE.BoxGeometry(0.12, 0.03, 0.5), wood(rnd, 0x8a6038 + Math.floor(rnd() * 3) * 0x050302), -0.44 + i * 0.126, 0.12, 0, (rnd() - 0.5) * 0.04);
+    for (const x of [-0.45, 0.45]) for (const z of [-0.23, 0.23]) add(g, new THREE.CylinderGeometry(0.035, 0.04, 0.2, 8), wood(rnd, 0x5e3e22), x, 0.08, z);
+  } },
+  ship: { group: "Water", name: "Sailing ship", layer: "high", ppu: 90, build(g, rnd, v) {
+    // bow to the north (−z): a hull, a deck, two masts with the sails across them, seen from above
+    const L = 6.5, W = 1.7, s = new THREE.Shape();
+    s.moveTo(0, -L / 2); s.quadraticCurveTo(W / 2, -L / 4, W / 2, L / 6); s.lineTo(W * 0.42, L / 2); s.lineTo(-W * 0.42, L / 2); s.lineTo(-W / 2, L / 6); s.quadraticCurveTo(-W / 2, -L / 4, 0, -L / 2);
+    const hull = new THREE.ExtrudeGeometry(s, { depth: 0.7, bevelEnabled: false }); hull.rotateX(Math.PI / 2); hull.translate(0, 0.7, 0);
+    add(g, hull, wood(rnd, v.hull ?? 0x5a3a20), 0, 0, 0);
+    const deck = new THREE.ShapeGeometry(s); deck.rotateX(-Math.PI / 2); deck.scale(0.9, 1, 0.94);
+    add(g, deck, wood(rnd, 0xa07a4a), 0, 0.71, 0);
+    add(g, new THREE.BoxGeometry(W * 0.8, 0.3, 1.0), wood(rnd, 0x6e4a2a), 0, 0.85, L / 2 - 0.6); // the stern cabin
+    add(g, new THREE.BoxGeometry(W * 0.84, 0.04, 1.04), wood(rnd, 0x8a6038), 0, 1.01, L / 2 - 0.6);
+    // from above the sails are what you see: billowing sheets across the masts (as ship maps draw them)
+    for (const [z, w] of [[-1.2, 2.4], [0.8, 2.9]]) {
+      add(g, new THREE.CylinderGeometry(0.06, 0.07, 3.2, 8), wood(rnd, 0x4e3420), 0, 2.3, z);
+      const sheet = new THREE.PlaneGeometry(w, 1.1, 12, 4); sheet.rotateX(-Math.PI / 2);
+      const sp = sheet.attributes.position; for (let i = 0; i < sp.count; i++) { const x = sp.getX(i) / (w / 2), zz = sp.getZ(i) / 0.55; sp.setY(i, (1 - x * x) * 0.25 - zz * 0.1); sp.setZ(i, sp.getZ(i) - (1 - x * x) * 0.18); }
+      sheet.computeVertexNormals();
+      const sail = add(g, sheet, material(v.sail ?? 0xe9dfc8, null, rnd), 0, 2.7, z - 0.2); sail.material.side = THREE.DoubleSide;
+      add(g, new THREE.CylinderGeometry(0.035, 0.035, w + 0.2, 6).rotateZ(Math.PI / 2), wood(rnd, 0x4e3420), 0, 2.85, z + 0.35);
+    }
+    add(g, new THREE.CylinderGeometry(0.03, 0.04, 1.6, 6).rotateX(-1.2), wood(rnd, 0x4e3420), 0, 1.0, -L / 2 - 0.3); // bowsprit
+  } },
+  // --- animals and carts
+  horse: { group: "Animals", name: "Horse", layer: "low", build(g, rnd, v) { horseBody(g, rnd, v.coat ?? 0x7a4a2a); } },
+  horsecart: { group: "Animals", name: "Horse and cart", layer: "low", build(g, rnd, v) {
+    horseBody(g, rnd, v.coat ?? 0x7a4a2a, 0, 0.62);
+    const c = new THREE.Group(); c.position.z = -0.25; g.add(c);
+    add(c, new THREE.BoxGeometry(0.46, 0.1, 0.7), wood(rnd, 0x8a6038), 0, 0.22, 0);
+    for (const s of [-1, 1]) add(c, new THREE.BoxGeometry(0.03, 0.12, 0.7), wood(rnd, 0x6e4a2a), s * 0.23, 0.32, 0);
+    for (const s of [-1, 1]) add(c, new THREE.CylinderGeometry(0.17, 0.17, 0.04, 14).rotateZ(Math.PI / 2), wood(rnd, 0x5a3e24), s * 0.27, 0.17, 0);
+    for (const s of [-1, 1]) add(c, new THREE.BoxGeometry(0.025, 0.025, 0.6), wood(rnd, 0x6e4a2a), s * 0.1, 0.28, 0.6);
+    if (v.load !== false) for (let i = 0; i < 4; i++) add(c, blob(0.09, rnd, 0.7), material(i % 2 ? 0xc9b48a : 0x9a7246, i % 2 ? "thatch" : "planks", rnd), (rnd() - 0.5) * 0.25, 0.33, (rnd() - 0.5) * 0.45);
+  } },
+  // --- market goods and signs
+  baskets: { group: "Props", name: "Baskets of goods", layer: "low", build(g, rnd) {
+    const fruit = [0xc0392b, 0xe67e22, 0x8bc34a, 0xf1c40f, 0x8e44ad];
+    for (let b = 0; b < 3; b++) {
+      const x = -0.16 + b * 0.16 + (rnd() - 0.5) * 0.03, z = (rnd() - 0.5) * 0.1;
+      add(g, new THREE.CylinderGeometry(0.075, 0.06, 0.08, 12), material(0xb08a52, "thatch", rnd), x, 0.04, z);
+      const c = fruit[Math.floor(rnd() * fruit.length)];
+      for (let i = 0; i < 6; i++) add(g, new THREE.SphereGeometry(0.022, 8, 6), material(c, null, rnd), x + (rnd() - 0.5) * 0.08, 0.09, z + (rnd() - 0.5) * 0.08);
+    }
+  } },
+  banner: { group: "Props", name: "Banner", layer: "high", build(g, rnd, v) {
+    add(g, new THREE.CylinderGeometry(0.02, 0.025, 1.0, 8), wood(rnd, 0x4e3420), 0, 0.5, 0);
+    // the cloth lies flat out from the pole (from straight above a hanging flag would be a line)
+    const cloth = new THREE.PlaneGeometry(0.42, 0.26, 8, 1); cloth.rotateX(-Math.PI / 2);
+    const cp = cloth.attributes.position; for (let i = 0; i < cp.count; i++) cp.setY(i, Math.sin(cp.getX(i) * 15) * 0.025); cloth.computeVertexNormals();
+    const f = add(g, cloth, material(v.color ?? 0x7a2a2a, null, rnd), 0.22, 1.0, 0); f.material.side = THREE.DoubleSide;
+    add(g, new THREE.BoxGeometry(0.06, 0.004, 0.22), material(0xd9b36a, null, rnd), 0.24, 1.03, 0);
+  } },
+};
+for (const [k, v] of Object.entries(PIECES)) OBJECTS[k] = v;
 // Map sizes for the earlier objects (1 unit = 10 ft): shrink those built too big for a 5 ft grid.
 Object.assign(OBJECTS.well, { scale: 0.55, layer: "low" });
 Object.assign(OBJECTS.tent, { scale: 0.7, layer: "high" });
@@ -470,7 +724,7 @@ OBJECTS.gravestone2 = { ...OBJECTS.gravestone, name: "Grave with cross", build: 
 // Straight from above, painted style, at a fixed scale (PPU pixels per unit, 1 unit = 10 ft), turned `rot` degrees
 // clockwise; the shadow is drawn for that turn (the sun never moves). Returns the picture and where the object's
 // centre is in it, so the builder can place it exactly.
-const PPU = 140;
+const PPU_STD = 140;
 window.renderSprite = async function ({ object, variant = {}, seed = 1, rot = 0 }) {
   style = STYLES.painted;
   const rnd = rng(seed);
@@ -479,14 +733,17 @@ window.renderSprite = async function ({ object, variant = {}, seed = 1, rot = 0 
   await OBJECTS[object].build(g, rnd, { ...variant, view: "top" });
   g.scale.setScalar(OBJECTS[object].scale ?? 1);
   g.rotation.y = (-rot * Math.PI) / 180;
+  const PPU = OBJECTS[object].ppu ?? PPU_STD; // big things (mountains) are drawn with fewer pixels per unit
+  g.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(g);
   scene.add(new THREE.HemisphereLight(0xfff4e0, 0x6a5a48, 0.9));
   const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-7, 6, 3); scene.add(sun);
   const sh = new THREE.DirectionalLight(0xffffff, 0.05); sh.position.set(-1.6, 10, 1.3); sh.castShadow = true;
-  sh.shadow.mapSize.set(2048, 2048); Object.assign(sh.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); sh.shadow.radius = 4; scene.add(sh);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.32 }));
+  // the shadow camera covers the object (±4 units for everything up to a keep; more for mountains)
+  const reach = Math.max(4, Math.abs(box.min.x), box.max.x, Math.abs(box.min.z), box.max.z) + 1;
+  sh.shadow.mapSize.set(reach > 5 ? 4096 : 2048, reach > 5 ? 4096 : 2048); Object.assign(sh.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, far: 60 }); sh.shadow.radius = 4; scene.add(sh);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(30, reach * 4), Math.max(30, reach * 4)), new THREE.ShadowMaterial({ opacity: 0.32 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-  g.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(g);
   const L = sh.position.clone().normalize();
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
   for (const x of [box.min.x, box.max.x]) for (const y of [0, box.max.y]) for (const z of [box.min.z, box.max.z]) {
@@ -501,7 +758,7 @@ window.renderSprite = async function ({ object, variant = {}, seed = 1, rot = 0 
   renderer.setClearColor(0x000000, 0); renderer.render(scene, cam);
   const url = renderer.domElement.toDataURL("image/webp", 0.9);
   scene.traverse((o) => o.geometry?.dispose?.());
-  return { url, w: W, h: H, ax: +(-minX * PPU).toFixed(1), ay: +(-minZ * PPU).toFixed(1) };
+  return { url, w: W, h: H, ax: +(-minX * PPU).toFixed(1), ay: +(-minZ * PPU).toFixed(1), ppu: PPU };
 };
 
 // ---------- scene, camera, render ----------
@@ -587,5 +844,5 @@ window.renderIcon = async function ({ object, variant = {}, seed = 1, styleName 
   scene.traverse((o) => { o.geometry?.dispose?.(); });
   return url;
 };
-window.OBJECTS = Object.fromEntries(Object.entries(OBJECTS).map(([k, v]) => [k, { group: v.group, name: v.name, styles: v.styles, layer: v.layer, line: v.line }]));
+window.OBJECTS = Object.fromEntries(Object.entries(OBJECTS).map(([k, v]) => [k, { group: v.group, name: v.name, styles: v.styles, layer: v.layer, line: v.line, ppu: v.ppu }]));
 window.ready = true;

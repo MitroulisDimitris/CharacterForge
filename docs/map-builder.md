@@ -5,7 +5,35 @@ as the point to continue, along with our choices, progress so far").
 Start by opening the demo (`reference/map-symbols/builder/index.html`, double-click; if missing, run
 `node scripts/mapicons/sprites.mjs`) and asking the user the open questions in §7.
 
-## 0. Where we stopped (2026-12-02)
+## 0. Where we stopped (2026-12-09)
+
+**2026-12-09 (user: "do the painted mountains, more pieces; also can we add layers?"):**
+- **Layers:** `map.layers` = [{id, name, show, lock}] bottom to top; each item's `L` = its layer (missing in older maps =
+  its kind). Old maps (no `layers`) get one layer per kind (Hills and mountains, Ground details, Props, Buildings and
+  trees), so they draw exactly as before (checked pixel for pixel). Drawing order: layer, then kind, then `z`. New things
+  go on `placeOn`: "auto" (their kind's layer, the old behaviour) or a picked layer. Panel `layersPanel()`; helpers
+  `addLayer`, `moveLayer`, `deleteLayer` (its things move down), `moveSelTo`, `vis`/`lk` (every show/lock check).
+  Undo covers layers; save format **v3**. Path edge things keep their layer when the path is redrawn (`p.L`).
+- **Kinds** (`item.layer`, unchanged meaning) gain `land` (below `ground`): hills and mountains never block spacing, so
+  trees and roads can sit on them.
+- **Big pictures:** an object may set `ppu` (pixels per unit, normally 140); `renderSprite` sizes the shadow camera from
+  the object. `assets.js` keeps w/h/ax/ay in builder units and adds `k` (picture pixels per builder pixel); the builder
+  draws with explicit w/h and scales hit-testing by `k`. A picture that loads late refreshes the cached whole-map picture.
+- **Painted land** (`LAND_OBJECTS` in gen.js): a height field (seeded value noise, peaks, ridges), coloured by height and
+  steepness, its foot fading out so it sits on any ground: mountain (snowy, rocky, green, desert), range (+ desert),
+  hill (grassy, dry, sandy), rocky outcrop, cliff (line piece, 20 ft). The ready maps' `mountain()` block now places
+  painted peaks (a range where the area is long, outcrops where it's small) over the rocky ground.
+- **More pieces** (`PIECES` in gen.js): Dungeon (dungeon wall, cave wall, pillar ×2, stairs ×2, rubble, portcullis,
+  iron door, trapdoor, sarcophagus, altar ×2), Furniture (bar counter, fireplace, kitchen stove, wardrobe, rug ×3),
+  Water (pier, sailing ship ×3, `ppu` 90), Animals (horse ×3, horse and cart ×2), Props (baskets of goods, banner ×3).
+  Path style "Rocky ledge"; edge things Cliffs, Cave walls, Pier planks, Banners. 84 items now.
+- `node scripts/mapicons/preview.mjs <objects> [--versions=… --scale=1]` renders a quick look without touching the
+  catalogue. Browser check: `node scripts/qa-maplayers.mjs` (old maps look the same, layers, all 30 ready maps,
+  pictures in `test-results/maplayers/`; `--baseline` saves old-format maps before a change).
+- Size: `public/map-builder/` went from 7.5 to ~19 MB (mountain, range and hill pictures ~70 KB each, 8 turns); only
+  the pictures a map uses are fetched.
+
+## 0a. Before that (2026-12-02)
 
 **In the app since 2026-12-02 (beta).** The user's answers that day: move it to the app, commit and push, mark it
 beta; the section is called **Workshop**; next missing pieces: **painted mountains**; fog / map notes / encounter
@@ -160,8 +188,9 @@ SwiftShader) against a tiny local server the scripts start themselves (`/` = `sc
   pictures lopsided). Items store `x, y` in **feet** = their centre.
 - **Orientation:** buildings at 0° have their ridge north-south and the **door facing south** (+y on screen);
   line pieces (fences, walls, doors, hedges) run **along x** at 0°; `line` = their length in units.
-- **Layers:** `ground` (flowers, grass) < `low` (props, fences, furniture) < `high` (buildings, trees,
-  stone walls, stalls, lamp posts). Inside a layer, `z` (insertion order, Page Up/Down).
+- **Kinds** (`layer` on the definition and item): `land` (hills, mountains) < `ground` (flowers, grass, rugs) < `low`
+  (props, fences, furniture) < `high` (buildings, trees, stone walls, stalls, lamp posts). The map's own **layers**
+  (2026-12-09, §0) come first; inside a layer, kind, then `z` (insertion order, Page Up/Down).
 - **Painted style:** `STYLES.painted` in gen.js (MeshStandard, canvas textures for thatch/tiles/slate/shingle/
   stone/planks/leaves, hemisphere + sun, `PCFSoftShadowMap`). Roof slopes read from above because the
   shading sun is low and from the left.
@@ -273,13 +302,12 @@ Firefox/Safari, touch.
 
 ## 6. Known gaps / ideas not done
 
-- Dungeon kit (cave walls, stairs, pillars, rubble, doors set in walls, portcullis), more interiors (bar counter,
-  fireplace, rugs, kitchen), ships/docks, carts with horses, market goods, signs.
+- Done 2026-12-09: dungeon kit, interiors, pier and ships, horses and carts, baskets, banners. Still missing: hanging
+  signs (a line from above), market goods beyond baskets, more animals.
 - Roofs that lift off to show the inside of a building (needs interiors per house).
 - Fog / hidden areas, DM notes pinned on the map, monsters placed from an encounter (the user's first-version
   extras), upload a picture + line up the grid. (Grid on/off and grid size: done.)
-- **Painted mountains** (a mountain / hill / cliff picture set) so large maps read well from far away; cliffs and
-  coastlines as paths. Faster Large gallery previews (draw them one at a time after the tab shows, or keep small
+- ~~Painted mountains~~ (done 2026-12-09); coastlines as paths still not done. Faster Large gallery previews (draw them one at a time after the tab shows, or keep small
   pictures). Touch: pinch zoom / two-finger turn instead of the wheel.
 - World maps: parchment backdrop + material brushes + generator presets + symbol scatter (mockup screens 3–4;
   the ink symbol sets in `reference/map-symbols/_dl/` are CC0 and could serve the world map).
