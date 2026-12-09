@@ -4,12 +4,16 @@ import { newId, type Character, type Coins, type InventoryItem } from "../charac
 import type { Derived } from "../derive";
 import type { TabProps } from "../../types";
 import { Card } from "../../../components/ui";
+import { ScoreInfo } from "../../../components/ScoreInfo";
 import { StartingEquipment } from "./StartingEquipment";
 import { MAX_ATTUNED, readItem } from "../magicItems";
 
+/** The add-item list in alphabetical order: with the list focused, typing a letter jumps to the first item that starts with it. */
+const GEAR_A_Z = [...GEAR].sort((a, b) => a.name.localeCompare(b.name));
+
 export function EquipmentTab(props: TabProps<Character, Derived>) {
   const { c, d, set } = props;
-  const [preset, setPreset] = useState(GEAR[0].name);
+  const [preset, setPreset] = useState(GEAR_A_Z[0].name);
   const setItems = (inventory: InventoryItem[]) => set({ inventory });
   const update = (id: string, patch: Partial<InventoryItem>) => setItems(c.inventory.map((i) => (i.id === id ? { ...i, ...patch } : i)));
 
@@ -91,7 +95,9 @@ export function EquipmentTab(props: TabProps<Character, Derived>) {
               </span>
             )}
             <span className={d.carried > d.capacity ? "counter over" : "muted"}>
-              {d.carried.toFixed(1)} / {d.capacity} lb
+              {d.carried.toFixed(1)}
+              <ScoreInfo b={d.breakdowns.carried} inline /> / {d.capacity} lb
+              <ScoreInfo b={d.breakdowns.capacity} inline />
             </span>
           </span>
         }
@@ -163,7 +169,7 @@ export function EquipmentTab(props: TabProps<Character, Derived>) {
         )}
         <div className="row-actions">
           <select value={preset} onChange={(e) => setPreset(e.target.value)} aria-label="Common item">
-            {GEAR.map((g) => (
+            {GEAR_A_Z.map((g) => (
               <option key={g.name} value={g.name}>
                 {g.name} ({g.weight} lb)
               </option>

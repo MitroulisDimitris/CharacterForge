@@ -272,10 +272,161 @@ CHAPTERS = [
         ("identifying-a-magic-item", "Identifying a Magic Item", "IDENTIFYING A MAGIC ITEM", None),
         ("attunement", "Attunement", "ATTUNEMENT", None),
         ("cursed-items", "Cursed Items", "CURSED ITEMS", None),
+        ("magic-item-categories", "Magic Item Categories", ".YfAGIC ITEM CAT", None),
         ("wearing-and-wielding", "Wearing and Wielding Items", "WEARING AND WIELDING", None),
         ("magic-item-resilience", "Magic Item Resilience", "MAGIC I T EM R ESILIENCE", None),
         ("special-features", "Special Features", "SPECIAL FEATURES", None),
         ("random-magic-items", "Random Magic Items", "RANDOM MAGIC ITEMS", None),
+    ], "DMG"),
+    ("Treasure (DMG)", range(214, 219), "SAMPLE SENTIENT ITEMS", [
+        ("sentient-magic-items", "Sentient Magic Items", "SENTIENT MAGIC ITEMS", None),
+        ("sentient-item-abilities", "Sentient Item Abilities and Senses", "ABILITIES", None),
+        ("sentient-item-characteristics", "Sentient Item Characteristics and Purpose", "CHARACTERISTICS", None),
+        ("sentient-item-conflict", "Conflict with a Sentient Item", "CONFLICT", None),
+    ], "DMG"),
+    ("Treasure (DMG)", range(219, 222), "SAMPLE ARTIFACTS", [
+        ("artifacts", "Artifacts", "ARTIFACTS", None),
+        ("artifact-properties", "Artifact Properties", "ARTIFACT PROPERTIES", None),
+        ("destroying-artifacts", "Destroying Artifacts", "DESTROYING ARTIFACTS", None),
+    ], "DMG"),
+    ("Treasure (DMG)", range(227, 233), None, [
+        ("other-rewards", "Other Rewards", "OTHER REWARDS", None),
+        ("supernatural-gifts", "Supernatural Gifts", "SUPERNATURAL GIFTS", None),
+        ("marks-of-prestige", "Marks of Prestige", "MARKS OF PRESTIGE", None),
+        ("letters-of-recommendation", "Letters of Recommendation", "LETTERS OF RECOMMENDATION", None),
+        ("medals", "Medals", "MEDALS", None),
+        ("parcels-of-land", "Parcels of Land", "PARCELS OF LAND", None),
+        ("special-favors", "Special Favors", "SPECIAL FAVORS", None),
+        ("special-rights", "Special Rights", "SPECIAL RIGHTS", None),
+        ("stronghold-reward", "Strongholds (Reward)", "STRONGHOLDS", None),
+        ("titles", "Titles", "TITLES", None),
+        ("training-reward", "Training (Reward)", "TRAINING", None),
+        ("epic-boons", "Epic Boons", "EPIC BOONS", None),
+    ], "DMG"),
+    ("Workshop (DMG)", range(273, 290), None, [
+        ("modifying-a-monster", "Modifying a Monster", "MODIFYING A MONSTER", None),
+        ("quick-monster-stats", "Creating Quick Monster Stats", "CREATING UICK MONSTER", None),
+        ("monster-stat-block", "Creating a Monster Stat Block", "CREATING A MONSTER STAT BLOCK", None),
+        ("npc-stat-blocks", "NPC Stat Blocks and Monster Features", "NPC STAT BLOCKS", None),
+        ("monsters-with-classes", "Monsters with Classes", "MONSTERS WITH CLASSES", None),
+        ("creating-a-spell", "Creating a Spell", "CREATING A SPELL", None),
+        ("creating-a-magic-item", "Creating a Magic Item", "CREATING A MAGIC ITEM", None),
+        ("creating-a-race", "Creating a Race or Subrace", "CREATING A RACE OR SUBRACE", None),
+        ("modifying-a-class", "Modifying a Class", "MODIFYING A CLASS", None),
+        ("substituting-class-features", "Substituting Class Features", "SUBSTITUTING CLASS FEATURES", None),
+        ("new-class-options", "Creating New Class Options", "CREATING NEW CLASS OPTIONS", None),
+        ("creating-a-background", "Creating a Background", "CREATING A BACKGROUND", None),
+    ], "DMG"),
+    ("Random Dungeons (DMG)", range(290, 302), None, [
+        ("random-dungeons", "Random Dungeons", "APPENDIX A: RANDOM DUNGEONS", None),
+        ("dungeon-doors", "Doors", "DOORS", None),
+        ("dungeon-chambers", "Chambers", "CHAMBERS", None),
+        ("dungeon-stairs", "Stairs", "STAIRS", None),
+        ("dungeon-connecting-areas", "Connecting Areas", "CONNECTING AREAS", None),
+        ("stocking-a-dungeon", "Stocking a Dungeon", "STOCKING A DUNGEON", None),
+        ("dungeon-chamber-state", "Current Chamber State", "CURRENT CHAMBER STATE", None),
+        ("dungeon-chamber-contents", "Chamber Contents", "CHAMBER CONTENTS", None),
+        ("dungeon-traps-and-tricks", "Random Traps and Tricks", "RANDOM TRAPS", None),
+        ("dungeon-treasure-and-dressing", "Treasures and Dungeon Dressing", "RANDOM TREASURES", None),
+    ], "DMG"),
+    ("Monster Lists (DMG)", range(302, 310), None, [
+        ("monsters-by-environment", "Monsters by Environment", "MONSTERS BY ENVIRONMENT", None),
+        ("monsters-by-cr", "Monsters by Challenge Rating", "MONSTERS BY CHALLENGE RATING", None),
+    ], "DMG"),
+    ("A World of Your Own (DMG)", range(9, 42), None, [
+        ("dmg-big-picture", "The Big Picture", "THE BIG PICTURE", None),
+        ("dmg-gods-of-your-world", "Gods of Your World", "Gons OF YouR WoRLD", None),
+        ("dmg-other-religious-systems", "Other Religious Systems", "OTHER RELIGIOUS SYSTEMS", None),
+        ("dmg-mapping-your-campaign", "Mapping Your Campaign", "MAPPING YouR CAMPAIGN", None),
+        ("dmg-world-settlements", "Settlements (Your World)", "SETTLEMENTS", None),
+        ("dmg-world-government", "Government", "GOVERNMENT", None),
+        ("dmg-commerce", "Commerce and Currency", "COMMERCE", None),
+        ("dmg-languages", "Languages and Dialects", "LANGUAGES AND DIALECTS", None),
+        ("dmg-factions", "Factions and Organizations", "FACTIONS AND", None),
+        ("dmg-faction-renown", "Faction Renown", "RENOWN", None),
+        ("dmg-magic-in-your-world", "Magic in Your World", "MAGIC IN YouR WORLD", None),
+        ("dmg-creating-a-campaign", "Creating a Campaign", "CREATING A CAMPAIGN", None),
+        ("dmg-campaign-events", "Campaign Events", "CAMPAIGN EVENTS", None),
+        ("dmg-world-shaking-events", "World-Shaking Events", "WORLD-SHAKING EVENTS", None),
+        ("dmg-tracking-time", "Tracking Time", "TRACKING TIME", None),
+        ("dmg-ending-a-campaign", "Ending a Campaign", "ENDING A CAMPAIGN", None),
+        ("dmg-calendar-of-harptos", "The Calendar of Harptos", "The world of the Forgotten Realms uses", None),
+        ("dmg-play-style", "Play Style", "PLAY STYLE", None),
+        ("dmg-tiers-of-play", "Tiers of Play", "TIERS OF PLAY", None),
+        ("dmg-higher-level-start", "Starting at Higher Level", "STARTING AT HIGHER LEVEL", None),
+        ("dmg-flavors-of-fantasy", "Flavors of Fantasy", "FLAVORS OF FANTASY", None),
+        ("dmg-wuxia", "Wuxia", "XIA", None),
+    ], "DMG"),
+    ("Creating a Multiverse (DMG)", range(43, 69), None, [
+        ("dmg-creating-a-multiverse", "Creating a Multiverse", "HAPTER 2", None),
+        ("dmg-planar-travel", "Planar Travel", "PLANAR TRAVEL", None),
+        ("dmg-astral-plane", "Astral Plane", "ASTRAL PLANE", None),
+        ("dmg-ethereal-plane", "Ethereal Plane", "ETHEREAL PLANE", None),
+        ("dmg-feywild", "Feywild", "FEYWILD", None),
+        ("dmg-shadowfell", "Shadowfell", "SHADOWFELL", None),
+        ("dmg-inner-planes", "Inner Planes", "INNER PLANES", None),
+        ("dmg-plane-of-air", "Plane of Air", "PLANE OF AIR", None),
+        ("dmg-plane-of-earth", "Plane of Earth", "PLANE OF EARTH", None),
+        ("dmg-plane-of-fire", "Plane of Fire", "PLANE OF FIRE", None),
+        ("dmg-plane-of-water", "Plane of Water", "PLANE OF WATER", None),
+        ("dmg-outer-planes", "Outer Planes", "OUTER PLANES", None),
+        ("dmg-mount-celestia", "Mount Celestia", "MOUNT CELESTIA", None),
+        ("dmg-bytopia", "Bytopia", "BYTOPIA", None),
+        ("dmg-elysium", "Elysium", "ELYSIUM", None),
+        ("dmg-beastlands", "The Beastlands", "THE BEASTLANDS", None),
+        ("dmg-arborea", "Arborea", "ARBOREA", None),
+        ("dmg-ysgard", "Ysgard", "GARD", None),
+        ("dmg-limbo", "Limbo", "LIMBO", None),
+        ("dmg-pandemonium", "Pandemonium", "PANDEMONIUM", None),
+        ("dmg-the-abyss", "The Abyss", "THE ABYSS", None),
+        ("dmg-carceri", "Carceri", "CARCERI", None),
+        ("dmg-hades", "Hades", "lADES", None),
+        ("dmg-gehenna", "Gehenna", "GEHENNA", None),
+        ("dmg-nine-hells", "The Nine Hells", "THE NINE HELLS", None),
+        ("dmg-acheron", "Acheron", "ACHERON", None),
+        ("dmg-mechanus", "Mechanus", "MECHANUS", None),
+        ("dmg-arcadia", "Arcadia", "ARCADIA", None),
+        ("dmg-other-planes", "Other Planes", "OTHER PLANES", None),
+        ("dmg-material-plane", "Material Plane", "MATERIAL PLANE", None),
+    ], "DMG"),
+    ("Creating Adventures (DMG)", range(71, 89), None, [
+        ("dmg-creating-adventures", "Creating Adventures", "CHAPTER 3", None),
+        ("dmg-elements-of-an-adventure", "Elements of a Great Adventure", "ELEMENTS OF A", None),
+        ("dmg-published-adventures", "Published Adventures", "PUBLISHED ADVENTURES", None),
+        ("dmg-adventure-structure", "Adventure Structure", "ADVENTURE STRUCTURE", None),
+        ("dmg-adventure-types", "Adventure Types", "ADVENTURE TYPES", None),
+        ("dmg-location-based", "Location-Based Adventures", "LOCATION-BASED ADVENTURES", None),
+        ("dmg-event-based", "Event-Based Adventures", "EVENT-BASED ADVENTURES", None),
+        ("dmg-mysteries", "Mysteries", "MYSTERIES", None),
+        ("dmg-intrigue", "Intrigue", "INTRIGUE", None),
+        ("dmg-framing-events", "Framing Events", "RAMING EVENTS", None),
+        ("dmg-complications", "Complications", "COMPLICATIONS", None),
+        ("dmg-moral-quandaries", "Moral Quandaries", "MORAL QUANDARIES", None),
+        ("dmg-twists", "Twists", "TWISTS", None),
+        ("dmg-side-quests", "Side Quests", "SIDE Q", None),
+        ("dmg-creating-encounters", "Creating Encounters", "CREATING ENCOUNTERS", None),
+        ("dmg-combat-encounters", "Creating a Combat Encounter", "CREATING A COMBAT ENCOUNTER", None),
+        ("dmg-multipart-encounters", "Multipart Encounters", "LTIPART ENCOUNTERS", None),
+        ("dmg-encounters-on-a-budget", "Building Encounters on a Budget", "BUILDING ENCOUNTERS ON A BUDGET", None),
+        ("dmg-adventuring-day", "The Adventuring Day", "THE ADVENTURING DAY", None),
+        ("dmg-modifying-encounters", "Modifying Encounter Difficulty", "MODIFYING ENCOUNTER DIFFICULTY", None),
+        ("dmg-fun-encounters", "Fun Combat Encounters", "UN COMBAT ENCOUNTERS", None),
+        ("dmg-random-encounters", "Random Encounters", "RANDOM ENCOUNTERS", None),
+        ("dmg-checking-random-encounters", "Checking for Random Encounters", "CHECKING FOR RANDOM ENCOUNTERS", None),
+        ("dmg-random-encounter-tables", "Creating Random Encounter Tables", "CREATI NG R AN DOM", None),
+    ], "DMG"),
+    ("Creating NPCs (DMG)", range(89, 98), None, [
+        ("dmg-creating-npcs", "Creating Nonplayer Characters", "controlled by the Dungeon Master", None),
+        ("dmg-detailed-npcs", "Detailed NPCs", "DETAILED NPCs", None),
+        ("dmg-npc-statistics", "NPC Statistics", "NPC STATISTICS", None),
+        ("dmg-npc-party-members", "NPC Party Members", "NPC PARTY MEMBERS", None),
+        ("dmg-contacts", "Contacts and Patrons", "CONTACTS", None),
+        ("dmg-hirelings", "Hirelings", "HIRELINGS", None),
+        ("dmg-extras", "Extras", "ExTRAS", None),
+        ("dmg-villains", "Villains", "VILLAINS", None),
+        ("dmg-villainous-class-options", "Villainous Class Options", "VILLAINOUS", None),
+        ("dmg-death-domain", "Cleric: Death Domain", "CLERIC : DEATH DOMAIN", None),
+        ("dmg-oathbreaker", "Paladin: Oathbreaker", "LADIN: 0ATHBREAKER", None),
     ], "DMG"),
 ]
 
@@ -323,8 +474,7 @@ def trinkets(part):
 
 # 8.2 is not finished: the text layer of DMG pp. 125-131 loses the first letters of many lines and the treasure tables need typing from the page
 # images (docs/wiki-complete.md "Task 8 status"); these chapters only build with --chapter, they are not written to the Wiki yet.
-PENDING = [c for c in CHAPTERS if c[0] in ("Between Adventures (DMG)", "Treasure (DMG)")]
-CHAPTERS = [c for c in CHAPTERS if c not in PENDING]
+PENDING = []
 
 BOOK_CODE = {"PHB": "PHB14", "XGE": "XGE", "TCE": "TCE", "DMG": "DMG"}
 
@@ -404,18 +554,22 @@ def apply_fixes(res):
         b = next(n for n, x in enumerate(src) if n >= a and isinstance(x, str) and x.startswith(m["end"]))
         chunk, res[m["from"]]["text"] = src[a : b + 1], src[:a] + src[b + 1 :]
         dst = res[m["to"]]["text"]
+        if m.get("join") and m.get("at") != "start" and dst and isinstance(dst[-1], str) and isinstance(chunk[0], str):
+            dst = dst[:-1] + [dst[-1] + " " + chunk[0]]  # a sentence the two-column reading cut at the page break
+            chunk = chunk[1:]
         res[m["to"]]["text"] = chunk + dst if m.get("at") == "start" else dst + chunk
     return res
 
 
 # slips of the PDF's text layer (a stray space beside an "m"): checked against the book's text file and the page
-GLOBAL = [("Arm or", "Armor"), ("arm or", "armor"), ("anim al", "animal"), ("anim provised", "an improvised"), ("com bat", "combat"),
+GLOBAL = [("anim al", "animal"), ("anim provised", "an improvised"), ("com bat", "combat"),
           ("jum p", "jump"), ("form s-m ore", "forms-more"), ("w arlocks", "warlocks"), ("w eakness", "weakness"), ("w eapon", "weapon"),
           ("w heel", "wheel"), ("sm art", "smart"), ("m alfeasance", "malfeasance"), ("am assed", "amassed"), ("atypical meal", "a typical meal"), ("Repaira suit oiarmor", "Repair a suit of armor"), ("Findaweak pointinastonewall", "Find a weak point in a stone wall"), ("ofalcohol", "of alcohol"), ("puffofthick", "puff of thick"), ("piece ofcloth", "piece of cloth"), ("halfthe", "half the"), ("identify source", "Identify source"), ("Opponent's", "opponent's"), ("ceramic Object", "ceramic object"), ("Aichemicai", "Alchemical"), ("no effect on a \"is.", "no effect on a"), ("follow-3 ing", "following"), ("i Most effects", "Most effects"), ("'effects", "effects"), (", _ _ ARM US'NG TOHENS Dmennm 21:: Somme ", ""), ("Dmoanm 2.5: Cones Uswo Texans ", ""), ("next _ turn", "next turn"), ("one 1l", "one 11"), ("invalid target' appears", "invalid target appears"), ("‘", "'"), ("’", "'")]
 
 
 def clean_all(x):
     if isinstance(x, str):
+        x = re.sub(r"\b([Aa])rm or\b", r"\1rmor", x)  # "Arm or" -> "Armor" (a split word); not "alarm or", "swarm or"
         for a, b in GLOBAL:
             x = x.replace(a, b)
         return x

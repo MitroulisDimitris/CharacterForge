@@ -7,6 +7,7 @@ import type { Derived, SpellRow } from "../derive";
 import { Card, Counter, Segmented } from "../../../components/ui";
 import { ResourcePips } from "../../../components/ResourcePips";
 import { resources5e } from "../resources";
+import { ScoreInfo } from "../../../components/ScoreInfo";
 import { PreviewHead, WithPreview, useHover } from "./Preview";
 import { RollChip } from "../../../components/Dice";
 import { spellAttackRoll, spellDamageAdds, spellDiceBits, spellVia } from "../rollSpecs";
@@ -60,7 +61,10 @@ export function SpellsTab({ c, d, set }: TabProps<Character, Derived>) {
         <div className="spell-stats">
           <div>
             <strong>{d.spellDc}</strong>
-            <span>Save DC</span>
+            <span>
+              Save DC
+              <ScoreInfo b={d.breakdowns.spellDc} inline />
+            </span>
           </div>
           <div>
             <strong>
@@ -68,12 +72,15 @@ export function SpellsTab({ c, d, set }: TabProps<Character, Derived>) {
                 {signed(d.spellAttack)}
               </RollChip>
             </strong>
-            <span>Spell attack</span>
+            <span>
+              Spell attack
+              <ScoreInfo b={d.breakdowns.spellAttack} inline />
+            </span>
           </div>
           <div>
-            <Counter count={c.cantrips.length} max={d.cantripLimit} label="Cantrips" />
-            {wizard && <Counter count={c.spellbook.length} max={d.spellbookLimit} label="Spellbook" />}
-            <Counter count={c.prepared.length} max={d.preparedLimit} label={d.spellsKind} />
+            <Counter count={c.cantrips.length} max={d.cantripLimit} label="Cantrips" info={d.breakdowns.cantrips} />
+            {wizard && <Counter count={c.spellbook.length} max={d.spellbookLimit} label="Spellbook" info={d.breakdowns.spellbook} />}
+            <Counter count={c.prepared.length} max={d.preparedLimit} label={d.spellsKind} info={d.breakdowns.prepared} />
           </div>
         </div>
         {pools.length > 0 && (
@@ -346,6 +353,12 @@ function LearnSpells({ c, d, set, core, always }: { c: Character; d: Derived; se
 
   return (
     <>
+      <div className="spell-quota" role="status">
+        <span className="hero-label">To choose</span>
+        <Counter count={c.cantrips.length} max={d.cantripLimit} label="Cantrips" />
+        {wizard && <Counter count={c.spellbook.length} max={d.spellbookLimit} label="Spellbook" />}
+        <Counter count={c.prepared.length} max={d.preparedLimit} label={wizard ? "Prepared" : d.spellsKind} />
+      </div>
       <div className="spell-filter">
         <input type="search" placeholder="Search spells…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search spells" />
         <label className="check">
@@ -359,8 +372,9 @@ function LearnSpells({ c, d, set, core, always }: { c: Character; d: Derived; se
         const isCantrip = lvl === 0;
         const chosen = isCantrip ? c.cantrips : c.prepared;
         const full = isCantrip ? c.cantrips.length >= d.cantripLimit : c.prepared.length >= d.preparedLimit;
+        const left = wizard ? d.spellbookLimit - c.spellbook.length : d.preparedLimit - c.prepared.length;
         return (
-          <Card key={lvl} todo={isCantrip ? "cantrips" : `spells-${lvl}`} title={isCantrip ? "Cantrips" : `${levelLabel(lvl)} spells`} aside={!isCantrip && <span className="muted">{d.slots[lvl - 1] || "no"} slots</span>}>
+          <Card key={lvl} todo={isCantrip ? "cantrips" : `spells-${lvl}`} title={isCantrip ? "Cantrips" : `${levelLabel(lvl)} spells`} aside={isCantrip ? <span className={`muted spell-left ${full ? "done" : ""}`}>{full ? "All chosen" : `${d.cantripLimit - c.cantrips.length} more to choose`}</span> : <span className={`muted spell-left ${left <= 0 ? "done" : ""}`}>{d.slots[lvl - 1] || "no"} slots · {left <= 0 ? "all chosen" : `${left} more to choose`}</span>}>
             <ul className="spell-list">
               {list.map((s) => {
                 const on = chosen.includes(s.name);

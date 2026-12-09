@@ -48,12 +48,62 @@ page images. Rule as always: content from the books only, tables and numbers che
 - **8.1 Adventure Environments: done** (29 pages, `Adventure Environments (DMG)`, pp. 99-124): dungeons (location, creator, purpose, history, inhabitants, features,
   hazards), wilderness (travel, mapping, survival, hazards, foraging, becoming lost), settlements and random buildings, urban encounters, unusual environments, the sea,
   the sky, traps and the sample traps.
-- **8.2 Between Adventures + Treasure: not done.** Prepared but kept out of the Wiki (`PENDING` in `rulebook.py`; build one with
-  `python scripts/rulebook.py --chapter "Between Adventures (DMG)"`): the chapter lists exist. What is left: (1) pp. 125-131 (linking adventures, campaign tracking,
-  recurring expenses, downtime activities): the text layer loses the first letters of many lines on those pages (the page's inner margin), so they must be typed from the
-  page images; (2) Treasure pp. 133-149: the individual and hoard d100 tables, gems and art objects, magic item tables A-I are tables the reader garbles (hoard tables have
-  a coins row + two columns); type them from the images, the `dN tables have all their rows` test checks the d-tables; (3) sentient items 214-218, artifact properties
-  219-221, Other Rewards 227-232 (supernatural gifts, epic boons) were not looked at yet.
+- **8.2 Between Adventures + Treasure: done** (2026-12-08): `Between Adventures (DMG)` (14 pages, pp. 125-131: linking adventures, campaign tracking, recurring
+  expenses, downtime activities, building a stronghold, carousing, crafting a magic item, gaining renown, sacred rites, running a business, selling magic items, sowing
+  rumors, training, creating downtime activities) and `Treasure (DMG)` (pp. 133-149 and 214-232: types of treasure, random treasure, individual treasure and treasure hoard
+  tables, gemstones, art objects, magic item rarity / buying / identifying / attunement / cursed items / categories / wearing and wielding / resilience, special features
+  (creator, history, minor property, quirk tables), the random magic item tables A-I, sentient items, artifacts and their property tables, other rewards, supernatural gifts,
+  marks of prestige, titles, epic boons). The text layer of pp. 126-131 loses the first letters of many lines, so the prose and tables there, the treasure tables of
+  pp. 136-149, the artifact property tables and the sentient item tables were typed from the page images (`rulebook_dmg2_fixes.py` `page` / `table` operations and
+  `rulebook_dmg2_treasure.py`); the d-table row-count test checks every d-table. Not in the Wiki: the DMG's sample sentient items and sample artifacts (Blackrazor, Moonblade,
+  Axe of the Dwarvish Lords, Book of Vile Darkness, Eye and Hand of Vecna, Orb of Dragonkind, Wand of Orcus: the first two and Vecna's are in Items already, the rest are not),
+  the magic item descriptions (task 4), the chapter 7 intro (drop cap). In the 11-16 hoard table the scan shows "11-12" where the rows need "10-12" (a highlight lies over the
+  "10"): typed as 10-12.
+- **8.6 Xanathar's DM tools: done** (2026-12-08, 47 pages in the chapter `DM Tools (Xanathar's)`; 283 Rules pages in all). Prose comes from the text copy of the book
+  (`reference/books/XGE.full.txt`, cut into pages by `scripts/xge86.py` `SECTIONS`, paragraphs by `scripts/txtbook.py`); fixes are in `scripts/rulebook_dmg2_fixes86.py`
+  (typed tables in `scripts/xge86_tables.py`, the magic item tables in `scripts/xge86_items_data.py`, typed from the page images and checked against the text copy's spelling).
+  Pages: encounter building (+ the Multiple Monsters tables), quick matchups, random encounters intro, 11 terrain pages with the 42 d100 tables (`scripts/xge86_enc.py`: ranges
+  read again from a narrow zoom-4 strip of each range column, text from the page OCR boxes, `verify()` demands 01 to 00 without gaps; 7 rows lost lines or ranges were fixed by hand
+  against the images, listed in `ROW_FIXES` / `ROW_INSERT` / `RANGE_FIXES`), traps (simple, example, designing, complex, example, designing, defeating), downtime revisited, rivals, every downtime
+  activity with its tables (buying, carousing, crafting, crime, gambling, pit fighting, relaxation, religious service, research, scribing, selling, training, work), awarding magic items,
+  the 9 magic item tables (344 rows), recharging without a dawn, Appendix A (4 pages) and Appendix B names (2 pages, 55 lists of 50: `scripts/xge86_names.py` reads the OCR boxes,
+  `xge86_names_fix.py` has the hand fixes found by comparing with the images and the text copy). The XGE Common Magic Items descriptions are not repeated (in Items). Browser: `node scripts/qa-xge86.mjs`.
+  Checked: the d-table row-sum test, the ranges of every encounter table, name lists alphabetical and 50 long, the magic item tables against the page images; **not** read word by word against
+  the scan: the prose of the traps, rivals, downtime and appendix pages (txt copy, OCR slips possible).
+- **8.7 Tasha's DM tools: done** (2026-12-08, 50 pages; 333 Rules pages in all). Four chapters: `Group Patrons (Tasha's)` (pp. 83-103: how patrons work, the 8 patrons each with its
+  Types / Perks / Contact / Roles / Quests tables, being your own patron), `Session Zero and Sidekicks (Tasha's)` (the chapter intro, session zero, sidekicks, the Expert / Spellcaster /
+  Warrior classes with their level tables), `DM Tools (Tasha's)` (parleying with 14 "Monsters' Desires" tables, environmental hazards, supernatural regions: Blessed Radiance, Far Realm,
+  Haunted, Infested, Mirror Zone, Psychic Resonance, Unraveling Magic with their d100 tables; magical phenomena: Eldritch Storms, Emotional Echoes, Enchanted Springs, Magic Mushrooms,
+  Mimic Colonies with the Juvenile Mimic stat block, Primal Fruit, Unearthly Roads; natural hazards) and `Puzzles (Tasha's)` (the intro, 13 puzzles, the handouts that are text:
+  the word search, the Four by Four grid, the Material Components lists). There is no "Magical Contagions" in Tasha's (the contents list "Magical Phenomena"). Text from
+  `reference/books/TCE.full.txt`: `scripts/tce87.py` (`SECTIONS` = id, name, chapter, printed page, txt lines; `read_table` reads the numbered d-tables line by line; `d100_table` /
+  `region_table` / `numbered_table` build the effects tables: rows from the paragraphs after the heading, ranges from the "01-06" tokens the text copy scatters over the columns, lost tokens
+  filled in when the neighbours' step allows, a few ranges and splits read off the page images: `REGIONS` / `NUMBERED`; `SLIPS` = scan slips, `CUTS` / `TAILS` = table cells printed beside the
+  prose), fixes in `scripts/rulebook_dmg2_fixes87.py` (typed tables in `scripts/tce87_tables.py`), `python scripts/tce87_show.py [id ...]` builds and prints the pages,
+  `python scripts/tce87_vocab.py` lists words that appear once in all the book text (scan slips; most are real rare words). New fix operations in `rulebook_dmg2.py`: `after`, `before`,
+  `splitre`, `dropif`, `subif`. Browser: `node scripts/qa-tce87.mjs`. Page numbers checked against the second OCR (`TCE.pages.json`).
+  Checked: every d-table has its die's number of rows; the d100 tables run 01 to 00 with a row for every range (rows of Far Realm, Haunted, Infested and Unraveling Magic checked
+  on the page images); the sidekick level tables, the Juvenile Mimic and the three typed handouts read off the pages. **Not** read word by word against the scan: the prose
+  (txt copy; the slip list was checked). **Not in the Wiki:** the pictures of the handouts (keys, island map, elemental tiles) and the solution diagrams 4.1-4.4 (word-search
+  solution, Four by Four, island route, Material Components lines); the Exact Change solution square (diagram 4.5) is typed.
+- **Task 9 follow-up: 41 introduction and class-extra pages** (2026-12-09). `scripts/rulebook_extras.py` builds them from the books' text files (`reference/books/<BOOK>.pages.json`) with the DMG op engine;
+  the page specs are in `scripts/rulebook_extras_pages.py` (`paragraph()` pulls a whole paragraph by its first words, `("page", [...])` lists a page's parts, `soft()` fixes OCR slips). `python scripts/rulebook_extras.py [--show <id>] [--write]`;
+  `--write` merges into `ruleBook.json` / `wiki-text-2014.json` without touching the other pages (a full `rulebook.py --write` keeps them too). Unknown-word check: `scripts/extras_unknown.py`; page pictures: `scripts/book_img.py <BOOK> <pdf page>`.
+  Pages: Tasha's 3 (chip Tasha's Rules), PHB Introduction 5 + Step-by-Step Characters 8 (the Ability Score Summary, modifier, point cost and advancement tables typed), DMG Introduction 4 (Know Your Players lists typed from the page),
+  Monster Manual Introduction 19 (Size, Hit Dice by Size, Proficiency Bonus by CR and XP by CR tables typed). Book code `MM` now has a label in `bookLabel`. Prose not read word by word against the scan.
+- **8.5 DMG worlds, adventures, NPCs: done** (2026-12-09, 87 pages in four chapters `A World of Your Own (DMG)` pp. 9-40, `Creating a Multiverse (DMG)` pp. 41-68, `Creating Adventures (DMG)` pp. 69-88, `Creating NPCs (DMG)` pp. 89-97; 444 Rules pages in all).
+  Built by the same page reader (`rulebook.py` `CHAPTERS`); fixes in `scripts/rulebook_dmg2_fixes85.py` (`OPS` per page, `IDS` list; shared `HEADFIX` / `DASHFIX`), typed tables from the page images
+  (Calendar of Harptos, outer-plane alignments, random encounter and adventure tables, XP budgets, NPC traits, villain tables, Larva stat block). Dev helpers: `dmg85_run.py`, `dmg85_show.py`,
+  `dmg85_junk.py`, `dmg85_scan.py`, `dmg85_img.py`. Prose not read word by word against the scan. **Not in the Wiki:** maps, art, the god symbols picture.
+- **8.4 DMG workshop and appendices: done** (2026-12-08, 24 pages in three chapters `Workshop (DMG)` pp. 273-289, `Random Dungeons (DMG)` pp. 290-301 and `Monster Lists (DMG)`
+  pp. 302-309; 357 Rules pages in all). The text layer of these pages is readable but has scan slips; the page reader (`rulebook.py` `CHAPTERS`) builds them like 8.1-8.3, fixes are in
+  `scripts/rulebook_dmg2_fixes84.py` (typed tables in `scripts/dmg84_tables.py`, from the page images: the Monster Statistics by Challenge Rating table, hit dice, NPC Features, spell damage,
+  power by rarity, spell points, every dungeon purpose table, the general features / furnishings / religious / mage / utensils tables, the forest and grassland lists, the by-CR lists).
+  `python scripts/dmg84_show.py [id ...]` builds and prints the pages (`--slips`, `--vocab` list scan slips). New fix operations: `resubif`, `joinlower`, `func`, `append`.
+  "Substituting Class Features" is its own page (the reader dropped it from "Modifying a Class" otherwise). The Monster Features table sits on "NPC Stat Blocks and Monster Features",
+  where the book prints it (pp. 280-281). Browser: `node scripts/qa-dmg84.mjs`. Checked: the d-table row-count test, the typed tables and the Monster Features, trap, trick, noise and book tables
+  against the page images, the word counts of every page against the page reader's text (nothing lost). **Not** read word by word against the scan: the prose (slip lists checked).
+  Not done: Appendix C (maps, p. 310) and Appendix D (p. 311+).
 - **How 8.3 / 8.1 were made.** `phbpages.page_lines` (DMG pages outside 263-273) takes the shaded tables from `scripts/dmgtables.py` (PyMuPDF `find_tables` for the place,
   the words for the cells, `fix_digits` for "ll" = 11), `rulebook.py` lists the pages (`CHAPTERS`), `rulebook_dmg2.py` + `rulebook_dmg2_fixes.py` correct what the scan
   reader got wrong (operations `sub`, `bul`, `join`, `splithead`, `table`, `dtable`, ... documented at the top of `rulebook_dmg2.py`; `python scripts/_autofix.py "<chapter>"`

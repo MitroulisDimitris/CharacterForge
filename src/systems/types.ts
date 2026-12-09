@@ -54,6 +54,8 @@ export interface ResourcePool {
   /** Which rest refills it. */
   refresh: "short" | "long";
   kind: "slot" | "points" | "feature";
+  /** How the maximum is reached, for the (i) beside the pool's name. */
+  info?: Breakdown;
 }
 
 export interface DerivedBase {
@@ -152,7 +154,31 @@ export interface CreationStep<C, D> {
 }
 
 /** What the host needs at the table (REQUIREMENTS §3.3), the same shape for every rule set. */
+/** One part of a number on the sheet: what it is and how much it adds (the (i) cards). */
+export interface BreakdownLine {
+  label: string;
+  /** A signed amount that goes into the total. */
+  value: number;
+  /** Where it comes from, smaller. */
+  note?: string;
+}
+/** How a number on the sheet is reached: each part with where it comes from, and the total. */
+export interface Breakdown {
+  title: string;
+  lines: BreakdownLine[];
+  /** The total as shown on the sheet ("16", "+3", "30 ft"). */
+  total: string;
+  /** Rules worth knowing about this number. */
+  notes: string[];
+  /** Every line is a signed amount, the first too ("+3 Strength modifier"). Default: the first line is the base. */
+  signed?: boolean;
+  /** More sections under the first (an attack's damage under its to-hit). */
+  more?: Breakdown[];
+}
+
 export interface TableCard {
+  /** How the hit point maximum is reached, for the (i) on the hit points. */
+  hpInfo?: Breakdown;
   ac: number;
   hpMax: number;
   speed: number;
@@ -190,7 +216,8 @@ export interface GameSystem<C extends BaseCharacter = BaseCharacter, D extends D
   creation?: { fresh: () => C; steps: CreationStep<C, D>[] };
   normalize(raw: unknown): C;
   derive(c: C, books: string[]): D;
-  tabs: { id: string; label: string; Component: FC<TabProps<C, D>> }[];
+  /** `afterSheet`: shown right after Sheet, before Progression (the Actions tab). */
+  tabs: { id: string; label: string; Component: FC<TabProps<C, D>>; afterSheet?: boolean }[];
   /** The Progression tab, shown right after Sheet; a level-up plays its story there. */
   Progress?: FC<ProgressProps<C, D>>;
   /** `inSheet`: on the Sheet tab, where HP, slots and other pools have their own trackers. */

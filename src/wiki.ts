@@ -114,7 +114,7 @@ export const RULE_PAGES: { id: string; name: string; group: "combat" | "rest" | 
   },
 ];
 
-const BOOK: Record<string, string> = { PHB14: "Player's Handbook", XGE: "Xanathar's Guide to Everything", TCE: "Tasha's Cauldron of Everything", DMG: "Dungeon Master's Guide" };
+const BOOK: Record<string, string> = { PHB14: "Player's Handbook", XGE: "Xanathar's Guide to Everything", TCE: "Tasha's Cauldron of Everything", DMG: "Dungeon Master's Guide", MM: "Monster Manual" };
 export const bookLabel = (b?: string) => (b ? (BOOK[b] ?? b) : "");
 
 /** One entry the Wiki can list and search (spells and monsters are searched separately). */

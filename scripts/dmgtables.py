@@ -99,6 +99,10 @@ def tables_of(pdf_page, book="DMG", min_cols=2):
             left = merge_lines([ln[:h] for ln in lines if any(ln[:h])])
             right = merge_lines([ln[h:] for ln in lines[1:] if any(ln[h:])])
             rows = left + right
+        for r in rows[:1]:  # "dl2", "dlO", "dl 0", "d1 00": the die in a header cell
+            for j, c in enumerate(r):
+                if re.fullmatch(r"d\s?[lI1]\s?[O0l\d]\s?[O0]?", c.strip()):
+                    r[j] = re.sub(r"[lI]", "1", re.sub(r"[Oo]", "0", c)).replace(" ", "")
         dice = bool(rows) and rows[0][0].lower().startswith(("d", "ld")) and len(rows[0][0]) <= 5
         if dice:
             for i, r in enumerate(rows[1:], 1):
@@ -107,7 +111,11 @@ def tables_of(pdf_page, book="DMG", min_cols=2):
                 for j in range(len(r)):
                     if j == 0 or rows[0][j].lower().startswith(("d", "ld")):
                         r[j] = fix_digits(r[j])
-        out.append({"bbox": tuple(t.bbox), "rows": rows})
+        title = None
+        if len(rows) > 2 and not re.fullmatch(r"d\d+|d\s?[lI1]\s?[O0]+", rows[0][0].strip()) and re.fullmatch(r"d\d+", rows[1][0].strip()) and sum(1 for c in rows[0] if c) <= 2:
+            title = " ".join(c for c in rows[0] if c)  # a table whose title is part of the shaded block (Xanathar's)
+            rows = rows[1:]
+        out.append({"bbox": tuple(t.bbox), "rows": rows, "title": title})
     return out
 
 

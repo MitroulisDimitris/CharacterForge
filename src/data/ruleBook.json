@@ -1316,5 +1316,2091 @@
   "chapter": "Adventure Environments (DMG)",
   "book": "DMG",
   "page": 123
+ },
+ {
+  "id": "linking-adventures",
+  "name": "Linking Adventures",
+  "chapter": "Between Adventures (DMG)",
+  "book": "DMG",
+  "page": 125
+ },
+ {
+  "id": "campaign-tracking",
+  "name": "Campaign Tracking",
+  "chapter": "Between Adventures (DMG)",
+  "book": "DMG",
+  "page": 126
+ },
+ {
+  "id": "recurring-expenses",
+  "name": "Recurring Expenses",
+  "chapter": "Between Adventures (DMG)",
+  "book": "DMG",
+  "page": 126
+ },
+ {
+  "id": "downtime-activities",
+  "name": "Downtime Activities",
+  "chapter": "Between Adventures (DMG)",
+  "book": "DMG",
+  "page": 127
+ },
+ {
+  "id": "building-a-stronghold",
+  "name": "Building a Stronghold",
+  "chapter": "Between Adventures (DMG)",
+  "book": "DMG",
+  "page": 128
+ },
+ {
+  "id": "carousing",
+  "name": "Carousing",
+  "chapter": "Between Adventures (DMG)",
+  "book": "DMG",
+  "page": 128
+ },
+ {
+  "id": "crafting-a-magic-item",
+  "name": "Crafting a Magic Item",
+  "chapter": "Between Adventures (DMG)",
+  "book": "DMG",
+  "page": 128
+ },
+ {
+  "id": "gaining-renown",
+  "name": "Gaining Renown",
+  "chapter": "Between Adventures (DMG)",
+  "book": "DMG",
+  "page": 129
+ },
+ {
+  "id": "performing-sacred-rites",
+  "name": "Performing Sacred Rites",
+  "chapter": "Between Adventures (DMG)",
+  "book": "DMG",
+  "page": 129
+ },
+ {
+  "id": "running-a-business",
+  "name": "Running a Business",
+  "chapter": "Between Adventures (DMG)",
+  "book": "DMG",
+  "page": 129
+ },
+ {
+  "id": "selling-magic-items",
+  "name": "Selling Magic Items",
+  "chapter": "Between Adventures (DMG)",
+  "book": "DMG",
+  "page": 129
+ },
+ {
+  "id": "sowing-rumors",
+  "name": "Sowing Rumors",
+  "chapter": "Between Adventures (DMG)",
+  "book": "DMG",
+  "page": 131
+ },
+ {
+  "id": "training-to-gain-levels",
+  "name": "Training to Gain Levels",
+  "chapter": "Between Adventures (DMG)",
+  "book": "DMG",
+  "page": 131
+ },
+ {
+  "id": "creating-downtime-activities",
+  "name": "Creating Downtime Activities",
+  "chapter": "Between Adventures (DMG)",
+  "book": "DMG",
+  "page": 131
+ },
+ {
+  "id": "types-of-treasure",
+  "name": "Types of Treasure",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 133
+ },
+ {
+  "id": "random-treasure",
+  "name": "Random Treasure",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 133
+ },
+ {
+  "id": "individual-treasure",
+  "name": "Individual Treasure",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 136
+ },
+ {
+  "id": "treasure-hoards",
+  "name": "Treasure Hoards",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 137
+ },
+ {
+  "id": "gemstones",
+  "name": "Gemstones",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 134
+ },
+ {
+  "id": "art-objects",
+  "name": "Art Objects",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 134
+ },
+ {
+  "id": "magic-items-rarity",
+  "name": "Magic Items: Rarity",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 135
+ },
+ {
+  "id": "buying-and-selling",
+  "name": "Buying and Selling Magic Items",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 135
+ },
+ {
+  "id": "identifying-a-magic-item",
+  "name": "Identifying a Magic Item",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 136
+ },
+ {
+  "id": "attunement",
+  "name": "Attunement",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 136
+ },
+ {
+  "id": "cursed-items",
+  "name": "Cursed Items",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 138
+ },
+ {
+  "id": "magic-item-categories",
+  "name": "Magic Item Categories",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 139
+ },
+ {
+  "id": "wearing-and-wielding",
+  "name": "Wearing and Wielding Items",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 140
+ },
+ {
+  "id": "magic-item-resilience",
+  "name": "Magic Item Resilience",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 141
+ },
+ {
+  "id": "special-features",
+  "name": "Special Features",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 141
+ },
+ {
+  "id": "random-magic-items",
+  "name": "Random Magic Items",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 144
+ },
+ {
+  "id": "sentient-magic-items",
+  "name": "Sentient Magic Items",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 214
+ },
+ {
+  "id": "sentient-item-abilities",
+  "name": "Sentient Item Abilities and Senses",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 214
+ },
+ {
+  "id": "sentient-item-characteristics",
+  "name": "Sentient Item Characteristics and Purpose",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 216
+ },
+ {
+  "id": "sentient-item-conflict",
+  "name": "Conflict with a Sentient Item",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 216
+ },
+ {
+  "id": "artifacts",
+  "name": "Artifacts",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 219
+ },
+ {
+  "id": "artifact-properties",
+  "name": "Artifact Properties",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 219
+ },
+ {
+  "id": "destroying-artifacts",
+  "name": "Destroying Artifacts",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 221
+ },
+ {
+  "id": "other-rewards",
+  "name": "Other Rewards",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 227
+ },
+ {
+  "id": "supernatural-gifts",
+  "name": "Supernatural Gifts",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 227
+ },
+ {
+  "id": "marks-of-prestige",
+  "name": "Marks of Prestige",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 228
+ },
+ {
+  "id": "letters-of-recommendation",
+  "name": "Letters of Recommendation",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 228
+ },
+ {
+  "id": "medals",
+  "name": "Medals",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 229
+ },
+ {
+  "id": "parcels-of-land",
+  "name": "Parcels of Land",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 229
+ },
+ {
+  "id": "special-favors",
+  "name": "Special Favors",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 229
+ },
+ {
+  "id": "special-rights",
+  "name": "Special Rights",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 230
+ },
+ {
+  "id": "stronghold-reward",
+  "name": "Strongholds (Reward)",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 230
+ },
+ {
+  "id": "titles",
+  "name": "Titles",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 230
+ },
+ {
+  "id": "training-reward",
+  "name": "Training (Reward)",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 231
+ },
+ {
+  "id": "epic-boons",
+  "name": "Epic Boons",
+  "chapter": "Treasure (DMG)",
+  "book": "DMG",
+  "page": 231
+ },
+ {
+  "id": "modifying-a-monster",
+  "name": "Modifying a Monster",
+  "chapter": "Workshop (DMG)",
+  "book": "DMG",
+  "page": 273
+ },
+ {
+  "id": "quick-monster-stats",
+  "name": "Creating Quick Monster Stats",
+  "chapter": "Workshop (DMG)",
+  "book": "DMG",
+  "page": 274
+ },
+ {
+  "id": "monster-stat-block",
+  "name": "Creating a Monster Stat Block",
+  "chapter": "Workshop (DMG)",
+  "book": "DMG",
+  "page": 275
+ },
+ {
+  "id": "npc-stat-blocks",
+  "name": "NPC Stat Blocks and Monster Features",
+  "chapter": "Workshop (DMG)",
+  "book": "DMG",
+  "page": 279
+ },
+ {
+  "id": "monsters-with-classes",
+  "name": "Monsters with Classes",
+  "chapter": "Workshop (DMG)",
+  "book": "DMG",
+  "page": 283
+ },
+ {
+  "id": "creating-a-spell",
+  "name": "Creating a Spell",
+  "chapter": "Workshop (DMG)",
+  "book": "DMG",
+  "page": 283
+ },
+ {
+  "id": "creating-a-magic-item",
+  "name": "Creating a Magic Item",
+  "chapter": "Workshop (DMG)",
+  "book": "DMG",
+  "page": 284
+ },
+ {
+  "id": "creating-a-race",
+  "name": "Creating a Race or Subrace",
+  "chapter": "Workshop (DMG)",
+  "book": "DMG",
+  "page": 285
+ },
+ {
+  "id": "modifying-a-class",
+  "name": "Modifying a Class",
+  "chapter": "Workshop (DMG)",
+  "book": "DMG",
+  "page": 287
+ },
+ {
+  "id": "substituting-class-features",
+  "name": "Substituting Class Features",
+  "chapter": "Workshop (DMG)",
+  "book": "DMG",
+  "page": 287
+ },
+ {
+  "id": "new-class-options",
+  "name": "Creating New Class Options",
+  "chapter": "Workshop (DMG)",
+  "book": "DMG",
+  "page": 288
+ },
+ {
+  "id": "creating-a-background",
+  "name": "Creating a Background",
+  "chapter": "Workshop (DMG)",
+  "book": "DMG",
+  "page": 289
+ },
+ {
+  "id": "random-dungeons",
+  "name": "Random Dungeons",
+  "chapter": "Random Dungeons (DMG)",
+  "book": "DMG",
+  "page": 290
+ },
+ {
+  "id": "dungeon-doors",
+  "name": "Doors",
+  "chapter": "Random Dungeons (DMG)",
+  "book": "DMG",
+  "page": 291
+ },
+ {
+  "id": "dungeon-chambers",
+  "name": "Chambers",
+  "chapter": "Random Dungeons (DMG)",
+  "book": "DMG",
+  "page": 291
+ },
+ {
+  "id": "dungeon-stairs",
+  "name": "Stairs",
+  "chapter": "Random Dungeons (DMG)",
+  "book": "DMG",
+  "page": 291
+ },
+ {
+  "id": "dungeon-connecting-areas",
+  "name": "Connecting Areas",
+  "chapter": "Random Dungeons (DMG)",
+  "book": "DMG",
+  "page": 292
+ },
+ {
+  "id": "stocking-a-dungeon",
+  "name": "Stocking a Dungeon",
+  "chapter": "Random Dungeons (DMG)",
+  "book": "DMG",
+  "page": 292
+ },
+ {
+  "id": "dungeon-chamber-state",
+  "name": "Current Chamber State",
+  "chapter": "Random Dungeons (DMG)",
+  "book": "DMG",
+  "page": 295
+ },
+ {
+  "id": "dungeon-chamber-contents",
+  "name": "Chamber Contents",
+  "chapter": "Random Dungeons (DMG)",
+  "book": "DMG",
+  "page": 296
+ },
+ {
+  "id": "dungeon-traps-and-tricks",
+  "name": "Random Traps and Tricks",
+  "chapter": "Random Dungeons (DMG)",
+  "book": "DMG",
+  "page": 297
+ },
+ {
+  "id": "dungeon-treasure-and-dressing",
+  "name": "Treasures and Dungeon Dressing",
+  "chapter": "Random Dungeons (DMG)",
+  "book": "DMG",
+  "page": 298
+ },
+ {
+  "id": "monsters-by-environment",
+  "name": "Monsters by Environment",
+  "chapter": "Monster Lists (DMG)",
+  "book": "DMG",
+  "page": 302
+ },
+ {
+  "id": "monsters-by-cr",
+  "name": "Monsters by Challenge Rating",
+  "chapter": "Monster Lists (DMG)",
+  "book": "DMG",
+  "page": 306
+ },
+ {
+  "id": "dmg-big-picture",
+  "name": "The Big Picture",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 9
+ },
+ {
+  "id": "dmg-gods-of-your-world",
+  "name": "Gods of Your World",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 10
+ },
+ {
+  "id": "dmg-other-religious-systems",
+  "name": "Other Religious Systems",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 11
+ },
+ {
+  "id": "dmg-mapping-your-campaign",
+  "name": "Mapping Your Campaign",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 14
+ },
+ {
+  "id": "dmg-world-settlements",
+  "name": "Settlements (Your World)",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 15
+ },
+ {
+  "id": "dmg-world-government",
+  "name": "Government",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 17
+ },
+ {
+  "id": "dmg-commerce",
+  "name": "Commerce and Currency",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 19
+ },
+ {
+  "id": "dmg-languages",
+  "name": "Languages and Dialects",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 20
+ },
+ {
+  "id": "dmg-factions",
+  "name": "Factions and Organizations",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 21
+ },
+ {
+  "id": "dmg-faction-renown",
+  "name": "Faction Renown",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 22
+ },
+ {
+  "id": "dmg-magic-in-your-world",
+  "name": "Magic in Your World",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 23
+ },
+ {
+  "id": "dmg-creating-a-campaign",
+  "name": "Creating a Campaign",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 25
+ },
+ {
+  "id": "dmg-campaign-events",
+  "name": "Campaign Events",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 26
+ },
+ {
+  "id": "dmg-world-shaking-events",
+  "name": "World-Shaking Events",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 27
+ },
+ {
+  "id": "dmg-tracking-time",
+  "name": "Tracking Time",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 32
+ },
+ {
+  "id": "dmg-ending-a-campaign",
+  "name": "Ending a Campaign",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 33
+ },
+ {
+  "id": "dmg-calendar-of-harptos",
+  "name": "The Calendar of Harptos",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 33
+ },
+ {
+  "id": "dmg-play-style",
+  "name": "Play Style",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 34
+ },
+ {
+  "id": "dmg-tiers-of-play",
+  "name": "Tiers of Play",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 36
+ },
+ {
+  "id": "dmg-higher-level-start",
+  "name": "Starting at Higher Level",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 38
+ },
+ {
+  "id": "dmg-flavors-of-fantasy",
+  "name": "Flavors of Fantasy",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 38
+ },
+ {
+  "id": "dmg-wuxia",
+  "name": "Wuxia",
+  "chapter": "A World of Your Own (DMG)",
+  "book": "DMG",
+  "page": 41
+ },
+ {
+  "id": "dmg-creating-a-multiverse",
+  "name": "Creating a Multiverse",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 43
+ },
+ {
+  "id": "dmg-planar-travel",
+  "name": "Planar Travel",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 44
+ },
+ {
+  "id": "dmg-astral-plane",
+  "name": "Astral Plane",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 46
+ },
+ {
+  "id": "dmg-ethereal-plane",
+  "name": "Ethereal Plane",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 48
+ },
+ {
+  "id": "dmg-feywild",
+  "name": "Feywild",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 49
+ },
+ {
+  "id": "dmg-shadowfell",
+  "name": "Shadowfell",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 51
+ },
+ {
+  "id": "dmg-inner-planes",
+  "name": "Inner Planes",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 52
+ },
+ {
+  "id": "dmg-plane-of-air",
+  "name": "Plane of Air",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 53
+ },
+ {
+  "id": "dmg-plane-of-earth",
+  "name": "Plane of Earth",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 54
+ },
+ {
+  "id": "dmg-plane-of-fire",
+  "name": "Plane of Fire",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 55
+ },
+ {
+  "id": "dmg-plane-of-water",
+  "name": "Plane of Water",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 56
+ },
+ {
+  "id": "dmg-outer-planes",
+  "name": "Outer Planes",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 57
+ },
+ {
+  "id": "dmg-mount-celestia",
+  "name": "Mount Celestia",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 59
+ },
+ {
+  "id": "dmg-bytopia",
+  "name": "Bytopia",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 59
+ },
+ {
+  "id": "dmg-elysium",
+  "name": "Elysium",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 60
+ },
+ {
+  "id": "dmg-beastlands",
+  "name": "The Beastlands",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 60
+ },
+ {
+  "id": "dmg-arborea",
+  "name": "Arborea",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 60
+ },
+ {
+  "id": "dmg-ysgard",
+  "name": "Ysgard",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 61
+ },
+ {
+  "id": "dmg-limbo",
+  "name": "Limbo",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 61
+ },
+ {
+  "id": "dmg-pandemonium",
+  "name": "Pandemonium",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 62
+ },
+ {
+  "id": "dmg-the-abyss",
+  "name": "The Abyss",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 62
+ },
+ {
+  "id": "dmg-carceri",
+  "name": "Carceri",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 63
+ },
+ {
+  "id": "dmg-hades",
+  "name": "Hades",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 63
+ },
+ {
+  "id": "dmg-gehenna",
+  "name": "Gehenna",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 63
+ },
+ {
+  "id": "dmg-nine-hells",
+  "name": "The Nine Hells",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 64
+ },
+ {
+  "id": "dmg-acheron",
+  "name": "Acheron",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 66
+ },
+ {
+  "id": "dmg-mechanus",
+  "name": "Mechanus",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 66
+ },
+ {
+  "id": "dmg-arcadia",
+  "name": "Arcadia",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 66
+ },
+ {
+  "id": "dmg-other-planes",
+  "name": "Other Planes",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 67
+ },
+ {
+  "id": "dmg-material-plane",
+  "name": "Material Plane",
+  "chapter": "Creating a Multiverse (DMG)",
+  "book": "DMG",
+  "page": 68
+ },
+ {
+  "id": "dmg-creating-adventures",
+  "name": "Creating Adventures",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 71
+ },
+ {
+  "id": "dmg-elements-of-an-adventure",
+  "name": "Elements of a Great Adventure",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 71
+ },
+ {
+  "id": "dmg-published-adventures",
+  "name": "Published Adventures",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 72
+ },
+ {
+  "id": "dmg-adventure-structure",
+  "name": "Adventure Structure",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 72
+ },
+ {
+  "id": "dmg-adventure-types",
+  "name": "Adventure Types",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 72
+ },
+ {
+  "id": "dmg-location-based",
+  "name": "Location-Based Adventures",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 72
+ },
+ {
+  "id": "dmg-event-based",
+  "name": "Event-Based Adventures",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 75
+ },
+ {
+  "id": "dmg-mysteries",
+  "name": "Mysteries",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 77
+ },
+ {
+  "id": "dmg-intrigue",
+  "name": "Intrigue",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 78
+ },
+ {
+  "id": "dmg-framing-events",
+  "name": "Framing Events",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 79
+ },
+ {
+  "id": "dmg-complications",
+  "name": "Complications",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 79
+ },
+ {
+  "id": "dmg-moral-quandaries",
+  "name": "Moral Quandaries",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 79
+ },
+ {
+  "id": "dmg-twists",
+  "name": "Twists",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 80
+ },
+ {
+  "id": "dmg-side-quests",
+  "name": "Side Quests",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 81
+ },
+ {
+  "id": "dmg-creating-encounters",
+  "name": "Creating Encounters",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 81
+ },
+ {
+  "id": "dmg-combat-encounters",
+  "name": "Creating a Combat Encounter",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 81
+ },
+ {
+  "id": "dmg-multipart-encounters",
+  "name": "Multipart Encounters",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 83
+ },
+ {
+  "id": "dmg-encounters-on-a-budget",
+  "name": "Building Encounters on a Budget",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 83
+ },
+ {
+  "id": "dmg-adventuring-day",
+  "name": "The Adventuring Day",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 84
+ },
+ {
+  "id": "dmg-modifying-encounters",
+  "name": "Modifying Encounter Difficulty",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 84
+ },
+ {
+  "id": "dmg-fun-encounters",
+  "name": "Fun Combat Encounters",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 85
+ },
+ {
+  "id": "dmg-random-encounters",
+  "name": "Random Encounters",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 85
+ },
+ {
+  "id": "dmg-checking-random-encounters",
+  "name": "Checking for Random Encounters",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 86
+ },
+ {
+  "id": "dmg-random-encounter-tables",
+  "name": "Creating Random Encounter Tables",
+  "chapter": "Creating Adventures (DMG)",
+  "book": "DMG",
+  "page": 86
+ },
+ {
+  "id": "dmg-creating-npcs",
+  "name": "Creating Nonplayer Characters",
+  "chapter": "Creating NPCs (DMG)",
+  "book": "DMG",
+  "page": 89
+ },
+ {
+  "id": "dmg-detailed-npcs",
+  "name": "Detailed NPCs",
+  "chapter": "Creating NPCs (DMG)",
+  "book": "DMG",
+  "page": 89
+ },
+ {
+  "id": "dmg-npc-statistics",
+  "name": "NPC Statistics",
+  "chapter": "Creating NPCs (DMG)",
+  "book": "DMG",
+  "page": 92
+ },
+ {
+  "id": "dmg-npc-party-members",
+  "name": "NPC Party Members",
+  "chapter": "Creating NPCs (DMG)",
+  "book": "DMG",
+  "page": 92
+ },
+ {
+  "id": "dmg-contacts",
+  "name": "Contacts and Patrons",
+  "chapter": "Creating NPCs (DMG)",
+  "book": "DMG",
+  "page": 93
+ },
+ {
+  "id": "dmg-hirelings",
+  "name": "Hirelings",
+  "chapter": "Creating NPCs (DMG)",
+  "book": "DMG",
+  "page": 94
+ },
+ {
+  "id": "dmg-extras",
+  "name": "Extras",
+  "chapter": "Creating NPCs (DMG)",
+  "book": "DMG",
+  "page": 94
+ },
+ {
+  "id": "dmg-villains",
+  "name": "Villains",
+  "chapter": "Creating NPCs (DMG)",
+  "book": "DMG",
+  "page": 94
+ },
+ {
+  "id": "dmg-villainous-class-options",
+  "name": "Villainous Class Options",
+  "chapter": "Creating NPCs (DMG)",
+  "book": "DMG",
+  "page": 96
+ },
+ {
+  "id": "dmg-death-domain",
+  "name": "Cleric: Death Domain",
+  "chapter": "Creating NPCs (DMG)",
+  "book": "DMG",
+  "page": 96
+ },
+ {
+  "id": "dmg-oathbreaker",
+  "name": "Paladin: Oathbreaker",
+  "chapter": "Creating NPCs (DMG)",
+  "book": "DMG",
+  "page": 97
+ },
+ {
+  "id": "xge-encounter-building",
+  "name": "Encounter Building (Xanathar's)",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 88
+ },
+ {
+  "id": "xge-quick-matchups",
+  "name": "Quick Matchups",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 91
+ },
+ {
+  "id": "xge-random-encounters",
+  "name": "Random Encounters: A World of Possibilities",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 92
+ },
+ {
+  "id": "xge-traps-revisited",
+  "name": "Traps Revisited",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 113
+ },
+ {
+  "id": "xge-simple-traps",
+  "name": "Simple Traps",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 113
+ },
+ {
+  "id": "xge-example-simple-traps",
+  "name": "Example Simple Traps",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 114
+ },
+ {
+  "id": "xge-designing-simple-traps",
+  "name": "Designing Simple Traps",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 115
+ },
+ {
+  "id": "xge-complex-traps",
+  "name": "Complex Traps (Xanathar's)",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 118
+ },
+ {
+  "id": "xge-example-complex-traps",
+  "name": "Example Complex Traps",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 118
+ },
+ {
+  "id": "xge-designing-complex-traps",
+  "name": "Designing Complex Traps",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 121
+ },
+ {
+  "id": "xge-defeating-complex-traps",
+  "name": "Defeating Complex Traps",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 123
+ },
+ {
+  "id": "xge-downtime-revisited",
+  "name": "Downtime Revisited",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 123
+ },
+ {
+  "id": "xge-rivals",
+  "name": "Rivals",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 123
+ },
+ {
+  "id": "xge-downtime-activities",
+  "name": "Downtime Activities (Xanathar's)",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 125
+ },
+ {
+  "id": "xge-buying-a-magic-item",
+  "name": "Buying a Magic Item",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 126
+ },
+ {
+  "id": "xge-carousing",
+  "name": "Carousing (Xanathar's)",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 126
+ },
+ {
+  "id": "xge-crafting-an-item",
+  "name": "Crafting an Item",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 128
+ },
+ {
+  "id": "xge-crime",
+  "name": "Crime",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 130
+ },
+ {
+  "id": "xge-gambling",
+  "name": "Gambling",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 130
+ },
+ {
+  "id": "xge-pit-fighting",
+  "name": "Pit Fighting",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 131
+ },
+ {
+  "id": "xge-relaxation",
+  "name": "Relaxation",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 131
+ },
+ {
+  "id": "xge-religious-service",
+  "name": "Religious Service",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 131
+ },
+ {
+  "id": "xge-research",
+  "name": "Research",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 132
+ },
+ {
+  "id": "xge-scribing-a-spell-scroll",
+  "name": "Scribing a Spell Scroll",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 133
+ },
+ {
+  "id": "xge-selling-a-magic-item",
+  "name": "Selling a Magic Item (Xanathar's)",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 133
+ },
+ {
+  "id": "xge-training",
+  "name": "Training (Xanathar's)",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 134
+ },
+ {
+  "id": "xge-work",
+  "name": "Work",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 134
+ },
+ {
+  "id": "xge-awarding-magic-items",
+  "name": "Awarding Magic Items",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 135
+ },
+ {
+  "id": "xge-magic-item-tables",
+  "name": "Magic Item Tables (Xanathar's)",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 140
+ },
+ {
+  "id": "xge-recharging-without-a-dawn",
+  "name": "Recharging without a Dawn",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 145
+ },
+ {
+  "id": "xge-shared-campaigns",
+  "name": "Appendix A: Shared Campaigns",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 172
+ },
+ {
+  "id": "xge-shared-designing",
+  "name": "Shared Campaigns: Designing Adventures",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 172
+ },
+ {
+  "id": "xge-shared-characters",
+  "name": "Shared Campaigns: Character Creation and Advancement",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 173
+ },
+ {
+  "id": "xge-shared-treasure",
+  "name": "Shared Campaigns: Individual Treasure",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 174
+ },
+ {
+  "id": "xge-names-nonhuman",
+  "name": "Appendix B: Nonhuman Names",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 175
+ },
+ {
+  "id": "xge-names-human",
+  "name": "Appendix B: Human Names",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 183
+ },
+ {
+  "id": "xge-enc-arctic",
+  "name": "Arctic Encounters",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 92
+ },
+ {
+  "id": "xge-enc-coastal",
+  "name": "Coastal Encounters",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 93
+ },
+ {
+  "id": "xge-enc-desert",
+  "name": "Desert Encounters",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 95
+ },
+ {
+  "id": "xge-enc-forest",
+  "name": "Forest Encounters",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 97
+ },
+ {
+  "id": "xge-enc-grassland",
+  "name": "Grassland Encounters",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 100
+ },
+ {
+  "id": "xge-enc-hill",
+  "name": "Hill Encounters",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 101
+ },
+ {
+  "id": "xge-enc-mountain",
+  "name": "Mountain Encounters",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 104
+ },
+ {
+  "id": "xge-enc-swamp",
+  "name": "Swamp Encounters",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 105
+ },
+ {
+  "id": "xge-enc-underdark",
+  "name": "Underdark Encounters",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 106
+ },
+ {
+  "id": "xge-enc-underwater",
+  "name": "Underwater Encounters",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 109
+ },
+ {
+  "id": "xge-enc-urban",
+  "name": "Urban Encounters",
+  "chapter": "DM Tools (Xanathar's)",
+  "book": "XGE",
+  "page": 110
+ },
+ {
+  "id": "tce-group-patrons",
+  "name": "Group Patrons",
+  "chapter": "Group Patrons (Tasha's)",
+  "book": "TCE",
+  "page": 83
+ },
+ {
+  "id": "tce-patron-academy",
+  "name": "Academy",
+  "chapter": "Group Patrons (Tasha's)",
+  "book": "TCE",
+  "page": 84
+ },
+ {
+  "id": "tce-patron-ancient-being",
+  "name": "Ancient Being",
+  "chapter": "Group Patrons (Tasha's)",
+  "book": "TCE",
+  "page": 86
+ },
+ {
+  "id": "tce-patron-aristocrat",
+  "name": "Aristocrat",
+  "chapter": "Group Patrons (Tasha's)",
+  "book": "TCE",
+  "page": 89
+ },
+ {
+  "id": "tce-patron-criminal-syndicate",
+  "name": "Criminal Syndicate",
+  "chapter": "Group Patrons (Tasha's)",
+  "book": "TCE",
+  "page": 91
+ },
+ {
+  "id": "tce-patron-guild",
+  "name": "Guild",
+  "chapter": "Group Patrons (Tasha's)",
+  "book": "TCE",
+  "page": 93
+ },
+ {
+  "id": "tce-patron-military-force",
+  "name": "Military Force",
+  "chapter": "Group Patrons (Tasha's)",
+  "book": "TCE",
+  "page": 96
+ },
+ {
+  "id": "tce-patron-religious-order",
+  "name": "Religious Order",
+  "chapter": "Group Patrons (Tasha's)",
+  "book": "TCE",
+  "page": 98
+ },
+ {
+  "id": "tce-patron-sovereign",
+  "name": "Sovereign",
+  "chapter": "Group Patrons (Tasha's)",
+  "book": "TCE",
+  "page": 100
+ },
+ {
+  "id": "tce-own-patron",
+  "name": "Being Your Own Patron",
+  "chapter": "Group Patrons (Tasha's)",
+  "book": "TCE",
+  "page": 103
+ },
+ {
+  "id": "tce-dm-tools",
+  "name": "Dungeon Master's Tools",
+  "chapter": "Session Zero and Sidekicks (Tasha's)",
+  "book": "TCE",
+  "page": 139
+ },
+ {
+  "id": "tce-session-zero",
+  "name": "Session Zero",
+  "chapter": "Session Zero and Sidekicks (Tasha's)",
+  "book": "TCE",
+  "page": 139
+ },
+ {
+  "id": "tce-sidekicks",
+  "name": "Sidekicks",
+  "chapter": "Session Zero and Sidekicks (Tasha's)",
+  "book": "TCE",
+  "page": 142
+ },
+ {
+  "id": "tce-sidekick-expert",
+  "name": "Sidekick: Expert",
+  "chapter": "Session Zero and Sidekicks (Tasha's)",
+  "book": "TCE",
+  "page": 142
+ },
+ {
+  "id": "tce-sidekick-spellcaster",
+  "name": "Sidekick: Spellcaster",
+  "chapter": "Session Zero and Sidekicks (Tasha's)",
+  "book": "TCE",
+  "page": 144
+ },
+ {
+  "id": "tce-sidekick-warrior",
+  "name": "Sidekick: Warrior",
+  "chapter": "Session Zero and Sidekicks (Tasha's)",
+  "book": "TCE",
+  "page": 146
+ },
+ {
+  "id": "tce-parleying",
+  "name": "Parleying with Monsters",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 148
+ },
+ {
+  "id": "tce-environmental-hazards",
+  "name": "Environmental Hazards",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 150
+ },
+ {
+  "id": "tce-supernatural-regions",
+  "name": "Supernatural Regions",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 150
+ },
+ {
+  "id": "tce-region-blessed-radiance",
+  "name": "Blessed Radiance",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 150
+ },
+ {
+  "id": "tce-region-far-realm",
+  "name": "Far Realm",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 152
+ },
+ {
+  "id": "tce-region-haunted",
+  "name": "Haunted",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 154
+ },
+ {
+  "id": "tce-region-infested",
+  "name": "Infested",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 156
+ },
+ {
+  "id": "tce-region-mirror-zone",
+  "name": "Mirror Zone",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 158
+ },
+ {
+  "id": "tce-region-psychic-resonance",
+  "name": "Psychic Resonance",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 160
+ },
+ {
+  "id": "tce-region-unraveling-magic",
+  "name": "Unraveling Magic",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 161
+ },
+ {
+  "id": "tce-magical-phenomena",
+  "name": "Magical Phenomena",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 163
+ },
+ {
+  "id": "tce-phenomenon-eldritch-storms",
+  "name": "Eldritch Storms",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 163
+ },
+ {
+  "id": "tce-phenomenon-emotional-echoes",
+  "name": "Emotional Echoes",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 164
+ },
+ {
+  "id": "tce-phenomenon-enchanted-springs",
+  "name": "Enchanted Springs",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 165
+ },
+ {
+  "id": "tce-phenomenon-magic-mushrooms",
+  "name": "Magic Mushrooms",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 166
+ },
+ {
+  "id": "tce-phenomenon-mimic-colonies",
+  "name": "Mimic Colonies",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 167
+ },
+ {
+  "id": "tce-phenomenon-primal-fruit",
+  "name": "Primal Fruit",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 168
+ },
+ {
+  "id": "tce-phenomenon-unearthly-roads",
+  "name": "Unearthly Roads",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 169
+ },
+ {
+  "id": "tce-natural-hazards",
+  "name": "Natural Hazards",
+  "chapter": "DM Tools (Tasha's)",
+  "book": "TCE",
+  "page": 169
+ },
+ {
+  "id": "tce-puzzles",
+  "name": "Puzzles",
+  "chapter": "Puzzles (Tasha's)",
+  "book": "TCE",
+  "page": 171
+ },
+ {
+  "id": "tce-puzzle-creature-paintings",
+  "name": "Creature Paintings",
+  "chapter": "Puzzles (Tasha's)",
+  "book": "TCE",
+  "page": 172
+ },
+ {
+  "id": "tce-puzzle-reckless-steps",
+  "name": "Reckless Steps",
+  "chapter": "Puzzles (Tasha's)",
+  "book": "TCE",
+  "page": 173
+ },
+ {
+  "id": "tce-puzzle-skeleton-keys",
+  "name": "Skeleton Keys",
+  "chapter": "Puzzles (Tasha's)",
+  "book": "TCE",
+  "page": 175
+ },
+ {
+  "id": "tce-puzzle-all-that-glitters",
+  "name": "All That Glitters",
+  "chapter": "Puzzles (Tasha's)",
+  "book": "TCE",
+  "page": 176
+ },
+ {
+  "id": "tce-puzzle-eye-of-the-beholder",
+  "name": "Eye of the Beholder",
+  "chapter": "Puzzles (Tasha's)",
+  "book": "TCE",
+  "page": 177
+ },
+ {
+  "id": "tce-puzzle-four-by-four",
+  "name": "Four by Four",
+  "chapter": "Puzzles (Tasha's)",
+  "book": "TCE",
+  "page": 179
+ },
+ {
+  "id": "tce-puzzle-illusive-island",
+  "name": "Illusive Island",
+  "chapter": "Puzzles (Tasha's)",
+  "book": "TCE",
+  "page": 180
+ },
+ {
+  "id": "tce-puzzle-material-components",
+  "name": "Material Components",
+  "chapter": "Puzzles (Tasha's)",
+  "book": "TCE",
+  "page": 181
+ },
+ {
+  "id": "tce-puzzle-members-only",
+  "name": "Members Only",
+  "chapter": "Puzzles (Tasha's)",
+  "book": "TCE",
+  "page": 182
+ },
+ {
+  "id": "tce-puzzle-exact-change",
+  "name": "Exact Change",
+  "chapter": "Puzzles (Tasha's)",
+  "book": "TCE",
+  "page": 183
+ },
+ {
+  "id": "tce-puzzle-four-elements",
+  "name": "Four Elements",
+  "chapter": "Puzzles (Tasha's)",
+  "book": "TCE",
+  "page": 184
+ },
+ {
+  "id": "tce-puzzle-haunted-hallway",
+  "name": "Haunted Hallway",
+  "chapter": "Puzzles (Tasha's)",
+  "book": "TCE",
+  "page": 186
+ },
+ {
+  "id": "tce-puzzle-whats-on-the-menu",
+  "name": "What's on the Menu",
+  "chapter": "Puzzles (Tasha's)",
+  "book": "TCE",
+  "page": 187
+ },
+ {
+  "id": "tce-puzzle-handouts",
+  "name": "Puzzle Handouts",
+  "chapter": "Puzzles (Tasha's)",
+  "book": "TCE",
+  "page": 189
+ },
+ {
+  "id": "tce-maneuver-options",
+  "name": "Maneuver Options",
+  "chapter": "Tasha's Rules",
+  "book": "TCE",
+  "page": 42
+ },
+ {
+  "id": "tce-battle-master-builds",
+  "name": "Battle Master Builds",
+  "chapter": "Tasha's Rules",
+  "book": "TCE",
+  "page": 46
+ },
+ {
+  "id": "tce-beast-master-companions",
+  "name": "Beast Master Companions",
+  "chapter": "Tasha's Rules",
+  "book": "TCE",
+  "page": 61
+ },
+ {
+  "id": "phb-introduction",
+  "name": "Introduction",
+  "chapter": "Introduction (PHB)",
+  "book": "PHB14",
+  "page": 5
+ },
+ {
+  "id": "phb-worlds-of-adventure",
+  "name": "Worlds of Adventure",
+  "chapter": "Introduction (PHB)",
+  "book": "PHB14",
+  "page": 5
+ },
+ {
+  "id": "phb-using-this-book",
+  "name": "Using This Book",
+  "chapter": "Introduction (PHB)",
+  "book": "PHB14",
+  "page": 6
+ },
+ {
+  "id": "phb-how-to-play",
+  "name": "How to Play",
+  "chapter": "Introduction (PHB)",
+  "book": "PHB14",
+  "page": 6
+ },
+ {
+  "id": "phb-adventures",
+  "name": "Adventures",
+  "chapter": "Introduction (PHB)",
+  "book": "PHB14",
+  "page": 7
+ },
+ {
+  "id": "phb-step-by-step",
+  "name": "Step-by-Step Characters",
+  "chapter": "Step-by-Step Characters (PHB)",
+  "book": "PHB14",
+  "page": 11
+ },
+ {
+  "id": "phb-choose-a-race",
+  "name": "1. Choose a Race",
+  "chapter": "Step-by-Step Characters (PHB)",
+  "book": "PHB14",
+  "page": 11
+ },
+ {
+  "id": "phb-choose-a-class",
+  "name": "2. Choose a Class",
+  "chapter": "Step-by-Step Characters (PHB)",
+  "book": "PHB14",
+  "page": 11
+ },
+ {
+  "id": "phb-determine-ability-scores",
+  "name": "3. Determine Ability Scores",
+  "chapter": "Step-by-Step Characters (PHB)",
+  "book": "PHB14",
+  "page": 13
+ },
+ {
+  "id": "phb-describe-your-character",
+  "name": "4. Describe Your Character",
+  "chapter": "Step-by-Step Characters (PHB)",
+  "book": "PHB14",
+  "page": 13
+ },
+ {
+  "id": "phb-choose-equipment",
+  "name": "5. Choose Equipment",
+  "chapter": "Step-by-Step Characters (PHB)",
+  "book": "PHB14",
+  "page": 14
+ },
+ {
+  "id": "phb-come-together",
+  "name": "6. Come Together",
+  "chapter": "Step-by-Step Characters (PHB)",
+  "book": "PHB14",
+  "page": 14
+ },
+ {
+  "id": "phb-beyond-1st-level",
+  "name": "Beyond 1st Level",
+  "chapter": "Step-by-Step Characters (PHB)",
+  "book": "PHB14",
+  "page": 15
+ },
+ {
+  "id": "dmg-introduction",
+  "name": "Introduction",
+  "chapter": "Introduction (DMG)",
+  "book": "DMG",
+  "page": 4
+ },
+ {
+  "id": "dmg-the-dungeon-master",
+  "name": "The Dungeon Master",
+  "chapter": "Introduction (DMG)",
+  "book": "DMG",
+  "page": 4
+ },
+ {
+  "id": "dmg-how-to-use-this-book",
+  "name": "How to Use This Book",
+  "chapter": "Introduction (DMG)",
+  "book": "DMG",
+  "page": 4
+ },
+ {
+  "id": "dmg-know-your-players",
+  "name": "Know Your Players",
+  "chapter": "Introduction (DMG)",
+  "book": "DMG",
+  "page": 6
+ },
+ {
+  "id": "mm-introduction",
+  "name": "Introduction",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 4
+ },
+ {
+  "id": "mm-how-to-use-this-book",
+  "name": "How to Use This Book",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 4
+ },
+ {
+  "id": "mm-what-is-a-monster",
+  "name": "What Is a Monster?",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 4
+ },
+ {
+  "id": "mm-where-do-monsters-dwell",
+  "name": "Where Do Monsters Dwell?",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 4
+ },
+ {
+  "id": "mm-what-monsters-to-use",
+  "name": "What Monsters to Use?",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 6
+ },
+ {
+  "id": "mm-statistics",
+  "name": "Statistics",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 6
+ },
+ {
+  "id": "mm-type",
+  "name": "Type",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 6
+ },
+ {
+  "id": "mm-alignment",
+  "name": "Alignment",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 7
+ },
+ {
+  "id": "mm-armor-class-and-hit-points",
+  "name": "Armor Class and Hit Points",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 7
+ },
+ {
+  "id": "mm-speed",
+  "name": "Speed",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 8
+ },
+ {
+  "id": "mm-ability-scores-and-skills",
+  "name": "Ability Scores, Saving Throws, and Skills",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 8
+ },
+ {
+  "id": "mm-senses",
+  "name": "Senses",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 8
+ },
+ {
+  "id": "mm-armor-weapon-and-tool-proficiencies",
+  "name": "Armor, Weapon, and Tool Proficiencies",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 9
+ },
+ {
+  "id": "mm-languages",
+  "name": "Languages",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 9
+ },
+ {
+  "id": "mm-challenge",
+  "name": "Challenge and Experience Points",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 9
+ },
+ {
+  "id": "mm-special-traits",
+  "name": "Special Traits",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 10
+ },
+ {
+  "id": "mm-actions",
+  "name": "Actions",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 10
+ },
+ {
+  "id": "mm-limited-usage",
+  "name": "Limited Usage",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 11
+ },
+ {
+  "id": "mm-grapple-rules-for-monsters",
+  "name": "Grapple Rules for Monsters",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 11
+ },
+ {
+  "id": "mm-equipment",
+  "name": "Equipment",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 11
+ },
+ {
+  "id": "mm-legendary-creatures",
+  "name": "Legendary Creatures",
+  "chapter": "Introduction (MM)",
+  "book": "MM",
+  "page": 11
  }
 ]

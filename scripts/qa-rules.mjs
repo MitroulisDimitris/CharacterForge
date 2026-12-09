@@ -36,7 +36,7 @@ try {
   console.log("chips:", JSON.stringify(await page.evaluate(() => [...document.querySelectorAll(".lk-filters .lk-kind")].map((b) => b.textContent.trim()))));
   console.log("count:", await page.evaluate(() => document.querySelector(".mon-count")?.textContent));
   await page.screenshot({ path: path.join(OUT, "pc-rules-list.png") });
-  for (const name of ["Ability Scores and Modifiers", "Strength", "Movement", "Making an Attack", "Dropping to 0 hit points", "Spell Slots", "Trinkets", "Multiclassing Class Features", "Languages", "Standard languages", "Alchemist's Supplies", "Customizing Your Origin", "Cleaving Through Creatures", "Initiative Variants", "Proficiency Dice", "Identifying a Spell", "Massive Damage"]) {
+  for (const name of ["Ability Scores and Modifiers", "Strength", "Movement", "Making an Attack", "Dropping to 0 hit points", "Spell Slots", "Trinkets", "Multiclassing Class Features", "Languages", "Standard languages", "Alchemist's Supplies", "Customizing Your Origin", "Cleaving Through Creatures", "Initiative Variants", "Proficiency Dice", "Identifying a Spell", "Massive Damage", "The Calendar of Harptos", "Hades", "Random Encounter Tables", "Detailed NPCs", "Villains", "Oathbreaker", "Maneuver Options", "Battle Master Builds", "Beast Master Companions", "How to Play", "3. Determine Ability Scores", "Beyond 1st Level", "Know Your Players", "Where Do Monsters Dwell?", "Challenge and Experience Points", "Legendary Creatures"]) {
     await search(page, name);
     const ok = await openRow(page, name);
     const i = await info(page);

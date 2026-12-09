@@ -16,7 +16,7 @@ export interface Skin {
 
 export const SKINS: Skin[] = [
   { id: "dark", name: "Dark", description: "Character sidebar, textured dark, glowing choices", layout: "hero" },
-  { id: "light", name: "Light", description: "The Dark look in white: same layout, same screens", layout: "hero" },
+  { id: "light", name: "Light", description: "The Dark look on book-paper parchment: same layout, same screens", layout: "hero" },
 ];
 
 // Dark (the hero sidebar look) is the default (user, 2026-12-07: the old "Hero" skin was renamed Dark and the original classic Dark removed).

@@ -234,12 +234,17 @@ export function Editor({
       <button role="tab" aria-selected={!Active && !Progress} className={!Active && !Progress ? "on" : ""} onClick={() => openTab(SHEET_TAB)}>
         Sheet
       </button>
+      {system.tabs.filter((t) => t.afterSheet).map((t) => (
+        <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? "on" : ""} onClick={() => openTab(t.id)}>
+          {t.label}
+        </button>
+      ))}
       {system.Progress && (
         <button role="tab" aria-selected={!!Progress} className={Progress ? "on" : ""} onClick={() => openTab(PROGRESS_TAB)}>
           Progression
         </button>
       )}
-      {system.tabs.map((t) => (
+      {system.tabs.filter((t) => !t.afterSheet).map((t) => (
         <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? "on" : ""} onClick={() => openTab(t.id)}>
           {t.label}
           {tabErrors(t.id) > 0 && <span className="badge">{tabErrors(t.id)}</span>}

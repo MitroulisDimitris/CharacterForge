@@ -108,3 +108,24 @@
   /* lines that would have drawn themselves are simply there */
   .ptree path[data-edge] { stroke-dashoffset: 0 !important; opacity: 1 !important; }
 }
+
+/* Light: the stage is parchment instead of night. The step medallions stay dark (like gems set on paper);
+   the labels, the stage and the glow around it are re-inked. */
+:root[data-theme="light"] .pt-card {
+  background:
+    radial-gradient(ellipse at 50% 112%, color-mix(in srgb, var(--pt-accent) 30%, transparent), transparent 58%),
+    radial-gradient(ellipse at 50% -8%, rgba(255, 252, 240, 0.7), transparent 55%),
+    linear-gradient(180deg, #ecdcb6, #e3cf9f) !important;
+  border-color: color-mix(in srgb, var(--pt-accent) 45%, #8a6a35) !important;
+  color: #3a2a18;
+  box-shadow: inset 0 0 60px rgba(120, 85, 30, 0.22), 0 10px 26px rgba(90, 60, 20, 0.22);
+}
+:root[data-theme="light"] .pt-canvas { opacity: 0.4; mix-blend-mode: multiply; }
+:root[data-theme="light"] .pt-name { text-shadow: none !important; }
+:root[data-theme="light"] .pt-name[data-s="have"] { color: #2f2111 !important; }
+:root[data-theme="light"] .pt-name[data-s="choose"] { color: #7d4f00 !important; }
+:root[data-theme="light"] .pt-name[data-s="waiting"] { color: #5f5039 !important; }
+:root[data-theme="light"] .pt-name[data-s="later"] { color: #6b5a42 !important; }
+:root[data-theme="light"] .pt-name[data-s="next"] { color: #4d3b22 !important; }
+:root[data-theme="light"] .pt-node[data-s="later"] { opacity: 0.6; }
+:root[data-theme="light"] .pt-node[data-s="later"]:hover { opacity: 1; }

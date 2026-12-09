@@ -26,7 +26,8 @@ import { expertiseLimit, spellLimit } from "./data/classes";
 import { FAVORED_ENEMIES, FIGHTING_STYLES, stylesFor } from "./data2014/classes";
 import { INFUSIONS, INVOCATIONS, PACT_BOONS } from "./data2014/warlock";
 import { BACKGROUND_FEATURES } from "./data2014/backgrounds";
-import type { Warning } from "../types";
+import type { Breakdown, BreakdownLine, Warning } from "../types";
+export type { Breakdown, BreakdownLine } from "../types";
 import { asiPick, type Character, type FeatChoices, type InventoryItem } from "./character";
 import { asiLevels } from "./data2014/tables";
 import { RULES, classOf, featIn, inBooks, onClassList, type Edition } from "./rules";
@@ -77,6 +78,19 @@ export interface SpellRow {
   note?: string;
 }
 
+/** "+2 at levels 1–4 · +3 at levels 5–8 …" from the rule itself (profBonus), for the proficiency bonus card. */
+function pbRanges(): string[] {
+  const out: string[] = [];
+  let from = 1;
+  for (let l = 2; l <= 21; l++) {
+    if (l === 21 || profBonus(l) !== profBonus(from)) {
+      out.push(`${signed(profBonus(from))} at levels ${from}–${l - 1}`);
+      from = l;
+    }
+  }
+  return out;
+}
+
 export interface Attack {
   name: string;
   bonus: string;
@@ -86,6 +100,8 @@ export interface Attack {
   parts?: { label: string; value: number }[];
   /** Where the damage bonus comes from. */
   dmgParts?: { label: string; value: number }[];
+  /** The (i) card: how the to-hit bonus and the damage bonus add up. */
+  info?: Breakdown;
   /** Extra damage dice from the weapon's magic (some only "while lit", "against undead"). */
   extra?: ExtraDamage[];
   /** How it deals damage (the damage animation opens with it): a weapon shot or thrown at range, a melee
@@ -259,6 +275,18 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   const itemSave = itemParts.save.reduce((s, p) => s + p.value, 0);
   const itemCheck = itemParts.check.reduce((s, p) => s + p.value, 0);
 
+  // The (i) card on each ability score: base, then every increase with where it came from.
+  const METHOD_NAME: Record<string, string> = { standard: "Standard array", pointbuy: "Point buy", rolled: "Rolled" };
+  const abilityBd = {} as Record<Ability, Breakdown>;
+  for (const a of ABILITIES) {
+    const raw = c.base[a] + bonuses[a].reduce((s, b) => s + b.amount, 0);
+    const capped = Math.min(20, raw);
+    const lines: BreakdownLine[] = [{ label: "Base score", note: METHOD_NAME[c.abilityMethod], value: c.base[a] }, ...bonuses[a].map((b) => ({ label: b.from, value: b.amount }))];
+    if (raw > 20) lines.push({ label: "Scores stop at 20", value: 20 - raw });
+    if (scores[a] !== capped) lines.push({ label: scoreFrom[a] ?? "Item", note: `Sets your score to ${scores[a]} when that is higher`, value: scores[a] - capped });
+    abilityBd[a] = { title: `${ABILITY_NAMES[a]} score`, lines, total: String(scores[a]), notes: [`Modifier: (score − 10) ÷ 2, rounded down = ${signed(mods[a])}`] };
+  }
+
   const baseVals = ABILITIES.map((a) => c.base[a]);
   if (c.abilityMethod === "standard") {
     const sorted = [...baseVals].sort((x, y) => y - x);
@@ -355,25 +383,67 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   }
 
   const saveProfs = new Set<Ability>(CL.saves);
-  if (subclassActive && subclass!.saveAt && level >= subclass!.saveAt.level) saveProfs.add(subclass!.saveAt.ability);
+  const saveFrom: Partial<Record<Ability, string>> = {};
+  CL.saves.forEach((a) => (saveFrom[a] = `${CL.name} class`));
+  if (subclassActive && subclass!.saveAt && level >= subclass!.saveAt.level) {
+    saveProfs.add(subclass!.saveAt.ability);
+    saveFrom[subclass!.saveAt.ability] ??= subclass!.name;
+  }
   for (const f of feats) {
     if (f.id !== "resilient") continue;
     const a = f.plusOne;
     if (saveProfs.has(a)) warnings.push({ level: "warn", tab: featTab(f), section: featSection(f), text: `Resilient (${a}) gives a save you already have. Pick a different ability for full value.` });
     saveProfs.add(a);
+    saveFrom[a] ??= "Resilient (feat)";
   }
   // Paladin's Aura of Protection (6th): + CHA modifier (min +1) to the paladin's own saves too
   const aura = is2014 && CL.id === "paladin" && level >= 6 ? Math.max(1, mods.CHA) : 0;
-  const saves = ABILITIES.map((a) => ({ ability: a, proficient: saveProfs.has(a), bonus: mods[a] + (saveProfs.has(a) ? pb : 0) + itemSave + aura }));
+  const saves = ABILITIES.map((a) => {
+    const proficient = saveProfs.has(a);
+    const bonus = mods[a] + (proficient ? pb : 0) + itemSave + aura;
+    const info: Breakdown = {
+      title: `${ABILITY_NAMES[a]} saving throw`,
+      signed: true,
+      lines: [
+        { label: `${ABILITY_NAMES[a]} modifier`, value: mods[a] },
+        ...(proficient ? [{ label: "Proficiency bonus", note: saveFrom[a], value: pb }] : []),
+        ...(aura ? [{ label: "Aura of Protection", note: "Your Charisma modifier, at least +1", value: aura }] : []),
+        ...itemParts.save,
+      ],
+      total: signed(bonus),
+      notes: proficient ? [] : ["You aren't proficient in this save, so your proficiency bonus isn't added."],
+    };
+    return { ability: a, proficient, bonus, info };
+  });
   // Bard Jack of All Trades: half PB on checks without proficiency (initiative too).
   const jack = CL.id === "bard" && level >= 2 ? Math.floor(pb / 2) : 0;
   // Champion's Remarkable Athlete (7th): half PB, rounded up, on STR, DEX and CON checks without proficiency.
   const athlete = subclassActive && subclass!.id === "champion" && level >= 7 ? Math.ceil(pb / 2) : 0;
   const unskilled = (a: string) => Math.max(jack, ["STR", "DEX", "CON"].includes(a) ? athlete : 0);
+  // Which of the two half-proficiency features gives the unproficient bonus on an ability's checks.
+  const unskilledLine = (a: string): BreakdownLine[] => {
+    const u = unskilled(a);
+    if (!u) return [];
+    const isAthlete = ["STR", "DEX", "CON"].includes(a) && athlete > 0 && u === athlete;
+    return [{ label: isAthlete ? "Remarkable Athlete" : "Jack of All Trades", note: `Half your proficiency bonus, rounded ${isAthlete ? "up" : "down"}, on checks you aren't proficient in`, value: u }];
+  };
   const skills = SKILLS.map((s) => {
     const prof = skillSources.has(s.id);
     const expert = prof && expertise.has(s.id);
-    return { id: s.id, name: s.name, ability: s.ability as Ability, proficient: prof, expert, sources: skillSources.get(s.id) ?? [], bonus: mods[s.ability] + (prof ? pb : unskilled(s.ability)) + (expert ? pb : 0) + itemCheck };
+    const bonus = mods[s.ability] + (prof ? pb : unskilled(s.ability)) + (expert ? pb : 0) + itemCheck;
+    const info: Breakdown = {
+      title: `${s.name} (${ABILITY_NAMES[s.ability as Ability]})`,
+      signed: true,
+      lines: [
+        { label: `${ABILITY_NAMES[s.ability as Ability]} modifier`, value: mods[s.ability] },
+        ...(prof ? [{ label: "Proficiency bonus", note: (skillSources.get(s.id) ?? []).join(" + "), value: pb }] : unskilledLine(s.ability)),
+        ...(expert ? [{ label: "Expertise", note: expertise.get(s.id) === "Expertise" ? "Double proficiency" : `Double proficiency (${expertise.get(s.id)})`, value: pb }] : []),
+        ...itemParts.check,
+      ],
+      total: signed(bonus),
+      notes: prof || unskilled(s.ability) ? [] : ["You aren't proficient in this skill, so your proficiency bonus isn't added."],
+    };
+    return { id: s.id, name: s.name, ability: s.ability as Ability, proficient: prof, expert, sources: skillSources.get(s.id) ?? [], bonus, info };
   });
   const skillBonus = (id: SkillId) => skills.find((s) => s.id === id)!.bonus;
 
@@ -402,25 +472,35 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   const hd = CL.hitDie;
   let hpMax = hd + mods.CON;
   const perLevel: number[] = [];
+  let conAfterFirst = 0;
   for (let l = 2; l <= level; l++) {
     const roll = c.hpMethod === "average" ? hd / 2 + 1 : Math.min(hd, Math.max(1, c.hpRolls[l - 2] ?? 1));
     perLevel.push(roll);
     hpMax += Math.max(1, roll + mods.CON);
+    conAfterFirst += Math.max(1, roll + mods.CON) - roll;
+  }
+  const hpLines: BreakdownLine[] = [{ label: `1st level: the highest roll of your hit die (d${hd})`, value: hd }, { label: "Constitution modifier at 1st level", value: mods.CON }];
+  if (level > 1) {
+    hpLines.push({ label: c.hpMethod === "average" ? `Levels 2–${level}: ${level - 1} × the average of a d${hd} (${hd / 2 + 1})` : `Levels 2–${level}: your hit die rolls`, value: perLevel.reduce((a, b) => a + b, 0), note: c.hpMethod === "average" ? undefined : perLevel.join(", ") });
+    hpLines.push({ label: `Constitution modifier × ${level - 1} level${level > 2 ? "s" : ""}`, value: conAfterFirst, note: conAfterFirst !== mods.CON * (level - 1) ? "You gain at least 1 hit point per level" : undefined });
   }
   const hpExtras: string[] = [];
   const subHp = subclassActive && subclass!.hpBonus ? subclass!.hpBonus(level) : 0;
   if (subHp) {
     hpMax += subHp;
     hpExtras.push(`${subclass!.name} +${subHp}`);
+    hpLines.push({ label: subclass!.name, value: subHp });
   }
   const raceHpPerLevel = (species.hpPerLevel ?? 0) + (lineage?.hpPerLevel ?? 0);
   if (raceHpPerLevel) {
     hpMax += raceHpPerLevel * level;
     hpExtras.push(`${lineage?.hpPerLevel ? lineage.name : species.name} +${raceHpPerLevel * level}`);
+    hpLines.push({ label: lineage?.hpPerLevel ? lineage.name : species.name, value: raceHpPerLevel * level, note: `+${raceHpPerLevel} per level × ${level}` });
   }
   if (hasFeat("tough")) {
     hpMax += 2 * level;
     hpExtras.push(`Tough +${2 * level}`);
+    hpLines.push({ label: "Tough (feat)", value: 2 * level, note: `+2 per level × ${level}` });
   }
 
   // ---------- armor class ----------
@@ -442,20 +522,29 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   // Champion 10th: a second style
   const style2 = styleActive && subclassActive && subclass!.id === "champion" && level >= 10 ? c.fightingStyle2 : "";
   const defense = style === "defense" || style2 === "defense" || feats.some((f) => f.id === "fightingInitiate" && f.choices.style === "defense");
-  type AcOption = { ac: number; note: string; armored: boolean; shieldOk: boolean };
-  const acOptions: AcOption[] = [{ ac: 10 + mods.DEX, note: "Unarmored (10 + DEX)", armored: false, shieldOk: true }];
-  if (CL.unarmored) acOptions.push({ ac: CL.unarmored.ac(scores), note: CL.unarmored.note, armored: false, shieldOk: CL.unarmored.shieldOk });
-  if (subclassActive && subclass!.unarmoredAc) acOptions.push({ ac: subclass!.unarmoredAc(scores), note: subclass!.acNote!, armored: false, shieldOk: true });
-  if (hasFeat("dragonHide")) acOptions.push({ ac: 13 + mods.DEX, note: "Dragon Hide (13 + DEX)", armored: false, shieldOk: true });
-  if (hasInvocation("armorOfShadows")) acOptions.push({ ac: 13 + mods.DEX, note: "Mage Armor (Armor of Shadows, 13 + DEX)", armored: false, shieldOk: true });
+  type AcOption = { ac: number; note: string; armored: boolean; shieldOk: boolean; parts: BreakdownLine[] };
+  const dexLine = (dex: number, cap?: number): BreakdownLine[] =>
+    dex === 0 ? [] : [{ label: "Dexterity modifier", value: dex, note: cap !== undefined && mods.DEX > cap ? `Your Dexterity modifier is +${mods.DEX}; this armor allows at most +${cap}` : undefined }];
+  const acOptions: AcOption[] = [{ ac: 10 + mods.DEX, note: "Unarmored (10 + DEX)", armored: false, shieldOk: true, parts: [{ label: "No armor: base", value: 10 }, ...dexLine(mods.DEX)] }];
+  if (CL.unarmored) acOptions.push({ ac: CL.unarmored.ac(scores), note: CL.unarmored.note, armored: false, shieldOk: CL.unarmored.shieldOk, parts: [{ label: CL.unarmored.note, value: CL.unarmored.ac(scores) }] });
+  if (subclassActive && subclass!.unarmoredAc) acOptions.push({ ac: subclass!.unarmoredAc(scores), note: subclass!.acNote!, armored: false, shieldOk: true, parts: [{ label: subclass!.acNote!, value: subclass!.unarmoredAc(scores) }] });
+  if (hasFeat("dragonHide")) acOptions.push({ ac: 13 + mods.DEX, note: "Dragon Hide (13 + DEX)", armored: false, shieldOk: true, parts: [{ label: "Dragon Hide (feat): base", value: 13 }, ...dexLine(mods.DEX)] });
+  if (hasInvocation("armorOfShadows")) acOptions.push({ ac: 13 + mods.DEX, note: "Mage Armor (Armor of Shadows, 13 + DEX)", armored: false, shieldOk: true, parts: [{ label: "Mage Armor (Armor of Shadows): base", value: 13 }, ...dexLine(mods.DEX)] });
   for (const { name, e } of activeItems)
     if (e.acBase) {
       const dex = e.acDexMax == null ? mods.DEX : Math.min(mods.DEX, e.acDexMax);
-      acOptions.push({ ac: e.acBase + dex, note: `${name} (${e.acBase}${e.acDexMax === 0 ? "" : " + DEX"})`, armored: false, shieldOk: true });
+      acOptions.push({ ac: e.acBase + dex, note: `${name} (${e.acBase}${e.acDexMax === 0 ? "" : " + DEX"})`, armored: false, shieldOk: true, parts: [{ label: `${name}: base`, value: e.acBase }, ...dexLine(dex, e.acDexMax ?? undefined)] });
     }
   for (const a of bodyArmor.filter(armorProficient)) {
-    const dex = a.maxDex === undefined ? mods.DEX : Math.min(mods.DEX, a.category === "medium" ? medMax : a.maxDex);
-    acOptions.push({ ac: a.ac + a.magic + dex + (defense ? 1 : 0), note: `${a.name} (${a.ac}${a.magic ? ` + ${a.magic} magic` : ""}${a.maxDex === 0 ? "" : " + DEX"}${defense ? " + 1 Defense" : ""})`, armored: true, shieldOk: true });
+    const cap = a.maxDex === undefined ? undefined : a.category === "medium" ? medMax : a.maxDex;
+    const dex = cap === undefined ? mods.DEX : Math.min(mods.DEX, cap);
+    acOptions.push({
+      ac: a.ac + a.magic + dex + (defense ? 1 : 0),
+      note: `${a.name} (${a.ac}${a.magic ? ` + ${a.magic} magic` : ""}${a.maxDex === 0 ? "" : " + DEX"}${defense ? " + 1 Defense" : ""})`,
+      armored: true,
+      shieldOk: true,
+      parts: [{ label: `${a.name}: base`, value: a.ac }, ...(a.magic ? [{ label: "Magic bonus", value: a.magic }] : []), ...dexLine(dex, cap), ...(defense ? [{ label: "Defense (fighting style)", value: 1 }] : [])],
+    });
   }
   const shieldAc = 2 + (shield?.magic ?? 0);
   const best = acOptions.map((o) => ({ ...o, total: o.ac + (shieldUsable && o.shieldOk ? shieldAc : 0) })).sort((x, y) => y.total - x.total)[0];
@@ -466,21 +555,50 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
     ...(e.acUnarmored && !best.armored && !usingShield ? [{ label: name, value: e.acUnarmored }] : []),
   ]);
   const ac = best.total + acItems.reduce((s, p) => s + p.value, 0);
+  const acLines: BreakdownLine[] = [...best.parts, ...(usingShield ? [{ label: shield!.name, value: shieldAc, note: shield!.magic ? `+2 shield, +${shield!.magic} magic` : undefined }] : []), ...acItems.map((p) => ({ label: p.label, value: p.value }))];
   const acNote = best.note + (usingShield ? ` + ${shield!.name === "Shield" ? "Shield" : shield!.name}` : "") + acItems.map((p) => ` + ${p.value} ${p.label}`).join("");
   const wornArmor = best.armored ? bodyArmor.find((a) => best.note.startsWith(a.name)) : undefined;
-  if (wornArmor?.strength && scores.STR < wornArmor.strength) warnings.push({ level: "info", tab: "equipment", section: "inventory", text: `${wornArmor.name} needs STR ${wornArmor.strength}: your speed drops by 10 ft while wearing it.` });
+  if (wornArmor?.strength && scores.STR < wornArmor.strength && !species.traits.some((t) => /not reduced by heavy armor/i.test(t.text))) warnings.push({ level: "info", tab: "equipment", section: "inventory", text: `${wornArmor.name} needs STR ${wornArmor.strength}: your speed drops by 10 ft while wearing it.` });
   if (CL.id === "druid" && owned.some((a) => /mail|plate|chain|splint|breastplate/i.test(a.name))) warnings.push({ level: "info", tab: "equipment", section: "inventory", text: "Druids refuse to wear metal armor; pick hide, leather or padded armor and a wooden shield." });
 
   const initBonus = subclassActive && subclass!.initiativeBonus ? mods[subclass!.initiativeBonus] : 0;
-  const initiative = mods.DEX + (hasFeat("alert") ? (is2014 ? 5 : pb) : 0) + initBonus + unskilled("DEX") + itemCheck;
+  const alertBonus = hasFeat("alert") ? (is2014 ? 5 : pb) : 0;
+  const initiative = mods.DEX + alertBonus + initBonus + unskilled("DEX") + itemCheck;
+  const initiativeBd: Breakdown = {
+    title: "Initiative",
+    signed: true,
+    lines: [
+      { label: "Dexterity modifier", value: mods.DEX },
+      ...(alertBonus ? [{ label: "Alert (feat)", value: alertBonus }] : []),
+      ...(initBonus ? [{ label: subclass!.name, note: `Your ${ABILITY_NAMES[subclass!.initiativeBonus!]} modifier`, value: initBonus }] : []),
+      ...unskilledLine("DEX"),
+      ...itemParts.check,
+    ],
+    total: signed(initiative),
+    notes: [],
+  };
   const armorWorn: "none" | "light" | "medium" | "heavy" = wornArmor ? (wornArmor.category as "light" | "medium" | "heavy") : "none";
   const classSpeed = CL.speedBonus ? CL.speedBonus(level, armorWorn, shieldUsable && best.shieldOk) : 0;
-  const speed = (lineage?.speed ?? species.speed) + (is2014 && hasFeat("mobile") ? 10 : 0) + (hasFeat("squatNimbleness") ? 5 : 0) + classSpeed - (wornArmor?.strength && scores.STR < wornArmor.strength ? 10 : 0);
+  // Dwarves: "Your speed is not reduced by wearing heavy armor" (PHB p20)
+  const heavyArmorOk = species.traits.some((t) => /not reduced by heavy armor/i.test(t.text));
+  const strPenalty = !heavyArmorOk && wornArmor?.strength && scores.STR < wornArmor.strength ? 10 : 0;
+  const speed = (lineage?.speed ?? species.speed) + (is2014 && hasFeat("mobile") ? 10 : 0) + (hasFeat("squatNimbleness") ? 5 : 0) + classSpeed - strPenalty;
   // Exhaustion from the player's tracker (Player's Handbook, appendix A): 2 = speed halved,
   // 4 = hit point maximum halved, 5 = speed 0. The disadvantages (1 and 3) are listed on the sheet.
   const exhaustion = Math.max(0, Math.min(6, c.play?.exhaustion ?? 0));
   const speedNow = exhaustion >= 5 ? 0 : exhaustion >= 2 ? Math.floor(speed / 2) : speed;
-  if (exhaustion >= 4) hpExtras.push(`Exhaustion ${exhaustion}: maximum halved (${Math.floor(hpMax / 2)})`);
+  const speedLines: BreakdownLine[] = [
+    { label: `${lineage?.speed !== undefined ? lineage.name : species.name}: base speed`, value: lineage?.speed ?? species.speed },
+    ...(is2014 && hasFeat("mobile") ? [{ label: "Mobile (feat)", value: 10 }] : []),
+    ...(hasFeat("squatNimbleness") ? [{ label: "Squat Nimbleness (feat)", value: 5 }] : []),
+    ...(classSpeed ? [{ label: CL.id === "monk" ? "Unarmored Movement (monk)" : CL.id === "barbarian" ? "Fast Movement (barbarian)" : `${CL.name} features`, value: classSpeed }] : []),
+    ...(strPenalty ? [{ label: `${wornArmor!.name} needs STR ${wornArmor!.strength}`, value: -strPenalty }] : []),
+    ...(speedNow !== speed ? [{ label: exhaustion >= 5 ? "Exhaustion 5: speed is 0" : `Exhaustion ${exhaustion}: speed halved`, value: speedNow - speed }] : []),
+  ];
+  if (exhaustion >= 4) {
+    hpExtras.push(`Exhaustion ${exhaustion}: maximum halved (${Math.floor(hpMax / 2)})`);
+    hpLines.push({ label: `Exhaustion ${exhaustion}: maximum halved`, value: Math.floor(hpMax / 2) - hpMax });
+  }
   const darkvision = Math.max(lineage?.darkvision ?? species.darkvision, subclassActive ? (subclass!.darkvision ?? 0) : 0);
   const resistances = [...species.resistances, ...(lineage?.resistances ?? []), ...(hasFeat("infernalConstitution") ? ["Cold", "Poison"] : [])];
   const immunities = species.immunities ?? [];
@@ -491,6 +609,16 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   const castAbility: Ability = SP?.ability ?? "CHA";
   const spellDc = 8 + pb + mods[castAbility] + activeItems.reduce((s, x) => s + (x.e.spellDc ?? 0), 0);
   const spellAttack = pb + mods[castAbility] + activeItems.reduce((s, x) => s + (x.e.spellAttack ?? 0), 0);
+  // Who gives the spellcasting: the class, or a third-caster subclass.
+  const casterName = SP && SP !== CL.spell && subclassActive ? subclass!.name : CL.name;
+  const castParts = (withBase: boolean, key: "spellDc" | "spellAttack"): BreakdownLine[] => [
+    ...(withBase ? [{ label: "Base", value: 8 }] : []),
+    { label: "Proficiency bonus", value: pb },
+    { label: `${ABILITY_NAMES[castAbility]} modifier`, note: "Your spellcasting ability", value: mods[castAbility] },
+    ...activeItems.filter((x) => x.e[key]).map((x) => ({ label: x.name, value: x.e[key]! })),
+  ];
+  const spellDcBd: Breakdown = { title: "Spell save DC", lines: castParts(true, "spellDc"), total: String(spellDc), notes: [] };
+  const spellAttackBd: Breakdown = { title: "Spell attack bonus", signed: true, lines: castParts(false, "spellAttack"), total: signed(spellAttack), notes: [] };
   const slots = SP && level >= SP.startLevel ? SP.slots[level] : [];
   const maxSpellLevel = slots.length;
   const cantripLimit = SP ? (SP.cantrips[level] ?? 0) : 0;
@@ -499,6 +627,21 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   const secretsLimit = secrets.fromClass + secrets.fromLore;
   const preparedLimit = SP ? spellLimit(SP, level, mods[castAbility]) - secrets.fromClass : 0;
   const spellbookLimit = SP?.spellbook ? SP.spellbook[level] : 0;
+  const tableLine = (what: string, n: number): BreakdownLine => ({ label: `${casterName} level ${level}`, note: what, value: n });
+  const cantripsBd: Breakdown = { title: "Cantrips known", lines: SP ? [tableLine("Cantrips known at this level", cantripLimit)] : [], total: String(cantripLimit), notes: [] };
+  const preparedLines: BreakdownLine[] = [];
+  if (SP && level >= SP.startLevel) {
+    if (SP.table) preparedLines.push(tableLine(`${SP.label === "Prepared" ? "Spells you can prepare" : "Spells known"} at this level`, SP.table[level] ?? 0));
+    else {
+      const lv = SP.formula === "half" ? Math.floor(level / 2) : level;
+      preparedLines.push({ label: `${ABILITY_NAMES[castAbility]} modifier`, value: mods[castAbility] });
+      preparedLines.push({ label: SP.formula === "half" ? `Half your ${casterName} level` : `Your ${casterName} level`, note: SP.formula === "half" ? `${level} ÷ 2, rounded down` : undefined, value: lv });
+      if (mods[castAbility] + lv < 1) preparedLines.push({ label: "At least 1 spell", value: 1 - (mods[castAbility] + lv) });
+    }
+    if (secrets.fromClass) preparedLines.push({ label: "Magical Secrets", note: "Two of your spells known come from any class", value: -secrets.fromClass });
+  }
+  const preparedBd: Breakdown = { title: SP?.label === "Prepared" ? "Spells you can prepare" : "Spells known", lines: preparedLines, total: String(preparedLimit), notes: [] };
+  const spellbookBd: Breakdown = { title: "Spellbook", lines: SP?.spellbook ? [tableLine("Spells in your spellbook at this level", spellbookLimit)] : [], total: String(spellbookLimit), notes: [] };
   const sorceryPoints = CL.sorcery?.points[level] ?? 0;
   const metamagicLimit = CL.sorcery?.metamagicKnown[level] ?? 0;
   const metamagicLevel = CL.sorcery?.metamagicLevel ?? 99;
@@ -654,9 +797,24 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   // ---------- attacks ----------
   const attacks: Attack[] = [];
   const seen = new Set<string>();
+  // The (i) card of an attack: the to-hit parts, then the damage bonus under it.
+  const partLabel = (p: { label: string }, ab: Ability) => (p.label === ABILITY_NAMES[ab] ? `${p.label} modifier` : p.label === "Proficiency" ? "Proficiency bonus" : p.label === "Archery" ? "Archery (fighting style)" : p.label === "Dueling" ? "Dueling (fighting style)" : p.label);
+  const attackInfo = (name: string, hit: { label: string; value: number }[], dmg: { label: string; value: number }[], dice: string, ab: Ability, notes: string[]): Breakdown => {
+    const hitTotal = hit.reduce((s, p) => s + p.value, 0);
+    const dmgTotal = dmg.reduce((s, p) => s + p.value, 0);
+    return {
+      title: `${name}: attack`,
+      signed: true,
+      lines: hit.map((p) => ({ label: partLabel(p, ab), value: p.value })),
+      total: signed(hitTotal),
+      notes,
+      more: [{ title: `${name}: damage`, signed: true, lines: dmg.map((p) => ({ label: partLabel(p, ab), value: p.value })), total: `${dice}${dmgTotal ? ` ${dmgTotal > 0 ? "+" : "−"} ${Math.abs(dmgTotal)}` : ""}`, notes: [`Roll ${dice} and add ${signed(dmgTotal)}.`] }],
+    };
+  };
   const kensei = subclass?.picks?.grants === "monkWeapon" ? pickedWeapons : [];
   const monkWeapon = (w: Weapon) =>
     CL.id === "monk" && (w.name === "Shortsword" || kensei.includes(w.name) || (w.simple && !w.ranged && !/Heavy|Two-Handed/.test(w.properties)));
+  const dueling = style === "dueling" || style2 === "dueling" || feats.some((f) => f.id === "fightingInitiate" && f.choices.style === "dueling");
   const archery = style === "archery" || style2 === "archery" || feats.some((f) => f.id === "fightingInitiate" && f.choices.style === "archery");
   const maDie = CL.martialArts ? CL.martialArts(level) : undefined;
   const bowBonus = (w: Weapon) => activeItems.filter((x) => x.e.rangedDamage?.weapons.includes(w.name)).map((x) => ({ label: x.name, value: x.e.rangedDamage!.bonus }));
@@ -675,12 +833,20 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
       ...(archery && w.ranged ? [{ label: "Archery", value: 2 }] : []),
       ...(magic ? [{ label: x.i.name, value: magic }] : []),
     ];
-    const dmgParts = [{ label: ABILITY_NAMES[ab], value: m }, ...(magic ? [{ label: x.i.name, value: magic }] : []), ...bowBonus(w)];
+    // Dueling (PHB p72): +2 damage with a melee weapon held in one hand and no other weapon.
+    const duelingBonus = dueling && !w.ranged && !/Two-Handed/.test(w.properties) ? 2 : 0;
+    const dmgParts = [{ label: ABILITY_NAMES[ab], value: m }, ...(magic ? [{ label: x.i.name, value: magic }] : []), ...(duelingBonus ? [{ label: "Dueling", value: duelingBonus }] : []), ...bowBonus(w)];
     const toHit = parts.reduce((s, p) => s + p.value, 0);
     const dmgBonus = dmgParts.reduce((s, p) => s + p.value, 0);
     let dice = w.damage;
     if (monkWeapon(w) && maDie && Number(maDie.slice(2)) > Number(dice.split("d")[1] ?? 0) && !dice.startsWith("2")) dice = maDie;
+    const info = attackInfo(x.i.name, parts, dmgParts, dice, ab, [
+      ...(prof ? [] : [`You aren't proficient with the ${w.name}, so your proficiency bonus isn't added to the attack.`]),
+      ...(monkWeapon(w) ? ["Monk weapon: Dexterity or Strength, whichever is higher."] : w.finesse ? ["Finesse: Dexterity or Strength, whichever is higher."] : []),
+      ...(duelingBonus ? ["Dueling: the +2 damage counts only while you hold no other weapon."] : []),
+    ]);
     attacks.push({
+      info,
       name: x.i.name,
       bonus: signed(toHit),
       damage: `${dice}${dmgBonus ? signed(dmgBonus) : ""} ${w.type}`,
@@ -693,14 +859,30 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   }
   if (maDie) {
     const ab: Ability = mods.DEX >= mods.STR ? "DEX" : "STR";
-    attacks.push({ name: "Unarmed Strike", bonus: signed(mods[ab] + pb), damage: `${maDie}${mods[ab] ? signed(mods[ab]) : ""} Bludgeoning`, notes: "Martial Arts; one more as a Bonus Action after the Attack action", via: "melee" });
+    attacks.push({
+      name: "Unarmed Strike",
+      bonus: signed(mods[ab] + pb),
+      damage: `${maDie}${mods[ab] ? signed(mods[ab]) : ""} Bludgeoning`,
+      notes: "Martial Arts; one more as a Bonus Action after the Attack action",
+      via: "melee",
+      info: attackInfo("Unarmed Strike", [{ label: ABILITY_NAMES[ab], value: mods[ab] }, { label: "Proficiency", value: pb }], [{ label: ABILITY_NAMES[ab], value: mods[ab] }], maDie, ab, ["Martial Arts: Dexterity or Strength, whichever is higher."]),
+    });
   }
   for (const r of spellRows) {
     if (r.level !== 0 || !r.spell?.damage || seen.has(r.name)) continue;
     seen.add(r.name);
     const dmg = cantripDamage(r.spell, level)!;
-    const hit = r.spell.attack ? signed(r.attackBonus) : r.spell.save ? `${r.spell.save} ${r.saveDc}` : "—";
-    attacks.push({ name: r.name, bonus: hit, damage: dmg, notes: `${r.spell.range}, ${r.spell.components}`, via: r.spell.attack ?? (r.spell.save ? "area" : undefined) });
+    // The class's own cantrips use the sheet's spell attack / save DC (a Rod of the Pact Keeper counts); racial and feat ones their own.
+    const own = r.kind === "Cantrip" && r.source === CL.name;
+    const atkBonus = own ? spellAttack : r.attackBonus;
+    const saveDc = own ? spellDc : r.saveDc;
+    const hit = r.spell.attack ? signed(atkBonus) : r.spell.save ? `${r.spell.save} ${saveDc}` : "—";
+    const cantripInfo: Breakdown | undefined = r.spell.attack
+      ? { title: `${r.name}: attack`, signed: true, lines: own ? castParts(false, "spellAttack") : [{ label: "Proficiency bonus", value: pb }, { label: `${ABILITY_NAMES[r.ability]} modifier`, note: "Your spellcasting ability", value: mods[r.ability] }], total: signed(atkBonus), notes: [] }
+      : r.spell.save
+        ? { title: `${r.name}: save DC`, lines: own ? castParts(true, "spellDc") : [{ label: "Base", value: 8 }, { label: "Proficiency bonus", value: pb }, { label: `${ABILITY_NAMES[r.ability]} modifier`, note: "Your spellcasting ability", value: mods[r.ability] }], total: String(saveDc), notes: [] }
+        : undefined;
+    attacks.push({ name: r.name, bonus: hit, damage: dmg, notes: `${r.spell.range}, ${r.spell.components}`, via: r.spell.attack ?? (r.spell.save ? "area" : undefined), info: cantripInfo });
   }
 
   // ---------- features ----------
@@ -781,7 +963,26 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   const coinCount = c.coins.cp + c.coins.sp + c.coins.ep + c.coins.gp + c.coins.pp;
   const carriedTotal = carried + coinCount / 50;
   // Powerful Build counts as one size larger: double capacity.
-  const capacity = scores.STR * 15 * (speciesFeatures.some((f) => f.name === "Powerful Build") ? 2 : 1);
+  const powerful = speciesFeatures.some((f) => f.name === "Powerful Build");
+  const capacity = scores.STR * 15 * (powerful ? 2 : 1);
+  const capacityBd: Breakdown = {
+    title: "Carrying capacity",
+    lines: [{ label: `Strength score ${scores.STR} × 15`, value: scores.STR * 15 }, ...(powerful ? [{ label: "Powerful Build", note: "You count as one size larger when carrying", value: scores.STR * 15 }] : [])],
+    total: `${capacity} lb`,
+    notes: [],
+  };
+  // The weight carried: the heaviest things by name, the rest together, then the coins.
+  const weighed = c.inventory.map((i) => ({ name: i.name, w: i.qty * i.weight })).filter((x) => x.w > 0).sort((x, y) => y.w - x.w);
+  const carriedBd: Breakdown = {
+    title: "Weight carried",
+    lines: [
+      ...weighed.slice(0, 6).map((x) => ({ label: x.name, value: x.w })),
+      ...(weighed.length > 6 ? [{ label: `${weighed.length - 6} other items`, value: weighed.slice(6).reduce((s, x) => s + x.w, 0) }] : []),
+      ...(coinCount ? [{ label: `${coinCount} coins`, note: "50 coins weigh 1 lb", value: coinCount / 50 }] : []),
+    ],
+    total: `${Math.round(carriedTotal * 10) / 10} lb`,
+    notes: [],
+  };
   if (carriedTotal > capacity) warnings.push({ level: "warn", tab: "equipment", section: "inventory", text: `Carrying ${carriedTotal.toFixed(1)} lb, over the ${capacity} lb you can carry. Drop or remove something.` });
 
   // ---------- other choices ----------
@@ -856,6 +1057,12 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
 
   const observant = is2014 && hasFeat("observant") ? 5 : 0;
   const passive = (id: SkillId) => 10 + skillBonus(id);
+  const passiveBd = (id: SkillId, extra: number): Breakdown => ({
+    title: `Passive ${skillName(id)}`,
+    lines: [{ label: "Base", value: 10 }, ...skills.find((x) => x.id === id)!.info.lines, ...(extra ? [{ label: "Observant (feat)", value: extra }] : [])],
+    total: String(passive(id) + extra),
+    notes: [`Passive ${skillName(id)} = 10 + your ${skillName(id)} bonus.`],
+  });
   const speciesShort = c.species || !is2014 ? species.name.replace(" (2014 legacy)", "") : "No race yet";
   const className = is2014 && !R.classes.some((x) => x.id === c.cls) ? "No class yet" : `${CL.name} ${level}`;
   const identity = `${lineage && species.lineageLabel === "Subrace" ? lineage.name : speciesShort} · ${className}${subclassActive ? ` (${subclass!.name})` : ""}`;
@@ -928,6 +1135,28 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
     /** Scores set by an item (Gauntlets of Ogre Power). */
     scoreFrom,
     acParts: acItems,
+    breakdowns: {
+      ac: { title: "Armor Class", lines: acLines, total: String(ac), notes: [] } as Breakdown,
+      hp: { title: "Hit Point maximum", lines: hpLines, total: String(exhaustion >= 4 ? Math.floor(hpMax / 2) : hpMax), notes: [] } as Breakdown,
+      speed: { title: "Speed", lines: speedLines, total: `${speedNow} ft`, notes: [] } as Breakdown,
+      abilities: abilityBd,
+      initiative: initiativeBd,
+      spellDc: spellDcBd,
+      spellAttack: spellAttackBd,
+      cantrips: cantripsBd,
+      prepared: preparedBd,
+      spellbook: spellbookBd,
+      capacity: capacityBd,
+      carried: carriedBd,
+      hitDice: { title: "Hit Dice", lines: [{ label: `${CL.name} level ${level}`, note: `One d${hd} hit die per level`, value: level }], total: `${level}d${hd}`, notes: [] } as Breakdown,
+      passive: { perception: passiveBd("perception", observant), insight: passiveBd("insight", 0), investigation: passiveBd("investigation", observant) },
+      pb: {
+        title: "Proficiency bonus",
+        lines: [{ label: `Character level ${level}`, value: pb }],
+        total: signed(pb),
+        notes: pbRanges(),
+      } as Breakdown,
+    },
     featureGroups,
     carried: carriedTotal,
     capacity,

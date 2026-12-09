@@ -134,7 +134,7 @@ export function ItemsBrowse({ lib, onSave, start }: { lib: StoredCharacter[]; on
                 if (magic === "mundane") setMagic("");
               }}
             >
-              <span className="rarity-letter" style={{ color: r.color, borderColor: r.color }}>
+              <span className="rarity-letter" style={{ color: r.color, borderColor: r.color, ["--tint" as string]: r.color }}>
                 {r.letter}
               </span>
               {r.label}
@@ -192,7 +192,7 @@ export function ItemsBrowse({ lib, onSave, start }: { lib: StoredCharacter[]; on
                     <small>{it.line}</small>
                   </span>
                   {r && (
-                    <span className="rarity-letter" style={{ color: r.color, borderColor: r.color }} title={r.label}>
+                    <span className="rarity-letter" style={{ color: r.color, borderColor: r.color, ["--tint" as string]: r.color }} title={r.label}>
                       {r.letter}
                     </span>
                   )}

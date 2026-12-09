@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Map builder</title>
 <link rel="stylesheet" href="fonts.css">
+<script>if(/[?&]theme=light/.test(location.search))document.documentElement.classList.add("light")</script>
 <style>
 :root{--bg:#110e0c;--panel:#1c1815;--panel2:#251f1a;--line:#3b3027;--line2:#5a4636;--text:#ede4d4;--muted:#a3927f;--gold:#d4a64a;--crimson:#c0354a}
 *{box-sizing:border-box}
@@ -120,6 +121,25 @@ details.mixbox[open] summary::after{content:"▴"}
 .preset{height:auto;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;display:flex;flex-direction:column;gap:5px;font-size:12px;text-align:left}
 .preset.on{border:2px solid var(--gold)}
 .preset canvas{width:100%;height:26px;border-radius:5px}
+
+/* Light look (the app passes ?theme=light): the same screen on parchment; the map itself is drawn the same */
+html.light{--bg:#efe3c4;--panel:#f4e9cc;--panel2:#ead9b3;--line:#cdb88a;--line2:#a98f5c;--text:#2f2111;--muted:#6b5a42;--gold:#8a5a00;--crimson:#b02a40}
+html.light input[type=number]{background:#fbf3dc!important;color:#2f2111}
+html.light select,html.light .name,html.light .search,html.light .blank input{background:#fbf3dc}
+html.light header h1,html.light .sel-name,html.light .card .tx strong,html.light details.mixbox summary{color:#2f2111}
+html.light .gridset,html.light .tool,html.light .chip,html.light .row label,html.light .check,html.light .hint,html.light kbd,html.light .vers button.any,html.light .blank label{color:#4d3b22}
+html.light .gridset output,html.light .btn.on,html.light .chip.on,html.light .beta,html.light .toast{color:#7d4f00}
+html.light .btn.on,html.light .chip.on{background:rgba(138,90,0,.14)}
+html.light .beta{border-color:rgba(138,90,0,.5)}
+html.light .tool.on{color:#2f2111;background:rgba(176,42,64,.14)}
+html.light .rail{background:#ead9b3}
+html.light .stage{background:#d9c79d}
+html.light .hint,html.light .zoom .btn,html.light .toast{background:rgba(244,233,204,.95)}
+html.light .tile span{color:#f3e9d8}
+html.light .tile.mix::after{color:#fff}
+html.light .card .pv{background:#e0cfa6}
+html.light .menu{box-shadow:0 20px 50px rgba(90,60,20,.3)}
+html.light #footNote.err{color:#b02a40}
 </style>
 </head>
 <body>
@@ -181,6 +201,7 @@ details.mixbox[open] summary::after{content:"▴"}
 // map.w / map.h: size in 5 ft units (the painted-ground canvas); map.grid: feet per grid square (any value).
 // ======================================================================================================
 const EMBED = new URLSearchParams(location.search).has("embed");
+const LIGHT = document.documentElement.classList.contains("light");
 let terrainDirty = false;                 // the painted ground changed since the last save (embedded: upload it again)
 const PXFT = 14;                          // screen px per foot at zoom 1
 let TPX = 7;                              // ground canvas px per foot: 7 on battle maps, less on big maps (canvas <= 4096 px)
@@ -460,7 +481,7 @@ function cachedMap() {
 }
 function render() {
   if (!dirty) return; dirty = false;
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#0b0907"; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = LIGHT ? "#d9c79d" : "#0b0907"; ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.setTransform(dpr * view.z, 0, 0, dpr * view.z, dpr * view.x, dpr * view.y);
   const W = map.w * 5 * PXFT, H = map.h * 5 * PXFT;
   ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 30 / view.z; ctx.fillStyle = "#222"; ctx.fillRect(0, 0, W, H); ctx.shadowBlur = 0;

@@ -1,6 +1,7 @@
 // Sessions on the main page ("Your sessions" cards) and the full Sessions page: every session I
 // host or play in, filter Hosting / Playing, Active / Ended, sort by last activity, name or start.
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useSmoothHeight } from "./smooth";
 import type { Membership, Overview, SessionInfo } from "../sessions";
 import type { StoredCharacter, Theme } from "../storage";
 import { getSystem } from "../systems/registry";
@@ -59,29 +60,57 @@ function RoleChip({ r }: { r: SessionRow }) {
 }
 
 /** Main page: the active sessions as cards, most recent first, plus Host / Join and "See all". */
+const STRIP_KEY = "character-forge:sessions-strip";
+
 export function SessionsStrip({ rows, onOpen, onAll, onHost, onJoin }: { rows: SessionRow[]; onOpen: (id: string) => void; onAll: () => void; onHost: () => void; onJoin: () => void }) {
   const active = rows.filter((r) => r.active).sort((a, b) => b.last - a.last);
   const shown = active.slice(0, 4);
+  // Folded or open stays as the player left it.
+  const [open, setOpenState] = useState(() => {
+    try {
+      return localStorage.getItem(STRIP_KEY) !== "closed";
+    } catch {
+      return true;
+    }
+  });
+  const setOpen = (v: boolean) => {
+    setOpenState(v);
+    try {
+      localStorage.setItem(STRIP_KEY, v ? "open" : "closed");
+    } catch {
+      /* private mode: it just won't be remembered */
+    }
+  };
+  const ref = useRef<HTMLElement>(null);
+  useSmoothHeight(ref);
   return (
-    <section className="sess-strip" aria-label="Your sessions">
+    <section ref={ref} className={`sess-strip ${open ? "" : "folded"}`} aria-label="Your sessions">
       <div className="sess-strip-head">
         <h2 className="section-title">
-          Your sessions <span className="counter">{active.length}</span>
+          <button type="button" className="sess-toggle" aria-expanded={open} aria-controls="sess-strip-body" onClick={() => setOpen(!open)}>
+            <svg className="sess-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+            Your sessions <span className="counter">{active.length}</span>
+          </button>
         </h2>
-        <span className="sess-strip-actions">
-          <button type="button" className="btn small" onClick={onHost}>
-            Host a session
-          </button>
-          <button type="button" className="btn small" onClick={onJoin}>
-            Join a session
-          </button>
-          {rows.length > 0 && (
-            <button type="button" className="link sess-all" onClick={onAll}>
-              See all sessions ›
+        {open && (
+          <span className="sess-strip-actions">
+            <button type="button" className="btn small" onClick={onHost}>
+              Host a session
             </button>
-          )}
-        </span>
+            <button type="button" className="btn small" onClick={onJoin}>
+              Join a session
+            </button>
+            {rows.length > 0 && (
+              <button type="button" className="link sess-all" onClick={onAll}>
+                See all sessions ›
+              </button>
+            )}
+          </span>
+        )}
       </div>
+      <div id="sess-strip-body" hidden={!open} className="sess-strip-body">
       {shown.length === 0 ? (
         <p className="muted sess-empty">{rows.length ? "No active sessions. Ended ones are under “See all sessions”." : "Play with friends: host a session for your table, or join one with the code your DM sent you."}</p>
       ) : (
@@ -107,6 +136,7 @@ export function SessionsStrip({ rows, onOpen, onAll, onHost, onJoin }: { rows: S
           {active.length - shown.length} more active · See all sessions ›
         </button>
       )}
+      </div>
     </section>
   );
 }

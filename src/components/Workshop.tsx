@@ -253,7 +253,7 @@ export function MapEditor({ id, userId, onClose }: { id: string | null; userId: 
 
   return (
     <div className="map-editor">
-      <iframe ref={frame} src="/map-builder/index.html?embed=1" title="Map builder" />
+      <iframe ref={frame} src={`/map-builder/index.html?embed=1${document.documentElement.dataset.theme === "light" ? "&theme=light" : ""}`} title="Map builder" />
       {state !== "ready" && (
         <div className="map-editor-cover" role={state === "loading" ? "status" : "alert"}>
           {state === "loading" ? (

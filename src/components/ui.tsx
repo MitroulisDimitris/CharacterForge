@@ -1,5 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useSmoothHeight } from "./smooth";
+import { ScoreInfo } from "./ScoreInfo";
+import type { Breakdown } from "../systems/types";
 
 export function Card({ title, aside, children, className = "", todo }: { title?: ReactNode; aside?: ReactNode; children: ReactNode; className?: string; /** Section id the To do list jumps to. */ todo?: string }) {
   const ref = useRef<HTMLElement>(null);
@@ -112,11 +114,12 @@ export function ChipPicker<T extends string>({
   );
 }
 
-export function Counter({ count, max, label }: { count: number; max: number; label: string }) {
+export function Counter({ count, max, label, info }: { count: number; max: number; label: string; info?: Breakdown }) {
   const cls = count === max ? "ok" : count > max ? "over" : "under";
   return (
     <span className={`counter ${cls}`}>
       {label} {count} / {max}
+      {info && <ScoreInfo b={info} inline />}
     </span>
   );
 }

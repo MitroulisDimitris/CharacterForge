@@ -4,6 +4,7 @@
 // also brings back HP and Hit Dice.
 import type { BaseCharacter, ResourcePool } from "../systems/types";
 import { availableOf, clickPip, setAvailable } from "../resources";
+import { ScoreInfo } from "./ScoreInfo";
 
 export function ResourcePips({
   c,
@@ -25,7 +26,10 @@ export function ResourcePips({
         const avail = availableOf(c, p);
         return (
           <div className="pool" key={p.id}>
-            <span className={`pool-label ${p.kind}`}>{p.label}</span>
+            <span className={`pool-label ${p.kind}`}>
+              {p.label}
+              {p.info && <ScoreInfo b={p.info} inline />}
+            </span>
             {p.max > 10 ? (
               <span className="stepper pool-stepper" role="group" aria-label={`${p.label}: ${avail} of ${p.max} left`}>
                 <button type="button" aria-label={`Use one ${p.label}`} disabled={!avail} onClick={() => set(setAvailable(c, p, avail - 1))}>

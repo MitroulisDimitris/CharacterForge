@@ -399,7 +399,7 @@ function LocalBrowse({ sec, start }: { sec: WikiSection; start?: string }) {
                 </span>
                 <div className="wiki-page-title">
                   <h2>{cur.name}</h2>
-                  <span style={{ color: S.color }}>{cur.line}</span>
+                  <span className="wiki-line" style={{ color: S.color }}>{cur.line}</span>
                 </div>
                 <Star r={{ kind: KIND_OF[sec], slug: cur.id, name: cur.name }} />
               </header>

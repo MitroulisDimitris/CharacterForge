@@ -1,3 +1,5 @@
+import { ScoreInfo } from "../../../components/ScoreInfo";
+import type { Breakdown } from "../../types";
 import { ABILITIES, ABILITY_NAMES, signed } from "../data/core";
 import type { Character } from "../character";
 import type { Derived } from "../derive";
@@ -12,22 +14,24 @@ export function SheetNumbers({ c, d, set }: { c: Character; d: Derived; set?: (p
   return (
     <section className={`summary sheet-numbers ${canRoll ? "rollable" : ""}`} aria-label="Key numbers">
       <div className="stat-row">
-        <Stat label="Armor Class" value={d.ac} title={d.acNote} big />
-        <Stat label="Speed" value={`${d.speed} ft`} title={d.exhaustion >= 2 ? `${d.baseSpeed} ft without exhaustion` : undefined} />
-        <Stat label="Initiative" value={signed(d.initiative)} roll={canRoll ? () => dice?.roll(initiativeRoll(d)) : undefined} />
-        <Stat label="Prof. Bonus" value={signed(d.pb)} />
+        <Stat label="Armor Class" value={d.ac} title={d.acNote} info={d.breakdowns.ac} big />
+        <Stat label="Speed" value={`${d.speed} ft`} title={d.exhaustion >= 2 ? `${d.baseSpeed} ft without exhaustion` : undefined} info={d.breakdowns.speed} />
+        <Stat label="Initiative" value={signed(d.initiative)} roll={canRoll ? () => dice?.roll(initiativeRoll(d)) : undefined} info={d.breakdowns.initiative} />
+        <Stat label="Prof. Bonus" value={signed(d.pb)} info={d.breakdowns.pb} />
       </div>
       <Inspiration c={c} set={set} />
       {d.caster && (
-        <div className="spell-line">
+        <div className="spell-banner">
           <span>
             Spell save DC <strong>{d.spellDc}</strong>
+            <ScoreInfo b={d.breakdowns.spellDc} inline />
           </span>
           <span>
             Spell attack{" "}
             <RollChip spec={() => spellAttackRoll(d, "", d.spellAttack, d.castAbility)} label={`Roll a spell attack, ${signed(d.spellAttack)}`} icon={false}>
               <strong>{signed(d.spellAttack)}</strong>
             </RollChip>
+            <ScoreInfo b={d.breakdowns.spellAttack} inline />
           </span>
         </div>
       )}
@@ -48,17 +52,18 @@ export function Summary({ c, d, inSheet = false }: { c: Character; d: Derived; i
       {!inSheet && (
         <>
           <div className="stat-row">
-            <Stat label="Armor Class" value={d.ac} title={d.acNote} big />
-            <Stat label="Hit Points" value={d.hpMax} title={d.hpExtras.join(", ") || undefined} big />
-            <Stat label="Initiative" value={signed(d.initiative)} roll={canRoll ? () => dice?.roll(initiativeRoll(d)) : undefined} />
-            <Stat label="Speed" value={`${d.speed} ft`} title={d.exhaustion >= 2 ? `${d.baseSpeed} ft without exhaustion` : undefined} />
-            <Stat label="Prof. Bonus" value={signed(d.pb)} />
+            <Stat label="Armor Class" value={d.ac} title={d.acNote} info={d.breakdowns.ac} big />
+            <Stat label="Hit Points" value={d.hpMax} title={d.hpExtras.join(", ") || undefined} info={d.breakdowns.hp} big />
+            <Stat label="Initiative" value={signed(d.initiative)} roll={canRoll ? () => dice?.roll(initiativeRoll(d)) : undefined} info={d.breakdowns.initiative} />
+            <Stat label="Speed" value={`${d.speed} ft`} title={d.exhaustion >= 2 ? `${d.baseSpeed} ft without exhaustion` : undefined} info={d.breakdowns.speed} />
+            <Stat label="Prof. Bonus" value={signed(d.pb)} info={d.breakdowns.pb} />
           </div>
           <Inspiration c={c} />
           <div className="spell-strip">
             <div>
               <span className="muted">Spell DC</span>
               <strong>{d.caster ? d.spellDc : "—"}</strong>
+              {d.caster && <ScoreInfo b={d.breakdowns.spellDc} />}
             </div>
             <div>
               <span className="muted">Spell Attack</span>
@@ -71,6 +76,7 @@ export function Summary({ c, d, inSheet = false }: { c: Character; d: Derived; i
                   "—"
                 )}
               </strong>
+              {d.caster && <ScoreInfo b={d.breakdowns.spellAttack} />}
             </div>
             {d.cls.sorcery ? (
               <div>
@@ -113,7 +119,7 @@ export function Summary({ c, d, inSheet = false }: { c: Character; d: Derived; i
             </>
           );
           return (
-            <div className="ability" key={a}>
+            <div className="ability has-info" key={a}>
               {canRoll ? (
                 <button type="button" className="ability-check roll-box" title={`Roll a ${ABILITY_NAMES[a]} check`} aria-label={`Roll a ${ABILITY_NAMES[a]} check, ${signed(d.mods[a])}`} onClick={() => dice?.roll(abilityCheck(d, a))}>
                   {inner}
@@ -123,6 +129,7 @@ export function Summary({ c, d, inSheet = false }: { c: Character; d: Derived; i
                   {inner}
                 </div>
               )}
+              <ScoreInfo b={d.breakdowns.abilities[a]} />
               {save && (
                 <span className={`ability-save ${save.proficient ? "prof" : ""}`}>
                   <span className="dot" aria-hidden="true" />
@@ -130,6 +137,7 @@ export function Summary({ c, d, inSheet = false }: { c: Character; d: Derived; i
                   <RollChip spec={() => savingThrow(d, save)} label={`Roll a ${ABILITY_NAMES[a]} saving throw, ${signed(save.bonus)}${save.proficient ? " (proficient)" : ""}`} icon={false}>
                     <strong>{signed(save.bonus)}</strong>
                   </RollChip>
+                  <ScoreInfo b={save.info} inline />
                 </span>
               )}
             </div>
@@ -146,9 +154,12 @@ export function Summary({ c, d, inSheet = false }: { c: Character; d: Derived; i
               {s.name} <small className="muted">{s.ability}</small>
               {s.expert && <small className="pill" title="Expertise: double proficiency">E</small>}
             </span>
-            <RollChip spec={() => skillCheck(d, s)} label={`Roll ${s.name}, ${signed(s.bonus)}`} icon={false}>
-              <strong>{signed(s.bonus)}</strong>
-            </RollChip>
+            <span className="skill-end">
+              <RollChip spec={() => skillCheck(d, s)} label={`Roll ${s.name}, ${signed(s.bonus)}`} icon={false}>
+                <strong>{signed(s.bonus)}</strong>
+              </RollChip>
+              <ScoreInfo b={s.info} inline />
+            </span>
           </li>
         ))}
       </ul>
@@ -161,7 +172,10 @@ export function Summary({ c, d, inSheet = false }: { c: Character; d: Derived; i
               const r = attackRolls(d, a);
               return (
                 <li key={a.name}>
-                  <span className="attack-rolls-name">{a.name}</span>
+                  <span className="attack-rolls-name">
+                    {a.name}
+                    {a.info && <ScoreInfo b={a.info} inline />}
+                  </span>
                   <span className="attack-rolls-chips">
                     {r.hit ? (
                       <RollChip spec={r.hit} label={`Roll ${a.name} attack, ${a.bonus} to hit`}>
@@ -219,11 +233,20 @@ export function Summary({ c, d, inSheet = false }: { c: Character; d: Derived; i
       <h4>Senses & Defenses</h4>
       <dl className="kv">
         <dt>Passive Perception</dt>
-        <dd>{d.passivePerception}</dd>
+        <dd>
+          {d.passivePerception}
+          <ScoreInfo b={d.breakdowns.passive.perception} inline />
+        </dd>
         <dt>Passive Insight</dt>
-        <dd>{d.passiveInsight}</dd>
+        <dd>
+          {d.passiveInsight}
+          <ScoreInfo b={d.breakdowns.passive.insight} inline />
+        </dd>
         <dt>Passive Investigation</dt>
-        <dd>{d.passiveInvestigation}</dd>
+        <dd>
+          {d.passiveInvestigation}
+          <ScoreInfo b={d.breakdowns.passive.investigation} inline />
+        </dd>
         {d.darkvision > 0 && (
           <>
             <dt>Darkvision</dt>
@@ -243,7 +266,10 @@ export function Summary({ c, d, inSheet = false }: { c: Character; d: Derived; i
           </>
         )}
         <dt>Hit Dice</dt>
-        <dd>{d.hitDice}</dd>
+        <dd>
+          {d.hitDice}
+          <ScoreInfo b={d.breakdowns.hitDice} inline />
+        </dd>
         <dt>Languages</dt>
         <dd>{c.languages.join(", ") || "—"}</dd>
       </dl>
@@ -277,18 +303,22 @@ export function Inspiration({ c, set }: { c: Character; set?: (patch: Partial<Ch
   );
 }
 
-function Stat({ label, value, title, big, roll }: { label: string; value: string | number; title?: string; big?: boolean; roll?: () => void }) {
+function Stat({ label, value, title, big, roll, info }: { label: string; value: string | number; title?: string; big?: boolean; roll?: () => void; info?: Breakdown }) {
   if (roll)
     return (
-      <button type="button" className="stat roll-box" title={`Roll ${label.toLowerCase()}`} aria-label={`Roll ${label.toLowerCase()}, ${value}`} onClick={roll}>
-        <strong>{value}</strong>
-        <span>{label}</span>
-      </button>
+      <div className="stat-wrap">
+        <button type="button" className={`stat roll-box ${info ? "has-info" : ""}`} title={`Roll ${label.toLowerCase()}`} aria-label={`Roll ${label.toLowerCase()}, ${value}`} onClick={roll}>
+          <strong>{value}</strong>
+          <span>{label}</span>
+        </button>
+        {info && <ScoreInfo b={info} />}
+      </div>
     );
   return (
-    <div className={`stat ${big ? "big" : ""}`} title={title}>
+    <div className={`stat ${big ? "big" : ""} ${info ? "has-info" : ""}`} title={info ? undefined : title}>
       <strong>{value}</strong>
       <span>{label}</span>
+      {info && <ScoreInfo b={info} />}
     </div>
   );
 }

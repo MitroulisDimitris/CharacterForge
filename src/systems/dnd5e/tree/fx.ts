@@ -39,6 +39,39 @@ function program(gl: WebGLRenderingContext, fs: string): WebGLProgram | null {
   }
 }
 
+/** Compile without freezing the page: Windows' GPU path (D3D11) can take several seconds for the tree's big shader, and a plain
+ *  link blocks the main thread for all of it. With KHR_parallel_shader_compile the compile runs in the background and `done`
+ *  is called once the program is usable (null if it failed); without the extension it falls back to the blocking path. */
+function programLater(gl: WebGLRenderingContext, fs: string, done: (pr: WebGLProgram | null) => void, cancelled: () => boolean) {
+  const ext = gl.getExtension("KHR_parallel_shader_compile");
+  if (!ext) return done(program(gl, fs));
+  const pr = gl.createProgram()!;
+  const parts = [gl.createShader(gl.VERTEX_SHADER)!, gl.createShader(gl.FRAGMENT_SHADER)!];
+  [VS, fs].forEach((src, i) => {
+    gl.shaderSource(parts[i], src);
+    gl.compileShader(parts[i]);
+    gl.attachShader(pr, parts[i]);
+  });
+  gl.linkProgram(pr);
+  const poll = () => {
+    if (cancelled()) return;
+    if (!gl.getProgramParameter(pr, ext.COMPLETION_STATUS_KHR)) return void window.setTimeout(poll, 50);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) {
+      console.warn(gl.getProgramInfoLog(pr) ?? "link");
+      return done(null);
+    }
+    gl.useProgram(pr);
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, "p");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    done(pr);
+  };
+  window.setTimeout(poll, 0);
+}
+
 /** Give the context back once its canvas has really left the page (React may unmount and mount the
  *  same canvas again at once, e.g. StrictMode in development: a lost context can't be used again). */
 const lose = (gl: WebGLRenderingContext | null | undefined) => {
@@ -73,6 +106,8 @@ export class TreeFx {
   private uni: Record<string, WebGLUniformLocation | null> = {};
   private raf = 0;
   private dead = false;
+  /** the tree's shader is still compiling in the background (a level-up story waits for it) */
+  private compiling = false;
   private tl: gsap.core.Timeline | null = null;
   private timer = 0;
   readonly U: Light = { headOn: 0, head: 0, y0: 0, climbX: 0, rowY: 0, burst: 0, burstOn: 0, flash: 0, rflare: 0, n: [0, 1, 2, 3].map(() => ({ x: 0, y: 0, z: 0 })) };
@@ -84,8 +119,11 @@ export class TreeFx {
   private start() {
     const gl = this.cv.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
     if (!gl) return;
-    const pr = program(gl, TREE_FS);
-    if (!pr) return;
+    this.compiling = true;
+    programLater(gl, TREE_FS, (pr) => ((this.compiling = false), pr && this.run(gl, pr)), () => this.dead);
+  }
+
+  private run(gl: WebGLRenderingContext, pr: WebGLProgram) {
     ["res", "px", "t", "cls", "lvl", "root", "climbX", "y0", "head", "headOn", "rowY", "burst", "burstOn", "flash", "rflare", "nd"].forEach((k) => (this.uni[k] = gl.getUniformLocation(pr, k)));
     this.gl = gl;
     const reduce = reducedMotion();
@@ -148,6 +186,16 @@ export class TreeFx {
       done = true;
       finish();
     };
+    if (!this.gl && this.compiling && !reducedMotion()) {
+      // first open on a slow-compiling GPU: tell the story as soon as the picture is ready (give up after 12 s)
+      const t0 = performance.now(), wait = () => {
+        if (this.dead || done) return;
+        if (this.gl || !this.compiling || performance.now() - t0 > 12000) return this.gl ? this.tell(level, cls, finish) : end();
+        this.timer = window.setTimeout(wait, 100);
+      };
+      this.timer = window.setTimeout(wait, 100);
+      return;
+    }
     const card = this.card, cv = this.cv;
     if (!this.gl || reducedMotion()) return end();
     const cr = cv.getBoundingClientRect(), z = cr.width / cv.clientWidth || 1;

@@ -169,10 +169,10 @@ def page_lines(pdf_page, book="PHB"):
             if any(s["text"].strip() for s in l["spans"]):
                 lines.append({"bbox": l["bbox"], "spans": l["spans"]})
     tabs = []
-    if book == "DMG" and not (263 <= pdf_page <= 273):  # shaded tables of the DMG (dmgtables.py); pp. 263-273 are fixed up by rulebook_dmg.py
+    if (book == "DMG" and not (263 <= pdf_page <= 273)) or (book == "XGE" and pdf_page >= 88):  # shaded tables of the DMG (dmgtables.py); pp. 263-273 are fixed up by rulebook_dmg.py
         import dmgtables
 
-        tabs = dmgtables.tables_of(pdf_page)
+        tabs = dmgtables.tables_of(pdf_page, book)
         inside = lambda l, b: b[0] - 2 <= (l["bbox"][0] + l["bbox"][2]) / 2 <= b[2] + 2 and b[1] - 2 <= (l["bbox"][1] + l["bbox"][3]) / 2 <= b[3] + 2
         lines = [l for l in lines if not any(inside(l, t["bbox"]) for t in tabs)]
     g = gutter(lines, pg.rect.width)
@@ -181,6 +181,8 @@ def page_lines(pdf_page, book="PHB"):
         import json as _json
 
         col = 0 if (t["bbox"][0] + t["bbox"][2]) / 2 < g else 1
+        if t.get("title"):
+            rows.append((col, t["bbox"][1] - 0.5, t["bbox"][0], "h3", t["title"]))
         rows.append((col, t["bbox"][1], t["bbox"][0], "table", _json.dumps({"table": t["rows"]}, ensure_ascii=False)))
     for l in lines:
         x0, y0, x1, y1 = l["bbox"]
@@ -203,7 +205,7 @@ def page_lines(pdf_page, book="PHB"):
     # pieces of one printed line (same column, same y) joined
     out = []
     for col, y, x, k, t in rows:
-        if out and out[-1][3] == col and abs(out[-1][2] - y) < 2.5 and out[-1][0] == k:
+        if out and out[-1][3] == col and abs(out[-1][2] - y) < 2.5 and out[-1][0] == k and k != "table":
             out[-1] = (k, out[-1][1] + " " + t, out[-1][2], col, out[-1][4])
         else:
             out.append((k, t, y, col, x))

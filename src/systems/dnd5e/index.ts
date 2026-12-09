@@ -20,6 +20,7 @@ import { SpellsTab } from "./components/SpellsTab";
 import { SheetNumbers, Summary } from "./components/Summary";
 import { TableRolls } from "./components/TableRolls";
 import { ProgressionTab } from "./components/ProgressionTab";
+import { ActionsTab } from "./components/ActionsTab";
 
 // Spells right after Sheet: what players open most in a game (feedback 2026-11-23, phone).
 const tabs = (speciesWord: string) => [
@@ -39,6 +40,7 @@ const CREDITS_2014 =
   "Includes material from the System Reference Document 5.1 by Wizards of the Coast LLC (CC-BY-4.0).";
 
 const tableCard5e = (_c: Character, d: Derived): TableCard => ({
+  hpInfo: d.breakdowns.hp,
   ac: d.ac,
   hpMax: d.hpMax,
   speed: d.speed,
@@ -114,7 +116,8 @@ export const dnd2014: GameSystem<Character, Derived> = {
     return { ...c, level, subclass, subclassOption: subclass === c.subclass ? c.subclassOption : "" };
   },
   derive: (c, books) => deriveCharacter({ ...c, edition: "2014" }, books),
-  tabs: tabs("Race"),
+  // Actions right after Sheet (user, 2026-12-08): what you can do on your turn.
+  tabs: [{ id: "actions", label: "Actions", Component: ActionsTab, afterSheet: true }, ...tabs("Race")],
   Summary,
   SheetNumbers,
   TableRolls,

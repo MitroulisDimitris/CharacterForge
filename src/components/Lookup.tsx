@@ -373,7 +373,7 @@ function SpellRow({ s, current, onOpen }: { s: SpellBrief; current: boolean; onO
   const c = SPELL_TINT[s.level_int] ?? "#8fb6e3";
   return (
     <button type="button" className={`mon-row spell-row ${current ? "on" : ""}`} aria-current={current ? "page" : undefined} onClick={onOpen}>
-      <span className="mon-icon spell-lvl" aria-hidden="true" style={{ width: 44, height: 44, background: `${c}1f`, borderColor: `${c}66`, color: c }}>
+      <span className="mon-icon spell-lvl" aria-hidden="true" style={{ width: 44, height: 44, background: `${c}1f`, borderColor: `${c}66`, color: c, ["--tint" as string]: c }}>
         {s.level_int === 0 ? "C" : s.level_int}
       </span>
       <span className="mon-row-text">

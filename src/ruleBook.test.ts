@@ -24,8 +24,8 @@ describe("rules pages with the book's text (task 7)", () => {
     expect(ruleChapters([{ id: "a", name: "A", chapter: "Combat", book: "PHB14", page: 1 }])).toEqual([]);
   });
 
-  it("the pages with book text never get fewer (task 7 shipped 129, task 8.3 + 8.1 187)", () => {
-    expect(RULE_BOOK.length).toBeGreaterThanOrEqual(187);
+  it("the pages with book text never get fewer (task 7 shipped 129, task 8.3 + 8.1 187, 8.2 236, 8.6 283, 8.7 333, 8.4 357, 8.5 444, task-9 follow-up 485)", () => {
+    expect(RULE_BOOK.length).toBeGreaterThanOrEqual(485);
   });
 
   it("the shipped list is well formed: unique ids, in the Wiki, each with its text", () => {

@@ -34,7 +34,7 @@ try {
   await wait(1200);
   console.log("chips:", JSON.stringify(await page.evaluate(() => [...document.querySelectorAll(".lk-filters .lk-kind")].map((b) => b.textContent.trim()))));
   console.log("count:", await page.evaluate(() => document.querySelector(".mon-count")?.textContent));
-  const NAMES = ["Madness", "Chase Complications", "Dungeon Creator", "Random Buildings", "The Sea", "Poisons", "Objects", "Traps", "Experience Points", "Difficulty Class"];
+  const NAMES = ["Treasure Hoards", "Individual Treasure", "Random Magic Items", "Special Features", "Gemstones", "Carousing", "Artifact Properties", "Epic Boons", "Attunement", "Maintenance Costs", "Recurring Expenses", "Madness", "Chase Complications", "Dungeon Creator", "Random Buildings", "The Sea", "Poisons", "Objects", "Traps", "Experience Points", "Difficulty Class"];
   for (const dev of ["pc", "phone"]) {
     if (dev === "phone") { await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }); await wait(800); }
     for (const name of NAMES) {

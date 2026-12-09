@@ -272,6 +272,7 @@ export function ProgressionTab({ c, d, set, books, celebrate, onCelebrated, onLe
           onClick={() => select(n)}
           onFocus={wide ? () => setSt({ sel: n.id }) : undefined}
           aria-pressed={isSel}
+          data-s={s}
           aria-label={nm + (isRoot ? "" : `, level ${n.r}`) + ", " + (s === "have" ? "unlocked" : s === "choose" ? "choose now" : s === "waiting" ? "hidden until you choose" : `unlocks at level ${n.r}`)}
           style={sx(`pointer-events: auto; position: relative; width: ${size}px; height: ${h}px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; ` + (isSel ? "outline: 2px solid #c0354a; outline-offset: 6px; border-radius: 16px; " : "") + anim)}
         >
@@ -290,7 +291,7 @@ export function ProgressionTab({ c, d, set, books, celebrate, onCelebrated, onLe
           {s === "choose" && <span style={sx("position: absolute; right: -8px; top: -8px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: #d4a64a; color: #1c1815; font-size: 12px; font-weight: 800; box-shadow: 0 0 10px rgba(212,166,74,.7)")}>{Math.max(1, (n.n ?? 1) - (tree.picks[n.id] ?? []).length)}</span>}
           {s === "later" && !compact && <span style={sx("position: absolute; right: -10px; bottom: -8px; padding: 0 6px; border-radius: 999px; font-size: 10px; font-weight: 700; " + (isNext ? "background: #2a2116; border: 1px solid #d4a64a; color: #ecc46e" : "background: #16120f; border: 1px solid #5a4636; color: #a3927f"))}>Lv {n.r}</span>}
         </button>
-        <span style={sx(`max-width: ${compact ? 66 : 122}px; text-align: center; font-size: ${compact ? 10.5 : 12}px; line-height: 1.22; font-weight: 600; text-shadow: 0 1px 3px #000; color: ${s === "later" ? (isNext ? "#c9b9a0" : "#8f806e") : s === "choose" ? "#ecc46e" : s === "waiting" ? "#a3927f" : "#ece3d3"}; animation: pt-fadein .5s ease ${350 + n.r * 170}ms both`)}>{nm}</span>
+        <span className="pt-name" data-s={s === "later" && isNext ? "next" : s} style={sx(`max-width: ${compact ? 66 : 122}px; text-align: center; font-size: ${compact ? 10.5 : 12}px; line-height: 1.22; font-weight: 600; text-shadow: 0 1px 3px #000; color: ${s === "later" ? (isNext ? "#c9b9a0" : "#8f806e") : s === "choose" ? "#ecc46e" : s === "waiting" ? "#a3927f" : "#ece3d3"}; animation: pt-fadein .5s ease ${350 + n.r * 170}ms both`)}>{nm}</span>
       </div>
     );
   });
@@ -425,7 +426,7 @@ export function ProgressionTab({ c, d, set, books, celebrate, onCelebrated, onLe
         <div
           ref={cardRef}
           className="pt-card"
-          style={{ ...(compact ? { width: W, height: H } : { height: H + 24 }), background: T.bg, borderColor: T.accent + "40" }}
+          style={{ ...(compact ? { width: W, height: H } : { height: H + 24 }), background: T.bg, borderColor: T.accent + "40", ["--pt-accent" as string]: T.accent }}
         >
           <canvas ref={canvasRef} aria-hidden="true" className="pt-canvas" />
           <div style={{ position: "relative", zIndex: 1, width: W, height: H }}>

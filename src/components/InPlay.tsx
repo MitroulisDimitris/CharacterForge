@@ -2,6 +2,7 @@
 // sidebar, always in view), and the Sheet's "In play" panel: death saves at 0 HP, conditions,
 // exhaustion, concentration, limited-use features, Hit Dice and rests. Private: never sent to
 // sessions, where the DM keeps the session's own state.
+import { ScoreInfo } from "./ScoreInfo";
 import { useEffect, useRef, useState } from "react";
 import type { BaseCharacter, ResourcePool, TableCard } from "../systems/types";
 import { CONDITIONS, DAMAGE_TYPES, EXHAUSTION, conditionOf, currentHp } from "../live";
@@ -49,6 +50,7 @@ export function PlayHp({ c, card, set, compact = false, onDown }: { c: BaseChara
     <section className={`play-hp ${compact ? "compact" : ""}`} aria-label="Hit points">
       <div className="play-hp-top">
         <span className="hero-label">Hit points</span>
+        {card?.hpInfo && <ScoreInfo b={card.hpInfo} />}
         <span className="play-hp-num" aria-live="polite">
           <strong>{hp}</strong> / {max}
           {p.temp ? <em title="Temporary hit points">+{p.temp} temp</em> : null}

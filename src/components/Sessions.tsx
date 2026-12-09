@@ -953,6 +953,7 @@ export function SessionPage({
               {levelPick}
             </div>
           )}
+          {isHost && featPick && <div className="drawer-only session-level-drawer">{featPick}</div>}
           {isHost && code && !ended && <InviteBox code={code} name={session.name} />}
           <div className="hero-foot">
             {mainAction}

@@ -100,14 +100,16 @@ export function SpellParts({ parts, higher, prose }: { parts: SpellPart[]; highe
           const [head, ...rows] = p.table;
           // Wide tables (4+ columns, or long cells) stack row by row on phones, each cell with its column name.
           // A table of many short cells (a spell slot table, 10 columns of digits) stays a table on phones and scrolls inside its own box.
-          const compact = head.length >= 6 && [head, ...rows].every((r) => r.every((c) => c.length <= 14));
+          // (a small grid of one-to-three-character cells, like a puzzle handout, must stay a grid too)
+          const grid = head.length >= 4 && head.every((c) => c.length <= 3) && rows.every((r) => r.every((c) => c.length <= 3));
+          const compact = grid || head.length >= 8 || (head.length >= 6 && head.every((c) => c.length <= 18) && rows.every((r) => r.every((c) => c.length <= 14)));
           const wide = !compact && head.length >= 3 && (head.length >= 4 || rows.some((r) => r.some((c) => c.length > 70))); // two columns just wrap
           const table = (
             <table key={compact ? undefined : i} className={`spell-table${wide ? " wide" : ""}`}>
               <thead>
                 <tr>
-                  {head.map((h) => (
-                    <th key={h} scope="col">
+                  {head.map((h, j) => (
+                    <th key={j} scope="col">
                       {h}
                     </th>
                   ))}

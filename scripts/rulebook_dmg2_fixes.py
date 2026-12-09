@@ -1,5 +1,7 @@
 """Proofread fixes for the DMG pages of Wiki task 8, checked against the page images (see rulebook_dmg2.py for the operations)."""
 MINUS = "−"
+import xge86_tables as X
+from rulebook_dmg2_treasure import COMM, SENSES, MINOR_DETR, MAJOR_DETR, CREATOR, HISTORY, MINOR, QUIRK, TABLE_C, TABLE_E, TABLE_H, TABLE_I, hoard_parts, ind_parts, T
 
 FIXES = {
     "table-rules": [
@@ -237,7 +239,7 @@ FIXES = {
         ("sub", "serves - a hobgoblin", "serves as a hobgoblin"), ("sub", "This section ys out", "This section lays out"),
         ("sub", "Ju Ngeon Location", "Dungeon Location"), ("sub", "' ou can use the Dungeon Location table to determine.the locale", "You can use the Dungeon Location table to determine the locale"),
         ("drop", "Dungeon Location", 1),
-        ("sub", "dlOO", "d100"), ("sub", "Shadowfe/1", "Shadowfell"),
+        ("sub", "Shadowfe/1", "Shadowfell"),
     ],
     "dungeon-creator": [
         ("sub", "beholder·s", "beholder's"), ("sub", "un naturally", "unnaturally"), ("sub", "kuo-to a", "kuo-toa"),
@@ -348,4 +350,233 @@ FIXES = {
                       ("sub", "al£erations", "alterations"), ("sub", "_ _,_ uccessful", "A successful"), ("splitat", "Mechanical trap", "Mechanical trap")],
     "rolling-sphere": [("sub", "a cb.aracter", "a character"), ("sub", "plate..", "plate."), ("splitat", "Mechanical trap", "Mechanical trap")],
     "sphere-of-annihilation": [("splitat", "Magic trap", "Magic trap")],
+    # ---- 8.2 Between Adventures (DMG pp. 125-131): the text layer of these pages loses line starts; typed from the page images where needed
+    "linking-adventures": [
+        ("join", "They're not just racking up experience points"),
+        ("splithead", "ExAMPLE 2: AGENTS OF X", "Example 2: Agents of X"),
+        ("bul", "On a villain's corpse"), ("bul", "A captured NPC reveals"), ("bul", "The characters are heading to a local tavern"),
+        ("headbeforepart", "Foreshadowing is an exercise", "Foreshadowing"),
+        ("bul", "A mad woman standing"), ("bul", "The king and queen announce"), ("bul", "Bugbear scouts"), ("bul", "NPC adventurers in a city"),
+    ],
+    "campaign-tracking": [
+        ("sub", "such_ record", "such a record"), ("sub", "story arc your campaign", "story arc of your campaign"), ("sub", "campaigr:.", "campaign"),
+        ("join", "develops, adding ideas"), ("sub", "NPC Nqtes.", "NPC Notes."),
+        ("sub", "help you character development.", "help you design adventure content that provides opportunities for character development."),
+        ("join", "and you'll be able to draw on this material later."),
+    ],
+    "recurring-expenses": [("page", [
+        "Besides the expenses associated with maintaining a particular lifestyle, adventurers might have additional drains on their adventuring income. Player characters who come into possession of property, own businesses, and employ hirelings must cover the expenses that accompany these ventures.",
+        {"head": "Maintenance Costs"},
+        {"table": [["Property", "Total Cost per Day", "Skilled Hirelings", "Untrained Hirelings"],
+            ["Abbey", "20 gp", "5", "25"], ["Farm", "5 sp", "1", "2"], ["Guildhall, town or city", "5 gp", "5", "3"], ["Inn, rural roadside", "10 gp", "5", "10"],
+            ["Inn, town or city", "5 gp", "1", "5"], ["Keep or small castle", "100 gp", "50", "50"], ["Lodge, hunting", "5 sp", "1", "—"], ["Noble estate", "10 gp", "3", "15"],
+            ["Outpost or fort", "50 gp", "20", "40"], ["Palace or large castle", "400 gp", "200", "100"], ["Shop", "2 gp", "1", "—"], ["Temple, large", "25 gp", "10", "10"],
+            ["Temple, small", "1 gp", "2", "—"], ["Tower, fortified", "25 gp", "10", "—"], ["Trading post", "10 gp", "4", "2"]]},
+        "It's not unusual for adventurers—especially after 10th level—to gain possession of a castle, a tavern, or another piece of property. They might buy it with their hard-won loot, take it by force, obtain it in a lucky draw from a deck of many things, or acquire it by other means.",
+        "The Maintenance Costs table shows the per-day upkeep cost for any such property. (The cost of a normal residence isn't included here because it falls under lifestyle expenses, as discussed in the Player's Handbook.) Maintenance expenses need to be paid every 30 days. Given that adventurers spend much of their time adventuring, staff includes a steward who can make payments in the party's absence.",
+        "Total Cost per Day. The cost includes everything it takes to maintain the property and keep things running smoothly, including the salaries of hirelings. If the property earns money that can offset maintenance costs (by charging fees, collecting tithes or donations, or selling goods), that is taken into account in the table.",
+        "Skilled and Untrained Hirelings. The Player's Handbook explains the difference between a skilled hireling and an untrained one.",
+        {"head": "Businesses"},
+        "An adventurer-owned business can earn enough money to cover its own maintenance costs. However, the owner needs to periodically ensure that everything is running smoothly by tending to the business between adventures. See the information on running a business in the \"Downtime Activities\" section of this chapter.",
+        {"head": "Garrisons"},
+        "Castles and keeps employ soldiers (use the veteran and guard statistics in the Monster Manual) to defend them. Roadside inns, outposts and forts, palaces, and temples rely on less-experienced defenders (use the guard statistics in the Monster Manual). These armed warriors make up the bulk of a property's skilled hirelings.",
+    ])],
+    "downtime-activities": [("page", [
+        "The campaign benefits when characters have time between adventures to engage in other activities.",
+        "Allowing days, weeks, or months to pass between adventures stretches the campaign over a longer period of time and helps to manage the characters' level progression, preventing them from gaining too much power too quickly.",
+        "Allowing characters to pursue side interests between adventures also encourages players to become more invested in the campaign world. When a character owns a tavern in a village or spends time carousing with the locals, that character's player is more likely to respond to threats to the village and its inhabitants.",
+        "As your campaign progresses, your players' characters will not only become more powerful but also more influential and invested in the world. They might be inclined to undertake projects that require more time between adventures, such as building and maintaining a stronghold. As the party gains levels, you can add more downtime between adventures to give characters the time they need to pursue such interests. Whereas days or weeks might pass between low-level adventures, the amount of downtime between higher-level adventures might be measured in months or years.",
+        {"head": "More Downtime Activities"},
+        "Chapter 8, \"Adventuring,\" of the Player's Handbook describes a few downtime activities to fill the void between adventures. Depending on the style of your campaign and the particular backgrounds and interests of the adventurers, you can make some or all of the following additional activities available as options.",
+    ])],
+    "building-a-stronghold": [("page", [
+        "A character can spend time between adventures building a stronghold. Before work can begin, the character must acquire a plot of land. If the estate lies within a kingdom or similar domain, the character will need a royal charter (a legal document granting permission to oversee the estate in the name of the crown), a land grant (a legal document bequeathing custody of the land to the character for as long as he or she remains loyal to the crown), or a deed (a legal document that serves as proof of ownership). Land can also be acquired by inheritance or other means.",
+        "Royal charters and land grants are usually given by the crown as a reward for faithful service, although they can also be bought. Deeds can be bought or inherited. A small estate might sell for as little as 100 gp or as much as 1,000 gp. A large estate might cost 5,000 gp or more, if it can be bought at all.",
+        "Once the estate is secured, a character needs access to building materials and laborers. The Building a Stronghold table shows the cost of building the stronghold (including materials and labor) and the amount of time it takes, provided that the character is using downtime to oversee construction. Work can continue while the character is away, but each day the character is away adds 3 days to the construction time.",
+        {"table": [["Stronghold", "Construction Cost", "Construction Time"], ["Abbey", "50,000 gp", "400 days"], ["Guildhall, town or city", "5,000 gp", "60 days"], ["Keep or small castle", "50,000 gp", "400 days"],
+            ["Noble estate with manor", "25,000 gp", "150 days"], ["Outpost or fort", "15,000 gp", "100 days"], ["Palace or large castle", "500,000 gp", "1,200 days"], ["Temple", "50,000 gp", "400 days"],
+            ["Tower, fortified", "15,000 gp", "100 days"], ["Trading post", "5,000 gp", "60 days"]]},
+    ])],
+    "carousing": [("page", [
+        "Characters can spend their downtime engaged in a variety of hedonistic activities such as attending parties, binge drinking, gambling, or anything else that helps them cope with the perils they face on their adventures.",
+        "A carousing character spends money as though maintaining a wealthy lifestyle (see chapter 5, \"Equipment,\" of the Player's Handbook). At the end of the period spent carousing, the player rolls percentile dice and adds the character's level, then compares the total to the Carousing table to determine what happens to the character, or you can choose.",
+        {"table": [["d100 + Level", "Result"],
+            ["01–10", "You are jailed for 1d4 days at the end of the downtime period on charges of disorderly conduct and disturbing the peace. You can pay a fine of 10 gp to avoid jail time, or you can try to resist arrest."],
+            ["11–20", "You regain consciousness in a strange place with no memory of how you got there, and you have been robbed of 3d6 × 5 gp."],
+            ["21–30", "You make an enemy. This person, business, or organization is now hostile to you. The DM determines the offended party. You decide how you offended them."],
+            ["31–40", "You are caught up in a whirlwind romance. Roll a d20. On a 1–5, the romance ends badly. On a 6–10, the romance ends amicably. On an 11–20, the romance is ongoing. You determine the identity of the love interest, subject to your DM's approval. If the romance ends badly, you might gain a new flaw. If it ends well or is ongoing, your new love interest might represent a new bond."],
+            ["41–80", "You earn modest winnings from gambling and recuperate your lifestyle expenses for the time spent carousing."],
+            ["81–90", "You earn modest winnings from gambling. You recuperate your lifestyle expenses for the time spent carousing and gain 1d20 × 4 gp."],
+            ["91 or higher", "You make a small fortune gambling. You recuperate your lifestyle expenses for the time spent carousing and gain 4d6 × 10 gp. Your carousing becomes the stuff of local legend."]]},
+    ])],
+    "crafting-a-magic-item": [("page", [
+        "Magic items are the DM's purview, so you decide how they fall into the party's possession. As an option, you can allow player characters to craft magic items.",
+        "The creation of a magic item is a lengthy, expensive task. To start, a character must have a formula that describes the construction of the item. The character must also be a spellcaster with spell slots and must be able to cast any spells that the item can produce. Moreover, the character must meet a level minimum determined by the item's rarity, as shown in the Crafting Magic Items table. For example, a 3rd-level character could create a wand of magic missiles (an uncommon item), as long as the character has spell slots and can cast magic missile. That same character could make a +1 weapon (another uncommon item), no particular spell required.",
+        "You can decide that certain items also require special materials or locations to be created. For example, a character might need alchemist's supplies to brew a particular potion, or the formula for a flame tongue might require that the weapon be forged with lava.",
+        {"head": "Crafting Magic Items"},
+        {"table": [["Item Rarity", "Creation Cost", "Minimum Level"], ["Common", "100 gp", "3rd"], ["Uncommon", "500 gp", "3rd"], ["Rare", "5,000 gp", "6th"], ["Very rare", "50,000 gp", "11th"], ["Legendary", "500,000 gp", "17th"]]},
+        "An item has a creation cost specified in the Crafting Magic Items table. A character engaged in the crafting of a magic item makes progress in 25 gp increments, spending that amount for each day of work until the total cost is paid. The character is assumed to work for 8 hours each of those days. Thus, creating an uncommon magic item takes 20 days and 500 gp. You are free to adjust the costs to better suit your campaign.",
+        "If a spell will be produced by the item being created, the creator must expend one spell slot of the spell's level for each day of the creation process. The spell's material components must also be at hand throughout the process. If the spell normally consumes those components, they are consumed by the creation process. If the item will be able to produce the spell only once, as with a spell scroll, the components are consumed only once by the process. Otherwise, the components are consumed once each day of the item's creation.",
+        "Multiple characters can combine their efforts to create a magic item if each of them meets the level prerequisite. Each character can contribute spells, spell slots, and components, as long as everyone participates during the entire crafting process. Each character can contribute 25 gp worth of effort for each day spent helping to craft the item.",
+        "Normally, a character who undertakes this activity creates a magic item described in chapter 7, \"Treasure.\" At your discretion, you can allow players to design their own magic items, using the guidelines in chapter 9, \"Dungeon Master's Workshop.\"",
+        "While crafting a magic item, a character can maintain a modest lifestyle without having to pay the 1 gp per day, or a comfortable lifestyle at half the normal cost (see chapter 5, \"Equipment,\" of the Player's Handbook).",
+    ])],
+    "gaining-renown": [("page", [
+        "A character can spend downtime improving his or her renown within a particular organization (see \"Renown\" in chapter 1). Between adventures, a character undertakes minor tasks for the organization and socializes with its members. After pursuing these activities for a combined number of days equal to his or her current renown multiplied by 10, the character's renown increases by 1.",
+    ])],
+    "running-a-business": [
+        ("sub", "a - 10 penalty", "a " + "−" + "10 penalty"),
+        ("settable", 0, [["d100 + Days", "Result"],
+            ["01–20", "You must pay one and a half times the business's maintenance cost for each of the days."],
+            ["21–30", "You must pay the business's full maintenance cost for each of the days."],
+            ["31–40", "You must pay half the business's maintenance cost for each of the days. Profits cover the other half."],
+            ["41–60", "The business covers its own maintenance cost for each of the days."],
+            ["61–80", "The business covers its own maintenance cost for each of the days. It earns a profit of 1d6 × 5 gp."],
+            ["81–90", "The business covers its own maintenance cost for each of the days. It earns a profit of 2d8 × 5 gp."],
+            ["91 or higher", "The business covers its own maintenance cost for each of the days. It earns a profit of 3d10 × 5 gp."]]),
+        ("drop", "Running a Business", 0),
+    ],
+    "selling-magic-items": [
+        ("sub", "searches a~e occurring", "searches are occurring"),
+        ("settable", 0, [["Rarity", "Base Price", "Days to Find Buyer", "d100 Roll Modifier*"], ["Common", "100 gp", "1d4", "+10"], ["Uncommon", "500 gp", "1d6", "+0"], ["Rare", "5,000 gp", "1d8", "−10"], ["Very rare", "50,000 gp", "1d10", "−20"]]),
+        ("table", "Selling a Magic Item", 2, [["d100 + Mod.", "You Find…"], ["20 or lower", "A buyer offering a tenth of the base price"],
+            ["21–40", "A buyer offering a quarter of the base price, and a shady buyer offering half the base price"],
+            ["41–80", "A buyer offering half the base price, and a shady buyer offering the full base price"], ["81–90", "A buyer offering the full base price"],
+            ["91 or higher", "A shady buyer offering one and a half times the base price, no questions asked"]]),
+    ],
+    "sowing-rumors": [("page", [
+        "Swaying public opinion can be an effective way to bring down a villain or elevate a friend. Spreading rumors is an efficient, if underhanded, way to accomplish that goal. Well-placed rumors can increase the subject's standing in a community or embroil someone in scandal. A rumor needs to be simple, concrete, and hard to disprove. An effective rumor also has to be believable, playing off what people want to believe about the person in question.",
+        "Sowing a rumor about an individual or organization requires a number of days depending on the size of the community, as shown in the Sowing Rumors table. In a town or city, the time spent must be continuous. If the character spreads a rumor for ten days, disappears on an adventure for another few days and then returns, the rumor fades away without the benefit of constant repetition.",
+        {"head": "Sowing Rumors"},
+        {"table": [["Settlement Size", "Time Required"], ["Village", "2d6 days"], ["Town", "4d6 days"], ["City", "6d6 days"]]},
+        "The character must spend 1 gp per day to cover the cost of drinks, social appearances, and the like. At the end of the time spent sowing the rumor, the character must make a DC 15 Charisma (Deception or Persuasion) check. If the check succeeds, the community's prevailing attitude toward the subject shifts one step toward friendly or hostile, as the character wishes. If the check fails, the rumor gains no traction, and further attempts to propagate it fail.",
+        "Shifting a community's general attitude toward a person or organization doesn't affect everyone in the community. Individuals might hold to their own opinions, particularly if they have personal experience in dealing with the subject of the rumors.",
+    ])],
+    "training-to-gain-levels": [("page", [
+        "As a variant rule, you can require characters to spend downtime training or studying before they gain the benefits of a new level. If you choose this option, once a character has earned enough experience points to attain a new level, he or she must train for a number of days before gaining any class features associated with the new level.",
+        "The training time required depends on the level to be gained, as shown on the Training to Gain Levels table. The training cost is for the total training time.",
+        {"head": "Training to Gain Levels"},
+        {"table": [["Level Attained", "Training Time", "Training Cost"], ["2nd–4th", "10 days", "20 gp"], ["5th–10th", "20 days", "40 gp"], ["11th–16th", "30 days", "60 gp"], ["17th–20th", "40 days", "80 gp"]]},
+    ])],
+    "creating-downtime-activities": [("bul", "An activity should never negate"), ("bul", "Activities that have a monetary cost"), ("bul", "Activities that reveal new adventure hooks"), ("bul", "For an activity you expect")],
+    # ---- 8.2 Treasure (DMG pp. 133-149)
+    "_new": [
+        ("random-treasure", "individual-treasure", "Individual Treasure", 136, ind_parts()),
+        ("individual-treasure", "treasure-hoards", "Treasure Hoards", 137, hoard_parts()),
+    ],
+    "types-of-treasure": [("sub", "ee the \"Gemstones\"", "See the \"Gemstones\""), ("join", "See the \"Gemstones\""), ("sub", "necklace studded", "necklaces studded"),
+                          ("join", "common, uncommon, rare, very rare, and legendary."), ("sub", "+llongsword", "+1 longsword")],
+    "gemstones": [("sub", "yellow· green", "yellow-green")],
+    "random-treasure": [("sub", "tashed in", "stashed in")],
+    "magic-items-rarity": [("join", "table. A character doesn't"), ("sub", "Rarity. table.", "Rarity table."), ("sub", "501 -5,000 gp", "501–5,000 gp"), ("sub", "5,001 - 50,000 gp", "5,001–50,000 gp")],
+    "buying-and-selling": [("sub", "chapters 6.", "chapter 6.")],
+    "identifying-a-magic-item": [
+        ("droptables",), ("sub", " INDIVIDUAL TREASURE: CHALLENGE 0-4", ""), ("drop", "INDIVIDUAL TREASURE: CHALLENGE 5-10"), ("drop", "INDIVIDUAL TREASURE: CHALLENGE 11-16"),
+        ("drop", "INDIVIDUAL TREASURE: CHALLENGE 17+"), ("join", "physical contact with the item."),
+    ],
+    "attunement": [
+        ("droptables",), ("drop", "Treasure Hoard: Challenge 0-4"), ("drop", "Treasure Hoard: Challenge 5-10"), ("drop", "Treasure Hoard: Challenge 11-16"),
+        ("join", "qualifies if that monster"),
+        ("repl", "An item can be attuned to only one creature", [
+            "An item can be attuned to only one creature at a time, and a creature can be attuned to no more than three magic items at a time. Any attempt to attune to a fourth item fails; the creature must end its attunement to an item first. Additionally, a creature can't attune to more than one copy of an item. For example, a creature can't attune to more than one ring of protection at a time.",
+            "A creature's attunement to an item ends if the creature no longer satisfies the prerequisites for attunement, if the item has been more than 100 feet away for at least 24 hours, if the creature dies, or if another creature attunes to the item. A creature can also voluntarily end attunement by spending another short rest focused on the item, unless the item is cursed."]),
+        ("drop", "item first. Additionally"), ("drop", "A creature's attunement to an item ends if the ere"), ("drop", "no longer satisfies the prerequisites"), ("drop", "the item has been more than 100 feet"),
+    ],
+    "cursed-items": [
+        ("repl", "Some magic items bear curses", ["Some magic items bear curses that bedevil their users, sometimes long after a user has stopped using an item. A magic item's description specifies whether the item is cursed. Most methods of identifying items, including the identify spell, fail to reveal such a curse, although lore might hint at it. A curse should be a surprise to the item's user when the curse's effects are revealed."]),
+    ],
+    "magic-item-categories": [
+        ("droptables",), ("drop", "TREASURE HOARD: CHALLENGE 17+"),
+        ("sub", ".YfAGIC ITEM CATEGORIES ", ""), ("splithead", "_-\\RMOR", "Armor"), ("sub", "-nless an armor's", "Unless an armor's"), ("sub", "armor;they are", "armor they are"),
+        ("join", "requires an action. Applying"),
+        ("repl", "Some magic weapons specify", ["Some magic weapons specify the type of weapon they are in their descriptions, such as a longsword or longbow. If a magic weapon doesn't specify its weapon type, you may choose the type or determine it randomly."]),
+        ("drop", "longbow. If a magic weapon"),
+        ("head", "VARIANT: MIXING POTIONS", "Variant: Mixing Potions"),
+        ("sub", "Potion Misci Bility", "Potion Miscibility"),
+        ("insert_table_after", "Potion Miscibility", [["d100", "Result"],
+            ["01", "The mixture creates a magical explosion, dealing 6d10 force damage to the mixer and 1d10 force damage to each creature within 5 feet of the mixer."],
+            ["02–08", "The mixture becomes an ingested poison of the DM's choice."], ["09–15", "Both potions lose their effects."], ["16–25", "One potion loses its effect."],
+            ["26–35", "Both potions work, but with their numerical effects and durations halved. A potion has no effect if it can't be halved in this way."],
+            ["36–90", "Both potions work normally."],
+            ["91–99", "The numerical effects and duration of one potion are doubled. If neither potion has anything to double in this way, they work normally."],
+            ["00", "Only one potion works, but its effect is permanent. Choose the simplest effect to make permanent, or the one that seems the most fun. For example, a potion of healing might increase the drinker's hit point maximum by 4, or oil of etherealness might permanently trap the user in the Ethereal Plane. At your discretion, an appropriate spell, such as dispel magic or remove curse, might end this lasting effect."]]),
+    ],
+    "wearing-and-wielding": [
+        ("sub", "or the:", "or they"), ("join", "magically adjust themselves to the wearer."),
+        ("head", "VARIANT: SCROLL MISHAPS", "Variant: Scroll Mishaps"),
+        ("splithead", "ACTIVATING AN ITEM", "Activating an Item"), ("head", "MAGIC ITEM FORMULAS", "Magic Item Formulas"),
+        ("sub", "C Onsumables", "Consumables"),
+    ],
+    "special-features": [
+        ("rebuild", "VARIANT: WANDS THAT DoN'T RECHARGE", [
+            {"head": "Variant: Wands That Don't Recharge"},
+            "A typical wand has expendable charges. If you'd like wands to be a limited resource, you can make some of them incapable of regaining charges. Consider increasing the base number of charges in such a wand, to a maximum of 25 charges. These charges are never regained once they're expended.",
+            {"head": "Who Created It or Was Intended to Use It?"}, CREATOR,
+            {"head": "What Is a Detail from Its History?"}, HISTORY,
+            {"head": "What Minor Property Does It Have?"}, MINOR,
+            {"head": "What Quirk Does It Have?"}, QUIRK]),
+    ],
+    "random-magic-items": [
+        ("sub", "Magic Item Table a", "Magic Item Table A"),
+        ("settable", 2, TABLE_C["table"]), ("headbefore", 2, "Magic Item Table C"), ("headbefore", 3, "Magic Item Table D"),
+        ("tableafter", 3, TABLE_E["table"]), ("headbefore", 4, "Magic Item Table E"),
+        ("mergetables", 5, 6),
+        ("rebuild", "Magic Item Table H", [{"head": "Magic Item Table H"}, TABLE_H, {"head": "Magic Item Table I"}, TABLE_I]),
+    ],
+    "sentient-magic-items": [("sub", "spirr·", "spirit")],
+    "sentient-item-abilities": [
+        ("table", "A sentient item has some ability to communicate", 3, COMM["table"]),
+        ("table", "With sentience comes awareness", 3, SENSES["table"]),
+        ("head", "ALIGNMENT", "Alignment"), ("sub", "Lawfu evil", "Lawful evil"),
+    ],
+    "sentient-item-characteristics": [("sub", "Special P U Rpose", "Special Purpose"), ("sub", "in the world , by", "in the world, by")],
+    "sentient-item-conflict": [
+        ("repl", "The item insists on being carried", ["• The item insists on being carried or worn at all times.", "• The item demands that its wielder dispose of anything the item finds repugnant."]),
+        ("bul", "The item demands to be given to someone else"),
+        ("bul", "Make it impossible"), ("bul", "Suppress one or more"), ("bul", "Attempt to take control"),
+    ],
+    "artifacts": [("movehead", "artifact-properties", "Minor Beneficial Properties", "Major Beneficial Properties", 2), ("join", "undergo significant trials")],
+    "artifact-properties": [
+        ("sub", "4th-level spel (chosen", "4th-level spell (chosen"),
+        ("sub", "cast the spell , roll a d6", "cast the spell, roll a d6"), ("sub", "On a rol of - 5,", "On a roll of 1–5,"),
+        ("drop", "Major Detrimental Properties"), ("tableafter", 0, MINOR_DETR["table"]), ("settable", 2, MAJOR_DETR["table"]),
+        ("headbefore", 1, "Minor Detrimental Properties"), ("headbefore", 2, "Major Detrimental Properties"), ("droptable", 3),
+    ],
+    "supernatural-gifts": [
+        ("splitat", "• Helping a god's favored servant complete a holy quest", "• Helping a god's favored servant complete a holy quest"),
+        ("sub", "ofValhaJJa", "of Valhalla"), ("sub", "ofDarkvision", "of Darkvision"),
+        ("join", "Once you do so, the charm vanishes from you."), ("join", "You can use an action to expend some of its charges"),
+        ("join", "for the next 9 days."),
+    ],
+    "marks-of-prestige": [("sub", "MARKS OF PRESTIGE ", ""), ("sub", "adventure~ is", "adventurers is")],
+    "medals": [("join", "to adventurers for defending"), ("sub", "Brei ish", "Breland")],
+    "special-favors": [("sub", "neutral nPC", "neutral NPC"), ("sub", "more·concerned", "more concerned")],
+    "stronghold-reward": [("sub", "fealty to a\"", "fealty to a"), ("join", "powerful political figure or ruling body")],
+    "titles": [("headbeforepart", "You might decide to grant one", "Alternatives to Epic Boons"), ("join", "The ability score can now be increased above 20")],
+    "training-reward": [("bul", "The character gains inspiration daily"), ("bul", "The character gains a feat")],
+    "epic-boons": [
+        ("join", "Ideally, the boon you pick"), ("sub", "• •• player to select", "player to select"), ("join", "player to select a boon for his or her character"),
+        ("sub", "• Whatever boon", "Whatever boon"), ("join", "The acquisition of a boon might visibly transform"),
+        ("splithead", "BooN OF CoMBAT PROWESS", "Boon of Combat Prowess"), ("splithead", "BooN OF FoRTITUDE", "Boon of Fortitude"),
+        ("splithead", "BooN oF PLANAR TRAVEL", "Boon of Planar Travel"), ("splithead", "BooN OF SPELL MASTERY", "Boon of Spell Mastery"),
+        ("splithead", "BooN OF SPELL RECALL", "Boon of Spell Recall"), ("splithead", "BooN OF THE FIRE SouL", "Boon of the Fire Soul"),
+        ("splithead", "BOON OF TilE NIGHT SPIRIT", "Boon of the Night Spirit"), ("splithead", "BooN OF THE UNFETTERED", "Boon of the Unfettered"),
+        ("sub", "speLl slot", "spell slot"), ("join", "In addition, you can use a bonus action to take the Dash"),
+    ],
 }
+
+from rulebook_dmg2_fixes86 import FIXES86  # noqa: E402
+
+FIXES.update(FIXES86)
+
+from rulebook_dmg2_fixes87 import FIXES87  # noqa: E402
+
+FIXES.update(FIXES87)
+
+from rulebook_dmg2_fixes84 import FIXES84  # noqa: E402
+
+FIXES.update(FIXES84)
+
+from rulebook_dmg2_fixes85 import DASHFIX, HEADFIX, IDS as IDS85, OPS as OPS85  # noqa: E402
+
+FIXES.update({k: OPS85.get(k, []) + [HEADFIX, DASHFIX] for k in IDS85})

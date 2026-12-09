@@ -1,26 +1,28 @@
 # Wiki coverage against the books
 
 Made by `scripts/wikicoverage.py` (task 9 of `docs/wiki-complete.md`). A name "not matched" is a lead to check: the book text has OCR slips, and some entries are covered under another name.
-## Reading it (2026-12-07, after task 7)
+## Reading it (2026-12-09, after tasks 7 and 8; second run of task 9)
 
-What is really missing, after checking the leads by hand:
+Every "not matched" lead was checked by hand against the Wiki's names and the book text.
 
-- **Entries (spells, monsters, items): almost nothing.** Every PHB, Xanathar's and Tasha's spell found in the books is in the Wiki. Item leads that hold
-  up: Apparatus of Kwalish and Belt of Storm Giant Strength (DMG; the Wiki may name them differently) and the Barrier Tattoo (Tasha's). The other "not
-  matched" magic items are OCR halves of names that are there. Monsters: the misses are group headings, not stat blocks.
-- **Rules (task 7) are in** for PHB chapters 7-10 (ability scores, adventuring, combat, spellcasting), the equipment text and the tables that aren't items,
-  chapter 4 details (alignment, languages, inspiration), multiclassing, the planes; Xanathar's ch. 2 rules and tools; Tasha's origin, skill and subclass
-  changes; the DMG optional rules (not Firearms, Explosives, Alien Technology: unreadable text layer, read them from the page images).
-  The "not matched" PHB titles left are chapter titles whose sections are in (Using Ability Scores, Adventuring, Equipment, Spellcasting) or the book's
-  introduction (Worlds of Adventure, How to Play, Step-by-Step Characters, Level, Choosing a Race).
-- **Still missing from the books:**
-  - DM material (task 8): nearly all of the DMG apart from its magic items and optional rules (world building, the planes, creating adventures, NPCs,
-    dungeons, wilderness, treasure tables, diseases, poisons, madness, objects, chases, creating monsters / spells / items), Xanathar's random encounters
-    (Desert Encounters etc.), Training Work and the other downtime, the name tables; Tasha's Group Patrons, Magical Miscellany, Session Zero, Sidekicks.
-  - Tasha's Maneuver Options, Battle Master Builds, Beast Master Companions (class extras), and the PHB's introduction chapter.
-- Counts don't drop: `src/ruleBook.test.ts` fails if the number of rules pages with book text goes down.
-
-Below: the raw output of the script.
+- **Entries (spells, monsters, items): nothing missing.** Spells: every PHB, Xanathar's and Tasha's spell in the books is in the Wiki. Magic items: the 9 DMG leads
+  and the Tasha's one are OCR halves or other names for items that are there (Shield of Missile Attraction, Ring of Djinni Summoning, Cloak of the Manta Ray,
+  Gauntlets of Ogre Power, Ring of Regeneration, Belt of Giant Strength, Staff of the Magi, Ring of Water Walking, Barrier Tattoo (3 rarities)). "Apparatus of Kwalish" is only a
+  mention in the DMG's rarity text (the item is Apparatus of the Crab). Monsters: the 8 leads are OCR-garbled headings or SRD monsters ("ThOLL" is the Troll block, in the SRD;
+  Corellon Larethian is a name in the Orc and Abyss lore, not a stat block; Giants and Golems are group headings). Variants written inside another entry are listed in
+  `docs/wiki-missing.md`.
+- **Rules are in** for PHB chapters 7-10 (ability scores, adventuring, combat, spellcasting), the equipment text, chapter 4 details, multiclassing, the planes; Xanathar's
+  chapters 2 and 3 and the appendices (tools, traps, downtime, encounters by terrain, names, shared campaigns); Tasha's origin, patrons, session zero, sidekicks, DM tools, puzzles;
+  the DMG pp. 9-98 (8.5), 99-134 (8.1), 135-226 (treasure, 8.3 and 8.2), 227-262, 263-309 (workshop and appendices 8.4).
+  Contents-page titles still "not in the Wiki" are mostly chapter or group headings whose sections are in (PHB Equipment / Adventuring / Spellcasting; DMG chapter openers;
+  MM group headings such as Angels, Dragons, Giants, Hags, which the Wiki lists as separate monsters), or the OCR splits the matcher can't join.
+- **Gaps filled the same day** (`scripts/rulebook_extras.py`, 41 pages): Tasha's Maneuver Options, Battle Master Builds, Beast Master Companions (pp. 42, 46-47, 61); PHB Introduction pp. 5-8 and chapter 1 pp. 11-15 (the scan lacks pp. 9-10 and 16: art pages); DMG Introduction pp. 4-6; Monster Manual Introduction pp. 4-11.
+- **Real gaps that were listed before that** (now done, kept for the record):
+  - Tasha's class extras: **Maneuver Options** (the new maneuvers, p. 42), **Battle Master Builds** (p. 46), **Beast Master Companions** (Primal Companion, p. 61). The optional
+    class features are in the class pages, the maneuvers of the Battle Master are in `sub:fighter:battleMaster`.
+  - The PHB introduction chapter (Worlds of Adventure, How to Play, Step-by-Step Characters, pp. 5-15), the MM introduction, the DMG "How to Use This Book" openers.
+  - Pictures (maps, art, handouts, pantheon symbols) and the other items in `docs/wiki-missing.md`.
+- **Counts don't drop:** `src/ruleBook.test.ts` (total pages) and, since 2026-12-09, `src/coverage.test.ts` (Rules pages per book, the DMG pp. 9-98 chapters, spell text, SRD and Monster Manual monsters, the wiki text keys per kind). Raise the numbers there when a step adds pages.
 
 
 ## Entries by name
@@ -36,7 +38,7 @@ Below: the raw output of the script.
 
 ## Contents pages: titles the Wiki doesn't have
 
-- **PHB:** 78 titles, 60 matched, **18 not in the Wiki**
+- **PHB:** 78 titles, 61 matched, **17 not in the Wiki**
   - Worlds of Adventure (p. 5)
   - Using This Book (p. 6)
   - How to Play (p. 6)
@@ -50,12 +52,11 @@ Below: the raw output of the script.
   - Expenses (p. 157)
   - Custom i z ation Options (p. 163)
   - F eats (p. 165)
-  - Using Ability Scores (p. 173)
   - Adventur in g (p. 181)
   - Spell casting (p. 201)
   - Spell Lists (p. 207)
   - Spell D escriptions (p. 211)
-- **XGE:** 22 titles, 12 matched, **10 not in the Wiki**
+- **XGE:** 22 titles, 13 matched, **9 not in the Wiki**
   - Character Options (p. 7)
   - Philosophy, or Force (p. 18)
   - Learning Beast Shapes (p. 24)
@@ -63,10 +64,9 @@ Below: the raw output of the script.
   - Roguish Archetypes (p. 45)
   - Otherworldly Patrons (p. 54)
   - Racial Feats (p. 72)
-  - Desert Encounters (p. 93)
   - Training Work (p. 100)
   - Niger-Congo Norse Polynesian Roman Slavic Spanish (p. 135)
-- **TCE:** 125 titles, 102 matched, **23 not in the Wiki**
+- **TCE:** 125 titles, 115 matched, **10 not in the Wiki**
   - Using This Book (p. 4)
   - Character Options (p. 7)
   - Class Features (p. 11)
@@ -75,105 +75,26 @@ Below: the raw output of the script.
   - Beast Master Companions (p. 61)
   - Optional Class Feature (p. 62)
   - Eldritch Invocation Options (p. 70)
-  - Group Patrons (p. 83)
   - How Patrons Work (p. 83)
-  - Academy (p. 84)
-  - Ancient Being (p. 86)
-  - Aristocrat (p. 89)
-  - Criminal Syndicate (p. 91)
-  - Guild (p. 93)
-  - Military Force (p. 96)
-  - Religious Order (p. 98)
-  - Sovereign (p. 100)
-  - Being Your Own Patron (p. 103)
   - Magical Miscellany (p. 105)
-  - Dungeon Master's Tools (p. 139)
-  - Session Zero (p. 139)
-  - Sidekicks (p. 142)
-- **DMG:** 88 titles, 5 matched, **83 not in the Wiki**
-  - Unusual Environments (p. 116)
+- **DMG:** 88 titles, 71 matched, **17 not in the Wiki**
   - The Dungeon Master (p. 4)
   - How to Use This Book (p. 4)
-  - Traps (p. 120)
   - Know Your Players (p. 6)
-  - Linking Adventures (p. 125)
-  - Campaign Tracking (p. 126)
-  - Recurring Expenses (p. 126)
-  - Downtime Activities (p. 127)
   - A WORLD OF YOUR OWN (p. 9)
-  - The Big Picture (p. 9)
-  - Gods of Your World (p. 10)
-  - Mapping Your Campaign (p. 14)
-  - Settlements (p. 15)
-  - Languages and Dialects (p. 20)
-  - Factions and Organizations (p. 21)
-  - Magic in Your World (p. 23)
   - TREASURE (p. 133)
-  - Types of Treasure (p. 133)
-  - Random Treasure (p. 133)
-  - Sentient Magic Items (p. 214)
-  - Artifacts (p. 219)
-  - Other Rewards (p. 227)
-  - Creating a Campaign (p. 25)
-  - Campaign Events (p. 26)
-  - Play Style (p. 34)
   - RUNNING THE GAME (p. 235)
-  - Tiers of Play (p. 36)
-  - Table Rules (p. 235)
-  - The Role of Dice (p. 236)
-  - CREATING A MULTIVERSE (p. 43)
-  - Using Ability Scores (p. 237)
-  - The Planes (p. 43)
-  - Exploration (p. 242)
-  - Planar Travel (p. 44)
-  - Objects (p. 246)
-  - Ethereal Plane (p. 48)
-  - Chases (p. 252)
-  - Inner Planes (p. 52)
-  - Diseases (p. 256)
-  - Outer Planes (p. 57)
-  - Poisons (p. 257)
-  - Other Planes (p. 67)
-  - Madness (p. 258)
   - Known Worlds of the Material Plane (p. 68)
-  - Experience Points (p. 260)
   - DuNGEON MASTER's WORKSHOP (p. 263)
-  - CREATING ADVENTURES (p. 71)
-  - Elements of a Great Adventure (p. 71)
-  - Published Adventures (p. 72)
-  - Adventure Structure (p. 72)
-  - Adventure Types (p. 72)
-  - Complications (p. 79)
-  - Creating Encounters (p. 81)
   - Ability Options (p. 263)
   - Adventuring Options (p. 266)
   - Combat Options (p. 270)
   - Creating a Monster (p. 273)
-  - Creating a Magic Item (p. 284)
   - Creating New Character Options (p. 285)
-  - Random Encounters (p. 85)
-  - CREATING NONPLAYER CHARACTERS (p. 89)
   - Designing NPCs (p. 89)
-  - NPC Party Members (p. 92)
   - Contacts (p. 93)
-  - Hirelings (p. 94)
-  - Extras (p. 94)
-  - Villains (p. 94)
   - Starting Area (p. 290)
   - Passages (p. 290)
-  - Doors (p. 291)
-  - Chambers (p. 291)
-  - Stairs (p. 291)
-  - Connecting Areas (p. 292)
-  - Stocking a Dungeon (p. 292)
-  - Villainous Class Options (p. 96)
-  - Dungeons (p. 99)
-  - Mapping a Dungeon (p. 102)
-  - Wilderness (p. 106)
-  - Mapping a Wilderness (p. 108)
-  - Wilderness Survival (p. 109)
-  - Settlements (p. 112)
-  - Mapping a Settlement (p. 114)
 - **MM:** 147 titles, 116 matched, **31 not in the Wiki**
   - Introduction (p. 4)
   - Colems (p. 167)
