@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getSystem, isAvailable, SYSTEMS } from "../systems/registry";
+import { getSystem, isAvailable, SYSTEM_LIST, SYSTEMS } from "../systems/registry";
 import type { AnySystem, BaseCharacter } from "../systems/types";
 import { clearDraft, loadDraft, newRecordId, saveDraft, type StoredCharacter, type Theme } from "../storage";
 import { Brand, SkinPicker } from "./Brand";
@@ -175,21 +175,21 @@ export function NewCharacterWizard({
         {draftBox}
         <Card title="1 · Game rules" aside={<span className="muted">This can't be changed later</span>}>
           <div className="option-grid wide">
-            {[...SYSTEMS].sort((a, b) => Number(isAvailable(b.id)) - Number(isAvailable(a.id))).map((s) => (
+            {[...SYSTEM_LIST].sort((a, b) => Number(isAvailable(b.id)) - Number(isAvailable(a.id))).map((s) => (
               <button
                 type="button"
                 key={s.id}
                 className={`option ${system?.id === s.id ? "on" : ""}`}
                 aria-pressed={system?.id === s.id}
                 disabled={!isAvailable(s.id)}
-                onClick={() => pickSystem(s)}
+                onClick={() => pickSystem(getSystem(s.id)!)}
               >
                 <strong>
                   {s.name}
                   {!isAvailable(s.id) && <span className="pill soon-pill">Coming soon</span>}
                 </strong>
                 <span>{s.tagline}</span>
-                <small className="muted">Core: {s.books.filter((b) => b.core).map((b) => b.name).join(", ")}</small>
+                <small className="muted">Core: {s.core}</small>
               </button>
             ))}
           </div>

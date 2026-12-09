@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { getSystem, isAvailable, SYSTEMS } from "../systems/registry";
+import { getSystem, isAvailable, SYSTEM_LIST, systemInfo } from "../systems/registry";
 import { bookAbbr, type AnySystem, type BaseCharacter, type DerivedBase, type Warning } from "../systems/types";
 import { buildTodos } from "../todo";
 import { openUnlocks } from "./LevelChange";
@@ -74,7 +74,7 @@ export function Library({
     try {
       const rec = await importFile(f);
       // Only D&D 5e (2014) is open for now (REQUIREMENTS §1).
-      if (!isAvailable(rec.system)) throw new Error(`This character uses ${getSystem(rec.system)?.name ?? rec.system}, which is coming soon.`);
+      if (!isAvailable(rec.system)) throw new Error(`This character uses ${systemInfo(rec.system)?.name ?? rec.system}, which is coming soon.`);
       onImport(rec);
     } catch (e) {
       alert(e instanceof Error ? e.message : "Couldn't read that file.");
@@ -152,7 +152,7 @@ export function Library({
           {go && <MainNav current="characters" go={(p) => (setSideOpen(false), go(p))} counts={{ sessions: sessionCount }} />}
           <nav className="hero-filter" aria-label="Rule sets">
             <span className="hero-label">Rule sets</span>
-            {[{ id: "all", short: "All characters" }, ...SYSTEMS.map((s) => ({ id: s.id, short: s.short }))].map((s) => {
+            {[{ id: "all", short: "All characters" }, ...SYSTEM_LIST.map((s) => ({ id: s.id, short: s.short }))].map((s) => {
               const n = s.id === "all" ? rows.length : rows.filter((r) => r.system.id === s.id).length;
               return (
                 <button key={s.id} type="button" className={filter === s.id ? "on" : ""} aria-pressed={filter === s.id} onClick={() => setFilter(s.id)}>

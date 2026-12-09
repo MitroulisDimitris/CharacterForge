@@ -9,7 +9,11 @@ import type { Membership, RosterRow } from "../sessions";
 import { addTableRoll, loadTableRolls, rollTag, rollTime, tableRollOf, type TableRoll } from "../rolls";
 import { NextRoll, RollScope, useDice } from "./Dice";
 import { Crest } from "./Hero";
-import { DamageFx, fxTypeOf, type FxMode } from "./DamageFx";
+import { fxTypeOf, type FxMode } from "../dice/fxTypes";
+import { lazyNamed, LazyScreen } from "../lazy";
+
+// The animation code loads with the first damage roll (src/lazy.tsx).
+const DamageFx = lazyNamed(() => import("./DamageFx"), "DamageFx");
 import { cardOf } from "./Party";
 import { currentHp } from "../live";
 
@@ -66,14 +70,21 @@ function RollLine({ r, who, arrive, fx }: { r: TableRoll; who?: Who; arrive?: bo
           {r.sub ? ` · ${r.sub}` : ""}
         </small>
       </span>
-      {type ? (
-        <DamageFx type={type} via={r.via} word={tag} total={r.total} mode={mode} />
-      ) : (
-        <>
-          {tag && <span className="table-roll-tag">{tag}</span>}
-          <strong className="table-roll-total">{r.total}</strong>
-        </>
-      )}
+      {(() => {
+        const plain = (
+          <>
+            {tag && <span className="table-roll-tag">{tag}</span>}
+            <strong className="table-roll-total">{r.total}</strong>
+          </>
+        );
+        return type ? (
+          <LazyScreen inline fallback={plain}>
+            <DamageFx type={type} via={r.via} word={tag} total={r.total} mode={mode} />
+          </LazyScreen>
+        ) : (
+          plain
+        );
+      })()}
     </li>
   );
 }

@@ -18,6 +18,7 @@ import { VersionPicker, VersionStrip, type VersionsProp } from "./Versions";
 import { skinOf } from "../skins";
 import { featsWord } from "../sessions";
 import type { SaveState } from "../App";
+import { LazyScreen } from "../lazy";
 
 /** The Progression tab (when the rule set has one): the class as a tree, where level-ups play. */
 const PROGRESS_TAB = "progression";
@@ -171,6 +172,7 @@ export function Editor({
   const body = (
     <RollScope>
       {Progress ? (
+        <LazyScreen fallback={<div className="tree-loading" aria-busy="true" />}>
         <Progress
           c={char}
           d={d}
@@ -182,6 +184,7 @@ export function Editor({
           sidebarLevelUp={hero}
           onTab={openTab}
         />
+        </LazyScreen>
       ) : Active ? (
         <Active c={char} d={d} set={set} books={rec.books} />
       ) : (

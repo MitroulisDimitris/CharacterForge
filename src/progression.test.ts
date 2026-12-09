@@ -1,6 +1,9 @@
 // Level-up unlocks and level-down clean-up for every system.
-import { describe, expect, it } from "vitest";
-import { getSystem } from "./systems/registry";
+import { beforeAll, describe, expect, it } from "vitest";
+import { getSystem, loadSystems } from "./systems/registry";
+
+// 3.5 and Pathfinder load on demand in the app.
+beforeAll(() => loadSystems(["dnd35", "pf2e"]));
 import { unlocksBetween, openUnlocks } from "./components/LevelChange";
 import type { BaseCharacter } from "./systems/types";
 import { parry2014 } from "./systems/dnd5e/character";

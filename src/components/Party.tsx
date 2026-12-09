@@ -21,6 +21,9 @@ import {
   type Live,
 } from "../live";
 import { Crest, MoreMenu } from "./Hero";
+import { FeatStepper } from "./SessionDialogs";
+
+export { FeatStepper };
 
 export type HostMember = Membership & { user_id: string };
 
@@ -51,19 +54,6 @@ export function FeatWarn({ slots, allowed }: { slots: number; allowed: number })
 }
 
 /** − n + for the session's bonus feats (0–10). */
-export function FeatStepper({ value, onChange, label = "Bonus feats" }: { value: number; onChange: (n: number) => void; label?: string }) {
-  return (
-    <span className="stepper feat-stepper" role="group" aria-label={label}>
-      <button type="button" onClick={() => onChange(Math.max(0, value - 1))} disabled={value <= 0} aria-label={`${label}: one less`}>
-        −
-      </button>
-      <span aria-live="polite">{value}</span>
-      <button type="button" onClick={() => onChange(Math.min(10, value + 1))} disabled={value >= 10} aria-label={`${label}: one more`}>
-        +
-      </button>
-    </span>
-  );
-}
 
 /** Inspiration and bonus feats of a session copy, for the DM's party card. */
 function PlayerExtras({ m, system, allowed }: { m: Membership; system: string; allowed: number | undefined }) {

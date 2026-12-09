@@ -4,7 +4,8 @@ import { NewCharacterWizard } from "./components/NewCharacterWizard";
 import { Editor } from "./components/Editor";
 import { Loading, Login, NewPassword } from "./components/Login";
 import { AccountDialog } from "./components/AccountDialog";
-import { HostDialog, JoinDialog, SessionPage, SessionsNav } from "./components/Sessions";
+import { HostDialog, JoinDialog, SessionsNav } from "./components/SessionDialogs";
+import { LazyScreen, lazyNamed } from "./lazy";
 import { SessionsPage, SessionsStrip, sessionRows } from "./components/SessionsOverview";
 import { skinOf } from "./skins";
 import { loadLastOpen, loadTheme, newRecordId, saveLastOpen, saveTheme, type StoredCharacter, type Theme } from "./storage";
@@ -28,9 +29,12 @@ import {
   type Preview,
   type SessionInfo,
 } from "./sessions";
-import { getSystem } from "./systems/registry";
-import { Wiki } from "./components/Wiki";
-import { MapEditor, Workshop } from "./components/Workshop";
+import { getSystem, loadSystems } from "./systems/registry";
+// Screens that load when opened (src/lazy.tsx)
+const SessionPage = lazyNamed(() => import("./components/Sessions"), "SessionPage");
+const Wiki = lazyNamed(() => import("./components/Wiki"), "Wiki");
+const Workshop = lazyNamed(() => import("./components/Workshop"), "Workshop");
+const MapEditor = lazyNamed(() => import("./components/Workshop"), "MapEditor");
 import type { Place } from "./components/MainMenu";
 
 type View =
@@ -177,7 +181,9 @@ function Account({ session, userId, email, theme, setTheme }: { session: Session
     let live = true;
     setLoadError("");
     Promise.all([loadProfile(userId), loadCharacters(), loadSessions(), loadMemberships(userId)])
-      .then(([p, list, s, m]) => {
+      .then(async ([p, list, s, m]) => {
+        // Rule sets that aren't open yet (3.5, Pathfinder) load only when an older character or session uses one.
+        await loadSystems([...list.map((r) => r.system), ...s.map((x) => x.system)]).catch(() => false);
         if (!live) return;
         markChars(list, true);
         markMembers(m, true);
@@ -326,15 +332,29 @@ function Account({ session, userId, email, theme, setTheme }: { session: Session
   /** The main menu: My characters · Sessions · Wiki · Workshop (REQUIREMENTS 4.7). */
   const go = (p: Place) => setView(p === "characters" ? { kind: "library" } : p === "sessions" ? { kind: "sessions" } : p === "workshop" ? { kind: "workshop" } : { kind: "wiki" });
   if (view.kind === "workshop")
-    return <Workshop theme={theme} onTheme={setTheme} go={go} userId={userId} onOpen={(id) => setView({ kind: "map", id })} />;
-  if (view.kind === "map") return <MapEditor key={view.id ?? "new"} id={view.id} userId={userId} onClose={() => setView({ kind: "workshop" })} />;
+    return (
+      <LazyScreen>
+        <Workshop theme={theme} onTheme={setTheme} go={go} userId={userId} onOpen={(id) => setView({ kind: "map", id })} />
+      </LazyScreen>
+    );
+  if (view.kind === "map")
+    return (
+      <LazyScreen>
+        <MapEditor key={view.id ?? "new"} id={view.id} userId={userId} onClose={() => setView({ kind: "workshop" })} />
+      </LazyScreen>
+    );
   if (view.kind === "wiki")
-    return <Wiki lib={lib} theme={theme} onTheme={setTheme} go={go} userId={userId} onSave={upsert} />;
+    return (
+      <LazyScreen>
+        <Wiki lib={lib} theme={theme} onTheme={setTheme} go={go} userId={userId} onSave={upsert} />
+      </LazyScreen>
+    );
 
   if (view.kind === "session") {
     const s = sessions.find((x) => x.id === view.id);
     if (s)
       return (
+        <LazyScreen>
         <SessionPage
           key={s.id}
           session={s}
@@ -354,6 +374,7 @@ function Account({ session, userId, email, theme, setTheme }: { session: Session
             return mm ? hostSide[mm.id]?.live : undefined;
           })()}
         />
+        </LazyScreen>
       );
   }
 

@@ -1,6 +1,6 @@
 import { skinOf, type SkinId } from "./skins";
 // Browser storage for the character library, plus JSON import/export.
-import { getSystem, isSystemId } from "./systems/registry";
+import { getSystem, isSystemId, systemInfo } from "./systems/registry";
 import type { SystemId } from "./systems/types";
 
 export interface StoredCharacter {
@@ -130,7 +130,7 @@ export function parseImport(text: string): StoredCharacter {
   if (data && typeof data === "object" && (data as ExportFile).format === "character-forge") {
     const f = data as ExportFile;
     const system = getSystem(f.system);
-    if (!system) throw new Error(`This file is for a game system this app doesn't know ("${String(f.system)}").`);
+    if (!system) throw new Error(isSystemId(f.system) ? `This character uses ${systemInfo(f.system)?.name}, which is coming soon.` : `This file is for a game system this app doesn't know ("${String(f.system)}").`);
     const books = Array.isArray(f.books) ? f.books.filter((b) => typeof b === "string") : [];
     const known = system.books.map((b) => b.id);
     const core = system.books.filter((b) => b.core).map((b) => b.id);

@@ -26,7 +26,11 @@ import {
   type RollSpec,
 } from "../dice/roll";
 import { quipFor } from "../dice/quips";
-import { DamageFx, fxTypeOf } from "./DamageFx";
+import { fxTypeOf } from "../dice/fxTypes";
+import { lazyNamed, LazyScreen } from "../lazy";
+
+// The animation code loads with the first damage roll (src/lazy.tsx).
+const DamageFx = lazyNamed(() => import("./DamageFx"), "DamageFx");
 
 const CARD_MS = 8000;
 const CARD_AFTER_HOLD_MS = 3000;
@@ -235,20 +239,21 @@ export function DiceProvider({ children }: { children: ReactNode }) {
                     </svg>
                   </button>
                 </div>
-                {fx ? (
-                  <DamageFx
-                    type={fx}
-                    via={card.spec.via}
-                    word={card.res.unit}
-                    total={card.res.total}
-                    big
-                  />
-                ) : (
-                  <div className="dice-card-total">
-                    <strong>{card.res.total}</strong>
-                    {card.res.unit && <span>{card.res.unit}</span>}
-                  </div>
-                )}
+                {(() => {
+                  const plain = (
+                    <div className="dice-card-total">
+                      <strong>{card.res.total}</strong>
+                      {card.res.unit && <span>{card.res.unit}</span>}
+                    </div>
+                  );
+                  return fx ? (
+                    <LazyScreen inline fallback={plain}>
+                      <DamageFx type={fx} via={card.spec.via} word={card.res.unit} total={card.res.total} big />
+                    </LazyScreen>
+                  ) : (
+                    plain
+                  );
+                })()}
                 {card.res.note && (
                   <p className="dice-card-note">{card.res.note}</p>
                 )}

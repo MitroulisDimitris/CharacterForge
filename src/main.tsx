@@ -6,8 +6,10 @@ import { DiceProvider } from "./components/Dice";
 import "./fonts.css";
 import "./styles/index.css";
 import { startTrail } from "./trail";
+import { reloadOnStaleChunk } from "./lazy";
 
 startTrail();
+reloadOnStaleChunk();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

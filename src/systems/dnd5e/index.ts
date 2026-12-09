@@ -19,7 +19,10 @@ import { SpeciesTab } from "./components/SpeciesTab";
 import { SpellsTab } from "./components/SpellsTab";
 import { SheetNumbers, Summary } from "./components/Summary";
 import { TableRolls } from "./components/TableRolls";
-import { ProgressionTab } from "./components/ProgressionTab";
+import { lazyNamed } from "../../lazy";
+
+// The tree (WebGL, GSAP) loads when the tab is opened (src/lazy.tsx).
+const ProgressionTab = lazyNamed(() => import("./components/ProgressionTab"), "ProgressionTab");
 import { ActionsTab } from "./components/ActionsTab";
 
 // Spells right after Sheet: what players open most in a game (feedback 2026-11-23, phone).

@@ -1,6 +1,7 @@
 // Removes the browser tests' characters ("QA …") from the test account, straight from the database (2026-12-04: the
 // scripts' clicks on Delete sometimes missed, e.g. when the run ended on a character page, and 14 were left behind).
-// Every qa-*.mjs script calls it at the end; it also runs on its own:  node scripts/qa-cleanup.mjs
+// Also removes the sessions they host ("QA …"). Every qa-*.mjs script calls it at the end; it also runs on its own:
+//   node scripts/qa-cleanup.mjs
 import fs from "fs";
 import { pathToFileURL } from "url";
 import { createClient } from "@supabase/supabase-js";
@@ -12,9 +13,12 @@ export async function cleanupQA() {
   if (loginError) throw loginError;
   // Only the test account's own rows are visible (RLS), and only the "QA " ones are removed.
   const { data, error } = await db.from("characters").delete().like("data->>name", "QA %").select("id, data->>name");
+  // and the sessions the scripts host ("QA …"; only the test account's own can be deleted)
+  const { data: sessions, error: sError } = await db.from("sessions").delete().like("name", "QA %").select("id, name");
   await db.auth.signOut({ scope: "local" });
   if (error) throw error;
-  return data.map((r) => r.name);
+  if (sError) throw sError;
+  return [...data.map((r) => r.name), ...sessions.map((s) => `session ${s.name}`)];
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

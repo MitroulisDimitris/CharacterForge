@@ -4,39 +4,15 @@
 // card (src/dice/fxEngine.ts). Fire and piercing open differently when we know how the damage was dealt
 // (ranged, melee, area). Styles: src/damageFx.css.
 import { useLayoutEffect, useRef } from "react";
-import "../damageFx.css";
 import { runFx, type FxVia } from "../dice/fxEngine";
+import type { FxMode, FxType } from "../dice/fxTypes";
 
-export const FX_TYPES = [
-  "acid",
-  "bludgeoning",
-  "cold",
-  "fire",
-  "force",
-  "lightning",
-  "necrotic",
-  "piercing",
-  "poison",
-  "psychic",
-  "radiant",
-  "slashing",
-  "thunder",
-] as const;
-export type FxType = (typeof FX_TYPES)[number] | "healing";
-
-/** The animation for a roll's unit ("fire", "lightning or thunder", "hit points back"…), or null. */
-export function fxTypeOf(unit: string): FxType | null {
-  const u = unit.toLowerCase();
-  if (/hit points back|temporary hit points|healing/.test(u)) return "healing";
-  for (const t of FX_TYPES) if (new RegExp(`\\b${t}\\b`).test(u)) return t;
-  return null;
-}
+// The type list stays in the first download (dice/fxTypes.ts); this file, the shaders and GSAP load with the first animation.
+export { FX_TYPES, fxTypeOf, type FxMode, type FxType } from "../dice/fxTypes";
 
 const reducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-/** How a roll shows its type: "play" runs the animation (a roll that just came in), "rest" shows its held
- *  last picture, "plain" just the coloured banner with the word and number. */
-export type FxMode = "play" | "rest" | "plain";
+
 
 /**
  * The tint, the effect's canvas and layer, and the type word + total. Goes inside the row or card, which
