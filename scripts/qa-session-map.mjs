@@ -1,7 +1,7 @@
 // Browser check of maps in sessions (docs/maps-in-sessions.md; migration 20261210_session_maps.sql), both sides live:
 // the test account hosts ("QA Map Session") and the second test account plays (CF_TEST2_EMAIL / CF_TEST2_PASSWORD).
 // Not part of npm test: needs a running dev server and both accounts.
-//   node scripts/qa-session-map.mjs [light] [phone]      → test-results/session-map/
+//   node scripts/qa-session-map.mjs [light] [phone] [size=1.2]      → test-results/session-map/
 // The DM adds a Workshop map, places the party and shows it; the player sees it, moves their own token (tap, then tap
 // a square) and the DM's board follows; the DM drags a monster and the player's board follows. Row rules are checked
 // straight from the player's account: hidden tokens never arrive, no direct writes, only their own token moves.
@@ -14,6 +14,8 @@ import { cleanupQA } from "./qa-cleanup.mjs";
 const args = process.argv.slice(2);
 const light = args.includes("light");
 const phone = args.includes("phone");
+// size=1.2: the whole app zoomed (the − / + under the skin switch, src/uiSize.ts)
+const SIZE = args.find((a) => a.startsWith("size="))?.slice(5) ?? null;
 const BASE = args.find((a) => a.startsWith("http")) || "http://localhost:5173";
 const env = Object.fromEntries(fs.readFileSync(".env.local", "utf8").split(/\r?\n/).filter((l) => l.includes("=") && !l.startsWith("#")).map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim()]));
 if (!env.CF_TEST2_EMAIL) throw new Error("CF_TEST2_EMAIL / CF_TEST2_PASSWORD missing in .env.local");
@@ -76,6 +78,7 @@ const open = async (email, pw, who) => {
   await p.setViewport(phone && who === "player" ? { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { width: 1370, height: 950 });
   await p.goto(BASE, { waitUntil: "networkidle2" });
   await p.evaluate((t) => localStorage.setItem("character-forge:theme", t), light ? "light" : "dark");
+  if (SIZE) await p.evaluate((z) => localStorage.setItem("character-forge:ui-size", z), SIZE);
   await p.reload({ waitUntil: "networkidle2" });
   if (await p.$('input[type="email"]')) {
     await p.type('input[type="email"]', email);

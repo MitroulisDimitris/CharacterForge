@@ -340,7 +340,7 @@
 .lookup.has-page .lk-list {
   position: sticky;
   top: 12px;
-  max-height: calc(100vh - 24px);
+  max-height: calc(calc(100vh / var(--z, 1)) - 24px);
   overflow-y: auto;
   padding-right: 4px;
 }
@@ -960,7 +960,7 @@
   left: 0;
   z-index: 25;
   width: 260px;
-  max-height: min(440px, 70vh);
+  max-height: min(440px, calc(70vh / var(--z, 1)));
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -1040,7 +1040,7 @@
     width: 100%;
   }
   .type-pick-menu {
-    width: min(280px, calc(100vw - 32px));
+    width: min(280px, calc(calc(100vw / var(--z, 1)) - 32px));
   }
 }
 
@@ -1166,7 +1166,7 @@
 }
 .add-char-pop {
   margin-top: 10px;
-  width: min(440px, calc(100vw - 32px));
+  width: min(440px, calc(calc(100vw / var(--z, 1)) - 32px));
   box-sizing: border-box;
   padding: 14px;
   border-radius: 14px;

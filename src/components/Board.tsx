@@ -76,7 +76,7 @@ const initials = (name: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join("") || "?";
 
-export function Board({ map, url, tokens, me, isHost, onMove, onDrag, sliding, onPick, tools, height = "min(70vh, 720px)", areas = [], draw = null, onDrawn, onPickArea, onAreaMove, fogTool = null, onFog, turn = null, hp, notes, canEditArea, drawings = [], pen = null, onPen }: BoardProps) {
+export function Board({ map, url, tokens, me, isHost, onMove, onDrag, sliding, onPick, tools, height = "min(calc(70vh / var(--z, 1)), 720px)", areas = [], draw = null, onDrawn, onPickArea, onAreaMove, fogTool = null, onFog, turn = null, hp, notes, canEditArea, drawings = [], pen = null, onPen }: BoardProps) {
   const box = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ x: 0, y: 0, s: 1 });
   const viewRef = useRef(view);
@@ -196,11 +196,21 @@ export function Board({ map, url, tokens, me, isHost, onMove, onDrag, sliding, o
     setView({ s, x: el.clientWidth / 2 - (sq.x + n / 2) * map.px * s, y: el.clientHeight / 2 - (sq.y + n / 2) * map.px * s });
   };
 
-  const squareAt = (clientX: number, clientY: number): Square | null => {
+  /** How much bigger the board shows on screen than its own CSS pixels: the app's size setting (CSS zoom, src/uiSize.ts)
+   *  makes pointer positions screen pixels while the view's offsets stay in the board's own. */
+  const zoomOf = () => {
     const el = box.current;
-    if (!el) return null;
-    const r = el.getBoundingClientRect(), v = viewRef.current;
-    const x = Math.floor((clientX - r.left - v.x) / v.s / map.px), y = Math.floor((clientY - r.top - v.y) / v.s / map.px);
+    return el && el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth || 1 : 1;
+  };
+  /** A pointer position in the board box's own pixels. */
+  const local = (clientX: number, clientY: number) => {
+    const r = box.current!.getBoundingClientRect(), k = zoomOf();
+    return { x: (clientX - r.left) / k, y: (clientY - r.top) / k };
+  };
+  const squareAt = (clientX: number, clientY: number): Square | null => {
+    if (!box.current) return null;
+    const l = local(clientX, clientY), v = viewRef.current;
+    const x = Math.floor((l.x - v.x) / v.s / map.px), y = Math.floor((l.y - v.y) / v.s / map.px);
     return x < 0 || y < 0 || x >= map.w || y >= map.h ? null : { x, y };
   };
 
@@ -220,8 +230,8 @@ export function Board({ map, url, tokens, me, isHost, onMove, onDrag, sliding, o
   };
   /** Where the pointer is, in squares (not rounded). */
   const pointAt = (clientX: number, clientY: number) => {
-    const r = box.current!.getBoundingClientRect(), v = viewRef.current;
-    return { x: clamp((clientX - r.left - v.x) / v.s / map.px, 0, map.w), y: clamp((clientY - r.top - v.y) / v.s / map.px, 0, map.h) };
+    const l = local(clientX, clientY), v = viewRef.current;
+    return { x: clamp((l.x - v.x) / v.s / map.px, 0, map.w), y: clamp((l.y - v.y) / v.s / map.px, 0, map.h) };
   };
   /** The area drawn from one point to another, snapped to the grid (circles on a grid corner, lines square to square). */
   const shapeFrom = (kind: AreaGeom["kind"], a: { x: number; y: number }, b: { x: number; y: number }): AreaGeom => {
@@ -299,8 +309,8 @@ export function Board({ map, url, tokens, me, isHost, onMove, onDrag, sliding, o
     el.setPointerCapture?.(e.pointerId);
     if (pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()];
-      const r = el.getBoundingClientRect();
-      gesture.current = { kind: "pinch", d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: view.s, cx: (a.x + b.x) / 2 - r.left, cy: (a.y + b.y) / 2 - r.top, vx: view.x, vy: view.y };
+      const c = local((a.x + b.x) / 2, (a.y + b.y) / 2);
+      gesture.current = { kind: "pinch", d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: view.s, cx: c.x, cy: c.y, vx: view.x, vy: view.y };
       setDrag(null);
       setDrawing(null);
       setAreaDrag(null);
@@ -371,7 +381,7 @@ export function Board({ map, url, tokens, me, isHost, onMove, onDrag, sliding, o
       const r = s / gs.s;
       setView({ s, x: gs.cx - (gs.cx - gs.vx) * r, y: gs.cy - (gs.cy - gs.vy) * r });
     } else if (gs.kind === "pan") {
-      const dx = e.clientX - gs.sx, dy = e.clientY - gs.sy;
+      const k = zoomOf(), dx = (e.clientX - gs.sx) / k, dy = (e.clientY - gs.sy) / k;
       if (Math.abs(dx) + Math.abs(dy) > 6) gs.moved = true;
       if (gs.moved) setView((v) => ({ ...v, x: gs.vx + dx, y: gs.vy + dy }));
     } else if (gs.kind === "token") {
@@ -473,8 +483,8 @@ export function Board({ map, url, tokens, me, isHost, onMove, onDrag, sliding, o
   };
 
   const onWheel = (e: React.WheelEvent) => {
-    const r = box.current!.getBoundingClientRect();
-    zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+    const l = local(e.clientX, e.clientY);
+    zoomAt(Math.exp(-e.deltaY * 0.0015), l.x, l.y);
   };
   // the page mustn't scroll while the wheel zooms the board
   useEffect(() => {

@@ -7,7 +7,9 @@ import "./fonts.css";
 import "./styles/index.css";
 import { startTrail } from "./trail";
 import { reloadOnStaleChunk } from "./lazy";
+import { applyUiSize, readUiSize } from "./uiSize";
 
+applyUiSize(readUiSize(), false);
 startTrail();
 reloadOnStaleChunk();
 

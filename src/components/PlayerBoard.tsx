@@ -105,7 +105,7 @@ export function PlayerBoard({ sessionId, userId, membership }: { sessionId: stri
           onMove={move}
           onDrag={(t, x, y) => live.current?.drag(t.id, x, y)}
           sliding={sliding}
-          height="min(62vh, 640px)"
+          height="min(calc(62vh / var(--z, 1)), 640px)"
           drawings={board!.drawings ?? []}
           {...(extras && {
             draw: drawing && { kind: drawing.kind, color: drawing.color },

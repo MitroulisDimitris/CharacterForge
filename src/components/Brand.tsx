@@ -1,5 +1,7 @@
 import type { Theme } from "../storage";
+import { useEffect, useState } from "react";
 import { SKINS, skinOf } from "../skins";
+import { applyUiSize, readUiSize, stepUiSize, UI_SIZES } from "../uiSize";
 
 export function Brand({ onClick }: { onClick?: () => void }) {
   const inner = (
@@ -45,6 +47,43 @@ function changeSkin(next: Theme, apply: (t: Theme) => void) {
 
 /** Skin picker (how the app looks): a Dark / Light switch while there are two skins, a menu if more are added in skins.ts. */
 export function SkinPicker({ theme, onChange }: { theme: Theme; onChange: (t: Theme) => void }) {
+  return (
+    <div className="skin-box">
+      <SkinSwitch theme={theme} onChange={onChange} />
+      <UiSize />
+    </div>
+  );
+}
+
+/** − 100% + : how big the whole app is drawn (src/uiSize.ts). Tapping the number goes back to 100%. */
+function UiSize() {
+  const [size, setSize] = useState(readUiSize);
+  useEffect(() => {
+    const on = () => setSize(readUiSize());
+    window.addEventListener("ui-size", on);
+    return () => window.removeEventListener("ui-size", on);
+  }, []);
+  const go = (next: number) => {
+    applyUiSize(next);
+    setSize(next);
+  };
+  return (
+    <div className="ui-size" role="group" aria-label="Size of the app">
+      <span className="ui-size-lbl">Size</span>
+      <button type="button" aria-label="Smaller" disabled={size === UI_SIZES[0]} onClick={() => go(stepUiSize(size, -1))}>
+        −
+      </button>
+      <button type="button" className="ui-size-now" title="Back to 100%" aria-label={`${Math.round(size * 100)}%, back to 100%`} onClick={() => go(1)}>
+        {Math.round(size * 100)}%
+      </button>
+      <button type="button" aria-label="Bigger" disabled={size === UI_SIZES[UI_SIZES.length - 1]} onClick={() => go(stepUiSize(size, 1))}>
+        +
+      </button>
+    </div>
+  );
+}
+
+function SkinSwitch({ theme, onChange }: { theme: Theme; onChange: (t: Theme) => void }) {
   if (SKINS.length === 2) {
     const [dark, light] = SKINS;
     const isLight = theme === light.id;

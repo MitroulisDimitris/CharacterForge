@@ -34,8 +34,8 @@
   right: 16px;
   bottom: 16px;
   z-index: 950;
-  width: min(400px, calc(100vw - 32px));
-  max-height: calc(100vh - 32px);
+  width: min(400px, calc(calc(100vw / var(--z, 1)) - 32px));
+  max-height: calc(calc(100vh / var(--z, 1)) - 32px);
   display: flex;
   flex-direction: column;
   background: var(--surface);
@@ -315,8 +315,8 @@ body:has(.fb-pick-banner) * {
 }
 .fb-panel {
   bottom: var(--fb-lift);
-  max-height: calc(100vh - var(--fb-lift) - 16px);
-  max-height: calc(100dvh - var(--fb-lift) - 16px);
+  max-height: calc(calc(100vh / var(--z, 1)) - var(--fb-lift) - 16px);
+  max-height: calc(calc(100dvh / var(--z, 1)) - var(--fb-lift) - 16px);
 }
 
 .soon-pill {

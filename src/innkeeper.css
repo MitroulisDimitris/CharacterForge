@@ -7,7 +7,7 @@
 }
 .ik-box {
   width: min(1100px, 100%);
-  height: min(660px, calc(100vh - 2rem));
+  height: min(660px, calc(calc(100vh / var(--z, 1)) - 2rem));
   display: flex;
   border: 1px solid var(--border-strong);
   border-radius: 16px;
@@ -353,7 +353,7 @@
   }
   .ik-scene {
     width: auto;
-    height: min(270px, 36vh);
+    height: min(270px, calc(36vh / var(--z, 1)));
   }
   .ik-layer {
     object-position: 50% 4%;

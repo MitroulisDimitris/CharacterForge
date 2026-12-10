@@ -583,8 +583,8 @@
   .status-modal {
     border-radius: 18px 18px 0 0;
     border-bottom: 0;
-    max-height: 88vh;
-    max-height: 88dvh;
+    max-height: calc(88vh / var(--z, 1));
+    max-height: calc(88dvh / var(--z, 1));
   }
   .status-modal .modal-foot {
     padding-bottom: calc(0.85rem + env(safe-area-inset-bottom));

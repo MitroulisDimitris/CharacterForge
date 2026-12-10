@@ -12,7 +12,7 @@
 }
 .modal {
   width: min(920px, 100%);
-  max-height: calc(100vh - 2rem);
+  max-height: calc(calc(100vh / var(--z, 1)) - 2rem);
   display: flex;
   flex-direction: column;
   background: var(--surface);

@@ -508,7 +508,7 @@
   left: 18px;
   bottom: 18px;
   z-index: 800;
-  width: min(330px, calc(100vw - 36px));
+  width: min(330px, calc(calc(100vw / var(--z, 1)) - 36px));
   padding: 10px 12px;
   border-radius: 14px;
   background: var(--surface-2);
@@ -925,7 +925,7 @@ body:has([aria-modal="true"]) .just-changed {
     flex-direction: column;
     gap: 6px;
     padding: 6px 4px 4px;
-    max-height: 70vh;
+    max-height: calc(70vh / var(--z, 1));
     overflow-y: auto;
   }
   .cr-menu .steps {
@@ -969,8 +969,8 @@ body:has([aria-modal="true"]) .just-changed {
     left: 0;
     right: 0;
     bottom: 0;
-    max-height: 85vh;
-    max-height: 85dvh;
+    max-height: calc(85vh / var(--z, 1));
+    max-height: calc(85dvh / var(--z, 1));
     display: flex;
     flex-direction: column;
     border-radius: 20px 20px 0 0;
