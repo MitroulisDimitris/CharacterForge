@@ -336,7 +336,10 @@ try {
 
   // ---------------------------------------------------------------- a fight: whose turn, who's down (needs 20261210_board_turns.sql)
   const turnsThere = "turn" in ((await host.from("session_boards").select("*").eq("session_id", session.id).single()).data ?? {});
+  // the fight steps run the app's own syncFight from its source: only on the dev server (a built site has no /src)
+  const devServer = (await fetch(BASE + "/src/board.ts").then((r) => r.headers.get("content-type") ?? "", () => "")).includes("javascript");
   if (!turnsThere) check(false, "fights: the turn / down columns are missing (run supabase/migrations/20261210_board_turns.sql)");
+  else if (!devServer) console.log("skip fights: needs the dev server");
   else {
     const fighters = [
       { id: seat, kind: "player", name: "QA Map Player", init: 12, bonus: 2 },

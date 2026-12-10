@@ -8,7 +8,7 @@ const errors = [];
 p.on("pageerror", (e) => errors.push(e.message));
 let ok = 0, all = 0;
 const check = (c, what) => (all++, c && ok++, console.log(`${c ? "ok  " : "FAIL"} ${what}`));
-await p.goto("http://localhost:5173/map-builder/index.html", { waitUntil: "networkidle0" });
+await p.goto((process.argv[2] || "http://localhost:5173") + "/map-builder/index.html", { waitUntil: "networkidle0" });
 await p.evaluate(() => localStorage.removeItem("mapbuilder-demo"));
 await p.reload({ waitUntil: "networkidle0" });
 await p.evaluate(() => { document.querySelector("#starts > *")?.click(); });

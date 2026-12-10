@@ -311,6 +311,7 @@ it would log them out. Use the test account (`CF_TEST_EMAIL` / `CF_TEST_PASSWORD
   `components/SpellParts.tsx` (paragraphs, bullets, tables, stat blocks) in the Spells tab (2014) and Wiki.
 - Spells with no effect on a monster (2026-11-23): `src/spellImmunity.ts` (rules from each spell's text,
   plus the condition-immunity rule), shown folded on the monster page (`NoEffectSpells`).
+- **Security headers** (2026-12-10): `scripts/headers.mjs` writes `dist/_headers` after `vite build` (Cloudflare Pages: a strict Content-Security-Policy, only this site + Supabase; the map builder's inline scripts allowed by their hash, worked out at build). A new outside address (fonts, images, an API) must be added there or it's blocked. Check: `node scripts/serve-headers.mjs 4174`, then `node scripts/qa-headers.mjs` and `node scripts/qa-session-map.mjs http://localhost:4174`.
 - **No regex lookbehind** (`(?<=…)`, `(?<!…)`) in app code: Safari before 16.4 fails to parse the
   whole module. Use `\b` or capture groups.
 - Portraits (2026-11-20): `portrait` on every character = a 256 px JPEG data URL (`src/portrait.ts`, crop dialog
