@@ -60,7 +60,11 @@ export function skillsAndSaves(x: Ctx, k: ClassView, { feats, featTab, featSecti
   }
   for (const f of feats) if ((f.id === "skillExpert" || f.id === "prodigy") && f.choices.expertise) expertise.set(f.choices.expertise, featIn(R, f.id).name);
   for (const [s, from] of expertise) {
-    if (s !== "thieves" && !skillSources.has(s as SkillId)) warnings.push({ level: "warn", tab: "skills", section: "expertise", text: `${from}: you need proficiency in ${skillName(s as SkillId)} to have expertise in it.` });
+    if (s !== "thieves" && !skillSources.has(s as SkillId)) {
+      // Deft Explorer's pick lives on the Class tab: send the to-do there (feedback 2026-11-17)
+      if (from === "Deft Explorer") warnings.push({ level: "warn", tab: "class", section: more.some((m) => m.def.id === "ranger") ? "ranger-ranger" : "ranger", text: `Deft Explorer: you're no longer proficient in ${skillName(s as SkillId)}; choose another skill for expertise.` });
+      else warnings.push({ level: "warn", tab: "skills", section: "expertise", text: `${from}: you need proficiency in ${skillName(s as SkillId)} to have expertise in it.` });
+    }
   }
 
   const saveProfs = new Set<Ability>(CL.saves);

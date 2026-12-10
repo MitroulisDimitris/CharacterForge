@@ -431,7 +431,11 @@ export function FeedbackWidget() {
                   ref={textRef}
                   rows={5}
                   value={note}
-                  onChange={(e) => setNote(e.target.value)}
+                  onChange={(e) => {
+                    setNote(e.target.value);
+                    // a new note starts: the last one's "Sent. Thank you!" goes (feedback 2026-11-17)
+                    if (status.startsWith("Sent")) setStatus("");
+                  }}
                   placeholder="e.g. This button is hard to find; the spell list should be sorted by level…"
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) save();

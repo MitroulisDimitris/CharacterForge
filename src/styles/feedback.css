@@ -318,14 +318,7 @@ body:has(.fb-pick-banner) * {
   max-height: calc(100vh - var(--fb-lift) - 16px);
   max-height: calc(100dvh - var(--fb-lift) - 16px);
 }
-.creation-main .step-foot {
-  padding-bottom: calc(var(--fb-lift) + 8px);
-}
-@media (max-width: 860px) {
-  .creation-main .step-foot {
-    padding-bottom: calc(var(--fb-lift) + 56px);
-  }
-}
+
 .soon-pill {
   margin-left: 8px;
   vertical-align: middle;

@@ -128,6 +128,11 @@ describe("2014 classes at level 1", () => {
     expect(d2.featureGroups[0].items.map((f) => f.name)).toEqual(["Favored Foe", "Deft Explorer"]);
     expect(d2.languageLimit).toBe(4); // Common + human extra + two from Deft Explorer
     expect(d2.skills.find((s) => s.id === "stealth")!.expert).toBe(true);
+    // the expertise skill lost its proficiency: the to-do points at the Class tab, where the pick is
+    const d3 = deriveCharacter({ ...base, rangerTasha: true, deftExpertise: "investigation" }, ALL);
+    const w = d3.warnings.find((x) => x.text.startsWith("Deft Explorer:"))!;
+    expect(w.text).toBe("Deft Explorer: you're no longer proficient in Investigation; choose another skill for expertise.");
+    expect([w.tab, w.section]).toEqual(["class", "ranger"]);
   });
 
   it("Starting equipment: class choices + background, or gold", () => {

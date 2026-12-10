@@ -115,6 +115,19 @@ try {
     check(r.afterUndo.includes("On top"), "undo brings a deleted layer back");
     check(r.targetKept, "opening New map (its previews) keeps the layer picked for new things");
     check(r.hiddenBlocks && r.lockedBlocks && r.openAllows, "a hidden or locked layer picked for new things refuses them, with a note");
+    // where new things go, without a drop-down (feedback 2026-12-10): usual layer → click a layer → "Usual layers" link
+    const pick = await p.evaluate(async () => {
+      buildScene("tavern", 5); started = true; placeOn = "auto"; setTool("place"); rightPanel();
+      const line = () => document.querySelector(".lyr-target")?.textContent ?? "";
+      const out = { noSelect: !document.querySelector(".lyr-target select"), auto: line() };
+      document.querySelector('.lyr[data-id="ground"] input').focus();
+      out.picked = line(); out.targetRow = document.querySelector(".lyr.target")?.dataset.id; out.rugOn = makeItem("oak", 10, 10).L;
+      document.querySelector(".lyr-target .link").click();
+      out.back = line(); out.oakBack = makeItem("oak", 10, 10).L; out.rows = document.querySelectorAll(".lyr.target").length;
+      return out;
+    });
+    check(pick.noSelect && /usual layer/.test(pick.auto) && /Ground details/.test(pick.picked) && pick.targetRow === "ground" && pick.rugOn === "ground" && /usual layer/.test(pick.back) && pick.oakBack === "high" && pick.rows === 0,
+      `no drop-down: usual layers, a click picks a layer, "Usual layers" goes back (${JSON.stringify(pick)})`);
     // clicking a big picture (drawn with fewer pixels: k < 1): its middle selects it, past its faded foot doesn't
     const big = await p.evaluate(async () => {
       buildScene("clearing", 2); map.items = []; const m = makeItem("mountain", 200, 150, { v: 1 }); map.items.push(m);

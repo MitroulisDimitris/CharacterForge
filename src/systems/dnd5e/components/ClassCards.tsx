@@ -277,14 +277,23 @@ export function ClassCards(props: ClassCardsProps) {
       {(CL.choices?.includes("favoredEnemy") || CL.choices?.includes("naturalExplorer")) && (
         <Card todo={sec("ranger")} title="Ranger: Favored Enemy & Natural Explorer">
           {tashaOk && (
-            <label className="check">
+            <label className="check wrap">
               <input type="checkbox" checked={c.rangerTasha} onChange={(e) => set({ rangerTasha: e.target.checked })} /> Use Tasha's optional replacements instead: Favored Foe (extra 1d4 damage on a marked creature) and Deft Explorer (expertise in one skill, two languages). Most players find these stronger in play.
             </label>
           )}
           {c.rangerTasha && tashaOk ? (
             <div className="grid-3">
               <Field label="Deft Explorer: expertise skill" hint="A skill you're proficient in.">
-                <Select value={c.deftExpertise} options={[{ value: "", label: "Choose…" }, ...proficientSkills.map((s) => ({ value: s as string, label: skillName(s), hint: SKILL_INFO[s] }))]} onChange={(deftExpertise) => set({ deftExpertise })} />
+                <Select
+                  value={c.deftExpertise}
+                  options={[
+                    { value: "", label: "Choose…" },
+                    // a pick that lost its proficiency stays visible, so the to-do's "Show me where" lands on it (feedback 2026-11-17)
+                    ...(c.deftExpertise && !proficientSkills.includes(c.deftExpertise as SkillId) ? [{ value: c.deftExpertise, label: `${skillName(c.deftExpertise as SkillId)} · not proficient now`, disabled: true }] : []),
+                    ...proficientSkills.map((s) => ({ value: s as string, label: skillName(s), hint: SKILL_INFO[s] })),
+                  ]}
+                  onChange={(deftExpertise) => set({ deftExpertise })}
+                />
               </Field>
             </div>
           ) : (

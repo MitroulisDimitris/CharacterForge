@@ -79,11 +79,14 @@ kbd{font:11px ui-monospace,monospace;border:1px solid var(--line2);border-bottom
 .lyr .ib svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .lyr.off input{opacity:.55;text-decoration:line-through}
 .lyr-target{display:flex;align-items:center;gap:8px;font-size:13px;color:#cdbfa9}
-.lyr-target select{flex:1;min-width:0}
+.lyr-target{justify-content:space-between;flex-wrap:wrap;line-height:1.4;margin-bottom:2px}
+.lyr-target b{color:#f0c977;font-weight:600}
+.lyr-target .link{background:none;border:0;padding:0;color:#f0c977;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}
 html.light .lyr input:hover,html.light .lyr input:focus{background:#fbf3dc}
 html.light .lyr .ib.on{color:#7d4f00}
 html.light .lyr.target{background:rgba(138,90,0,.1)}
 html.light .lyr-target{color:#4d3b22}
+html.light .lyr-target b,html.light .lyr-target .link{color:#8a5a12}
 .mini{height:28px;padding:0 8px;font-size:12px;border-radius:7px}
 .sel-name{font:600 16px Cinzel,Georgia,serif;color:#f3e9d8;margin:0}
 .vers{display:flex;gap:6px;flex-wrap:wrap}
@@ -376,6 +379,12 @@ function deleteLayer(id) {
   for (const it of n) it.L = to.id;
   map.layers.splice(i, 1); if (placeOn === id) placeOn = "auto";
   layersChanged(); save(); toast(n.length ? `Layer deleted · its ${n.length} thing${n.length === 1 ? "" : "s"} moved to ${to.name}` : "Layer deleted");
+}
+/** The picked layer for new things is hidden or locked: say so instead of adding things nobody can see or change. */
+function targetBlocked() {
+  const l = placeOn !== "auto" && layerById(placeOn); if (!l || (l.show && !l.lock)) return false;
+  if (!(targetBlocked.t > performance.now() - 2500)) { targetBlocked.t = performance.now(); toast(`${l.name} is ${l.show ? "locked" : "hidden"} · ${l.show ? "unlock" : "show"} it under Layers, or pick another layer`); }
+  return true;
 }
 function moveSelTo(id) { const s = selItems(); if (!s.length || !layerById(id)) return; remember(); for (const it of s) it.L = id; layersChanged(); save(); rightPanel(); }
 
@@ -801,16 +810,18 @@ const ICON = {
 /** Layers, top first: where new things go, show / lock, rename in place, ⋯ for up / down / delete; then the ground. */
 function layersPanel() {
   const box = document.createElement("div"); box.style.cssText = "display:flex;flex-direction:column;gap:4px";
-  const t = document.createElement("label"); t.className = "lyr-target"; t.textContent = "New things go on";
-  const sel = document.createElement("select"); sel.setAttribute("aria-label", "Layer for new things");
-  sel.innerHTML = `<option value="auto">their usual layer</option>` + [...map.layers].reverse().map((l) => `<option value="${l.id}">${l.name.replace(/[<&"]/g, "")}</option>`).join("");
-  sel.value = placeOn !== "auto" && layerById(placeOn) ? placeOn : "auto";
-  sel.onchange = () => { placeOn = sel.value; rightPanel(); };
-  t.appendChild(sel); box.appendChild(t);
+  // Where new things go (feedback 2026-12-10: no drop-down): their usual layer, until you click a layer; then that one.
+  const t = document.createElement("div"); t.className = "lyr-target"; box.appendChild(t);
+  const showTarget = () => {
+    const l = placeOn !== "auto" && layerById(placeOn);
+    t.innerHTML = l ? `<span>New things go on <b></b></span><button class="link" title="Each new thing goes on its usual layer again">Usual layers</button>` : `<span>New things go on their usual layer · click a layer to use it</span>`;
+    if (l) { t.querySelector("b").textContent = l.name; t.querySelector("button").onclick = () => { placeOn = "auto"; rightPanel(); }; }
+    box.querySelectorAll(".lyr[data-id]").forEach((r) => r.classList.toggle("target", r.dataset.id === placeOn));
+  };
   const counts = new Map(); for (const it of map.items) { const id = layerOf(it).id; counts.set(id, (counts.get(id) || 0) + 1); }
   const ib = (html, title, on, fn) => { const b = document.createElement("button"); b.className = "ib" + (on ? " on" : ""); b.innerHTML = html; b.title = title; b.setAttribute("aria-label", title); b.onclick = fn; return b; };
   [...map.layers].reverse().forEach((l, n) => {
-    const row = document.createElement("div"); row.className = "lyr" + (placeOn === l.id ? " target" : "") + (l.show ? "" : " off");
+    const row = document.createElement("div"); row.className = "lyr" + (placeOn === l.id ? " target" : "") + (l.show ? "" : " off"); row.dataset.id = l.id;
     const name = document.createElement("input"); name.value = l.name; name.title = `${l.name} · ${counts.get(l.id) || 0} things`; name.setAttribute("aria-label", "Layer name");
     name.onchange = () => { const v = name.value.trim(); if (!v || v === l.name) { name.value = l.name; return; } remember(); l.name = v.slice(0, 40); save(); rightPanel(); };
     name.onkeydown = (e) => { if (e.key === "Enter" || e.key === "Escape") name.blur(); e.stopPropagation(); };
@@ -822,7 +833,8 @@ function layersPanel() {
       ...(counts.get(l.id) ? [["Select its things", `${counts.get(l.id)} on this layer`, () => { selection = new Set(map.items.filter((i) => layerOf(i).id === l.id && !lk(i)).map((i) => i.uid)); setTool("select"); rightPanel(); }]] : []),
       ...(map.layers.length > 1 ? [["Delete layer", counts.get(l.id) ? `its things move to the layer ${n < map.layers.length - 1 ? "below" : "above"}` : "it's empty", () => { deleteLayer(l.id); rightPanel(); }]] : []),
     ]));
-    name.onfocus = () => { if (placeOn !== l.id) { placeOn = l.id; row.parentNode.querySelectorAll(".lyr.target").forEach((x) => x.classList.remove("target")); row.classList.add("target"); sel.value = l.id; } };
+    name.onfocus = () => { if (placeOn !== l.id) { placeOn = l.id; showTarget(); } };
+    row.onclick = (e) => { if (e.target === row && placeOn !== l.id) { placeOn = l.id; showTarget(); } };
     row.append(name, eye, lock, more); box.appendChild(row);
   });
   const add = document.createElement("button"); add.className = "btn mini"; add.textContent = "+ New layer"; add.title = "A new layer on top: new things go on it";
@@ -834,6 +846,7 @@ function layersPanel() {
     ib(show.terrain ? ICON.eye : ICON.eyeOff, show.terrain ? "Shown · click to hide" : "Hidden · click to show", show.terrain, () => { show.terrain = !show.terrain; touched(); rightPanel(); }),
     ib(locked.terrain ? ICON.lock : ICON.unlock, locked.terrain ? "Locked · can't be painted" : "Lock the ground and paths", locked.terrain, () => { locked.terrain = !locked.terrain; rightPanel(); }));
   box.appendChild(g);
+  showTarget();
   return box;
 }
 /** Everything about the selected path: its bands from the edge in, how soft, and what lines its edges. */
@@ -1097,6 +1110,7 @@ cv.addEventListener("pointerdown", (e) => {
         if (!e.shiftKey) { selection.clear(); selPath = null; } boxSel = { a: [wx, wy], b: [wx, wy] }; } }
     rightPanel(); dirty = true; return;
   }
+  if ((tool === "place" || tool === "scatter" || tool === "line") && targetBlocked()) return;
   if (tool === "place") { remember(); placeAt(wx, wy, e.altKey); dragging = { kind: "stamp", last: [wx, wy] }; save(); rightPanel(); return; }
   if (tool === "paint" && locked.terrain) { lockedNote("terrain"); return; }
   if (tool === "paint" && e.shiftKey) { const p = snap && !e.altKey ? [snapV(wx, map.grid), snapV(wy, map.grid)] : [wx, wy]; dragging = { kind: "rect", a: p, b: p }; return; }
@@ -1745,10 +1759,10 @@ function buildScene(key, seed, preview) {
 }
 /** A small picture of a ready map, made without touching the open map. */
 async function scenePreview(key, seed, canvas) {
-  const keep = { map, terrain, tg, pathsCanvas, pg, pathsRaw, prg, cover, cg, coverUsed, uid, pid, zTop, TPX };
+  const keep = { map, terrain, tg, pathsCanvas, pg, pathsRaw, prg, cover, cg, coverUsed, uid, pid, zTop, TPX, placeOn, layersVer };
   let built;
   try { buildScene(key, seed, true); built = { map, terrain, tg, pathsCanvas, pg, TPX }; }
-  finally { ({ map, terrain, tg, pathsCanvas, pg, pathsRaw, prg, cover, cg, coverUsed, uid, pid, zTop, TPX } = keep); coverVer++; }
+  finally { ({ map, terrain, tg, pathsCanvas, pg, pathsRaw, prg, cover, cg, coverUsed, uid, pid, zTop, TPX, placeOn, layersVer } = keep); layersVer++; coverVer++; }
   const srcs = [...new Set(built.map.items.map((i) => spriteFor(i).s.f))];
   await Promise.all(srcs.map((s) => { const i = img(s); return i.complete && i.naturalWidth ? 0 : i.decode().catch(() => 0); }));
   const W = built.map.w * 5 * PXFT, H = built.map.h * 5 * PXFT, sc = Math.min(canvas.width / W, canvas.height / H);

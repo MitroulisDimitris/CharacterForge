@@ -240,6 +240,15 @@ fieldset.plain:disabled {
   gap: 0.35rem;
   white-space: nowrap;
 }
+/* a long label wraps instead of running out of its card (feedback: the Ranger's Tasha's sentence) */
+.check.wrap {
+  white-space: normal;
+  align-items: flex-start;
+}
+.check.wrap input {
+  margin-top: 0.2em;
+  flex: none;
+}
 
 /* ---------- Chips / options ---------- */
 .chips {

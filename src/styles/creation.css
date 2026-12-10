@@ -179,14 +179,16 @@
   padding: 12px 0;
   background: linear-gradient(180deg, transparent, var(--bg) 35%);
 }
-/* keep the step buttons clear of the floating Feedback button */
-.creation-main .step-foot {
-  padding-right: 150px;
-}
-@media (max-width: 860px) {
+/* One slim bar on wide screens (feedback 2026-11-17: the footer was a tall, half-empty box). The floating Feedback
+   button sits at the bar's right end, so the bar keeps that end free (lifting the button instead covered the
+   "Go" links above the bar). Phones: .cr-foot below. */
+@media (min-width: 861px) {
+  :root.creating {
+    --fb-lift: 30px;
+  }
   .creation-main .step-foot {
-    padding-right: 0;
-    padding-bottom: 64px;
+    padding: 10px 170px 10px 14px;
+    background: var(--surface);
   }
 }
 
