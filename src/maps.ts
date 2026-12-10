@@ -59,7 +59,9 @@ const toRow = (r: Raw): MapRow => ({
 });
 
 /** True when the error means the `maps` table (or bucket) hasn't been made yet. */
-export const missingTable = (e: unknown) => /schema cache|does not exist|bucket not found/i.test(e instanceof Error ? e.message : String(e));
+// Supabase hands back plain objects with a message, not Error instances: read the message either way.
+export const missingTable = (e: unknown) =>
+  /schema cache|does not exist|bucket not found/i.test(e && typeof e === "object" && "message" in e ? String((e as { message: unknown }).message) : String(e));
 
 export async function listMaps(): Promise<MapRow[]> {
   const { data, error } = await supabase.from("maps").select(LIST_COLS).order("updated_at", { ascending: false });
@@ -80,6 +82,22 @@ export async function loadMap(id: string): Promise<{ row: MapRow; data: MapData;
     terrain = t.data;
   }
   return { row, data: raw.data, terrain };
+}
+
+/** A DM note pinned on a map in the builder (x, y in feet). Only the map's owner can read them. */
+export interface MapNote {
+  id: number;
+  x: number;
+  y: number;
+  text: string;
+}
+
+/** The notes on one of your Workshop maps ([] when it has none, or isn't yours). */
+export async function loadNotes(id: string): Promise<MapNote[]> {
+  const { data, error } = await supabase.from("maps").select("notes:data->notes").eq("id", id).maybeSingle();
+  if (error || !data) return [];
+  const raw = (data as { notes?: unknown }).notes;
+  return Array.isArray(raw) ? (raw as MapNote[]).filter((n) => n && Number.isFinite(n.x) && Number.isFinite(n.y)).map((n) => ({ id: +n.id, x: +n.x, y: +n.y, text: String(n.text ?? "") })) : [];
 }
 
 const ext = (b: Blob) => (b.type === "image/jpeg" ? "jpg" : b.type === "image/png" ? "png" : "webp");

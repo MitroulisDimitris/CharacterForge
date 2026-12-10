@@ -296,7 +296,10 @@ function pat(g, mat, ox = 0, oy = 0) { const p = g.createPattern(MAT[mat].tile, 
 const matOptions = (cur) => MATS.map((m) => `<option value="${m.id}" ${m.id === cur ? "selected" : ""}>${m.name}</option>`).join("");
 
 // ---------------------------------------------------------------- the map
-let map = { w: 30, h: 20, grid: 5, items: [], paths: [], layers: defaultLayers() };
+let map = { w: 30, h: 20, grid: 5, items: [], paths: [], layers: defaultLayers(), notes: [] };
+// DM notes: pins with a line of text, drawn only in overlay() (never in drawMap: the picture players get, exports and
+// thumbnails all come from drawMap). x, y in feet. The session board reads them from the Workshop map, which only its owner can read.
+let selNote = null, nid = 1;
 // Paths are drawn from their data over the ground. Ground the user paints over a path afterwards covers it: `cover`
 // (half the ground's detail) holds how much of the paths is painted over, and is cut out of the paths each time
 // they're drawn. A new path lies on top again (its footprint is cleared from the cover).
@@ -468,7 +471,7 @@ const undoStack = [], redoStack = [];
 const copyCanvas = (src) => { const c = document.createElement("canvas"); c.width = src.width; c.height = src.height; c.getContext("2d").drawImage(src, 0, 0); return c; };
 function snapshot(withTerrain, withCover = withTerrain) {
   const t = withTerrain ? copyCanvas(terrain) : null, c = withCover ? copyCanvas(cover) : null;
-  return { items: JSON.stringify(map.items), paths: JSON.stringify(map.paths), layers: JSON.stringify(map.layers), w: map.w, h: map.h, grid: map.grid, tpx: TPX, t, c, cu: coverUsed };
+  return { notes: JSON.stringify(map.notes), items: JSON.stringify(map.items), paths: JSON.stringify(map.paths), layers: JSON.stringify(map.layers), w: map.w, h: map.h, grid: map.grid, tpx: TPX, t, c, cu: coverUsed };
 }
 function remember(withTerrain = false, withCover = withTerrain) {
   if (withTerrain) terrainDirty = true;
@@ -478,6 +481,7 @@ function remember(withTerrain = false, withCover = withTerrain) {
   syncButtons();
 }
 function restore(s) {
+  map.notes = s.notes ? JSON.parse(s.notes) : []; if (selNote && !map.notes.some((n) => n.id === selNote)) selNote = null;
   map.items = JSON.parse(s.items); map.paths = JSON.parse(s.paths); map.grid = s.grid; if (s.layers) { map.layers = JSON.parse(s.layers); if (placeOn !== "auto" && !layerById(placeOn)) placeOn = "auto"; layersVer++; }
   if (s.t) { terrainDirty = true; map.w = s.w; map.h = s.h; terrain = s.t; tg = terrain.getContext("2d"); TPX = s.tpx ?? TPX; if (pathsCanvas.width !== terrain.width || pathsCanvas.height !== terrain.height) { pathsCanvas.width = terrain.width; pathsCanvas.height = terrain.height; } }
   if (s.c) { cover = s.c; cg = cover.getContext("2d"); coverUsed = s.cu; coverVer++; }
@@ -574,11 +578,12 @@ const TOOLS = [
   { id: "scatter", name: "Scatter", key: "S", icon: "M5 6h.01M12 4h.01M18 7h.01M7 13h.01M14 11h.01M19 15h.01M9 19h.01M16 19h.01" },
   { id: "line", name: "Line", key: "L", icon: "M4 18L20 6M4 18h.01M20 6h.01M9 14.3v.01M14 10.5v.01" },
   { id: "erase", name: "Erase", key: "X", icon: "M19 20H8l-5-5 10-10 8 8-6 7M10 10l6 6" },
+  { id: "note", name: "DM note", key: "K", icon: "M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11zM12 7v3.5M12 13v.01" },
   { id: "measure", name: "Ruler", key: "M", icon: "M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2" },
   { id: "pan", name: "Move view", key: "H", icon: "M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" },
 ];
 let tool = "place";
-function setTool(t) { tool = t; lineDraft = null; pathDraft = null; ruler = null; renderRail(); panel(); dirty = true; }
+function setTool(t) { if (t !== "note") selNote = null; tool = t; lineDraft = null; pathDraft = null; ruler = null; renderRail(); panel(); dirty = true; }
 function renderRail() {
   $("rail").innerHTML = "";
   for (const t of TOOLS) {
@@ -709,6 +714,8 @@ function panel() {
     s.appendChild(rangeRow("Brush size", 2, 60, scatter.size, (v) => { scatter.size = v; peekBrush(); }, (v) => v + " ft"));
     s.appendChild(note("Paint over items to remove them. Locked layers stay. To paint the ground back, use the Ground tool."));
     side.appendChild(s);
+  } else if (tool === "note") {
+    const s = section("DM notes"); s.appendChild(note("Click the map to pin a note: a trap, a secret door, what the statue says. Drag a pin to move it. Only you see notes: they're not in the picture players get, nor in exports.")); side.appendChild(s);
   } else if (tool === "measure") {
     const s = section("Ruler"); s.appendChild(note("Drag to measure. Shows feet in a straight line and how many squares a creature moves (diagonals count as one square).")); side.appendChild(s);
   } else {
@@ -753,7 +760,8 @@ function rightPanel() {
   const r = $("right"); r.innerHTML = "";
   const sel = map.items.filter((i) => selection.has(i.uid));
   const p = selPath && pathById(selPath);
-  if (p) r.appendChild(pathEditor(p));
+  if (tool === "note") r.appendChild(noteEditor());
+  else if (p) r.appendChild(pathEditor(p));
   else {
     const s = section(sel.length > 1 ? `${sel.length} selected` : "Selected");
     if (!sel.length) s.appendChild(note(tool === "select" ? "Click an item or a path, or drag around several items." : "Nothing. Press V and click an item or a path."));
@@ -850,6 +858,39 @@ function layersPanel() {
   return box;
 }
 /** Everything about the selected path: its bands from the edge in, how soft, and what lines its edges. */
+const noteAt = (wx, wy) => { let best = null, bd = 16 / (PXFT * view.z); for (const n of map.notes) { const d = Math.hypot(n.x - wx, n.y - wy); if (d < bd) { bd = d; best = n; } } return best; };
+function deleteNote() { if (!selNote) return; remember(); map.notes = map.notes.filter((n) => n.id !== selNote); selNote = null; dirty = true; save(); rightPanel(); toast("Note deleted"); }
+function noteEditor() {
+  const s = section("Note"), n = map.notes.find((x) => x.id === selNote);
+  if (!n) { s.appendChild(note(map.notes.length ? `${map.notes.length} note${map.notes.length > 1 ? "s" : ""} on this map. Click one to change it, or the map for a new one.` : "No notes yet. Click the map to pin one.")); return s; }
+  const t = document.createElement("input"); t.type = "text"; t.maxLength = 300; t.value = n.text; t.placeholder = "What's here?"; t.setAttribute("aria-label", "Note text"); t.className = "note-text";
+  t.style.cssText = "height:38px;border-radius:8px;border:1px solid var(--line2);background:var(--bg2,#0b0907);color:inherit;padding:0 10px;font:inherit";
+  t.onfocus = () => remember();
+  t.oninput = () => { n.text = t.value; dirty = true; save(); };
+  t.onkeydown = (e) => { if (e.key === "Enter" || e.key === "Escape") t.blur(); e.stopPropagation(); };
+  s.appendChild(t);
+  const row = document.createElement("div"); row.className = "chips";
+  const b = document.createElement("button"); b.className = "btn mini"; b.textContent = "Delete"; b.title = "Delete"; b.onclick = deleteNote; row.appendChild(b);
+  s.appendChild(row);
+  setTimeout(() => { if (!n.text) t.focus(); });
+  return s;
+}
+function drawNotes() {
+  const z = view.z;
+  ctx.save(); ctx.font = `600 ${12 / z}px Inter, sans-serif`; ctx.textBaseline = "middle";
+  for (const n of map.notes) {
+    const x = n.x * PXFT, y = n.y * PXFT, on = n.id === selNote && tool === "note", r = 9 / z;
+    ctx.fillStyle = on ? "#f0c977" : "#d4a64a"; ctx.strokeStyle = "#1c1815"; ctx.lineWidth = 2 / z;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y - 2.2 * r, r, Math.PI * 0.75, Math.PI * 2.25); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#1c1815"; ctx.beginPath(); ctx.arc(x, y - 2.2 * r, r * 0.35, 0, 7); ctx.fill();
+    const text = n.text || "(empty)"; if (!text) continue;
+    const tw = Math.min(ctx.measureText(text).width, 220 / z), pad = 6 / z, bx = x + r * 1.4, by = y - 2.2 * r;
+    ctx.fillStyle = "rgba(17,14,12,.85)"; ctx.fillRect(bx, by - 10 / z, tw + 2 * pad, 20 / z);
+    if (on) { ctx.strokeStyle = "#f0c977"; ctx.lineWidth = 1.5 / z; ctx.strokeRect(bx, by - 10 / z, tw + 2 * pad, 20 / z); }
+    ctx.fillStyle = n.text ? "#f3e6c8" : "#a3927f"; ctx.save(); ctx.beginPath(); ctx.rect(bx, by - 10 / z, tw + 2 * pad, 20 / z); ctx.clip(); ctx.fillText(text, bx + pad, by); ctx.restore();
+  }
+  ctx.restore();
+}
 function pathEditor(p) {
   const s = section("Path");
   const h = document.createElement("p"); h.className = "sel-name"; h.textContent = "Path · " + p.pts.length + " points"; s.appendChild(h);
@@ -1044,6 +1085,7 @@ function drawPeek() {
 function overlay() {
   const z = view.z;
   drawPeek();
+  if (map.notes.length) drawNotes();
   if (tool === "place" && mouse.in && A[current] && !dragging) {
     const free = keys.Alt, x = snap && !free ? snapV(mouse.wx) : mouse.wx, y = snap && !free ? snapV(mouse.wy) : mouse.wy;
     ctx.globalAlpha = 0.7; drawItem(ctx, { a: current, v: currentV, x, y, rot: ghostRot, s: ghostS }); ctx.globalAlpha = 1;
@@ -1120,6 +1162,13 @@ cv.addEventListener("pointerdown", (e) => {
   if (tool === "erase") { remember(); eraseAt(wx, wy); dragging = { kind: "erase" }; return; }
   if (tool === "line") { const p = linePoint(wx, wy); if (!lineDraft) lineDraft = [p]; else { const last = lineDraft[lineDraft.length - 1]; if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.5) finishLine(); else lineDraft.push(p); } dirty = true; return; }
   if (tool === "measure") { ruler = { a: [wx, wy], b: [wx, wy] }; dragging = { kind: "ruler" }; return; }
+  if (tool === "note") {
+    const n = noteAt(wx, wy);
+    remember();
+    if (n) { selNote = n.id; dragging = { kind: "note", n, x: n.x, y: n.y }; }
+    else { const m = { id: nid++, x: wx, y: wy, text: "" }; map.notes.push(m); selNote = m.id; save(); }
+    rightPanel(); dirty = true; return;
+  }
 });
 cv.addEventListener("pointermove", (e) => {
   const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, [wx, wy] = toWorld(sx, sy);
@@ -1136,6 +1185,7 @@ cv.addEventListener("pointermove", (e) => {
   if (dragging?.kind === "scatter" && Math.hypot(wx - lastPaint[0], wy - lastPaint[1]) > scatter.size * 0.35) { scatterAt(wx, wy); lastPaint = [wx, wy]; }
   if (dragging?.kind === "erase") eraseAt(wx, wy);
   if (dragging?.kind === "ruler") ruler.b = [wx, wy];
+  if (dragging?.kind === "note") { dragging.n.x = wx; dragging.n.y = wy; }
   if (boxSel) boxSel.b = [wx, wy];
   dirty = true;
 });
@@ -1147,6 +1197,7 @@ cv.addEventListener("pointerup", () => {
   if (dragging?.kind === "freehand" && dragging.drew) finishPath(); // drew freely: the path ends where the mouse was let go
   if (dragging && !["ruler", "freehand"].includes(dragging.kind)) { save(); rightPanel(); }
   if (dragging?.kind === "move" && dragging.start.every(([i, x, y]) => i.x === x && i.y === y)) undoStack.pop(), syncButtons();
+  if (dragging?.kind === "note" && dragging.n.x === dragging.x && dragging.n.y === dragging.y) undoStack.pop(), syncButtons();
   dragging = null; panning = null; dirty = true;
 });
 cv.addEventListener("dblclick", (e) => {
@@ -1214,6 +1265,7 @@ window.addEventListener("keydown", (e) => {
   else if (k === "t") shuffleVersion();
   else if (k === "g") toggleGrid();
   else if (k === "f") fit();
+  else if ((k === "delete" || k === "backspace") && tool === "note") deleteNote();
   else if (k === "delete" || k === "backspace") deleteSel();
   else if (k === "escape") { if (lineDraft) finishLine(); else if (pathDraft) finishPath(); else { selection.clear(); selPath = null; } ruler = null; rightPanel(); dirty = true; }
   else if (k === "enter" && lineDraft) finishLine();
@@ -1242,6 +1294,7 @@ function hint() {
     scatter: "Drag over the map to scatter the mix · <kbd>[</kbd> <kbd>]</kbd> brush size",
     line: "Click points · double-click, <kbd>Enter</kbd> or <kbd>Esc</kbd> to finish · <kbd>Alt</kbd> ignores the grid",
     erase: "Drag over items to remove them · <kbd>[</kbd> <kbd>]</kbd> brush size",
+    note: "Click to pin a note · drag a pin to move it · Delete removes it",
     measure: "Drag to measure distance",
     pan: "Drag to move the view · scroll to zoom",
   };
@@ -1751,7 +1804,7 @@ const SCENES = {
 /** Build a ready map into the current map (replacing it). Previews use a coarser ground. */
 function buildScene(key, seed, preview) {
   const sc = SCENES[key], r = rng(seed);
-  map = { w: Math.round(sc.ft[0] / 5), h: Math.round(sc.ft[1] / 5), grid: map?.grid ?? 5, items: [], paths: [], layers: defaultLayers() }; placeOn = "auto"; layersVer++;
+  map = { w: Math.round(sc.ft[0] / 5), h: Math.round(sc.ft[1] / 5), grid: map?.grid ?? 5, items: [], paths: [], layers: defaultLayers(), notes: [] }; placeOn = "auto"; layersVer++; selNote = null;
   newTerrain(map.w, map.h, "grass", null, preview ? Math.min(7, 640 / Math.max(sc.ft[0], sc.ft[1])) : undefined);
   Wf = map.w * 5; Hf = map.h * 5; hash = new Map(); pathHash = null;
   try { sc.make(Wf, Hf, r); } finally { hash = null; pathHash = null; }
@@ -1812,7 +1865,7 @@ function useScene(key, seed) {
 $("blankGo").onclick = () => {
   const w = Math.round(clamp(+$("blankW").value || 150, 25, 3000) / 5), h = Math.round(clamp(+$("blankH").value || 100, 25, 3000) / 5);
   if (started) remember(true);
-  map.w = w; map.h = h; map.items = []; map.paths = []; map.layers = defaultLayers(); placeOn = "auto"; layersVer++; newTerrain(w, h, $("blankG").value); selection.clear(); selPath = null; started = true;
+  map.w = w; map.h = h; map.items = []; map.paths = []; map.notes = []; selNote = null; map.layers = defaultLayers(); placeOn = "auto"; layersVer++; newTerrain(w, h, $("blankG").value); selection.clear(); selPath = null; started = true;
   $("mapName").value = "Untitled map"; $("newMap").classList.remove("open"); fit(); panel(); save();
 };
 $("newBtn").onclick = openNew; $("newClose").onclick = () => { if (!started && EMBED) return tell({ cf: "back" }); $("newMap").classList.remove("open"); };
@@ -1831,6 +1884,7 @@ $("snapBtn").onclick = () => { snap = !snap; $("snapBtn").classList.toggle("on",
 let saveT = null, inFlight = Promise.resolve(), lastThumb = 0, thumbStale = false;
 function serialise(withTerrain = true) {
   const d = { v: 3, name: $("mapName").value, w: map.w, h: map.h, grid: map.grid, items: map.items, paths: map.paths, layers: map.layers };
+  if (map.notes.length) d.notes = map.notes;
   if (withTerrain) d.terrain = terrain.toDataURL("image/webp", 0.85);
   if (coverUsed) d.cover = coverURL(); // where painted ground lies over the paths
   return d;
@@ -1864,15 +1918,21 @@ function makeThumb() {
   return u.startsWith("data:image/webp") ? u : c.toDataURL("image/jpeg", 0.8);
 }
 function rightPanelCount() { $("count").textContent = map.items.length + " items · " + map.paths.length + " paths"; }
+/** Settles once the ground and cover pictures of the last opened map are drawn. */
+let groundReady = Promise.resolve();
 function loadData(d) {
   map.w = d.w; map.h = d.h; map.grid = d.grid || 5; map.items = (d.items || []).filter((i) => A[i.a]); map.paths = d.paths || [];
   // v3 (2026-12-09) has its own layers; older maps get one layer per kind (things keep their kind's layer: same look)
   map.layers = Array.isArray(d.layers) && d.layers.length ? d.layers.map((l) => ({ id: String(l.id), name: String(l.name || "Layer"), show: l.show !== false, lock: !!l.lock })) : defaultLayers();
+  map.notes = Array.isArray(d.notes) ? d.notes.filter((n) => n && isFinite(n.x) && isFinite(n.y)).map((n, i) => ({ id: +n.id || i + 1, x: +n.x, y: +n.y, text: String(n.text ?? "").slice(0, 300) })) : [];
+  nid = Math.max(1, ...map.notes.map((n) => n.id + 1)); selNote = null;
   placeOn = "auto"; layersVer++; $("mapName").value = d.name || "Untitled map"; syncGrid();
   uid = Math.max(1, ...map.items.map((i) => i.uid + 1)); zTop = Math.max(1, ...map.items.map((i) => Math.abs(i.z) + 1)); pid = Math.max(1, ...map.paths.map((p) => p.id + 1));
   newTerrain(map.w, map.h);
-  if (d.terrain) { const i = new Image(); i.onload = () => { tg.drawImage(i, 0, 0, terrain.width, terrain.height); touched(); }; i.src = d.terrain; }
-  if (d.cover) { const i = new Image(), c = cover; i.onload = () => { if (cover !== c) return; cg.drawImage(i, 0, 0, cover.width, cover.height); coverUsed = true; coverVer++; drawPaths(); }; i.src = d.cover; }
+  const waits = [];
+  if (d.terrain) { const i = new Image(); waits.push(new Promise((r) => { i.onload = () => { tg.drawImage(i, 0, 0, terrain.width, terrain.height); touched(); r(); }; i.onerror = r; })); i.src = d.terrain; }
+  if (d.cover) { const i = new Image(), c = cover; waits.push(new Promise((r) => { i.onload = () => { if (cover !== c) return r(); cg.drawImage(i, 0, 0, cover.width, cover.height); coverUsed = true; coverVer++; drawPaths(); r(); }; i.onerror = r; })); i.src = d.cover; }
+  groundReady = Promise.all(waits);
   selection.clear(); selPath = null; started = true; terrainDirty = false; fit(); panel();
 }
 $("fileBtn").onclick = (e) => openMenu(e.currentTarget, [
@@ -1897,10 +1957,24 @@ $("mapName").oninput = save;
 // The app (components/Workshop.tsx) shows this page in a frame and keeps the map in the account:
 // app → page  {cf:"open", data?, terrain?: Blob}  (no data: a new map, the New map choices open)
 //             {cf:"saved"} / {cf:"error", message, ground} / {cf:"flush"} (leaving: save now, answer "flushed")
+//             {cf:"picture", max} (maps in sessions: the map as one picture, answer {cf:"picture", blob, w, h, px} or {cf:"picture", error})
 // page → app  {cf:"ready"}, {cf:"dirty"} (a change, its save follows shortly), {cf:"save", data, thumb?, terrain?: Blob},
 //             {cf:"back"}, {cf:"flushed"}
 function tell(m) { if (EMBED) parent.postMessage(m, location.origin); }
 function status(t, err = false) { const el = $("footNote"); el.textContent = "Beta · " + t; el.classList.toggle("err", err); }
+/** The map as one picture for a session's board: no grid (the app draws it), at most `max` px on its long side.
+ *  Note pins (DM only) must never be drawn here: players download this picture. */
+async function sessionPicture(max = 4096) {
+  await groundReady;
+  const srcs = [...new Set(map.items.map((i) => spriteFor(i).s.f))];
+  await Promise.all(srcs.map((s) => { const i = img(s); return i.complete && i.naturalWidth ? 0 : i.decode().catch(() => 0); }));
+  const sc = Math.min(1, max / (Math.max(map.w, map.h) * 5 * PXFT)), c = document.createElement("canvas");
+  c.width = Math.round(map.w * 5 * PXFT * sc); c.height = Math.round(map.h * 5 * PXFT * sc);
+  drawMap(c.getContext("2d"), sc, { grid: false, screen: 1 });
+  const blob = await new Promise((res) => c.toBlob((b) => (b && b.type === "image/webp" ? res(b) : c.toBlob(res, "image/jpeg", 0.88)), "image/webp", 0.85));
+  if (!blob) throw new Error("This browser couldn't draw the map");
+  return { blob, w: map.w, h: map.h, px: 5 * PXFT * sc };
+}
 function startEmbedded() {
   document.body.classList.add("embed"); $("backBtn").hidden = false; $("betaTag").hidden = false; status("Saved");
   $("backBtn").onclick = () => tell({ cf: "back" });
@@ -1912,6 +1986,7 @@ function startEmbedded() {
       else requestAnimationFrame(() => { fit(); openNew(); });
     } else if (m.cf === "saved") { if (!saveT) status("Saved"); }
     else if (m.cf === "error") { if (m.ground) terrainDirty = true; status("Couldn't save: " + m.message, true); }
+    else if (m.cf === "picture") sessionPicture(m.max).then((r) => tell({ cf: "picture", ...r }), (err) => tell({ cf: "picture", error: String(err && err.message || err) }));
     else if (m.cf === "flush") { if (saveT || thumbStale) flushSave(true); inFlight.then(() => tell({ cf: "flushed" })); }
   });
   tell({ cf: "ready" });

@@ -204,6 +204,8 @@ export interface TableCard {
   initiative: number;
   passivePerception: number;
   passiveInsight?: number;
+  /** Darkvision in feet (0: none), for sight on the session board. */
+  darkvision?: number;
   passiveInvestigation?: number;
   spellDc?: number;
   /** Damage types the character resists (e.g. "Fire"), for the host's damage box. */

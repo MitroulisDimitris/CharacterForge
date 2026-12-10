@@ -1,0 +1,436 @@
+/* Maps in sessions: the board (components/Board.tsx) and the DM's Map tab (components/SessionMap.tsx).
+   The map picture looks the same in Dark and Light; the frame, tools and labels follow the look. */
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.board-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.board-tools .btn.mini {
+  min-height: 36px;
+  min-width: 36px;
+}
+.board-tools .btn.on {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: var(--gold-soft);
+}
+.board-tools .spacer {
+  flex: 1;
+}
+.board-view {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: #0b0908 repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 10px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.board-view:active {
+  cursor: grabbing;
+}
+.board-view.measuring {
+  cursor: crosshair;
+}
+.board-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.board-pic {
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+.board-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(to right, rgba(0, 0, 0, 0.28) calc(1px * var(--inv)), transparent calc(1px * var(--inv))),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.28) calc(1px * var(--inv)), transparent calc(1px * var(--inv)));
+  background-size: var(--sq) var(--sq);
+}
+.board-route {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.board-route polyline,
+.board-route line {
+  fill: none;
+  stroke: #f0c977;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 2 6;
+}
+.board-route rect {
+  fill: rgba(240, 201, 119, 0.18);
+  stroke: #f0c977;
+}
+.board-route.ruler line {
+  stroke: #fff;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8));
+}
+.board-feet {
+  position: absolute;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(20, 15, 12, 0.92);
+  color: #f6e7c4;
+  font: 600 13px var(--font-body);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.board-wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: #cdbfa9;
+}
+.board-hint,
+.board-err {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* tokens: a round picture with a ring (gold = players, crimson = monsters); the touch area never drops below 44 px */
+.token {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #2b231d;
+  color: #f6e7c4;
+  box-shadow: 0 0 0 calc(2px * var(--inv)) #d4a64a, 0 calc(2px * var(--inv)) calc(6px * var(--inv)) rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition: left 0.25s ease, top 0.25s ease, box-shadow 0.15s ease;
+  touch-action: none;
+}
+.token::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--hit);
+  height: var(--hit);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+.token img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  pointer-events: none;
+  display: block;
+}
+.token-ini {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-head);
+  font-weight: 700;
+  pointer-events: none;
+}
+.token.monster {
+  box-shadow: 0 0 0 calc(2px * var(--inv)) #c0354a, 0 calc(2px * var(--inv)) calc(6px * var(--inv)) rgba(0, 0, 0, 0.6);
+  background: #3a1c20;
+}
+.token.other {
+  box-shadow: 0 0 0 calc(2px * var(--inv)) #8f8170, 0 calc(2px * var(--inv)) calc(6px * var(--inv)) rgba(0, 0, 0, 0.6);
+}
+.token.own {
+  box-shadow: 0 0 0 calc(3px * var(--inv)) #f0c977, 0 0 0 calc(5px * var(--inv)) rgba(20, 15, 12, 0.85), 0 calc(2px * var(--inv)) calc(6px * var(--inv)) rgba(0, 0, 0, 0.6);
+}
+.token.picked {
+  box-shadow: 0 0 0 calc(3px * var(--inv)) #fff, 0 0 0 calc(6px * var(--inv)) #f0c977, 0 0 calc(16px * var(--inv)) #f0c977;
+  z-index: 2;
+}
+.token.dragging {
+  transition: none;
+  z-index: 3;
+  opacity: 0.85;
+}
+.token.hidden-tok {
+  opacity: 0.45;
+}
+.token:focus-visible {
+  outline: calc(3px * var(--inv)) solid #fff;
+  outline-offset: calc(3px * var(--inv));
+}
+@media (prefers-reduced-motion: reduce) {
+  .token {
+    transition: none;
+  }
+}
+
+/* the DM's Map tab */
+.smap-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.smap-card {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 150px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.smap-card.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.smap-card img,
+.smap-card .smap-blank {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--surface-3);
+}
+.smap-card .smap-name {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.smap-card .pill {
+  align-self: flex-start;
+}
+.smap-add {
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  font-weight: 600;
+  border-style: dashed;
+}
+.smap-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.smap-head h3 {
+  margin: 0;
+}
+.smap-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+:root[data-theme="light"] .board-view {
+  border-color: var(--border-strong);
+  background: #e4d3ae;
+}
+:root[data-theme="light"] .board-tools .btn.on {
+  color: #6a4508;
+}
+
+/* areas (components/BoardAreas.tsx): a dashed edge = difficult terrain; faded = only the DM sees it */
+.board-areas {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.board-areas.can-pick [data-area] {
+  pointer-events: visiblePainted;
+  cursor: pointer;
+}
+.board-areas .area.hidden-area {
+  opacity: 0.5;
+}
+.board-areas .area.picked {
+  filter: drop-shadow(0 0 4px #fff);
+}
+.board-areas text {
+  fill: #fff;
+  stroke: rgba(15, 10, 8, 0.85);
+  paint-order: stroke;
+  stroke-linejoin: round;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  font-family: var(--font-body);
+  font-weight: 600;
+  pointer-events: none;
+}
+.area-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.area-panel .seg {
+  display: inline-flex;
+  gap: 4px;
+}
+.area-panel .seg .btn.on {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: var(--gold-soft);
+}
+.area-swatches {
+  display: inline-flex;
+  gap: 6px;
+}
+.area-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  box-shadow: 0 0 0 1px var(--border-strong);
+  cursor: pointer;
+  padding: 0;
+}
+.area-swatch[aria-pressed="true"] {
+  border-color: var(--text);
+}
+.area-panel input[type="text"] {
+  min-width: 0;
+  flex: 1 1 180px;
+}
+.area-panel .hint {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+}
+:root[data-theme="light"] .area-panel .seg .btn.on {
+  color: #6a4508;
+}
+
+/* fog (components/BoardFog.tsx): solid for players, see-through for the DM */
+.board-fog {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0.6;
+}
+.board-fog.solid {
+  opacity: 1;
+}
+.board-route.fog-rect rect {
+  fill: rgba(11, 9, 8, 0.45);
+  stroke: #fff;
+}
+.board-route.fog-rect.reveal rect {
+  fill: rgba(255, 255, 255, 0.18);
+}
+
+/* a fight on the board: the glow = whose turn it is (act now); down = greyed; the DM's hit-point ring */
+.token.turn {
+  box-shadow: 0 0 0 calc(3px * var(--inv)) #f0c977, 0 0 calc(18px * var(--inv)) calc(4px * var(--inv)) rgba(240, 201, 119, 0.85);
+  z-index: 2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .token.turn {
+    animation: token-turn 1.6s ease-in-out infinite;
+  }
+}
+@keyframes token-turn {
+  50% {
+    box-shadow: 0 0 0 calc(3px * var(--inv)) #f0c977, 0 0 calc(28px * var(--inv)) calc(8px * var(--inv)) rgba(240, 201, 119, 0.55);
+  }
+}
+.token.down {
+  filter: grayscale(1) brightness(0.65);
+}
+.token.down::after {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  background: linear-gradient(45deg, transparent 45%, #e5555f 45% 55%, transparent 55%), linear-gradient(-45deg, transparent 45%, #e5555f 45% 55%, transparent 55%);
+  pointer-events: none;
+}
+.token-hp {
+  position: absolute;
+  inset: calc(-1 * var(--ring) - 2px * var(--inv));
+  border-radius: 50%;
+  pointer-events: none;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring)), #000 calc(100% - var(--ring) + 0.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring)), #000 calc(100% - var(--ring) + 0.5px));
+}
+
+/* the DM's list of encounters to put on the map (components/BoardMonsters.tsx) */
+.monsters-list {
+  flex-basis: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.monsters-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+.monsters-list .monsters-name {
+  font-weight: 600;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.monsters-list .muted {
+  flex: 1 1 200px;
+  font-size: 13px;
+}
+
+/* the DM's notes from the Workshop map (DM only): a gold pin and its line of text, the same size at any zoom */
+.board-notes { position: absolute; inset: 0; pointer-events: none; }
+.board-note { position: absolute; display: flex; align-items: flex-start; gap: 2px; transform-origin: 11px 21px; margin: -21px 0 0 -11px; }
+.board-note svg { flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+.board-note svg path { fill: #d4a64a; stroke: #1c1815; stroke-width: 1.5; }
+.board-note svg circle { fill: #1c1815; }
+.board-note span { max-width: 220px; padding: 2px 7px; border-radius: 6px; background: rgba(17, 14, 12, .86); color: #f3e6c8; font-size: 12px; font-weight: 600; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-theme="light"] .board-note span { background: rgba(250, 240, 218, .92); color: #3a2a1c; box-shadow: 0 1px 3px rgba(60, 40, 20, .35); }
+
+/* sight: what a player's tokens can't see (the map stays faintly there); walls while the DM paints them */
+.board-fog.unseen { opacity: .82; }
+.board-fog.walls { opacity: .55; image-rendering: pixelated; }
+
+/* lines drawn during play */
+.board-drawings { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.board-drawings path { fill: none; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .55)); }
+
+/* the picked token's light and darkvision */
+.board-tools .mini-select { min-height: 36px; width: auto; max-width: 13rem; padding: 0 10px; font-size: 13px; }

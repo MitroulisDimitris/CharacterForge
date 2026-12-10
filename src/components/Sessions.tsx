@@ -12,6 +12,8 @@ import { Crest, MoreMenu } from "./Hero";
 import { DrawerHead, DrawerScrim, MainNav, MenuButton, type Place } from "./MainMenu";
 import { Lookup } from "./Lookup";
 import { EncountersTab } from "./Encounters";
+import { MapTab } from "./SessionMap";
+import { PlayerBoard } from "./PlayerBoard";
 import { cardOf, FeatWarn, LiveView, MemberView, OnlyYou, PartyTab } from "./Party";
 import type { Live } from "../live";
 import { NotesTab } from "./NotesTabs";
@@ -117,7 +119,7 @@ export function SessionPage({
       }
       return !f;
     });
-  const [hostTab, setHostTab] = useState<"lookup" | "party" | "encounters" | "rolls" | "notes">("lookup");
+  const [hostTab, setHostTab] = useState<"lookup" | "party" | "encounters" | "map" | "rolls" | "notes">("lookup");
   // Dice at the table: the players' rolls tonight; a gold dot on "Rolls" when new ones came in.
   const [rolls] = useTableRolls(session.id, isHost);
   // Rolls from before the page opened count as seen.
@@ -331,7 +333,7 @@ export function SessionPage({
   const hostBody = (
     <>
       <nav className="tabs" role="tablist">
-        {(["lookup", "party", "encounters", "rolls", "notes"] as const).map((t) => (
+        {(["lookup", "party", "encounters", "map", "rolls", "notes"] as const).map((t) => (
           <button
             key={t}
             role="tab"
@@ -342,7 +344,7 @@ export function SessionPage({
               setViewMember(null);
             }}
           >
-            {t === "lookup" ? "Lookup" : t === "party" ? "Party" : t === "encounters" ? "Encounters" : t === "rolls" ? "Rolls" : "Notes"}
+            {t === "lookup" ? "Lookup" : t === "party" ? "Party" : t === "encounters" ? "Encounters" : t === "map" ? "Map" : t === "rolls" ? "Rolls" : "Notes"}
             {t === "party" && members.length > 0 && <span className="tab-count">{members.length}</span>}
             {t === "rolls" && unseenRolls && <span className="tab-dot" aria-label="New rolls" />}
           </button>
@@ -370,6 +372,7 @@ export function SessionPage({
         {hostTab === "encounters" && (
           <EncountersTab sessionId={session.id} system={session.system} hostMembers={members} onPlayersChanged={() => setTick((n) => n + 1)} />
         )}
+        {hostTab === "map" && <MapTab sessionId={session.id} userId={userId} members={members} system={session.system} />}
         {hostTab === "rolls" && <HostRolls rolls={rolls} roster={roster ?? []} members={members} systemId={session.system} />}
         {hostTab === "notes" && <NotesTab sessionId={session.id} />}
       </div>
@@ -378,6 +381,7 @@ export function SessionPage({
 
   const playerBody = (
     <>
+      {membership && !ended && <PlayerBoard sessionId={session.id} userId={userId} membership={membership} />}
       {membership && !ended ? (
         <PlayerTable sessionId={session.id} membership={membership} systemId={session.system} onOpenSheet={() => onOpenSheet(membership.character_id, membership.id)}>
           {myState}

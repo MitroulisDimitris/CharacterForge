@@ -28,6 +28,7 @@ import {
 import type { Encounter } from "../encounters";
 import { applyDamage, applyHealing, CONDITIONS, currentHp, DAMAGE_TYPES, setTemp, toggleCondition, type Live } from "../live";
 import { getMonster, type Monster } from "../lookup";
+import { syncFight } from "../board";
 import { sessionError, setLive } from "../sessions";
 import { cardOf, ConditionChips, HpBar, OnlyYou, type HostMember } from "./Party";
 import { MoreMenu } from "./Hero";
@@ -80,6 +81,22 @@ export function CombatView({
   }, [members, system]);
   const liveOf = (id: string): Live => playerLive[id] ?? members.find((m) => m.id === id)?.live ?? {};
 
+  /** The board (maps in sessions) shows whose turn it is and who's down; a failure there doesn't stop the fight. */
+  const toBoard = (value: Combat | null, fresh: Record<string, Live> = {}) =>
+    void syncFight(
+      encounter.session_id,
+      value && {
+        started: value.started,
+        turnId: value.fighters[value.turn]?.id ?? null,
+        fighters: value.fighters.map((f) => ({
+          id: f.id,
+          kind: f.kind,
+          name: f.name,
+          down: f.kind === "player" ? !!info[f.id]?.max && currentHp(fresh[f.id] ?? liveOf(f.id), info[f.id].max) === 0 : isDown(f),
+        })),
+      },
+    ).catch(() => {});
+
   // ---- saving: debounced, flushed when leaving ----
   const pending = useRef<Combat | null | undefined>(undefined);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -92,6 +109,7 @@ export function CombatView({
       setSaveState("Saving…");
       await saveCombat(encounter.id, value);
       setSaveState("Saved");
+      toBoard(value);
     } catch (e) {
       setSaveState("");
       setError(`Couldn't save the fight: ${sessionError(e)}`);
@@ -187,6 +205,7 @@ export function CombatView({
     setPlayerLive((p) => ({ ...p, [id]: next }));
     try {
       await setLive(id, next);
+      toBoard(combat, { [id]: next }); // a player at 0 HP greys out on the board now, not at the next save
       onPlayersChanged();
     } catch (e) {
       setError(sessionError(e));

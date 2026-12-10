@@ -212,6 +212,10 @@ it would log them out. Use the test account (`CF_TEST_EMAIL` / `CF_TEST_PASSWORD
   demo page source `scripts/mapicons/builder.html`, run from `reference/map-symbols/builder/index.html`.
   A quick look at new pieces: `node scripts/mapicons/preview.mjs <ids> --scale=1`. Browser check `node scripts/qa-maplayers.mjs`
   (old maps must look the same; layers; all ready maps build).
+- **Maps in sessions (2026-12-10):** plan and status `docs/maps-in-sessions.md`. Grid rules `src/grid.ts`, data + Realtime `src/board.ts` (tables
+  `session_maps` / `session_boards` / `session_tokens` / `session_areas`; players never receive hidden rows, move only via `move_my_token`),
+  UI `components/SessionMap.tsx` (DM Map tab), `PlayerBoard.tsx`, `useBoard.ts`, `Board.tsx` + its layers (`BoardAreas`, `BoardFog`, `BoardSight`, `BoardNotes`, `BoardDrawings`) and panels (`AreaPanel`, `FogPanel`, `SightPanel`, `PenPanel`, `BoardMonsters`); sight rules `src/vision.ts`, drawings `src/boardDrawings.ts`; DM notes come from the Workshop map (`loadNotes`, builder tool K, `scripts/qa-map-notes.mjs`). Browser check `node scripts/qa-session-map.mjs [light] [phone]`
+  (needs `CF_TEST2_EMAIL` / `CF_TEST2_PASSWORD`, the second test account, as the player).
 - **Levels 6–10 (done 2026-12-03, user's request):** plan, book notes and per-task write-ups in `docs/levels-6-10.md`.
   Class tables `data2014/tables.ts` (`TABLE_MAX_LEVEL`); features 6–10 `data2014/features610.ts` (merged by `with610` in
   `data2014/classes.ts`, also 7th/9th subclass spells); 4th/5th spells `data2014/spells45.ts`. Tests `levels610.test.ts`,

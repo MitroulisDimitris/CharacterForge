@@ -50,7 +50,6 @@ game nights as the group plays, until the host ends it.
 ## Non-goals (for now)
 
 - Scheduling game nights, attendance, or reminders
-- Maps, battle grids, or a virtual tabletop
 - Real-time chat
 - Publishing to the App Store or Google Play
 - Automating every rule in combat (the host still runs the game; the app keeps track)

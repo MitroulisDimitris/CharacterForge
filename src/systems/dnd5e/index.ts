@@ -44,6 +44,7 @@ const CREDITS_2014 =
   "Includes material from the System Reference Document 5.1 by Wizards of the Coast LLC (CC-BY-4.0).";
 
 const tableCard5e = (_c: Character, d: Derived): TableCard => ({
+  darkvision: d.darkvision,
   hpInfo: d.breakdowns.hp,
   ac: d.ac,
   hpMax: d.hpMax,
