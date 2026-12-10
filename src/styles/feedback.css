@@ -366,3 +366,24 @@ body:has(.fb-pick-banner) * {
   }
 }
 
+/* Phones: the button steps aside while scrolling down, and while a dialog is open or a field has the keyboard, so it
+   never sits on a dialog's buttons or a search box's clear button (phone tour 2026-12-10). */
+@media (max-width: 640px) {
+  .fb-fab {
+    transition:
+      transform 0.25s ease,
+      opacity 0.25s ease;
+  }
+  .fb-fab.fb-tucked,
+  body:has([aria-modal="true"]) .fb-fab,
+  body:has(input:focus, textarea:focus, select:focus, [contenteditable="true"]:focus) .fb-fab {
+    transform: translateX(80px);
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+  .fb-fab {
+    transition: none;
+  }
+}

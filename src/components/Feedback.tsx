@@ -132,8 +132,29 @@ function sendProblem(e: unknown): string {
   return msg ? `the server said “${msg.slice(0, 120)}”` : "something went wrong";
 }
 
+/** Phones only: the floating button steps aside while the page is scrolled down (back on scrolling up, at the top or
+ *  the bottom), so it doesn't sit on buttons near the right edge (phone tour 2026-12-10). Dialogs and typing hide it in CSS. */
+function useTucked() {
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    const phone = window.matchMedia("(max-width: 640px)");
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const end = y + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      if (!phone.matches || y < 40 || end) setTucked(false);
+      else if (Math.abs(y - last) > 6) setTucked(y > last);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return tucked;
+}
+
 export function FeedbackWidget() {
   const [open, setOpen] = useState(false);
+  const tucked = useTucked();
   const [view, setView] = useState<"new" | "list">("new");
   const [items, setItems] = useState<(FeedbackItem & { mine: boolean; sender: string })[]>([]);
   const [uid, setUid] = useState<string | null>(null);
@@ -355,7 +376,7 @@ export function FeedbackWidget() {
   return (
     <>
       {!open && !picking && (
-        <button className="fb-fab" data-fb-ui onClick={start} title="Give feedback on anything you see" aria-label="Feedback">
+        <button className={`fb-fab${tucked ? " fb-tucked" : ""}`} data-fb-ui onClick={start} title="Give feedback on anything you see" aria-label="Feedback">
           <span aria-hidden>✎</span> <span className="fb-label">Feedback</span>
           {openCount > 0 && <span className="fb-count">{openCount}</span>}
         </button>

@@ -9,6 +9,7 @@ import { Card, ChipPicker, Counter, Field, Segmented, Select } from "../../../co
 import { AbilityPreview, ChangePreview, WithPreview, useHover } from "./Preview";
 import { deriveWith } from "../preview";
 import { SKILL_INFO } from "../data/skillInfo";
+import { hoverOr } from "../../../pointer";
 
 export function BackgroundTab({ c, d, set, books }: TabProps<Character, Derived>) {
   const R = d.rules;
@@ -43,7 +44,7 @@ export function BackgroundTab({ c, d, set, books }: TabProps<Character, Derived>
     <div className="stack">
       <Card todo="background" title="Background">
         <WithPreview
-          panel={<Panel before={before} after={after} title={shownBg ? shownBg.name : "Your background"} previewing={!!previewId} chips={bgChips} empty="Hover a background to see the skills and extras it gives you." />}
+          panel={<Panel before={before} after={after} title={shownBg ? shownBg.name : "Your background"} previewing={!!previewId} chips={bgChips} empty={hoverOr("Hover a background to see the skills and extras it gives you.", "Tap a background to pick it and see the skills and extras it gives you.")} />}
         >
         <div className="option-grid">
           {list.map((b) => (

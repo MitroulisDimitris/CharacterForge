@@ -78,12 +78,13 @@ export function ClassCards(props: ClassCardsProps) {
         <p className="lead">{CL.summary}</p>
         {first ? (
           <dl className="prof-list">
+            {/* the class's own; the whole character's list (race, background, feats too) is on Skills & Languages */}
             <dt>Armor</dt>
-            <dd>{d.armorText}</dd>
+            <dd>{CL.armor.map((a) => (a === "shield" ? "shields" : `${a} armor`)).join(", ") || "None"}</dd>
             <dt>Weapons</dt>
-            <dd>{d.weaponText}</dd>
+            <dd>{CL.weaponText || "None"}</dd>
             <dt>Tools</dt>
-            <dd>{d.tools || "None"}</dd>
+            <dd>{[...CL.tools, ...(CL.toolChoice ? [CL.toolChoice.label] : [])].join(", ") || "None"}</dd>
             <dt>Raise first</dt>
             <dd>{CL.primary}</dd>
           </dl>

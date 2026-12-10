@@ -12,6 +12,7 @@ import { useState } from "react";
 import { AldricStrip, AskAldric } from "../../../components/AldricStrip";
 import { CLASS_QUESTIONS } from "../data2014/helper";
 import { SUBCLASS_HELP, beginnerSub, matchSubclasses, questionsFor, subKey } from "../data2014/subclassHelper";
+import { hoverOr } from "../../../pointer";
 
 /** What the subclass choice means, in plain words. */
 const WHAT: Record<string, string> = {
@@ -108,14 +109,14 @@ export function SubclassPicker({ c, d, set, books, previewWith }: TabProps<Chara
   ) : (
     <div className="preview-card">
       <PreviewHead title={CL.subclassLabel} previewing={false} empty />
-      <p className="small-text">Hover an option to see what it gives you and how it changes your character.</p>
+      <p className="small-text">{hoverOr("Hover an option to see what it gives you and how it changes your character.", "Tap an option to pick it and see what it gives you and how it changes your character.")}</p>
     </div>
   );
 
   return (
     <>
       <p className="choice-intro">
-        Your {CL.subclassLabel.toLowerCase()} is {what}. It gives you powers now and more as you level up, and it can't be changed later. Hover one to see what it gives you.
+        Your {CL.subclassLabel.toLowerCase()} is {what}. It gives you powers now and more as you level up, and it can't be changed later. {hoverOr("Hover one to see what it gives you.", "Tap one to pick it and see what it gives you.")}
       </p>
       {help &&
         (aldric ? (

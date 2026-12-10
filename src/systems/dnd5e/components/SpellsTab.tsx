@@ -15,6 +15,7 @@ import { bookRef, useSpellTexts, type FullSpellText } from "../../../spellText";
 import { SpellParts } from "../../../components/SpellParts";
 import { searchFilter } from "../../../search";
 import { MultiSpells } from "./SpellsMulti";
+import { hoverOr } from "../../../pointer";
 
 /**
  * Spells tab, two views (UI rules: calm first):
@@ -352,7 +353,7 @@ export function LearnSpells({ c, d, set, core, always, sec = (x) => x }: { c: Ch
   ) : (
     <div className="preview-card">
       <PreviewHead title="Pick your spells" previewing={false} empty />
-      <p className="muted small-text">Hover a spell to see it at your level, next to the spells you've already picked.</p>
+      <p className="muted small-text">{hoverOr("Hover a spell to see it at your level, next to the spells you've already picked.", "Tap a spell to pick it and see it at your level, next to the spells you've already picked.")}</p>
     </div>
   );
 

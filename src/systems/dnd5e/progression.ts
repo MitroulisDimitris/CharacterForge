@@ -245,7 +245,7 @@ export const progression5e: Progression<Character, Derived> = {
       out.push({
         id: `${level}:hp`,
         level,
-        title: "Optional: roll your hit die",
+        title: "Roll your hit die",
         detail: `You gain the average (${CL.hitDie / 2 + 1}) plus your Constitution modifier. If you'd rather leave it to the dice, roll a d${CL.hitDie} and enter it instead.`,
         tab: "class",
         section: "hit-points",

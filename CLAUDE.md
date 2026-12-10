@@ -137,8 +137,10 @@ every skin; the Dark skin is the reference look.
     "Choose now"), 1–2 plain sentences, optional "Tip". They must also open on keyboard focus and tap.
 
 **Accessibility**
-17. Text contrast ≥ 4.5:1; touch targets ≥ 44 px; real buttons and links; colours that must be told
-    apart also differ in lightness or shape.
+17. Text contrast ≥ 4.5:1; real buttons and links; colours that must be told apart also differ in lightness or shape.
+    **Phones: keep it compact** (user, 2026-12-10: "for my preferences they are even too big"). Only the main action
+    (crimson button) is big; secondary buttons, bars, chips and links stay small and tight (about 32–40 px tall is
+    fine, small icons and links smaller). Don't grow things to 44 px for the sake of a tap-target rule.
 
 **Platforms**
 17a. Everything works on **iPhone (iOS Safari), Android, Windows and Mac** (user, 2026-11-19): plan
@@ -211,7 +213,8 @@ it would log them out. Use the test account (`CF_TEST_EMAIL` / `CF_TEST_PASSWORD
   from `scripts/mapicons/` (gen.js builders, sprites.mjs: from above, 8 turns, 1 unit = 10 ft, 70 px a square);
   demo page source `scripts/mapicons/builder.html`, run from `reference/map-symbols/builder/index.html`.
   A quick look at new pieces: `node scripts/mapicons/preview.mjs <ids> --scale=1`. Browser check `node scripts/qa-maplayers.mjs`
-  (old maps must look the same; layers; all ready maps build).
+  (old maps must look the same; layers; all ready maps build). **Off on phones** (user, 2026-12-10): `usePhone` in `Workshop.tsx`: no New map and no ⋯ menu; a map opens in the view-only `MapViewer.tsx` (drawn by `drawForSession`, 2048 px). Check `node scripts/qa-map-viewer.mjs [light]`.
+- Phone tour (2026-12-10): `node scripts/qa-phone-tour.mjs [dark|light]` walks a new player and a DM through the app on an iPhone-sized touch screen (second test account) and lists small tap targets, tiny text and covered buttons; pictures in `test-results/phone-tour/`. On phones the feedback button steps aside while scrolling down, in dialogs and while typing (`useTucked` in `Feedback.tsx`).
 - **Maps in sessions (2026-12-10):** plan and status `docs/maps-in-sessions.md`. Grid rules `src/grid.ts`, data + Realtime `src/board.ts` (tables
   `session_maps` / `session_boards` / `session_tokens` / `session_areas`; players never receive hidden rows, move only via `move_my_token`),
   UI `components/SessionMap.tsx` (DM Map tab), `PlayerBoard.tsx`, `useBoard.ts`, `Board.tsx` + its layers (`BoardAreas`, `BoardFog`, `BoardSight`, `BoardNotes`, `BoardDrawings`) and panels (`AreaPanel`, `FogPanel`, `SightPanel`, `PenPanel`, `BoardMonsters`); sight rules `src/vision.ts`, drawings `src/boardDrawings.ts`; DM notes come from the Workshop map (`loadNotes`, builder tool K, `scripts/qa-map-notes.mjs`). Browser check `node scripts/qa-session-map.mjs [light] [phone]`
@@ -312,6 +315,7 @@ it would log them out. Use the test account (`CF_TEST_EMAIL` / `CF_TEST_PASSWORD
 - Spells with no effect on a monster (2026-11-23): `src/spellImmunity.ts` (rules from each spell's text,
   plus the condition-immunity rule), shown folded on the monster page (`NoEffectSpells`).
 - **Security headers** (2026-12-10): `scripts/headers.mjs` writes `dist/_headers` after `vite build` (Cloudflare Pages: a strict Content-Security-Policy, only this site + Supabase; the map builder's inline scripts allowed by their hash, worked out at build). A new outside address (fonts, images, an API) must be added there or it's blocked. Check: `node scripts/serve-headers.mjs 4174`, then `node scripts/qa-headers.mjs` and `node scripts/qa-session-map.mjs http://localhost:4174`.
+- **Hover → Tap:** help text that says "Hover…" uses `hoverOr(hoverText, tapText)` from `src/pointer.ts`; on touch screens a tap usually picks too, so the tap text says so.
 - **No regex lookbehind** (`(?<=…)`, `(?<!…)`) in app code: Safari before 16.4 fails to parse the
   whole module. Use `\b` or capture groups.
 - Portraits (2026-11-20): `portrait` on every character = a 256 px JPEG data URL (`src/portrait.ts`, crop dialog

@@ -7,6 +7,7 @@ import type { Derived } from "../derive";
 import type { ChangeLine } from "../../types";
 import { diffDerived } from "../preview";
 import { Radar } from "../../../components/Radar";
+import { hoverOr } from "../../../pointer";
 
 /** Hover/focus state for a list of options; `bind(id)` goes on each option. */
 export function useHover<T extends string>() {
@@ -112,7 +113,7 @@ export function AbilityPreview({ before, after, title, previewing, chips = [], e
           );
         }}
       />
-      {after ? <ChangeList lines={changes} /> : <p className="muted small-text">{empty ?? "Hover an option to see what it changes."}</p>}
+      {after ? <ChangeList lines={changes} /> : <p className="muted small-text">{empty ?? hoverOr("Hover an option to see what it changes.", "Tap an option to pick it and see what it changes.")}</p>}
       {chips.length > 0 && (
         <div className="chip-row">
           {chips.map((t) => (
@@ -131,7 +132,7 @@ export function ChangePreview({ before, after, title, previewing, chips = [], em
   return (
     <div className="preview-card">
       <PreviewHead title={title} previewing={previewing} empty={!after} />
-      {after ? <ChangeList lines={diffDerived(before, after)} /> : <p className="muted small-text">{empty ?? "Hover an option to see what it changes."}</p>}
+      {after ? <ChangeList lines={diffDerived(before, after)} /> : <p className="muted small-text">{empty ?? hoverOr("Hover an option to see what it changes.", "Tap an option to pick it and see what it changes.")}</p>}
       {chips.length > 0 && (
         <div className="chip-row">
           {chips.map((t) => (

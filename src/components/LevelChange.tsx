@@ -122,9 +122,14 @@ export function LevelChangeDialog({ system, char: liveChar, books, pending, mode
   const dNow: DerivedBase = useMemo(() => system.derive(current, books), [system, current, books]);
   const unlock = steps[step];
   const tab = unlock ? system.tabs.find((t) => t.id === unlock.tab) ?? system.tabs[0] : undefined;
-  const done = unlock?.isDone ? unlock.isDone(dNow) : undefined;
-  /** Live rule checks for this step's tab, so the player sees exactly what's missing. */
-  const notes = unlock ? dNow.warnings.filter((w) => w.tab === unlock.tab && w.level !== "info").slice(0, 4) : [];
+  // An optional step has nothing to finish: no "Not done yet", and Done always works (phone tour 2026-12-10).
+  const done = unlock?.isDone && !unlock.optional ? unlock.isDone(dNow) : undefined;
+  /** Live rule checks for this step, so the player sees exactly what's missing: only its own section's when it has
+   *  one (other to-dos on the same tab, e.g. skipped level-1 picks, aren't this step's business). */
+  const notes =
+    unlock && !unlock.optional
+      ? dNow.warnings.filter((w) => w.tab === unlock.tab && w.level !== "info" && (!unlock.section || !w.section || w.section === unlock.section)).slice(0, 4)
+      : [];
 
   const commit = (c: BaseCharacter, p: string[]) => {
     setCurrent(c);

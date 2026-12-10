@@ -9,6 +9,9 @@ export function ClassChoicePicker({ choices, pick, onPick, levels, off }: { choi
   const pickedNew = others.some((x) => x.id === pick);
   const [showAll, setShowAll] = useState(pickedNew);
   const open = showAll || pickedNew;
+  // none of the other classes is allowed yet: no link to a list of greyed-out cards, just the rule (phone tour 2026-12-10)
+  const openCount = others.filter((x) => !x.blocked).length;
+  const noneOpen = others.length > 0 && openCount === 0 && !pickedNew;
   const option = (x: ClassChoice) => (
     <button
       key={x.id}
@@ -27,11 +30,16 @@ export function ClassChoicePicker({ choices, pick, onPick, levels, off }: { choi
     <section className="mc-choice" aria-label="Which class">
       <h4>Which class?</h4>
       <p className="muted">
-        {levels > 1 ? `All ${levels} new levels go to the class you pick.` : "The new level can go to a class you have, or start another one."}
+        {noneOpen
+          ? "A new class needs 13 in its main ability and in your current class's main ability, so this level goes to a class you have."
+          : levels > 1
+            ? `All ${levels} new levels go to the class you pick.`
+            : "The new level can go to a class you have, or start another one."}
         {off ? ` Multiclassing is off in ${off}, so only your classes are offered.` : ""}
       </p>
       <div className="mc-options">{mine.map(option)}</div>
       {others.length > 0 &&
+        !noneOpen &&
         (open ? (
           <>
             <p className="muted mc-note">A new class needs 13 in its main ability and in your current class's. It gives only some of its proficiencies, and no saving throws.</p>
@@ -39,7 +47,7 @@ export function ClassChoicePicker({ choices, pick, onPick, levels, off }: { choi
           </>
         ) : (
           <button type="button" className="link" onClick={() => setShowAll(true)}>
-            Another class… ({others.filter((x) => !x.blocked).length} open to you)
+            Another class… ({openCount} open to you)
           </button>
         ))}
     </section>

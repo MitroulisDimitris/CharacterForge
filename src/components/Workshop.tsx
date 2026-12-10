@@ -1,7 +1,7 @@
 // Workshop (beta): the account's maps (table `maps`, src/maps.ts). The list follows the skin's layout like the
 // other main places; a map opens in the map builder (public/map-builder/, source scripts/mapicons/builder.html),
 // shown full screen in a frame. The builder hands each change over with postMessage; MapEditor saves it.
-// Building is for computers (the user's choice); phones can open the list. docs/map-builder.md has the story.
+// Building is for computers (the user's choice); on phones maps can only be viewed (MapViewer.tsx; user, 2026-12-10). docs/map-builder.md has the story.
 import { useEffect, useRef, useState } from "react";
 import { deleteMap, duplicateMap, listMaps, loadMap, missingTable, saveMap, sizeLabel, type MapData, type MapRow } from "../maps";
 import { skinOf } from "../skins";
@@ -9,11 +9,25 @@ import type { Theme } from "../storage";
 import { Brand, SkinPicker } from "./Brand";
 import { MoreMenu } from "./Hero";
 import { DrawerHead, DrawerScrim, MainNav, MenuButton, type Place } from "./MainMenu";
+import { MapViewer } from "./MapViewer";
 
 const ago = (t: number) => {
   const days = Math.floor((Date.now() - t) / 86400000);
   return days <= 0 ? "Edited today" : days === 1 ? "Edited yesterday" : days < 7 ? `Edited ${days} days ago` : `Edited ${new Date(t).toLocaleDateString()}`;
 };
+
+/** A phone, upright or sideways: the builder is off there (user, 2026-12-10, after the phone tour). */
+const PHONE = "(max-width: 640px), (max-height: 500px)";
+function usePhone() {
+  const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches);
+  useEffect(() => {
+    const q = window.matchMedia(PHONE);
+    const on = () => setPhone(q.matches);
+    q.addEventListener("change", on);
+    return () => q.removeEventListener("change", on);
+  }, []);
+  return phone;
+}
 
 const errText = (e: unknown) =>
   missingTable(e) ? "Maps can't be saved yet: the maps table is missing (supabase/migrations/20261202_maps.sql)." : e instanceof Error ? e.message : "Something went wrong.";
@@ -23,6 +37,8 @@ export function Workshop({ theme, onTheme, go, userId, onOpen }: { theme: Theme;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [menu, setMenu] = useState(false);
+  const phone = usePhone();
+  const [viewing, setViewing] = useState<MapRow | null>(null);
 
   const reload = () =>
     listMaps()
@@ -45,7 +61,7 @@ export function Workshop({ theme, onTheme, go, userId, onOpen }: { theme: Theme;
   };
   const remove = (m: MapRow) => confirm(`Delete "${m.name}"? This can't be undone.`) && act(() => deleteMap(m));
 
-  const newBtn = (
+  const newBtn = !phone && (
     <button type="button" className="btn primary hero-new" onClick={() => onOpen(null)}>
       + New map
     </button>
@@ -58,7 +74,11 @@ export function Workshop({ theme, onTheme, go, userId, onOpen }: { theme: Theme;
         </h1>
         <span className="muted">{maps?.length ? "Your battle maps." : ""}</span>
       </header>
-      <p className="workshop-phone-tip muted">Tip · Build maps on a computer: the builder needs a wide screen.</p>
+      {phone ? (
+        <p className="workshop-phone-note">On a phone you can look at your maps. To make or change one, open the Workshop on a computer or tablet.</p>
+      ) : (
+        <p className="workshop-phone-tip muted">Tip · Build maps on a computer: the builder needs a wide screen.</p>
+      )}
       {error && (
         <div className="welcome-note" role="alert">
           <span>{error}</span>
@@ -72,16 +92,18 @@ export function Workshop({ theme, onTheme, go, userId, onOpen }: { theme: Theme;
       ) : maps.length === 0 ? (
         <div className="empty card">
           <h3>No maps yet</h3>
-          <p className="muted">Paint the ground, place houses, trees and props, or start from a ready map and change anything.</p>
-          <button type="button" className="btn primary" onClick={() => onOpen(null)}>
-            + New map
-          </button>
+          {!phone && <p className="muted">Paint the ground, place houses, trees and props, or start from a ready map and change anything.</p>}
+          {!phone && (
+            <button type="button" className="btn primary" onClick={() => onOpen(null)}>
+              + New map
+            </button>
+          )}
         </div>
       ) : (
         <div className="map-cards" aria-busy={busy}>
           {maps.map((m) => (
             <article className="map-card" key={m.id}>
-              <button type="button" className="map-card-open" onClick={() => onOpen(m.id)}>
+              <button type="button" className="map-card-open" onClick={() => (phone ? setViewing(m) : onOpen(m.id))}>
                 <span className="map-thumb">{m.thumb ? <img src={m.thumb} alt="" /> : <MapIcon />}</span>
                 <span className="map-card-text">
                   <strong>{m.name}</strong>
@@ -91,6 +113,7 @@ export function Workshop({ theme, onTheme, go, userId, onOpen }: { theme: Theme;
                   <span className="muted">{ago(m.updated)}</span>
                 </span>
               </button>
+              {!phone && (
               <MoreMenu label={`More actions for ${m.name}`}>
                 <button type="button" onClick={() => act(() => duplicateMap(m, userId))}>
                   Duplicate
@@ -99,10 +122,12 @@ export function Workshop({ theme, onTheme, go, userId, onOpen }: { theme: Theme;
                   Delete…
                 </button>
               </MoreMenu>
+              )}
             </article>
           ))}
         </div>
       )}
+      {viewing && <MapViewer map={viewing} onClose={() => setViewing(null)} />}
     </>
   );
 
@@ -136,9 +161,11 @@ export function Workshop({ theme, onTheme, go, userId, onOpen }: { theme: Theme;
         <div className="actions">
           <MainNav current="workshop" go={go} />
           <SkinPicker theme={theme} onChange={onTheme} />
-          <button type="button" className="btn primary" onClick={() => onOpen(null)}>
-            + New map
-          </button>
+          {!phone && (
+            <button type="button" className="btn primary" onClick={() => onOpen(null)}>
+              + New map
+            </button>
+          )}
         </div>
       </header>
       <div className="workshop-main">{body}</div>

@@ -5,6 +5,7 @@ import { Card, Segmented } from "../../../components/ui";
 import { ChangePreview, WithPreview, useHover } from "./Preview";
 import { deriveWith } from "../preview";
 import { POOLS, averageGold, classKit, expandKit, goldFormula, pickOf, rollGold, startingEquipment } from "../startingKit";
+import { hoverOr } from "../../../pointer";
 
 /** 2014 starting equipment: the class's (a)/(b) choices + background kit, or gold instead. */
 export function StartingEquipment({ c, d, set, books, applyLabel = "Put it in my inventory" }: TabProps<Character, Derived> & { applyLabel?: string }) {
@@ -27,7 +28,7 @@ export function StartingEquipment({ c, d, set, books, applyLabel = "Put it in my
       title="Your starting kit"
       previewing={!!hovered}
       chips={hovered ? [] : [`AC ${withKit.ac}`, ...withKit.attacks.filter((a) => kitOf(c).some((i) => i.name === a.name)).map((a) => `${a.name} ${a.bonus} · ${a.damage}`)]}
-      empty="Hover an option to see how it changes your AC and attacks. With your picks so far:"
+      empty={hoverOr("Hover an option to see how it changes your AC and attacks. With your picks so far:", "Tap an option to pick it and see how it changes your AC and attacks. With your picks so far:")}
     />
   );
   const { items, missing } = classKit(c, CL);

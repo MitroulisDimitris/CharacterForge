@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { useSmoothHeight } from "./smooth";
 import { ScoreInfo } from "./ScoreInfo";
 import type { Breakdown } from "../systems/types";
+import { hoverOr } from "../pointer";
 
 export function Card({ title, aside, children, className = "", todo }: { title?: ReactNode; aside?: ReactNode; children: ReactNode; className?: string; /** Section id the To do list jumps to. */ todo?: string }) {
   const ref = useRef<HTMLElement>(null);
@@ -106,7 +107,7 @@ export function ChipPicker<T extends string>({
             <strong>{shown.label}:</strong> {shown.hint}
           </>
         ) : (
-          <span className="muted">Hover an option to see what it's for.</span>
+          <span className="muted">{hoverOr("Hover an option to see what it's for.", "Tap an option to pick it and see what it's for.")}</span>
         )}
       </p>
     )}

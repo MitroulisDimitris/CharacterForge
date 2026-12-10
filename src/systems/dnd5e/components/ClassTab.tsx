@@ -240,16 +240,20 @@ export function ClassTab(props: TabProps<Character, Derived>) {
   const dieAt = (l: number) => (multi ? (d.classes.find((k) => k.id === order[l - 1])?.def.hitDie ?? CL.hitDie) : CL.hitDie);
   const nameAt = (l: number) => (multi ? ` · ${d.classes.find((k) => k.id === order[l - 1])?.def.name ?? ""}` : "");
   const avgHp = CL.hitDie / 2 + 1;
+  const picker = is2014 && c.level === 1 && (
+    <Card todo="class" title="Class" aside={<span className="muted">Changing it clears your class choices</span>}>
+      <ClassPicker {...props} />
+      <p className="credits muted">Class icons: Delapouite and Lorc, game-icons.net (CC BY 3.0).</p>
+    </Card>
+  );
+  // Nothing else until a class is picked: the engine falls back to a stand-in class, whose subclasses and hit points
+  // would look like choices to make (phone tour 2026-12-10).
+  if (is2014 && !d.rules.classes.some((k) => k.id === c.cls)) return <div className="stack">{picker}</div>;
 
   return (
     <div className="stack">
       {/* The class is picked at level 1; past that, changing it would mean multiclassing (not supported). */}
-      {is2014 && c.level === 1 && (
-        <Card todo="class" title="Class" aside={<span className="muted">Changing it clears your class choices</span>}>
-          <ClassPicker {...props} />
-          <p className="credits muted">Class icons: Delapouite and Lorc, game-icons.net (CC BY 3.0).</p>
-        </Card>
-      )}
+      {picker}
 
       {d.classes.length > 1 ? (
         d.classes.map((k) => {

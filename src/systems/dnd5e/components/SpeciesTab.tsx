@@ -13,6 +13,7 @@ import { SKILL_INFO } from "../data/skillInfo";
 import { useState } from "react";
 import { AldricStrip, AskAldric } from "../../../components/AldricStrip";
 import { RACE_HELP, RACE_QUESTIONS, matchRaces, raceKey } from "../data2014/raceHelper";
+import { hoverOr } from "../../../pointer";
 
 const asiSummary = (fixed: Partial<Record<Ability, number>> | undefined) =>
   Object.entries(fixed ?? {})
@@ -89,7 +90,7 @@ export function SpeciesTab({ c, d, set, books }: TabProps<Character, Derived>) {
               title={shownSp ? shownSp.name : `Your abilities`}
               previewing={!!previewId}
               chips={shownSp ? [...shownSp.traits.map((t) => t.name), ...(shownSp.lineages ? [`${shownSp.lineages.length} ${(shownSp.lineageLabel ?? "lineage").toLowerCase()} options`] : [])] : []}
-              empty={`Hover a ${word.toLowerCase()} to see exactly what it changes.`}
+              empty={hoverOr(`Hover a ${word.toLowerCase()} to see exactly what it changes.`, `Tap a ${word.toLowerCase()} to pick it and see exactly what it changes.`)}
             />
             </>
           }

@@ -41,6 +41,8 @@ export function CreationStepper({
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     document.documentElement.classList.add("creating");
+    // start at the top: the button that opened creation may have been far down the page (phone tour 2026-12-10)
+    window.scrollTo({ top: 0 });
     return () => document.documentElement.classList.remove("creating");
   }, []);
   useEffect(() => {
