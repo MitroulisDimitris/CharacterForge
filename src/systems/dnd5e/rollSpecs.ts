@@ -20,25 +20,31 @@ function checkParts(d: Derived, ability: Ability, total: number, prof: "none" | 
   return parts;
 }
 
+/** The level of one class (multiclassing: each class has its own; 0 = not taken). */
+const levelIn = (d: Derived, id: string) => d.classes.find((k) => k.id === id)?.level ?? 0;
+/** A class's level when it has the given subclass active (0 otherwise). */
+const subLevel = (d: Derived, sub: string) => d.classes.find((k) => k.subclassActive && k.subclass?.id === sub)?.level ?? 0;
+/** Bard's Jack of All Trades (2nd). */
+const hasJack = (d: Derived) => levelIn(d, "bard") >= 2;
+
 /** Champion's Remarkable Athlete (7th): half PB rounded up on STR, DEX and CON checks without proficiency (PHB p72). */
-const athleteBonus = (d: Derived, a: Ability) =>
-  d.subclassActive && d.subclass?.id === "champion" && d.level >= 7 && (a === "STR" || a === "DEX" || a === "CON") ? Math.ceil(d.pb / 2) : 0;
+const athleteBonus = (d: Derived, a: Ability) => (subLevel(d, "champion") >= 7 && (a === "STR" || a === "DEX" || a === "CON") ? Math.ceil(d.pb / 2) : 0);
 const athletePart = (d: Derived, a: Ability): BonusPart[] => {
   const n = athleteBonus(d, a);
-  const jack = d.cls.id === "bard" && d.level >= 2 ? Math.floor(d.pb / 2) : 0;
+  const jack = hasJack(d) ? Math.floor(d.pb / 2) : 0;
   return n > jack ? [{ label: "Half proficiency, rounded up (Remarkable Athlete)", value: n }] : [];
 };
 
 export const abilityCheck = (d: Derived, a: Ability): RollSpec => {
   const athlete = athletePart(d, a);
-  const jack = !athlete.length && d.cls.id === "bard" && d.level >= 2;
+  const jack = !athlete.length && hasJack(d);
   const items = [...athlete, ...d.itemParts.check];
   const bonus = d.mods[a] + (jack ? Math.floor(d.pb / 2) : 0) + items.reduce((s, p) => s + p.value, 0);
   return { label: `${ABILITY_NAMES[a]} check`, kind: "check", groups: D20, parts: checkParts(d, a, bonus, jack ? "half" : "none", items), tone: "player" };
 };
 
 /** Paladin's Aura of Protection (6th): + CHA modifier (min +1) on saves (PHB p85). */
-const auraParts = (d: Derived): BonusPart[] => (d.cls.id === "paladin" && d.level >= 6 && d.edition === "2014" ? [{ label: "Aura of Protection", value: Math.max(1, d.mods.CHA) }] : []);
+const auraParts = (d: Derived): BonusPart[] => (levelIn(d, "paladin") >= 6 && d.edition === "2014" ? [{ label: "Aura of Protection", value: Math.max(1, d.mods.CHA) }] : []);
 
 export const savingThrow = (d: Derived, s: Derived["saves"][number]): RollSpec => ({
   label: `${ABILITY_NAMES[s.ability]} saving throw`,
@@ -50,7 +56,7 @@ export const savingThrow = (d: Derived, s: Derived["saves"][number]): RollSpec =
 
 export const skillCheck = (d: Derived, s: Derived["skills"][number]): RollSpec => {
   const athlete = s.proficient ? [] : athletePart(d, s.ability);
-  const jack = !s.proficient && !athlete.length && d.cls.id === "bard" && d.level >= 2;
+  const jack = !s.proficient && !athlete.length && hasJack(d);
   return {
     label: `${s.name} (${ABILITY_NAMES[s.ability]})`,
     kind: "check",
@@ -63,7 +69,7 @@ export const skillCheck = (d: Derived, s: Derived["skills"][number]): RollSpec =
 export const initiativeRoll = (d: Derived): RollSpec => ({ label: "Initiative", kind: "check", groups: D20, parts: checkParts(d, "DEX", d.initiative, "none", [...athletePart(d, "DEX"), ...d.itemParts.check]), tone: "player" });
 
 /** A Champion's Improved Critical: 19 or 20. */
-export const critOn = (d: Derived) => (d.subclassActive && d.subclass?.id === "champion" && d.level >= 3 ? 19 : 20);
+export const critOn = (d: Derived) => (subLevel(d, "champion") >= 3 ? 19 : 20);
 
 const numberOf = (s: string) => {
   const m = /^\s*([+−-])\s*(\d+)\s*$/.exec(s);
@@ -156,12 +162,16 @@ const DIVINE_STRIKE: Record<string, string> = { life: "radiant", nature: "cold, 
 export function classRolls(d: Derived): ClassRoll[] {
   const out: ClassRoll[] = [];
   const has = (name: string) => d.featureGroups.some((g) => g.items.some((i) => i.name === name));
-  const L = d.level;
-  const sub = d.subclassActive ? d.subclass?.id : undefined;
   const con: BonusPart[] = [{ label: "Constitution", value: d.mods.CON }];
-  const hd = d.cls.hitDie;
-  out.push({ name: "Hit Die", note: `Short rest: spend one of your ${d.hitDice} to heal`, text: withParts(`1d${hd}`, con), spec: heal("Hit Die", 1, hd, con) });
-  const id = d.cls.id;
+  // Multiclassing: one Hit Die roll per die size
+  for (const { die: hd } of d.hitDiceBySize)
+    out.push({ name: d.hitDiceBySize.length > 1 ? `Hit Die (d${hd})` : "Hit Die", note: `Short rest: spend one of your ${d.hitDice} to heal`, text: withParts(`1d${hd}`, con), spec: heal("Hit Die", 1, hd, con) });
+  // each class's dice at its own class level
+  for (const k of d.classes) classRollsOf(d, k.id, k.level, k.subclassActive ? k.subclass?.id : undefined, has, out);
+  return out;
+}
+
+function classRollsOf(d: Derived, id: string, L: number, sub: string | undefined, has: (name: string) => boolean, out: ClassRoll[]) {
   if (id === "fighter") {
     const p = [{ label: "Fighter level", value: L }];
     out.push({ name: "Second Wind", note: "Bonus action · once per short or long rest", text: withParts("1d10", p), spec: heal("Second Wind", 1, 10, p) });
@@ -205,8 +215,8 @@ export function classRolls(d: Derived): ClassRoll[] {
   }
   if (id === "cleric" && L >= 8 && sub && DIVINE_STRIKE[sub] && has("Divine Strike"))
     out.push({ name: "Divine Strike", note: "Once per turn, on a weapon hit", text: `1d8 ${DIVINE_STRIKE[sub]}`, spec: { ...dmg("Divine Strike", 1, 8, DIVINE_STRIKE[sub]), via: "melee" } });
-  if (has("Blessed Strikes")) out.push({ name: "Blessed Strikes", note: "Once per turn, a cantrip or weapon attack (instead of the domain's 8th-level feature)", text: "1d8 radiant", spec: dmg("Blessed Strikes", 1, 8, "radiant") });
-  if (has("Favored Foe")) {
+  if (id === "cleric" && has("Blessed Strikes")) out.push({ name: "Blessed Strikes", note: "Once per turn, a cantrip or weapon attack (instead of the domain's 8th-level feature)", text: "1d8 radiant", spec: dmg("Blessed Strikes", 1, 8, "radiant") });
+  if (id === "ranger" && has("Favored Foe")) {
     const sides = L >= 6 ? 6 : 4;
     out.push({ name: "Favored Foe", note: "First hit each turn on the marked creature", text: `1d${sides}`, spec: dmg("Favored Foe", 1, sides, "extra damage") });
   }
@@ -244,7 +254,6 @@ export function classRolls(d: Derived): ClassRoll[] {
     out.push({ name: "Restorative Reagents", note: "Temporary hit points from your elixir", text: withParts("2d6", p), spec: { ...heal("Restorative Reagents", 2, 6, p), unit: "temporary hit points" } });
   }
   if (id === "sorcerer" && sub === "wild") out.push({ name: "Wild Magic Surge", note: "After a 1st-level or higher sorcerer spell, if the DM asks", text: "d20 (a 1 surges)", spec: { label: "Wild Magic Surge check", kind: "free", groups: [{ n: 1, sides: 20 }], tone: "player" } });
-  return out;
 }
 
 // ---------- Spells (user, 2026-11-22: "roll dice on my spells from my character page") ----------
@@ -274,12 +283,13 @@ export interface SpellAdd {
 export function spellDamageAdds(d: Derived, s: Spell, ability: Ability): SpellAdd[] {
   const has = (name: string) => d.featureGroups.some((g) => g.items.some((i) => i.name === name));
   const onList = (cls: string) => (s.lists ?? []).some((l) => l.split("@")[0] === cls);
-  const own = ability === d.castAbility;
+  // cast with that class's own ability (multiclassing: each class has its own)
+  const ownTo = (id: string) => ability === d.classes.find((k) => k.id === id)?.casting.castAbility;
   const out: SpellAdd[] = [];
-  if (d.cls.id === "cleric" && s.level === 0 && own && onList("cleric") && has("Potent Spellcasting")) out.push({ part: { label: "Wisdom (Potent Spellcasting)", value: d.mods.WIS } });
+  if (levelIn(d, "cleric") && s.level === 0 && ownTo("cleric") && onList("cleric") && has("Potent Spellcasting")) out.push({ part: { label: "Wisdom (Potent Spellcasting)", value: d.mods.WIS } });
   const ancestry = /\(([A-Za-z]+)\)/.exec(d.subOption?.name ?? "")?.[1]?.toLowerCase();
   if (ancestry && has("Elemental Affinity")) out.push({ part: { label: "Charisma (Elemental Affinity)", value: d.mods.CHA }, type: ancestry });
-  if (d.cls.id === "wizard" && s.school === "Evocation" && own && onList("wizard") && has("Empowered Evocation")) out.push({ part: { label: "Intelligence (Empowered Evocation)", value: d.mods.INT } });
+  if (levelIn(d, "wizard") && s.school === "Evocation" && ownTo("wizard") && onList("wizard") && has("Empowered Evocation")) out.push({ part: { label: "Intelligence (Empowered Evocation)", value: d.mods.INT } });
   return out;
 }
 

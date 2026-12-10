@@ -4,6 +4,7 @@ import type { Armor, ArmorCategory, Weapon } from "../data/equipment";
 import { featIn } from "../rules";
 import type { ClassView, Ctx } from "./context";
 import type { Feats } from "./feats";
+import { MC_PROFICIENCIES } from "../data2014/multiclass";
 
 /** Weapons races are trained in (2014). Keyed by species id or lineage id. */
 const RACE_WEAPONS: Record<string, string[]> = {
@@ -13,10 +14,11 @@ const RACE_WEAPONS: Record<string, string[]> = {
   drow: ["Rapier", "Shortsword", "Hand Crossbow"],
 };
 
-export function armorAndWeapons(x: Ctx, k: ClassView, { feats, featTab, featSection }: Feats, bonuses: Record<Ability, { amount: number; from: string }[]>) {
+/** The first class gives all its proficiencies; an added class only the Multiclassing Proficiencies table's, plus
+ *  what its subclass grants (Life Domain's heavy armor, Hexblade's medium armor and martial weapons). */
+export function armorAndWeapons(x: Ctx, k: ClassView, { feats, featTab, featSection }: Feats, bonuses: Record<Ability, { amount: number; from: string }[]>, more: ClassView[] = []) {
   const { c, R, species, lineage, warnings } = x;
   const { def: CL, subclass, active: subclassActive } = k;
-  const level = k.level;
   const armorProfs = new Set<ArmorCategory>(CL.armor);
   if (subclassActive) subclass!.armor?.forEach((a) => armorProfs.add(a));
   if (lineage?.id === "mountain" && species.id === "dwarf14") ["light", "medium"].forEach((a) => armorProfs.add(a as ArmorCategory));
@@ -25,21 +27,38 @@ export function armorAndWeapons(x: Ctx, k: ClassView, { feats, featTab, featSect
     if (a) armorProfs.add(a);
     if (f.id === "moderatelyArmored") armorProfs.add("shield");
   }
-  const martialProf = !!CL.weapons.martial || (subclassActive && !!subclass!.martial);
+  let martialProf = !!CL.weapons.martial || (subclassActive && !!subclass!.martial);
+  let simpleProf = !!CL.weapons.simple;
+  const moreWeapons: string[] = [];
+  const morePicked: string[] = [];
+  for (const m of more) {
+    const mc = MC_PROFICIENCIES[m.def.id];
+    mc?.armor.forEach((a) => armorProfs.add(a));
+    if (mc?.simple) simpleProf = true;
+    if (mc?.martial) martialProf = true;
+    moreWeapons.push(...(mc?.weapons ?? []));
+    if (m.active) {
+      m.subclass!.armor?.forEach((a) => armorProfs.add(a));
+      if (m.subclass!.martial) martialProf = true;
+      moreWeapons.push(...(m.subclass!.weapons ?? []));
+      if (m.subclass!.picks?.grants) morePicked.push(...m.c.subclassPicks.filter((p) => m.subclass!.picks!.options.some((o) => o.id === p)));
+    }
+  }
   // Weapons a subclass picks (Bladesinging, Kensei) count only once that subclass is active.
-  const pickedWeapons = subclassActive && subclass!.picks?.grants ? c.subclassPicks.filter((p) => subclass!.picks!.options.some((o) => o.id === p)) : [];
+  const pickedWeapons = [...(subclassActive && subclass!.picks?.grants ? c.subclassPicks.filter((p) => subclass!.picks!.options.some((o) => o.id === p)) : []), ...morePicked];
   const weaponList = new Set([
     ...(CL.weapons.list ?? []),
     ...(RACE_WEAPONS[species.id] ?? []),
     ...(lineage ? (RACE_WEAPONS[lineage.id] ?? []) : []),
     ...(subclassActive ? (subclass!.weapons ?? []) : []),
     ...pickedWeapons,
+    ...moreWeapons,
   ]);
-  const weaponProficient = (w: Weapon) => (w.simple ? !!CL.weapons.simple : martialProf) || weaponList.has(w.name);
+  const weaponProficient = (w: Weapon) => (w.simple ? simpleProf : martialProf) || weaponList.has(w.name);
   const armorProficient = (a: Armor) => armorProfs.has(a.category);
 
   // ---------- feat prerequisites ----------
-  const isCaster = (!!CL.spell && level >= CL.spell.startLevel) || (subclassActive && !!subclass!.spell);
+  const isCaster = [k, ...more].some((v) => (!!v.def.spell && v.level >= v.def.spell.startLevel) || (v.active && !!v.subclass!.spell));
   for (const f of feats) {
     const req = featIn(R, f.id).req;
     if (!req) continue;
@@ -53,6 +72,6 @@ export function armorAndWeapons(x: Ctx, k: ClassView, { feats, featTab, featSect
     const raceOk = (req.species?.includes(species.id) ?? false) || (req.lineage?.includes(lineage?.id ?? "") ?? false) || (!!req.small && c.size === "Small");
     if ((req.species || req.lineage || req.small) && !raceOk) fail(`a specific ${R.speciesWord.toLowerCase()}`);
   }
-  return { armorProfs, martialProf, pickedWeapons, weaponList, weaponProficient, armorProficient };
+  return { armorProfs, martialProf, simpleProf, pickedWeapons, weaponList, weaponProficient, armorProficient };
 }
 export type Proficiencies = ReturnType<typeof armorAndWeapons>;

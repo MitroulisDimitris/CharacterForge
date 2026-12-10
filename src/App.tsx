@@ -18,6 +18,7 @@ import {
   loadMemberships,
   loadOverview,
   loadSessions,
+  multiclassOffIn,
   pendingJoin,
   saveMemberships,
   sessionError,
@@ -418,6 +419,10 @@ function Account({ session, userId, email, theme, setTheme }: { session: Session
         onTheme={setTheme}
         levelReady={levelReady}
         onKeepLevel={pending ? () => dropAward(pending.m.id) : undefined}
+        multiclassOff={multiclassOffIn((seat ? [seat] : following).flatMap((m) => {
+          const s = sessions.find((x) => x.id === m.session_id);
+          return s ? [{ allow_multiclass: s.allow_multiclass, name: sessionName(m.session_id) }] : [];
+        }))}
         bonusFeatRules={(seat ? [seat] : following).flatMap((m) => {
           const allowed = sessions.find((s) => s.id === m.session_id)?.bonus_feats;
           return allowed === undefined ? [] : [{ session: sessionName(m.session_id), allowed }];

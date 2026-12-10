@@ -3,7 +3,7 @@ import { profBonus, signed, type Ability } from "../data/core";
 import type { FeatId } from "../data/feats";
 import type { Spell } from "../data/spells";
 import type { ExtraDamage } from "../magicItems";
-import type { FeatChoices } from "../character";
+import type { AsiPick, FeatChoices } from "../character";
 import type { Breakdown } from "../../types";
 export type { Breakdown, BreakdownLine, Warning } from "../../types";
 
@@ -24,6 +24,8 @@ export interface SpellRow {
   saveDc: number;
   attackBonus: number;
   note?: string;
+  /** Multiclassing: the added class this spell belongs to (missing = the first class, or not a class spell). */
+  cls?: string;
 }
 
 /** "+2 at levels 1–4 · +3 at levels 5–8 …" from the rule itself (profBonus), for the proficiency bonus card. */
@@ -65,7 +67,9 @@ export const secretsAt = (cls: string, subclass: string, level: number) => ({
 });
 
 /** Where an ASI level's card is on the Abilities tab (4th keeps the old "feat" id). */
-export const asiSection = (level: number) => (level === 4 ? "feat" : `feat-${level}`);
+export const asiSection = (level: number, cls?: string) => `${cls ? `${cls}-` : ""}${level === 4 ? "feat" : `feat-${level}`}`;
+/** Where an added class's cards live: its own section ids, so two classes never share one (multiclassing). */
+export const classSection = (k: { first: boolean; def: { id: string } }, section: string) => (k.first ? section : `${k.def.id}-${section}`);
 
 export interface FeatEntry {
   id: FeatId;
@@ -76,4 +80,8 @@ export interface FeatEntry {
   asiLevel?: number;
   /** A bonus feat from the DM: its slot. */
   bonus?: number;
+  /** Multiclassing: an added class's Ability Score Improvement (its class id; its ASI levels are its class levels). */
+  cls?: string;
+  /** That class's pick (an added class's ASIs live in its slice, not on the character). */
+  pick?: AsiPick;
 }

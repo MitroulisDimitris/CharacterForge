@@ -5,7 +5,8 @@
 //   and traits, hit dice in total;
 // - a CLASS level (`k.level` of a ClassView): that class's features, spell slots and limits, subclass, ASIs,
 //   Metamagic, invocations, Martial Arts die...
-// Today a character has one class, so both are the same number; a multiclass character will get one ClassView per class.
+// A single-class character has one ClassView at the character level; a multiclass character one per class
+// (multiclass.ts), each at its own class level and reading its own picks (`k.c`).
 import type { Background } from "../data/backgrounds";
 import type { ClassDef } from "../data/classes";
 import type { Lineage, Species } from "../data/species";
@@ -13,6 +14,7 @@ import type { Subclass, SubclassOption } from "../data/sorcerer";
 import type { Warning } from "../../types";
 import type { Character } from "../character";
 import { classOf, type EditionRules } from "../rules";
+import { asClass, classLevels } from "../multiclass";
 
 export const ORD = ["0th", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"];
 
@@ -52,22 +54,29 @@ export interface ClassView {
   /** The subclass counts from the class level that grants it. */
   active: boolean;
   option?: SubclassOption;
+  /** The class's own picks: the character itself for the first class, `asClass(c, id)` for an added one. */
+  c: Character;
+  /** The first class (full proficiencies, saving throws, 1st-level hit points); an added class gets only the
+   *  Multiclassing Proficiencies table's (data2014/multiclass.ts). */
+  first: boolean;
 }
 
-/**
- * The character's classes. One today (the `cls` field, at the character level); multiclassing will add one view per
- * class from `classOrder`, each at its own class level and with its own picks (`multi`).
- */
+/** The character's classes, the first one first: one per class from `classOrder`, each at its own class level. */
 export function classViews(c: Character, R: EditionRules): ClassView[] {
-  const def = classOf(R, c.cls);
-  const subclass = def.subclasses.find((s) => s.id === c.subclass) ?? (c.subclass === "" && c.edition === "2014" ? undefined : def.subclasses[0]);
-  const active = !!subclass && c.level >= def.subclassLevel;
-  return [{ def, level: c.level, subclass, active, option: subclass?.options?.find((o) => o.id === c.subclassOption) }];
+  const list = c.edition === "2014" ? classLevels(c) : [{ id: c.cls, level: c.level }];
+  return list.map(({ id, level }, i) => {
+    const pc = i === 0 ? c : asClass(c, id);
+    const def = classOf(R, id);
+    const subclass = def.subclasses.find((s) => s.id === pc.subclass) ?? (pc.subclass === "" && c.edition === "2014" ? undefined : def.subclasses[0]);
+    const active = !!subclass && level >= def.subclassLevel;
+    return { def, level, subclass, active, option: subclass?.options?.find((o) => o.id === pc.subclassOption), c: pc, first: i === 0 };
+  });
 }
 
 /** A class's own picks that several parts of the sheet read (fighting styles, Tasha's ranger, invocations). */
 export function classPicks(x: Ctx, k: ClassView) {
-  const { c, books } = x;
+  const { books } = x;
+  const c = k.c;
   const CL = k.def;
   const level = k.level;
   const styleActive = !!CL.fightingStyle && level >= CL.fightingStyle.level;

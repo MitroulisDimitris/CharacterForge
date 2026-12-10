@@ -5,9 +5,15 @@ import { featIn } from "../rules";
 import type { Breakdown, BreakdownLine } from "./types";
 import type { ClassPicks, ClassView, Ctx } from "./context";
 import type { Feats } from "./feats";
+import { MC_PROFICIENCIES } from "../data2014/multiclass";
+import { classPicks } from "./context";
 
-/** Saving throws come from the first class only (multiclassing). */
-export function skillsAndSaves(x: Ctx, k: ClassView, { feats, featTab, featSection }: Feats, { hasInvocation, deftExplorer }: ClassPicks, mods: AbilityScores, itemParts: { save: { label: string; value: number }[]; check: { label: string; value: number }[] }, itemSave: number, itemCheck: number) {
+/** How many skills a class lets you pick: all its own for the first class, the Multiclassing table's for an added one. */
+export const classSkillCount = (k: ClassView) => (k.first ? k.def.skills.count : (MC_PROFICIENCIES[k.def.id]?.skills?.count ?? 0));
+
+/** Saving throws come from the first class only (multiclassing); an added class gives its multiclass skill pick, and
+ *  its own expertise and subclass skills. */
+export function skillsAndSaves(x: Ctx, k: ClassView, { feats, featTab, featSection }: Feats, { hasInvocation, deftExplorer }: ClassPicks, mods: AbilityScores, itemParts: { save: { label: string; value: number }[]; check: { label: string; value: number }[] }, itemSave: number, itemCheck: number, more: ClassView[] = []) {
   const { c, R, is2014, pb, species, lineage, bg, warnings } = x;
   const { def: CL, subclass, active: subclassActive } = k;
   const level = k.level;
@@ -23,6 +29,12 @@ export function skillsAndSaves(x: Ctx, k: ClassView, { feats, featTab, featSecti
   if (subclassActive && subclass!.skillChoice) c.subclassSkills.slice(0, subclass!.skillChoice.count).forEach((s) => addSkill(s, subclass!.name));
   if (subclassActive) subclass!.skills?.forEach((s) => addSkill(s, subclass!.name));
   if (hasInvocation("beguilingInfluence")) (["deception", "persuasion"] as SkillId[]).forEach((s) => addSkill(s, "Beguiling Influence"));
+  for (const m of more) {
+    m.c.classSkills.slice(0, classSkillCount(m)).forEach((s) => addSkill(s, m.def.name));
+    if (m.active && m.subclass!.skillChoice) m.c.subclassSkills.slice(0, m.subclass!.skillChoice.count).forEach((s) => addSkill(s, m.subclass!.name));
+    if (m.active) m.subclass!.skills?.forEach((s) => addSkill(s, m.subclass!.name));
+    if (classPicks(x, m).hasInvocation("beguilingInfluence")) (["deception", "persuasion"] as SkillId[]).forEach((s) => addSkill(s, "Beguiling Influence"));
+  }
   for (const f of feats) {
     if (f.id === "skilled") f.choices.skills.slice(0, 3).forEach((s) => addSkill(s, "Skilled"));
     if (f.id === "skillExpert" || f.id === "prodigy") f.choices.skills.slice(0, 1).forEach((s) => addSkill(s, featIn(R, f.id).name));
@@ -40,6 +52,12 @@ export function skillsAndSaves(x: Ctx, k: ClassView, { feats, featTab, featSecti
   if (subclassActive && subclass!.expertiseSkills) subclass!.skills?.forEach((s) => expertise.set(s, subclass!.name));
   if (subclassActive && subclass!.skillChoice?.expertise) c.subclassSkills.slice(0, subclass!.skillChoice.count).forEach((s) => expertise.set(s, subclass!.name));
   if (deftExplorer && c.deftExpertise) expertise.set(c.deftExpertise, "Deft Explorer");
+  for (const m of more) {
+    m.c.expertise.slice(0, expertiseLimit(m.def, m.level)).forEach((s) => expertise.set(s, "Expertise"));
+    if (m.active && m.subclass!.expertiseSkills) m.subclass!.skills?.forEach((s) => expertise.set(s, m.subclass!.name));
+    if (m.active && m.subclass!.skillChoice?.expertise) m.c.subclassSkills.slice(0, m.subclass!.skillChoice.count).forEach((s) => expertise.set(s, m.subclass!.name));
+    if (classPicks(x, m).deftExplorer && m.c.deftExpertise) expertise.set(m.c.deftExpertise, "Deft Explorer");
+  }
   for (const f of feats) if ((f.id === "skillExpert" || f.id === "prodigy") && f.choices.expertise) expertise.set(f.choices.expertise, featIn(R, f.id).name);
   for (const [s, from] of expertise) {
     if (s !== "thieves" && !skillSources.has(s as SkillId)) warnings.push({ level: "warn", tab: "skills", section: "expertise", text: `${from}: you need proficiency in ${skillName(s as SkillId)} to have expertise in it.` });
@@ -48,10 +66,11 @@ export function skillsAndSaves(x: Ctx, k: ClassView, { feats, featTab, featSecti
   const saveProfs = new Set<Ability>(CL.saves);
   const saveFrom: Partial<Record<Ability, string>> = {};
   CL.saves.forEach((a) => (saveFrom[a] = `${CL.name} class`));
-  if (subclassActive && subclass!.saveAt && level >= subclass!.saveAt.level) {
-    saveProfs.add(subclass!.saveAt.ability);
-    saveFrom[subclass!.saveAt.ability] ??= subclass!.name;
-  }
+  for (const v of [k, ...more])
+    if (v.active && v.subclass!.saveAt && v.level >= v.subclass!.saveAt.level) {
+      saveProfs.add(v.subclass!.saveAt.ability);
+      saveFrom[v.subclass!.saveAt.ability] ??= v.subclass!.name;
+    }
   for (const f of feats) {
     if (f.id !== "resilient") continue;
     const a = f.plusOne;
@@ -60,7 +79,7 @@ export function skillsAndSaves(x: Ctx, k: ClassView, { feats, featTab, featSecti
     saveFrom[a] ??= "Resilient (feat)";
   }
   // Paladin's Aura of Protection (6th): + CHA modifier (min +1) to the paladin's own saves too
-  const aura = is2014 && CL.id === "paladin" && level >= 6 ? Math.max(1, mods.CHA) : 0;
+  const aura = is2014 && [k, ...more].some((v) => v.def.id === "paladin" && v.level >= 6) ? Math.max(1, mods.CHA) : 0;
   const saves = ABILITIES.map((a) => {
     const proficient = saveProfs.has(a);
     const bonus = mods[a] + (proficient ? pb : 0) + itemSave + aura;
@@ -79,9 +98,9 @@ export function skillsAndSaves(x: Ctx, k: ClassView, { feats, featTab, featSecti
     return { ability: a, proficient, bonus, info };
   });
   // Bard Jack of All Trades: half PB on checks without proficiency (initiative too).
-  const jack = CL.id === "bard" && level >= 2 ? Math.floor(pb / 2) : 0;
+  const jack = [k, ...more].some((v) => v.def.id === "bard" && v.level >= 2) ? Math.floor(pb / 2) : 0;
   // Champion's Remarkable Athlete (7th): half PB, rounded up, on STR, DEX and CON checks without proficiency.
-  const athlete = subclassActive && subclass!.id === "champion" && level >= 7 ? Math.ceil(pb / 2) : 0;
+  const athlete = [k, ...more].some((v) => v.active && v.subclass!.id === "champion" && v.level >= 7) ? Math.ceil(pb / 2) : 0;
   const unskilled = (a: string) => Math.max(jack, ["STR", "DEX", "CON"].includes(a) ? athlete : 0);
   // Which of the two half-proficiency features gives the unproficient bonus on an ability's checks.
   const unskilledLine = (a: string): BreakdownLine[] => {

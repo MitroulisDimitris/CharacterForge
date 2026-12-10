@@ -407,11 +407,24 @@ export function SessionPage({
         <span className="session-level-text">+{featsWord(feats)}</span>
       ) : null
     ) : null;
+  // Multiclassing (user, 2026-12-03): the host allows it or not (default allowed); players see a pill when it's off.
+  const multiOn = session.allow_multiclass !== false;
+  const multiPick =
+    system?.isMulticlass && session.allow_multiclass !== undefined ? (
+      isHost ? (
+        <label className="session-multi check" title="When it's off, level up offers only the classes a character has, and a character with two or more classes can't join. Classes already taken stay.">
+          <input type="checkbox" checked={multiOn} onChange={(e) => act(() => updateSession(session.id, { allow_multiclass: e.target.checked }))} /> Multiclassing allowed
+        </label>
+      ) : !multiOn ? (
+        <span className="pill session-multi-off">No multiclassing</span>
+      ) : null
+    ) : null;
   const identity = (
     <div className="session-id">
       <SessionName name={session.name} canEdit={isHost} onSave={saveName} />
       {levelPick ?? (session.level ? <span className="session-level-text">Level {session.level}</span> : null)}
       {featPick}
+      {multiPick}
       <span className="hero-sub">{isHost ? "You host this session" : `You play ${myChar ? charName(myChar) : "here"}`}</span>
       <span className="hero-system" title={`Books: ${books}`}>
         {system?.short} · {session.books.length} book{session.books.length === 1 ? "" : "s"}
@@ -454,6 +467,7 @@ export function SessionPage({
             </div>
           )}
           {isHost && featPick && <div className="drawer-only session-level-drawer">{featPick}</div>}
+          {isHost && multiPick && <div className="drawer-only session-level-drawer">{multiPick}</div>}
           {isHost && code && !ended && <InviteBox code={code} name={session.name} />}
           <div className="hero-foot">
             {mainAction}
@@ -484,6 +498,8 @@ export function SessionPage({
             {levelPick ? " · " : ""}
             {featPick}
             {featPick ? " · " : ""}
+            {multiPick}
+            {multiPick ? " · " : ""}
             {isHost ? "You host this session" : `You play ${myChar ? charName(myChar) : "here"}`} · {system?.short} · {books}
           </span>
         </div>

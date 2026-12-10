@@ -7,6 +7,7 @@ import { RULES, classOf } from "./rules";
 import { CREATION_STEPS_2014 } from "./creation";
 import { deriveCharacter, type Derived } from "./derive";
 import { progression5e } from "./progression";
+import { isMulticlass } from "./multiclass";
 import { MAX_LEVEL } from "./data/sorcerer";
 import { TABLE_MAX_LEVEL } from "./data2014/tables";
 import { AbilitiesTab } from "./components/AbilitiesTab";
@@ -54,8 +55,9 @@ const tableCard5e = (_c: Character, d: Derived): TableCard => ({
   spellDc: d.caster ? d.spellDc : undefined,
   resistances: d.resistances,
   immunities: d.immunities,
-  hitDie: Number(d.hitDice.split("d")[1]) || undefined,
-  hitDiceTotal: Number(d.hitDice.split("d")[0]) || undefined,
+  // multiclassing: dice of several sizes ("5d10 + 5d8"); the short rest rolls the biggest, all of them count
+  hitDie: d.hitDiceBySize[0]?.die,
+  hitDiceTotal: d.hitDiceBySize.reduce((n, h) => n + h.count, 0) || undefined,
   conMod: d.mods.CON,
   conSave: d.saves.find((x) => x.ability === "CON")?.bonus,
 });
@@ -129,6 +131,7 @@ export const dnd2014: GameSystem<Character, Derived> = {
   resources: resources5e,
   tableCard: tableCard5e,
   bonusFeats: bonusFeatCount,
+  isMulticlass: (c) => c.edition === "2014" && isMulticlass(c),
   concentrationSpells: (_c, d) => [...new Set(d.spellRows.filter((r) => r.spell?.concentration).map((r) => r.name))].sort(),
   describeChange: (a, b) => diffDerived(a, b),
   buildPdf: async (c, d) => (await import("./pdf")).buildPdf(c, d, CREDITS_2014),

@@ -3,6 +3,18 @@ import { actionText, buildTodos, findWords } from "./todo";
 import type { Unlock, Warning } from "./systems/types";
 
 describe("one To do list", () => {
+  it("shows a new class's skill pick once (the unlock names the card the check points at)", () => {
+    const w: Warning[] = [{ level: "warn", tab: "class", section: "rogue-class-skills", text: "Choose 1 more Rogue skill(s)." }];
+    const u = [{ id: "5:mcskills", level: 5, title: "Choose 1 Rogue skill", detail: "", tab: "class", section: "rogue-class-skills" }] as Unlock[];
+    const { todos } = buildTodos(w, u);
+    expect(todos).toHaveLength(1);
+    expect(todos[0].unlockId).toBe("5:mcskills");
+  });
+  it("keeps an ASI to-do apart from another check on the feat card", () => {
+    const w: Warning[] = [{ level: "warn", tab: "abilities", section: "feat-4", text: "Skilled (level 4 feat): choose 3 more skill(s)." }];
+    const u = [{ id: "8:asi", level: 8, title: "Level 8: Ability Score Improvement or a feat", detail: "", tab: "abilities", section: "feat-4" }] as Unlock[];
+    expect(buildTodos(w, u).todos).toHaveLength(2);
+  });
   it("says exactly how many picks are left, from the sheet", () => {
     expect(actionText("Cantrips: 0 of 2 chosen.")).toBe("Choose 2 more cantrips (0 of 2)");
     expect(actionText("Prepared spells: 3 of 5 chosen.")).toBe("Prepare 2 more spells (3 of 5)");

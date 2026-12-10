@@ -21,11 +21,12 @@ import { skillsAndSaves } from "./derive/skills";
 import { languagesAndTools } from "./derive/languages";
 import { hitPoints } from "./derive/hitPoints";
 import { defense } from "./derive/defense";
-import { spellcasting } from "./derive/spellcasting";
+import { spellcasting, type ClassSpells } from "./derive/spellcasting";
 import { attacksOf } from "./derive/attacks";
 import { features } from "./derive/features";
 import { carrying } from "./derive/carrying";
 import { choiceChecks } from "./derive/checks";
+import { classLine, mergeSlots } from "./multiclass";
 export type { Breakdown, BreakdownLine, Warning } from "./derive/types";
 export { POINT_BUY_BUDGET, POINT_BUY_COST, STANDARD_ARRAY, asiSection, secretsAt, type Attack, type FeatEntry, type SpellRow } from "./derive/types";
 
@@ -56,10 +57,9 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   // 4 = hit point maximum halved, 5 = speed 0. The disadvantages (1 and 3) are listed on the sheet.
   const exhaustion = Math.max(0, Math.min(6, c.play?.exhaustion ?? 0));
   const x: Ctx = { c, R, books, is2014, level, pb, species, lineage, bg, exhaustion, warnings, bookWarn };
-  // One class today (see derive/context.ts).
-  // multiclass: loop over every view here; the parts that add up per class (hit dice and HP, spell slots by the
-  // multiclass table, proficiencies a second class grants) combine their results instead of taking one.
-  const [k] = classViews(c, R);
+  // One view per class (derive/context.ts): the first class, then the added ones (`more`, multiclassing). Each part
+  // combines what adds up across classes (feats, proficiencies, skills, hit points, AC, spells, features, checks).
+  const [k, ...more] = classViews(c, R);
   const { def: CL, subclass, active: subclassActive, option: subOption } = k;
   const picks = classPicks(x, k);
 
@@ -70,25 +70,37 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   bookWarn(species.name, species.book, "species", "species");
   bookWarn(bg.name, bg.book, "background", "background");
   if (subclassActive) bookWarn(subclass!.name, subclass!.book, "class", "subclass");
+  for (const m of more) {
+    bookWarn(`The ${m.def.name} class`, m.def.book, "class", `${m.def.id}-class`);
+    if (m.active) bookWarn(m.subclass!.name, m.subclass!.book, "class", `${m.def.id}-subclass`);
+  }
 
-  const featInfo = featsOf(x, k);
+  const featInfo = featsOf(x, k, more);
   const { feats, hasFeat } = featInfo;
   const { bonuses, scores, mods, abilityBd, items } = abilityScores(x, k, feats);
   const { activeItems, attunedCount, itemParts, scoreFrom } = items;
-  const profs = armorAndWeapons(x, k, featInfo, bonuses);
+  const profs = armorAndWeapons(x, k, featInfo, bonuses, more);
   const { armorProfs, martialProf, weaponList } = profs;
-  const sk = skillsAndSaves(x, k, featInfo, picks, mods, itemParts, items.itemSave, items.itemCheck);
+  const sk = skillsAndSaves(x, k, featInfo, picks, mods, itemParts, items.itemSave, items.itemCheck, more);
   const { saves, skills, skillBonus } = sk;
-  const { languageLimit, tools } = languagesAndTools(x, k, feats, picks);
-  const { hd, hpMax, perLevel, hpRolled, hpLines, hpExtras } = hitPoints(x, k, mods, hasFeat);
-  const { ac, acNote, acLines, acItems, initiative, initiativeBd, speed, speedNow, speedLines, darkvision, resistances, immunities } = defense(x, k, feats, hasFeat, picks, scores, mods, items, profs, pb, sk.unskilled, sk.unskilledLine);
-  const spells = spellcasting(x, k, feats, picks, mods, items);
+  const { languageLimit, tools } = languagesAndTools(x, k, feats, picks, more);
+  const { hpMax, perLevel, hpRolled, hpLines, hpExtras, hitDiceText, hitDiceLines, hitDice } = hitPoints(x, k, mods, hasFeat, more);
+  const { ac, acNote, acLines, acItems, initiative, initiativeBd, speed, speedNow, speedLines, darkvision, resistances, immunities } = defense(x, k, feats, hasFeat, picks, scores, mods, items, profs, pb, sk.unskilled, sk.unskilledLine, more);
+  const spells = spellcasting(x, k, feats, picks, mods, items, more);
   const { SP, castAbility, spellDc, spellAttack, slots, maxSpellLevel, cantripLimit, preparedLimit, secretsLimit, spellbookLimit, expandedSpells, onList, sorceryPoints, metamagicLimit, metamagicLevel, spellRows } = spells;
   const { spellDcBd, spellAttackBd, cantripsBd, preparedBd, spellbookBd } = spells;
-  const attacks = attacksOf(x, k, feats, picks, mods, items, profs, spells);
-  const { featureGroups, speciesFeatures } = features(x, k, feats, picks, spells);
+  const attacks = attacksOf(x, k, feats, picks, mods, items, profs, spells, more);
+  const { featureGroups, speciesFeatures } = features(x, k, feats, picks, spells, more);
   const { carriedTotal, capacity, capacityBd, carriedBd } = carrying(x, scores, speciesFeatures);
-  choiceChecks(x, k, featInfo, picks, sk.speciesSkillCount, sk.expertiseMax, profs.pickedWeapons);
+  choiceChecks(x, k, featInfo, picks, sk.speciesSkillCount, sk.expertiseMax, profs.pickedWeapons, more);
+
+  // Spell slots (PHB p164): with Spellcasting from two or more classes, the Multiclass Spellcaster table from the
+  // combined caster level; with one, that class's own table. Warlock Pact Magic slots stay apart (`pactSlots`).
+  const merged = more.length
+    ? mergeSlots([{ k, s: spells as ClassSpells }, ...spells.parts.map((p) => ({ k: p.k, s: p as ClassSpells }))].map(({ k: v, s: p }) => ({ id: v.def.id, level: v.level, SP: p.SP, third: !!p.SP && p.SP !== v.def.spell, slots: p.slots })))
+    : undefined;
+  const mcSlots = merged ? merged.slots : slots;
+  const pactSlots = merged?.pactSlots;
 
   const observant = is2014 && hasFeat("observant") ? 5 : 0;
   const passive = (id: SkillId) => 10 + skillBonus(id);
@@ -99,8 +111,8 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
     notes: [`Passive ${skillName(id)} = 10 + your ${skillName(id)} bonus.`],
   });
   const speciesShort = c.species || !is2014 ? species.name.replace(" (2014 legacy)", "") : "No race yet";
-  const className = is2014 && !R.classes.some((x) => x.id === c.cls) ? "No class yet" : `${CL.name} ${level}`;
-  const identity = `${lineage && species.lineageLabel === "Subrace" ? lineage.name : speciesShort} · ${className}${subclassActive ? ` (${subclass!.name})` : ""}`;
+  const className = is2014 && !R.classes.some((x) => x.id === c.cls) ? "No class yet" : more.length ? classLine(c, (id) => R.classes.find((x) => x.id === id)?.name ?? id) : `${CL.name} ${level}`;
+  const identity = `${lineage && species.lineageLabel === "Subrace" ? lineage.name : speciesShort} · ${className}${subclassActive && !more.length ? ` (${subclass!.name})` : ""}`;
 
   const armorText = [...armorProfs].map((a) => (a === "shield" ? "shields" : `${a} armor`)).join(", ") || "None";
   const weaponText = [CL.weaponText, ...(martialProf && !CL.weapons.martial ? ["martial weapons"] : []), ...[...weaponList].filter((w) => !(CL.weapons.list ?? []).includes(w))].join(", ");
@@ -136,7 +148,9 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
     /** Which levels (from 2nd) use a roll the player made instead of the average. */
     hpRolled,
     hpExtras,
-    hitDice: `${level}d${hd}`,
+    hitDice: hitDiceText,
+    /** Hit Dice by die size (multiclassing keeps different dice apart). */
+    hitDiceBySize: hitDice,
     ac,
     acNote,
     initiative,
@@ -150,8 +164,12 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
     castAbility,
     spellDc,
     spellAttack,
-    slots,
-    pact: !!SP?.pact,
+    /** Spell slots: the class's own, or with two spellcasting classes the Multiclass Spellcaster table's. */
+    slots: mcSlots,
+    /** The spells the first class may choose go up to this level (with multiclassing, its own table; slots may go higher). */
+    pact: merged ? merged.pact : !!SP?.pact,
+    /** Multiclassing: Warlock Pact Magic slots next to another class's Spellcasting slots (refill on a short rest). */
+    pactSlots,
     maxSpellLevel,
     cantripLimit,
     preparedLimit,
@@ -185,7 +203,7 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
       spellbook: spellbookBd,
       capacity: capacityBd,
       carried: carriedBd,
-      hitDice: { title: "Hit Dice", lines: [{ label: `${CL.name} level ${level}`, note: `One d${hd} hit die per level`, value: level }], total: `${level}d${hd}`, notes: [] } as Breakdown,
+      hitDice: { title: "Hit Dice", lines: hitDiceLines, total: hitDiceText, notes: more.length && hitDice.length > 1 ? ["Hit Dice of different sizes are kept apart; spend either kind on a short rest."] : [] } as Breakdown,
       passive: { perception: passiveBd("perception", observant), insight: passiveBd("insight", 0), investigation: passiveBd("investigation", observant) },
       pb: {
         title: "Proficiency bonus",
@@ -202,7 +220,26 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
     passiveInvestigation: passive("investigation") + observant,
     warnings,
     identity,
+    /** Multiclassing: every class, the first one first, each with its own level, subclass and spellcasting. */
+    classes: [k, ...more].map((v, i) => ({
+      id: v.def.id,
+      def: v.def,
+      level: v.level,
+      first: v.first,
+      subclass: v.subclass,
+      subclassActive: v.active,
+      subOption: v.option,
+      casting: i === 0 ? spellsCore(spells) : spellsCore(spells.parts[i - 1]),
+    })),
+    /** "Fighter 4 / Rogue 1" (multiclassing), or "Fighter 5". */
+    classLine: className,
   };
 }
 
 export type Derived = ReturnType<typeof deriveCharacter>;
+
+/** One class's spellcasting numbers (for the Spells tab and the trackers of that class). */
+function spellsCore(s: Omit<ClassSpells, "castParts">) {
+  const { SP, castAbility, spellDc, spellAttack, slots, maxSpellLevel, cantripLimit, preparedLimit, secretsLimit, spellbookLimit, expandedSpells, onList, sorceryPoints, metamagicLimit, metamagicLevel, spellDcBd, spellAttackBd, cantripsBd, preparedBd, spellbookBd } = s;
+  return { SP, castAbility, spellDc, spellAttack, slots, maxSpellLevel, cantripLimit, preparedLimit, secretsLimit, spellbookLimit, expandedSpells, onList, sorceryPoints, metamagicLimit, metamagicLevel, spellDcBd, spellAttackBd, cantripsBd, preparedBd, spellbookBd };
+}

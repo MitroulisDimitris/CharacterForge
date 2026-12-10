@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import type { AnySystem, BaseCharacter, DerivedBase, Gain, StatLine, Unlock, Warning } from "../systems/types";
 import { liveTitle } from "../todo";
+import { ClassChoicePicker } from "./ClassChoice";
 
 type Mode = { kind: "change"; target: number } | { kind: "resume"; ids: string[] };
 
@@ -15,6 +16,8 @@ interface Props {
   onClose: () => void;
   /** A level-up is celebrated elsewhere once the dialog closes (the progression tree): skip the "Welcome to level N" page. */
   celebrated?: boolean;
+  /** Multiclassing is off in one of the character's sessions: its name (only the classes it has are offered). */
+  multiclassOff?: string;
 }
 
 /** All unlocks for levels in (from, to], generated with each level's own context. */
@@ -87,7 +90,7 @@ function GainList({ groups, lost }: { groups: { level: number; gains: Gain[] }[]
   );
 }
 
-export function LevelChangeDialog({ system, char: liveChar, books, pending, mode, onCommit, onClose, celebrated }: Props) {
+export function LevelChangeDialog({ system, char: liveChar, books, pending, mode, onCommit, onClose, celebrated, multiclassOff }: Props) {
   // Freeze the character as it was when the dialog opened; edits go to `current`.
   const [char] = useState(liveChar);
   const from = char.level;
@@ -99,16 +102,21 @@ export function LevelChangeDialog({ system, char: liveChar, books, pending, mode
   const [step, setStep] = useState(0);
 
   const before = useMemo(() => system.derive(char, books), [system, char, books]);
-  const promoted = useMemo(() => ({ ...char, level: target }), [char, target]);
-  const after = useMemo(() => system.derive(up ? promoted : system.progression.demote(char, target, books).c, books), [system, promoted, up, char, target, books]);
-  const gains = useMemo(() => (up ? gainsBetween(system, char, books, from, target) : gainsBetween(system, char, books, target, from)), [system, char, books, from, target, up]);
+  // Multiclassing: which class the new levels go to (all of them to the one picked), asked before anything else,
+  // because the gains, the choices and the numbers all depend on it.
+  const P = system.progression;
+  const choices = useMemo(() => (up && P.classChoices ? P.classChoices(char, before, books, !multiclassOff) : null), [P, up, char, before, books, multiclassOff]);
+  const [pick, setPick] = useState<string | undefined>(() => choices?.find((x) => x.isDefault)?.id);
+  const promoted = useMemo(() => (P.promote ? P.promote(char, target, pick) : { ...char, level: target }), [P, char, target, pick]);
+  const after = useMemo(() => system.derive(up ? promoted : P.demote(char, target, books).c, books), [system, P, promoted, up, char, target, books]);
+  const gains = useMemo(() => (up ? gainsBetween(system, promoted, books, from, target) : gainsBetween(system, char, books, target, from)), [system, char, promoted, books, from, target, up]);
   const demotion = useMemo(() => (!up && mode.kind === "change" ? system.progression.demote(char, target, books) : null), [system, char, target, books, up, mode.kind]);
 
   /** The choices to walk through. */
   const steps: Unlock[] = useMemo(() => {
     if (mode.kind === "resume") return unlocksBetween(system, char, books, 0, char.level).filter((u) => mode.ids.includes(u.id));
-    return up ? unlocksBetween(system, char, books, from, target) : [];
-  }, [system, char, books, from, target, up, mode]);
+    return up ? unlocksBetween(system, promoted, books, from, target) : [];
+  }, [system, char, promoted, books, from, target, up, mode]);
   const required = steps.filter((u) => !u.optional);
 
   const dNow: DerivedBase = useMemo(() => system.derive(current, books), [system, current, books]);
@@ -166,6 +174,7 @@ export function LevelChangeDialog({ system, char: liveChar, books, pending, mode
               </p>
             </header>
             <div className="modal-body">
+              {choices && (choices.length > 1 || multiclassOff) && <ClassChoicePicker choices={choices} pick={pick} onPick={setPick} levels={target - from} off={multiclassOff} />}
               <StatDiff before={system.progression.snapshot(before)} after={system.progression.snapshot(after)} />
               <GainList groups={gains} />
               {steps.length > 0 && (
@@ -229,7 +238,7 @@ export function LevelChangeDialog({ system, char: liveChar, books, pending, mode
                   type="button"
                   className="btn ghost"
                   onClick={() => {
-                    onCommit({ ...char, level: target }, pend.filter((id) => parseInt(id) <= target));
+                    onCommit(P.keepChoices ? P.keepChoices(char, target) : { ...char, level: target }, pend.filter((id) => parseInt(id) <= target));
                     onClose();
                   }}
                 >

@@ -5,13 +5,14 @@ import { FIGHTING_STYLES } from "../data2014/classes";
 import { INFUSIONS, INVOCATIONS, PACT_BOONS } from "../data2014/warlock";
 import { BACKGROUND_FEATURES } from "../data2014/backgrounds";
 import { featIn, inBooks } from "../rules";
-import type { FeatEntry } from "./types";
-import type { ClassPicks, ClassView, Ctx } from "./context";
-import type { Spellcasting } from "./spellcasting";
+import { classSection, type FeatEntry } from "./types";
+import { classPicks, type ClassPicks, type ClassView, type Ctx } from "./context";
+import type { ClassSpells, Spellcasting } from "./spellcasting";
 
-/** Class features up to the class level; with multiclassing, one class list per class. */
-export function features(x: Ctx, k: ClassView, feats: FeatEntry[], { deftExplorer: tashaRanger }: ClassPicks, { SP, sorceryPoints, metamagicLevel, metamagicList }: Spellcasting) {
-  const { c, R, books, species, lineage, bg, warnings } = x;
+/** One class's features up to its class level, with the picks made for it. */
+function classFeatureList(x: Ctx, k: ClassView, tashaRanger: boolean, { SP, sorceryPoints, metamagicLevel, metamagicList }: Pick<ClassSpells, "SP" | "sorceryPoints" | "metamagicLevel" | "metamagicList">) {
+  const { books, warnings } = x;
+  const c = k.c;
   const { def: CL, subclass, active: subclassActive, option: subOption } = k;
   const level = k.level;
   const hidden = new Set(["Ability Score Improvement", CL.subclassLabel, "Sorcerer Subclass", "Sorcerous Origin"]);
@@ -50,10 +51,34 @@ export function features(x: Ctx, k: ClassView, feats: FeatEntry[], { deftExplore
   }
   if (CL.infusions && level >= 2)
     for (const x of INFUSIONS.filter((i) => i.level && level < i.level && c.infusions.includes(i.id)))
-      warnings.push({ level: "error", tab: "class", section: "infusions", text: `Infusions: ${x.name} needs artificer level ${x.level}.` });
+      warnings.push({ level: "error", tab: "class", section: classSection(k, "infusions"), text: `Infusions: ${x.name} needs artificer level ${x.level}.` });
   if (CL.infusions && level >= 2) INFUSIONS.filter((x) => c.infusions.includes(x.id)).forEach((x) => classFeatures.push({ name: `Infusion: ${x.name}`, source: "Infuse Item", text: x.text }));
   if (CL.sorcery && level >= metamagicLevel)
     metamagicList.filter((m) => c.metamagic.includes(m.id)).forEach((m) => classFeatures.push({ name: `Metamagic: ${m.name}`, source: m.cost, text: m.text }));
+  return classFeatures;
+}
+
+/** Class features (one list per class), race traits, background and feats. */
+export function features(x: Ctx, k: ClassView, feats: FeatEntry[], { deftExplorer: tashaRanger }: ClassPicks, spells: Spellcasting, more: ClassView[] = []) {
+  const { c, R, species, lineage, bg } = x;
+  const CL = k.def;
+  const classFeatures = classFeatureList(x, k, tashaRanger, spells);
+  // Multiclassing: each added class's own list. Extra Attack from two classes doesn't add up (PHB p164).
+  const moreGroups = more.map((m) => {
+    const part = spells.parts.find((p) => p.k === m)!;
+    const list = classFeatureList(x, m, classPicks(x, m).deftExplorer, part);
+    return { title: `${m.def.name} Features`, items: list };
+  });
+  let extraSeen = classFeatures.some((f) => f.name === "Extra Attack");
+  for (const g of moreGroups)
+    g.items = g.items.map((f) => {
+      if (f.name !== "Extra Attack") return f;
+      if (!extraSeen) {
+        extraSeen = true;
+        return f;
+      }
+      return { ...f, text: `${f.text} With Extra Attack from two classes you still attack only twice: they don't add up.` };
+    });
   const speciesFeatures: Feature[] = species.traits.filter((t) => !t.minLevel || t.minLevel <= x.level); // by character level
   if (lineage) speciesFeatures.push({ name: `${species.lineageLabel}: ${lineage.name}`, source: species.name, text: lineage.text });
   const otherFeatures: Feature[] = [];
@@ -65,7 +90,7 @@ export function features(x: Ctx, k: ClassView, feats: FeatEntry[], { deftExplore
     const feat = featIn(R, f.id);
     let text = feat.text;
     if (f.id === "asi" && f.asiLevel) {
-      const p = asiPick(c, f.asiLevel, CL.recommended);
+      const p = f.pick ?? asiPick(c, f.asiLevel, CL.recommended);
       text = p.mode === "+2" ? `+2 ${ABILITY_NAMES[p.a]}.` : `+1 ${ABILITY_NAMES[p.a]}, +1 ${ABILITY_NAMES[p.b]}.`;
     }
     else if (feat.plusOne) text = `+1 ${ABILITY_NAMES[feat.plusOne.includes(f.plusOne) ? f.plusOne : feat.plusOne[0]]}. ${text}`;
@@ -77,6 +102,7 @@ export function features(x: Ctx, k: ClassView, feats: FeatEntry[], { deftExplore
   }
   const featureGroups: { title: string; items: Feature[] }[] = [
     { title: `${CL.name} Features`, items: classFeatures },
+    ...moreGroups,
     { title: `${species.name.replace(" (2014 legacy)", "")} Traits`, items: speciesFeatures },
     { title: "Feats & Background", items: otherFeatures },
   ].filter((g) => g.items.length > 0);

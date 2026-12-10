@@ -1,7 +1,7 @@
 # Multiclassing for 2014 characters (plan, 2026-12-03)
 
 The user asked (2026-12-03): "we have to add it. Plan on how to add it. In session settings a DM can allow / not allow
-multiclassing (default option is allow)." This file is the plan. Not started.
+multiclassing (default option is allow)." This file is the plan, and (§5) where the work stands.
 
 Sources: Player's Handbook chapter 6, "Multiclassing", pages 163–164 (`reference/books/PHB.md`, around line 9178);
 Tasha's, "Multiclassing and the Artificer", page 10 (`TCE.md` line 723). OCR text: confirm tables on the page images.
@@ -100,3 +100,53 @@ Keep every existing character valid without a migration:
 
 Notes: the app's cap stays at character level 10, so every class level is ≤ 10 and the shared slot table only
 needs the first 10 rows (slots up to 5th level, which the app has). Multiclassing for 2024 / 3.5 / PF2e is out of scope.
+
+## 5. Status (2026-12-10, user: "now let's do multiclassing. Plan and implement it")
+
+- [x] 1. Book tables: `data2014/multiclass.ts` (prerequisites, proficiencies, the Multiclass Spellcaster table read off
+  the PHB p165 page image, `casterLevels`). Tests in `multiclass.test.ts` (rows 1-10 equal the full caster table).
+- [x] 2. Data model: `classOrder`, `multi` on the character (`character.ts`), helpers in `multiclass.ts` (`classLevels`,
+  `asClass` = the character as seen by one class, `classPatch` = a patch on that view written back into the slice,
+  `addLevelIn`, `tidy`, `classLine`). `normalizeCharacter` keeps both (2014 only). No migration step: missing = one class.
+- [x] 3-4. Engine: `classViews` returns one view per class (`k.c` = its picks, `k.first`); every part takes the added
+  classes (`more`) and combines: ASIs per class level (slice), multiclass proficiencies (+ subclass grants), skills and
+  expertise, saves from the first class only, hit points by each level's die, hit dice by size, Unarmored Defense from
+  the first class that gave it, styles / invocations from any class, one feature list per class (Extra Attack note),
+  each class's spellcasting (`spells.parts`, rows tagged `cls`), shared slots by the table when 2+ classes have
+  Spellcasting, else the one class's table; `pactSlots` apart. An added class's warnings use its own section ids
+  (`classSection`: `rogue-expertise`). `Derived.classes` (per class: level, subclass, `casting`), `classLine`,
+  `hitDiceBySize`. Checked: the 793 recorded single-class sheets are unchanged (`derive-snapshot.ts compare
+  --new-fields-ok`), 17 multiclass tests (the book's ranger 4 / wizard 3, paladin 5 / cleric 5, …).
+- [x] 5. Trackers and rolls: `resources.ts` (each class's group at its class level, Channel Divinity the most of one class,
+  pact slots `pact1`…, sorcery points from the sorcerer's level), `rollSpecs.ts` (one Hit Die roll per die size, each
+  class's dice at its level, Jack of All Trades / Remarkable Athlete / Aura of Protection from any class).
+- [x] 6-7. Level up: `Progression.classChoices` / `promote` / `keepChoices` (contract in `systems/types.ts`, 5e in
+  `progression.ts`), the picker `components/ClassChoice.tsx` in `LevelChange.tsx`. The class is picked first and every
+  number, gain and choice comes from the promoted character. **Several levels at once go to the one class picked.**
+  Gains and choices of a level come from the class that took it, at its class level (`classAt`); an added class's
+  choices point at its own cards and are done when its own warnings are gone (`ownWarnings`). A new class asks for its
+  multiclass skill / instrument, a new wizard writes 6 spells. Level down takes each level off its class (a class with
+  no level left goes, with its choices). Prerequisites: 13 in the new class's abilities and the current classes'.
+- [x] 8. Class tab: `components/ClassCards.tsx` (one part per class, `asClass` + `classDerived` + `classPatch`; an added
+  class shows what multiclassing gives, no saves), hit points once with each level's die. Abilities tab: each class's
+  feat cards at its class levels. Spells tab: `components/SpellsMulti.tsx` (each class's numbers, shared slots, one list
+  per class, Learn one class at a time). Hero / library / roster: `identity` = "Human · Fighter 4 / Rogue 1".
+- [x] 9. Progression tab: a switch between the classes, each tree to its class level; a level-up opens the class that
+  took it. Level up below the tree goes by the character level.
+- [x] 10. Session: `sessions.allow_multiclass` (`supabase/migrations/20261210_allow_multiclass.sql`, for the user to run;
+  reads fall back without it, `OPTIONAL_SESSION_COLS` in `sessions.ts`). Host checkbox "Multiclassing allowed" beside the
+  bonus feats; players see "No multiclassing". Off: level-up offers only the classes the character has (the first
+  session that forbids it, `multiclassOffIn`; a version follows only its own session); joining with 2+ classes is
+  blocked with a reason (`joinBlocker`, `GameSystem.isMulticlass`). Off later: classes already taken stay.
+- [x] 11. PDF: "Fighter 4 / Rogue 1", Hit Dice "4d10 + 1d8", each caster's ability / DC / attack. Wiki: the PHB pages
+  (Multiclassing, Multiclassing Proficiencies, Multiclassing Class Features) were already in `ruleBook.json`.
+- [x] 12. Checks: `multiclass.test.ts` (22 cases), multiclass sheets in `breakdowns.test.ts`, snapshot 793 single-class
+  sheets unchanged, `node scripts/qa-multiclass.mjs [light] [phone]` (test account; 25 checks).
+
+Session switch checked 2026-12-10 after the user ran the migration: `node scripts/qa-multiclass-session.mjs [light] [phone]`
+(11 checks: a new session allows it, the host's box saves both ways, the join dialog blocks a two-class character with
+the reason and lets a one-class one in; the player side answers the preview with the real one and `is_host` false,
+since there is one test account), `sessionMulticlass.test.ts`. Not checked in a browser: the level-up filter on a
+player's character (needs a second account; covered by tests). Not done: choosing which size of Hit Die to
+spend on a short rest (the In play panel rolls the biggest; all of them count, `tableCard5e`); the final-level story
+plays on a class tree only at that class's 10th level.

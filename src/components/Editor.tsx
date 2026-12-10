@@ -40,7 +40,10 @@ export function Editor({
   onKeepLevel,
   versions,
   bonusFeatRules,
+  multiclassOff,
 }: {
+  /** One of the character's sessions doesn't allow multiclassing: its name (level-up offers only the classes it has). */
+  multiclassOff?: string;
   /** Bonus feats each of the character's sessions gives (user, 2026-12-04): fewer = a to-do, more = a note. */
   bonusFeatRules?: { session: string; allowed: number }[];
   rec: StoredCharacter;
@@ -300,6 +303,7 @@ export function Editor({
           onCommit={commitFromDialog}
           onClose={closeDialog}
           celebrated={!!system.Progress}
+          multiclassOff={multiclassOff}
         />
       )}
     </>

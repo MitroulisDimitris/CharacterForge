@@ -25,7 +25,8 @@ const WHAT: Record<string, string> = {
   monk: "the tradition you follow",
 };
 
-export function SubclassPicker({ c, d, set, books }: TabProps<Character, Derived>) {
+/** `previewWith`: the sheet with a patch on this class (multiclassing: an added class's patch goes to its own picks). */
+export function SubclassPicker({ c, d, set, books, previewWith }: TabProps<Character, Derived> & { previewWith?: (patch: Partial<Character>) => Derived }) {
   const CL = d.cls;
   const subs = CL.subclasses.filter((s) => inBooks(books, s.book));
   const { hover, bind } = useHover<string>();
@@ -36,8 +37,9 @@ export function SubclassPicker({ c, d, set, books }: TabProps<Character, Derived
   const previewId = hover && hover !== c.subclass ? hover : null;
   const shownId = previewId ?? (c.subclass || null);
   const shown = subs.find((s) => s.id === shownId);
-  const after = previewId ? deriveWith(c, patch(previewId), books) : c.subclass ? d : null;
-  const before = previewId ? d : c.subclass ? deriveWith(c, { subclass: "" }, books) : d;
+  const withPatch = previewWith ?? ((p: Partial<Character>) => deriveWith(c, p, books));
+  const after = previewId ? withPatch(patch(previewId)) : c.subclass ? d : null;
+  const before = previewId ? d : c.subclass ? withPatch({ subclass: "" }) : d;
   const what = WHAT[CL.id] ?? `your specialty as a ${CL.name.toLowerCase()}`;
   const level = c.level;
   const beginner = beginnerSub(CL.id);

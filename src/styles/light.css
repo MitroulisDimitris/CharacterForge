@@ -66,7 +66,8 @@
 /* Phones: the bonus feats stepper moves to the drawer (it squeezed the session name in the top bar to "TE / ST"),
    and the session tabs (Lookup, Party, Encounters, Rolls, Notes) are tighter so Notes isn't cut off. */
 @media (max-width: 860px) {
-  .hero-side > .session-id .session-feats {
+  .hero-side > .session-id .session-feats,
+  .hero-side > .session-id .session-multi {
     display: none;
   }
   .hero-side > .session-id h1 {

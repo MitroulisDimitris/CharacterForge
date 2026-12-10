@@ -72,6 +72,9 @@ const UNLOCK_SECTION: Record<string, string> = {
 };
 export const unlockSection = (u: Unlock) => u.section ?? UNLOCK_SECTION[u.id.split(":")[1] ?? ""];
 
+/** Multiclass level-up choices whose check on the sheet has other words: matched by the card instead. */
+const BY_CARD = new Set(["mcskills", "mctools", "ranger1"]);
+
 /** Level-up choices that are a number of picks: their check on the sheet says how many are left. */
 const COUNTED = new Set(["cantrips", "spells", "spellbook", "metamagic", "invocations", "infusions", "expertise"]);
 
@@ -164,7 +167,9 @@ export function buildTodos(warnings: Warning[], waiting: Unlock[]): { todos: Tod
   for (const u of waiting) {
     const topic = unlockTopic(u);
     // The same thing as a rule problem (e.g. "Choose your Druid Circle")? Show it once.
-    const same = todos.find((t) => t.topic === topic && (!t.tab || t.tab === u.tab));
+    // A new class's picks ("Choose 1 Rogue skill") are the problem pointing at the same card ("Choose 1 more Rogue skill(s).").
+    const byCard = BY_CARD.has(u.id.split(":")[1] ?? "") && !!u.section;
+    const same = todos.find((t) => (t.topic === topic || (byCard && t.section === u.section)) && (!t.tab || t.tab === u.tab));
     if (same) {
       same.unlockId ??= u.id;
       continue;

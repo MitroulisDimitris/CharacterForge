@@ -136,6 +136,25 @@ export interface Progression<C, D> {
   unlocksAt(c: C, d: D, level: number): Unlock<D>[];
   /** Lower the level and drop choices that no longer fit; lists what was removed. */
   demote(c: C, level: number, books: string[]): { c: C; removed: string[] };
+  /** Multiclassing: the classes the next levels may go to (the current ones first; `allowNew` = other classes too).
+   *  null = this rule set has one class per character. */
+  classChoices?(c: C, d: D, books: string[], allowNew: boolean): ClassChoice[] | null;
+  /** The character raised to `level`, every new level in class `choice` (without: just the level). */
+  promote?(c: C, level: number, choice?: string): C;
+  /** Lower the level but keep every choice (without: just the level). */
+  keepChoices?(c: C, level: number): C;
+}
+
+/** A class the next level can go to (level up, multiclassing). */
+export interface ClassChoice {
+  id: string;
+  name: string;
+  /** The level in it now (0 = a new class). */
+  level: number;
+  /** The class the last level went to: picked to start with. */
+  isDefault: boolean;
+  /** Why it can't be taken ("Needs Wisdom 13"). */
+  blocked?: string;
 }
 
 /** One step of a guided, from-scratch character creation. */
@@ -210,6 +229,8 @@ export interface GameSystem<C extends BaseCharacter = BaseCharacter, D extends D
   maxLevelFor?: (c: C) => number;
   /** Bonus feats the DM gives (user, 2026-12-04): the character's slots and how many have a feat picked. Systems without feats leave it out. */
   bonusFeats?: (c: C) => { slots: number; chosen: number };
+  /** The character has two or more classes (multiclassing; sessions can forbid it). Systems without it leave it out. */
+  isMulticlass?: (c: C) => boolean;
   /** Starting points offered by the wizard (empty when the system uses guided creation). */
   templates: Template<C>[];
   /** Guided creation from scratch, replacing templates in the wizard. */

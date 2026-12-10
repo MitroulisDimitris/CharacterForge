@@ -21,6 +21,8 @@ export interface SessionInfo {
   level: number | null;
   /** Bonus feats every character gets (set by the DM; user, 2026-12-04). Missing before 20261204_bonus_feats.sql ran. */
   bonus_feats?: number;
+  /** Characters may take a second class (set by the DM; default true). Missing before 20261210_allow_multiclass.sql ran. */
+  allow_multiclass?: boolean;
 }
 
 /** My seat in a session: the session copy of one of my characters. */
@@ -67,6 +69,7 @@ export interface Preview {
   my_character: string | null;
   level: number | null;
   bonus_feats?: number;
+  allow_multiclass?: boolean;
 }
 
 export interface RosterRow {
@@ -78,10 +81,17 @@ export interface RosterRow {
 }
 
 const BASE_SESSION_COLS: string = "id, host_id, name, system, books, joining_locked, status, created_at, level";
-// `bonus_feats` exists once supabase/migrations/20261204_bonus_feats.sql has run; until then reads fall back without it.
-let hasBonusCol = true;
-const sessionCols = () => (hasBonusCol ? `${BASE_SESSION_COLS}, bonus_feats` : BASE_SESSION_COLS);
+// Columns added by later migrations; until one has run, reads fall back without it (the error names the column):
+// `bonus_feats` (20261204_bonus_feats.sql), `allow_multiclass` (20261210_allow_multiclass.sql).
+const OPTIONAL_SESSION_COLS = ["bonus_feats", "allow_multiclass"] as const;
+const missingSessionCols = new Set<string>();
+const sessionCols = () => [BASE_SESSION_COLS, ...OPTIONAL_SESSION_COLS.filter((c) => !missingSessionCols.has(c))].join(", ");
 const missingCol = (e: { code?: string } | null) => e?.code === "42703" || e?.code === "PGRST204";
+/** After a missing-column error: forget the optional column it names (all of them if it names none). */
+function dropMissingCol(e: { message?: string } | null) {
+  const named = OPTIONAL_SESSION_COLS.filter((c) => e?.message?.includes(c));
+  for (const c of named.length ? named : OPTIONAL_SESSION_COLS) missingSessionCols.add(c);
+}
 const BASE_MEMBER_COLS = "id, session_id, character_id, books, data, pending, summary, joined_at, updated_at, live, level_award";
 // `version` exists once supabase/migrations/20261124_session_versions.sql has run; until then the
 // select falls back to the columns without it (Postgres error 42703 = no such column).
@@ -150,11 +160,13 @@ export async function loadOverview(): Promise<Overview[]> {
 
 export async function loadSessions(): Promise<SessionInfo[]> {
   // (two loads can run at once: each retries on its own when it asked for the missing column)
-  const cols: string = sessionCols();
+  let cols: string = sessionCols();
   let { data, error } = await supabase.from("sessions").select(cols).order("created_at", { ascending: false });
-  if (missingCol(error) && cols !== BASE_SESSION_COLS) {
-    hasBonusCol = false;
-    ({ data, error } = await supabase.from("sessions").select(BASE_SESSION_COLS).order("created_at", { ascending: false }));
+  // one retry per optional column at most
+  for (let i = 0; i < OPTIONAL_SESSION_COLS.length && missingCol(error) && cols !== BASE_SESSION_COLS; i++) {
+    dropMissingCol(error);
+    cols = sessionCols();
+    ({ data, error } = await supabase.from("sessions").select(cols).order("created_at", { ascending: false }));
   }
   if (error) throw error;
   return data as unknown as SessionInfo[];
@@ -166,19 +178,20 @@ export async function loadMemberships(userId: string): Promise<Membership[]> {
 
 export async function createSession(name: string, system: SystemId, books: string[], level: number | null = null, bonusFeats = 0): Promise<SessionInfo> {
   const cols: string = sessionCols();
-  const row = { name, system, books, level, ...(bonusFeats && cols !== BASE_SESSION_COLS ? { bonus_feats: bonusFeats } : {}) };
+  const row = { name, system, books, level, ...(bonusFeats && !missingSessionCols.has("bonus_feats") ? { bonus_feats: bonusFeats } : {}) };
   let { data, error } = await supabase.from("sessions").insert(row).select(cols).single();
   if (missingCol(error) && cols !== BASE_SESSION_COLS) {
-    hasBonusCol = false;
+    for (const c of OPTIONAL_SESSION_COLS) missingSessionCols.add(c);
     ({ data, error } = await supabase.from("sessions").insert({ name, system, books, level }).select(BASE_SESSION_COLS).single());
   }
   if (error) throw error;
   return data as unknown as SessionInfo;
 }
 
-export async function updateSession(id: string, patch: Partial<Pick<SessionInfo, "name" | "books" | "joining_locked" | "status" | "level" | "bonus_feats">>): Promise<void> {
+export async function updateSession(id: string, patch: Partial<Pick<SessionInfo, "name" | "books" | "joining_locked" | "status" | "level" | "bonus_feats" | "allow_multiclass">>): Promise<void> {
   const { error } = await supabase.from("sessions").update(patch).eq("id", id);
   if (missingCol(error) && "bonus_feats" in patch) throw new Error("Bonus feats need a database update first (supabase/migrations/20261204_bonus_feats.sql).");
+  if (missingCol(error) && "allow_multiclass" in patch) throw new Error("The multiclassing switch needs a database update first (supabase/migrations/20261210_allow_multiclass.sql).");
   if (error) throw error;
 }
 
@@ -275,7 +288,7 @@ export async function saveMemberships(list: Membership[]): Promise<void> {
 }
 
 /** Why a character can't join a session, in plain words; null when it can (§4.2). */
-export function joinBlocker(rec: StoredCharacter, session: { system: SystemId; books: string[] }): { reason: string; tip?: string } | null {
+export function joinBlocker(rec: StoredCharacter, session: { system: SystemId; books: string[]; allow_multiclass?: boolean }): { reason: string; tip?: string } | null {
   const sessionSystem = getSystem(session.system);
   const sys = getSystem(rec.system);
   if (rec.system !== session.system) return { reason: `This session uses ${sessionSystem?.name ?? session.system}.` };
@@ -287,7 +300,20 @@ export function joinBlocker(rec: StoredCharacter, session: { system: SystemId; b
       tip: "Tip · You can remove a book from the character with the Books badge on its sheet.",
     };
   }
+  // Multiclassing off (user, 2026-12-03): a character with two or more classes can't join.
+  if (session.allow_multiclass === false && sys?.isMulticlass) {
+    try {
+      if (sys.isMulticlass(sys.normalize(rec.data))) return { reason: "Has more than one class, which this session doesn't allow.", tip: "Tip · Ask the host to allow multiclassing, or join with another character." };
+    } catch {
+      /* unreadable data: let the join go on as before */
+    }
+  }
   return null;
+}
+
+/** The first of these sessions that doesn't allow multiclassing (its name), for the level-up's class list. */
+export function multiclassOffIn(sessions: { allow_multiclass?: boolean; name: string }[]): string | undefined {
+  return sessions.find((s) => s.allow_multiclass === false)?.name;
 }
 
 // Invite links: ?join=CODE is remembered through login / sign-up / Verify.

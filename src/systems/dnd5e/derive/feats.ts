@@ -6,8 +6,8 @@ import { featIn } from "../rules";
 import { asiSection, type FeatEntry } from "./types";
 import type { ClassView, Ctx } from "./context";
 
-/** Ability Score Improvements come from class levels (4th, 8th; Fighter 6th, Rogue 10th). */
-export function featsOf(x: Ctx, k: ClassView) {
+/** Ability Score Improvements come from class levels (4th, 8th; Fighter 6th, Rogue 10th), each class its own. */
+export function featsOf(x: Ctx, k: ClassView, more: ClassView[] = []) {
   const { c, R, is2014, species, bg, warnings, bookWarn } = x;
   const CL = k.def;
   const level = k.level;
@@ -21,6 +21,13 @@ export function featsOf(x: Ctx, k: ClassView) {
     const p = asiPick(c, al, CL.recommended);
     feats.push({ id: p.feat, from: al === 4 ? L4 : `${CL.name} ${al}`, choices: p.choices, plusOne: p.plusOne, asiLevel: al });
   }
+  // Multiclassing: an added class's ASIs at its own class levels, picked in its slice.
+  for (const m of more)
+    for (const al of asiLevels(m.def.id)) {
+      if (m.level < al) continue;
+      const p = asiPick(m.c, al, m.def.recommended);
+      feats.push({ id: p.feat, from: `${m.def.name} ${al}`, choices: p.choices, plusOne: p.plusOne, asiLevel: al, cls: m.def.id, pick: p });
+    }
   // Bonus feats the DM gives (user, 2026-12-04): empty slots are a to-do.
   (c.bonusFeats ?? []).forEach((b, i) => {
     if (b.feat) feats.push({ id: b.feat, from: "Bonus feat", choices: b.choices, plusOne: b.plusOne, bonus: i });
@@ -30,11 +37,11 @@ export function featsOf(x: Ctx, k: ClassView) {
   const hasFeat = (id: FeatId) => feats.some((f) => f.id === id);
   const featTab = (f: FeatEntry) => (f.asiLevel || f.bonus !== undefined ? "abilities" : f.from.startsWith("Background") ? "background" : "species");
   /** Where a feat's choices are made: the level 4 feat card, a bonus feat, the background's origin feat, or the race's choices. */
-  const featSection = (f: FeatEntry) => (f.asiLevel ? asiSection(f.asiLevel) : f.bonus !== undefined ? "bonus-feats" : f.from.startsWith("Background") ? "origin-feat" : "species-choices");
+  const featSection = (f: FeatEntry) => (f.asiLevel ? asiSection(f.asiLevel, f.cls) : f.bonus !== undefined ? "bonus-feats" : f.from.startsWith("Background") ? "origin-feat" : "species-choices");
   for (const f of feats) bookWarn(`The ${featIn(R, f.id).name} feat`, featIn(R, f.id).book, featTab(f), featSection(f));
   feats.forEach((f, i) => {
     if (f.id !== "asi" && f.asiLevel && feats.findIndex((g) => g.id === f.id) < i)
-      warnings.push({ level: "warn", tab: "abilities", section: asiSection(f.asiLevel), text: `${featIn(R, f.id).name} is already taken: pick another feat at level ${f.asiLevel}.` });
+      warnings.push({ level: "warn", tab: "abilities", section: asiSection(f.asiLevel, f.cls), text: `${featIn(R, f.id).name} is already taken: pick another feat at ${f.cls ? `${f.from.replace(/ \d+$/, "")} ` : ""}level ${f.asiLevel}.` });
     if (f.bonus !== undefined && feats.findIndex((g) => g.id === f.id) < i)
       warnings.push({ level: "warn", tab: "abilities", section: "bonus-feats", text: `${featIn(R, f.id).name} is already taken: pick another bonus feat.` });
   });

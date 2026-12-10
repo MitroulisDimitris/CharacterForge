@@ -118,6 +118,11 @@ const CASES2: [string, Partial<Character>][] = [
   ["a score over 20 stops at 20", { cls: "barbarian", level: 5, subclass: "berserker", species: "halfOrc14", background: "outlander14", base: { STR: 18, DEX: 12, CON: 14, INT: 8, WIS: 10, CHA: 10 }, bonusFeats: [{ ...emptyBonusFeat(), feat: "athlete", plusOne: "STR" }] }],
   ["warlock with a Rod of the Pact Keeper: class cantrips use the sheet's spell numbers", { cls: "warlock", level: 3, subclass: "fiend", species: "human14", background: "sage14", cantrips: ["Eldritch Blast", "Poison Spray"], inventory: [{ ...item("Rod of the Pact Keeper, +1"), attuned: true }] }],
   ["fighter with Dueling", { cls: "fighter", level: 3, subclass: "champion", species: "human14", background: "soldier14", fightingStyle: "dueling", inventory: [item("Longsword"), item("Greatsword"), item("Longbow")] }],
+  // multiclassing: hit points by each level's die, shared and pact slots, trackers per class
+  ["paladin 5 / cleric 5", { cls: "paladin", level: 10, classOrder: [..."ppppp"].map(() => "paladin").concat([..."ccccc"].map(() => "cleric")), subclass: "devotion", multi: { cleric: { subclass: "life" } }, species: "human14", background: "acolyte14", inventory: [item("Chain Mail"), item("Shield")] }],
+  ["warlock 2 / sorcerer 3", { cls: "warlock", level: 5, classOrder: ["warlock", "warlock", "sorcerer", "sorcerer", "sorcerer"], species: "human14", background: "sage14", cantrips: ["Eldritch Blast"], multi: { sorcerer: { subclass: "draconic", cantrips: ["Fire Bolt"] } } }],
+  ["fighter 4 / rogue 1, rolled HP", { cls: "fighter", level: 5, classOrder: ["fighter", "fighter", "fighter", "fighter", "rogue"], subclass: "champion", species: "human14", background: "soldier14", hpRolls: [3, 10, 1, 8], inventory: [item("Longsword")] }],
+  ["barbarian 1 / monk 2", { cls: "barbarian", level: 3, classOrder: ["barbarian", "monk", "monk"], species: "human14", background: "hermit14" }],
   ["a heavy carrier with coins", { cls: "fighter", level: 2, species: "human14", background: "soldier14", coins: { cp: 120, sp: 10, ep: 0, gp: 55, pp: 0 }, inventory: [{ ...item("Chain Mail"), weight: 55 }, { ...item("Rope"), weight: 10 }, { ...item("Pack"), weight: 12.3 }] }],
 ];
 

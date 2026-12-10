@@ -5,6 +5,7 @@ import type { TabProps } from "../../types";
 import { asiPatch, asiPick, emptyBonusFeat, type AbilityMethod, type AsiPick, type BonusFeat, type Character } from "../character";
 import { POINT_BUY_BUDGET, POINT_BUY_COST, STANDARD_ARRAY, asiSection, type Derived } from "../derive";
 import { asiLevels } from "../data2014/tables";
+import { asClass, classPatch } from "../multiclass";
 import { FeatChoicesEditor } from "./FeatChoicesEditor";
 import { assignRoll, baseFromRolls, roll4d6, rollTotal, ROLL_COUNT } from "../rolls";
 import { Card, Field, Segmented, Select } from "../../../components/ui";
@@ -216,14 +217,27 @@ export function AbilitiesTab({ c, d, set, books }: TabProps<Character, Derived>)
         </table>
       </Card>
 
-      {(c.edition === "2014" ? asiLevels(c.cls) : [4])
-        .filter((l) => c.level >= l)
-        .map((l) => {
-          const p = asiPick(c, l, d.cls.recommended);
+      {/* Each class's Ability Score Improvements come at its own class levels (multiclassing: one list per class). */}
+      {d.classes
+        .flatMap((k) => {
+          const multi = d.classes.length > 1;
+          const vc = multi ? asClass(c, k.id) : c;
+          const rec = k.def.recommended;
+          return (c.edition === "2014" ? asiLevels(k.id) : [4])
+            .filter((l) => vc.level >= l)
+            .map((l) => ({
+              key: `${k.id}${l}`,
+              l,
+              title: multi ? `${k.def.name} ${l} feat` : `Level ${l} feat`,
+              todo: asiSection(l, k.first ? undefined : k.id),
+              p: asiPick(vc, l, rec),
+              put: (patch: Partial<AsiPick>) => set(multi ? classPatch(c, k.id, asiPatch(vc, l, rec, patch)) : asiPatch(c, l, rec, patch)),
+            }));
+        })
+        .map(({ key, title, todo, p, put }) => {
           const feat = featIn(R, p.feat);
-          const put = (patch: Partial<AsiPick>) => set(asiPatch(c, l, d.cls.recommended, patch));
           return (
-            <Card key={l} todo={asiSection(l)} title={`Level ${l} feat`}>
+            <Card key={key} todo={todo} title={title}>
               <fieldset className="plain">
                 <Field label="Feat" hint={feat.text}>
                   <Select<FeatId> value={p.feat} options={R.level4Feats.filter((f) => inBooks(books, f.book)).map((f) => ({ value: f.id, label: `${f.name}${f.category === "origin" ? " (origin)" : ""}${f.plusOne?.includes(d.cls.recommended[0]) && f.plusOne.length < 6 ? ` ★ good for ${d.cls.name}` : ""}` }))} onChange={(f) => put({ feat: f })} />

@@ -67,7 +67,13 @@ const DIE_NAMES: Record<string, string> = { "Combat Superiority": "Superiority d
 
 /** Pools tracked in play, in sheet order: slots, sorcery points, then features A–Z. */
 export function resources5e(_c: Character, d: Derived): ResourcePool[] {
+  const multi = d.classes.length > 1;
   const casterName = d.spell && d.spell !== d.cls.spell && d.subclassActive ? d.subclass!.name : d.cls.name;
+  // Multiclassing: the slots of the Multiclass Spellcaster table (or of the one spellcasting class), pact slots apart.
+  const slotSource = multi ? (d.pact ? `${d.classes.find((x) => x.casting.SP?.pact)?.def.name ?? "Warlock"} level ${d.classes.find((x) => x.casting.SP?.pact)?.level ?? d.level}` : "Your spellcasting classes together") : `${casterName} level ${d.level}`;
+  const pactClass = d.classes.find((x) => x.casting.SP?.pact);
+  const sorcerer = d.classes.find((x) => x.casting.sorceryPoints);
+  const sorceryPoints = multi ? (sorcerer?.casting.sorceryPoints ?? 0) : d.sorceryPoints;
   const out: ResourcePool[] = [
     ...d.slots.flatMap((n, i) =>
       n
@@ -78,22 +84,37 @@ export function resources5e(_c: Character, d: Derived): ResourcePool[] {
               max: n,
               refresh: d.pact ? ("short" as const) : ("long" as const),
               kind: "slot" as const,
-              info: one(d.pact ? `Pact slots (${ord(i + 1)})` : `${ord(i + 1)}-level slots`, `${casterName} level ${d.level}`, n, d.pact ? "Pact Magic: the slots table" : "Spell slots at this level"),
+              info: one(d.pact ? `Pact slots (${ord(i + 1)})` : `${ord(i + 1)}-level slots`, slotSource, n, d.pact ? "Pact Magic: the slots table" : multi && !d.pact ? "The Multiclass Spellcaster table" : "Spell slots at this level"),
             },
           ]
         : [],
     ),
-    ...(d.sorceryPoints ? [{ id: "sorcery", label: "Sorcery points", max: d.sorceryPoints, refresh: "long" as const, kind: "points" as const, info: one("Sorcery points", `Sorcerer level ${d.level}`, d.sorceryPoints, "One point per level") }] : []),
+    ...(d.pactSlots ?? []).flatMap((n, i) =>
+      n
+        ? [{ id: `pact${i + 1}`, label: `Pact slots (${ord(i + 1)})`, max: n, refresh: "short" as const, kind: "slot" as const, info: one(`Pact slots (${ord(i + 1)})`, `${pactClass?.def.name ?? "Warlock"} level ${pactClass?.level ?? 0}`, n, "Pact Magic: the slots table") }]
+        : [],
+    ),
+    ...(sorceryPoints ? [{ id: "sorcery", label: "Sorcery points", max: sorceryPoints, refresh: "long" as const, kind: "points" as const, info: one("Sorcery points", `Sorcerer level ${multi ? sorcerer!.level : d.level}`, sorceryPoints, "One point per level") }] : []),
   ];
   const feats: ResourcePool[] = [];
   const add = (id: string, label: string, max: number, refresh: "short" | "long", kind: ResourcePool["kind"] = "feature", info?: Breakdown) => {
-    if (max > 0 && !feats.some((p) => p.id === id)) feats.push({ id, label, max, refresh, kind, info });
+    if (max <= 0) return;
+    const had = feats.findIndex((p) => p.id === id);
+    // the same feature from two classes (Channel Divinity): the most uses of one, they don't add up (PHB p164)
+    if (had < 0) feats.push({ id, label, max, refresh, kind, info });
+    else if (max > feats[had].max) feats[had] = { id, label, max, refresh, kind, info };
   };
-  const byLevel = (what: string, label: string, n: number) => one(what, `${d.cls.name} level ${d.level}`, n, label);
-  const level = d.level;
-  const cls = d.cls.id;
-  for (const g of d.featureGroups) {
+  let level = d.level;
+  let cls = d.cls.id;
+  let clsName = d.cls.name;
+  const byLevel = (what: string, label: string, n: number) => one(what, `${clsName} level ${level}`, n, label);
+  for (const [gi, g] of d.featureGroups.entries()) {
     const fromFeats = g.title === "Feats & Background";
+    // each class's own group (the first groups, in class order) counts at that class's level
+    const k = gi < d.classes.length ? d.classes[gi] : d.classes[0];
+    level = k.level;
+    cls = k.id;
+    clsName = k.def.name;
     for (const f of g.items) {
       const id = `f-${slug(f.name)}`;
       // Counts that grow with the class level (the data says them in the feature's text).
@@ -125,7 +146,8 @@ export function resources5e(_c: Character, d: Derived): ResourcePool[] {
     }
   }
   // Paladins get Channel Divinity with their oath (once per short rest).
-  if (cls === "paladin" && level >= 3 && d.subclassActive) add("f-channel-divinity", "Channel Divinity", 1, "short");
+  const paladin = d.classes.find((x) => x.id === "paladin");
+  if (paladin && paladin.level >= 3 && paladin.subclassActive) add("f-channel-divinity", "Channel Divinity", 1, "short");
   // Spells cast once per long rest without a slot (racial magic, Magic Initiate, Fey Touched…).
   for (const r of d.spellRows)
     if (r.note && /^1 \/ Long Rest/i.test(r.note) && r.level > 0) add(`spell-${slug(r.name)}`, `${r.name} (${r.source})`, 1, "long");

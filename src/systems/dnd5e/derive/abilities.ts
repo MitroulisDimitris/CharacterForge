@@ -52,7 +52,7 @@ export function abilityScores(x: Ctx, k: ClassView, feats: FeatEntry[]) {
   for (const f of feats) {
     const feat = featIn(R, f.id);
     if (f.id === "asi" && f.asiLevel) {
-      const p = asiPick(c, f.asiLevel, CL.recommended);
+      const p = f.pick ?? asiPick(c, f.asiLevel, CL.recommended);
       const from = f.asiLevel === 4 ? "Ability Score Improvement" : `Ability Score Improvement (${f.asiLevel})`;
       if (p.mode === "+2") addBonus(p.a, 2, from);
       else {

@@ -145,7 +145,7 @@ function cases(): [string, Character][] {
 }
 
 // What a case's result looks like on paper: the rules and class/species objects are inputs, so only their ids.
-const REF = new Set(["rules", "cls", "species", "lineage", "bg", "subclass", "subOption", "spell"]);
+const REF = new Set(["rules", "cls", "species", "lineage", "bg", "subclass", "subOption", "spell", "def", "SP"]);
 const text = (d: object) =>
   JSON.stringify(d, (k, v) => (REF.has(k) && v && typeof v === "object" ? `#${v.id ?? v.list ?? "?"}` : typeof v === "function" ? undefined : v));
 
@@ -158,8 +158,16 @@ const hash = (s: string) => createHash("sha1").update(s).digest("hex").slice(0, 
 if (process.argv.includes("compare")) {
   const before: Record<string, string> = JSON.parse(fs.readFileSync(OUT, "utf8"));
   let diff = 0;
+  // `--new-fields-ok`: fields the old sheet didn't have at all (a new feature adding output) don't count as a change.
+  const newOk = process.argv.includes("--new-fields-ok");
+  const added = new Set<string>();
   for (const [k, v] of Object.entries(results)) {
     if (before[k] === v) continue;
+    if (newOk && before[k]) {
+      const a = JSON.parse(before[k]), b = JSON.parse(v);
+      for (const x of Object.keys(b)) if (!(x in a)) (added.add(x), delete b[x]);
+      if (JSON.stringify(a) === JSON.stringify(b)) continue;
+    }
     diff++;
     if (diff <= 5) {
       const a = JSON.parse(before[k] ?? "{}"), b = JSON.parse(v);
@@ -169,7 +177,7 @@ if (process.argv.includes("compare")) {
     }
   }
   const missing = Object.keys(before).filter((k) => !(k in results)).length;
-  console.log(`${Object.keys(results).length} cases, ${diff} differ, ${missing} missing`);
+  console.log(`${Object.keys(results).length} cases, ${diff} differ, ${missing} missing${added.size ? ` (new fields left out: ${[...added].join(", ")})` : ""}`);
   process.exit(diff || missing ? 1 : 0);
 } else {
   fs.mkdirSync("scripts/out", { recursive: true });

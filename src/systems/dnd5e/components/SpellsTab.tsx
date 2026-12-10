@@ -14,6 +14,7 @@ import { spellAttackRoll, spellDamageAdds, spellDiceBits, spellVia } from "../ro
 import { bookRef, useSpellTexts, type FullSpellText } from "../../../spellText";
 import { SpellParts } from "../../../components/SpellParts";
 import { searchFilter } from "../../../search";
+import { MultiSpells } from "./SpellsMulti";
 
 /**
  * Spells tab, two views (UI rules: calm first):
@@ -21,13 +22,16 @@ import { searchFilter } from "../../../search";
  *  - "Learn or change": the full class list with tick boxes. Opens first while picks are still open
  *    (creation, level-up), otherwise one click away.
  */
-export function SpellsTab({ c, d, set }: TabProps<Character, Derived>) {
+export function SpellsTab({ c, d, set, books }: TabProps<Character, Derived>) {
   const core = c.edition === "2014" ? "PHB14" : "PHB24";
   const SP = d.spell;
   const wizard = !!SP?.spellbook;
   const always = d.spellRows.filter((r) => r.kind === "Always" || r.kind === "Innate");
   const picksOpen = c.cantrips.length < d.cantripLimit || c.prepared.length < d.preparedLimit || (wizard && c.spellbook.length < d.spellbookLimit);
   const [view, setView] = useState<"mine" | "learn">(picksOpen ? "learn" : "mine");
+
+  // Multiclassing: each spellcasting class has its own spells, numbers and lists (SpellsMulti.tsx).
+  if (d.classes.length > 1 && d.classes.some((k) => k.casting.SP && k.level >= k.casting.SP.startLevel)) return <MultiSpells c={c} d={d} set={set} books={books} />;
 
   if (!d.caster) {
     return (
@@ -112,7 +116,8 @@ export function SpellsTab({ c, d, set }: TabProps<Character, Derived>) {
 }
 
 // ---------- "Your spells": compact rows, details on click ----------
-function MySpells({ c, d, core, onLearn }: { c: Character; d: Derived; core: string; onLearn: (() => void) | null }) {
+/** `sec`: this class's section ids (multiclassing); `granted`: which granted spells to list here (default: all). */
+export function MySpells({ c, d, core, onLearn, sec = (x) => x, granted = () => true }: { c: Character; d: Derived; core: string; onLearn: (() => void) | null; sec?: (s: string) => string; granted?: (r: SpellRow) => boolean }) {
   const get = (n: string) => d.rules.getSpell(n);
   // 2014 characters read each spell's full book text (2024: the summaries).
   const texts = useSpellTexts(c.edition === "2014");
@@ -128,13 +133,13 @@ function MySpells({ c, d, core, onLearn }: { c: Character; d: Derived; core: str
   c.cantrips.forEach((n) => add({ key: "c" + n, s: get(n), name: n, dc: d.spellDc, atk: d.spellAttack, granted: false, ability: own }));
   c.prepared.forEach((n) => add({ key: "p" + n, s: get(n), name: n, dc: d.spellDc, atk: d.spellAttack, granted: false, ability: own }));
   d.spellRows
-    .filter((r) => r.kind === "Always" || r.kind === "Innate")
+    .filter((r) => (r.kind === "Always" || r.kind === "Innate") && granted(r))
     .forEach((r) => add({ key: "g" + r.source + r.name, s: r.spell, name: r.name, source: r.source, note: r.note, dc: r.saveDc, atk: r.attackBonus, granted: true, ability: r.ability }));
   const bookOnly = d.spell?.spellbook ? c.spellbook.filter((n) => !c.prepared.includes(n)) : [];
 
   if (!rows.length && !bookOnly.length)
     return (
-      <Card todo="your-spells" title="Your spells">
+      <Card todo={sec("your-spells")} title="Your spells">
         <p className="muted">You haven't picked any spells yet.</p>
         {onLearn && (
           <button type="button" className="btn primary" onClick={onLearn}>
@@ -293,7 +298,7 @@ function SpellRowItem({ r, level, core, d, full }: { r: RowInfo; level: number; 
 }
 
 // ---------- "Learn or change": the full class list with tick boxes ----------
-function LearnSpells({ c, d, set, core, always }: { c: Character; d: Derived; set: TabProps<Character, Derived>["set"]; core: string; always: SpellRow[] }) {
+export function LearnSpells({ c, d, set, core, always, sec = (x) => x }: { c: Character; d: Derived; set: TabProps<Character, Derived>["set"]; core: string; always: SpellRow[]; sec?: (s: string) => string }) {
   const classSpells = d.rules.spells.filter((s) => d.onList(s));
   const wizard = !!d.spell?.spellbook;
   const [query, setQuery] = useState("");
@@ -374,7 +379,7 @@ function LearnSpells({ c, d, set, core, always }: { c: Character; d: Derived; se
         const full = isCantrip ? c.cantrips.length >= d.cantripLimit : c.prepared.length >= d.preparedLimit;
         const left = wizard ? d.spellbookLimit - c.spellbook.length : d.preparedLimit - c.prepared.length;
         return (
-          <Card key={lvl} todo={isCantrip ? "cantrips" : `spells-${lvl}`} title={isCantrip ? "Cantrips" : `${levelLabel(lvl)} spells`} aside={isCantrip ? <span className={`muted spell-left ${full ? "done" : ""}`}>{full ? "All chosen" : `${d.cantripLimit - c.cantrips.length} more to choose`}</span> : <span className={`muted spell-left ${left <= 0 ? "done" : ""}`}>{d.slots[lvl - 1] || "no"} slots · {left <= 0 ? "all chosen" : `${left} more to choose`}</span>}>
+          <Card key={lvl} todo={sec(isCantrip ? "cantrips" : `spells-${lvl}`)} title={isCantrip ? "Cantrips" : `${levelLabel(lvl)} spells`} aside={isCantrip ? <span className={`muted spell-left ${full ? "done" : ""}`}>{full ? "All chosen" : `${d.cantripLimit - c.cantrips.length} more to choose`}</span> : <span className={`muted spell-left ${left <= 0 ? "done" : ""}`}>{d.slots[lvl - 1] || "no"} slots · {left <= 0 ? "all chosen" : `${left} more to choose`}</span>}>
             <ul className="spell-list">
               {list.map((s) => {
                 const on = chosen.includes(s.name);

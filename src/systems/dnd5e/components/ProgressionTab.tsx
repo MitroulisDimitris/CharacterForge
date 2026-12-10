@@ -12,6 +12,8 @@ import { buildTree, nameOf, optionOf, picked, pickPatch, statusOf, type Status, 
 import { ICONS, STORY_CLASSES } from "../tree/looks";
 import { TreeFx, partyFx, reducedMotion, storyFx } from "../tree/fx";
 import "../../../tree.css";
+import { Segmented } from "../../../components/ui";
+import { asClass, classDerived, classOrderOf, classPatch } from "../multiclass";
 
 // The mockup's styles are CSS text; React wants objects. Parsed once per distinct string.
 const sxCache = new Map<string, CSSProperties>();
@@ -72,7 +74,39 @@ const CloseIcon = () => (
   </svg>
 );
 
-export function ProgressionTab({ c, d, set, books, celebrate, onCelebrated, onLevelUp, sidebarLevelUp, onTab }: ProgressProps<Character, Derived>) {
+/**
+ * Multiclassing: one tree per class, each up to its class level (a switch above the tree). A level-up opens the tree
+ * of the class that took the level and tells its story at that class level.
+ */
+export function ProgressionTab(props: ProgressProps<Character, Derived>) {
+  const { c, d, set, celebrate } = props;
+  const multi = d.classes.length > 1;
+  const order = multi ? classOrderOf(c) : [];
+  const last = order[order.length - 1] ?? c.cls;
+  const [chosen, setChosen] = useState(last);
+  // the class that went up is shown when its level-up is celebrated
+  const celebrated = celebrate && multi ? (order[celebrate.level - 1] ?? last) : undefined;
+  const id = celebrated ?? (d.classes.some((k) => k.id === chosen) ? chosen : last);
+  const k = d.classes.find((x) => x.id === id);
+  if (!multi || !k) return <ClassTree {...props} />;
+  return (
+    <div className="stack">
+      <Segmented value={id} onChange={setChosen} options={d.classes.map((x) => ({ value: x.id, label: `${x.def.name} ${x.level}` }))} />
+      <ClassTree
+        key={id}
+        {...props}
+        c={asClass(c, id)}
+        d={classDerived(d, k)}
+        set={(p) => set(classPatch(c, id, p))}
+        celebrate={celebrate && celebrated === id ? { level: k.level, n: celebrate.n } : null}
+        charLevel={c.level}
+      />
+    </div>
+  );
+}
+
+/** `charLevel`: the character's level when the tree is one class's (multiclassing; Level up goes by it). */
+function ClassTree({ c, d, set, books, celebrate, onCelebrated, onLevelUp, sidebarLevelUp, onTab, charLevel }: ProgressProps<Character, Derived> & { charLevel?: number }) {
   const tree = useMemo(() => buildTree(c, d, books), [c, d, books]);
   const T = tree.look, cls = tree.cls, lv = tree.level, maxLevel = tree.maxLevel;
   const handled = useRef(0);
@@ -403,7 +437,8 @@ export function ProgressionTab({ c, d, set, books, celebrate, onCelebrated, onLe
   const name = c.name.trim();
   const storyLine = cls === "sorcerer" ? `The dragon in ${name ? `${name}’s` : "your"} blood wakes a little more.` : cls === "fighter" ? (name ? `${name}’s steel comes off the anvil harder.` : "Your steel comes off the anvil harder.") : name ? `${name} writes a new page into the spellbook.` : "You write a new page into your spellbook.";
 
-  const showLevelUp = !!onLevelUp && tree.charLevel < tree.topLevel && (!sidebarLevelUp || !wide);
+  const nowLevel = charLevel ?? tree.charLevel;
+  const showLevelUp = !!onLevelUp && nowLevel < tree.topLevel && (!sidebarLevelUp || !wide);
   const sheetOpen = !wide && st.sheet;
 
   return (
@@ -460,7 +495,7 @@ export function ProgressionTab({ c, d, set, books, celebrate, onCelebrated, onLe
       </div>
       {showLevelUp && (
         <button type="button" className="btn primary pt-levelup" onClick={onLevelUp}>
-          Level up to {lv + 1}
+          Level up to {(charLevel ?? lv) + 1}
         </button>
       )}
 

@@ -332,6 +332,13 @@ it would log them out. Use the test account (`CF_TEST_EMAIL` / `CF_TEST_PASSWORD
   (`derive/context.ts`) and keep the character level (`x.level`) apart from the class level (`k.level`), ready for
   multiclassing. Before an engine refactor run `npx vite-node scripts/derive-snapshot.ts` (records 793 sheets), after it
   `… derive-snapshot.ts compare` (must report 0 differ). What else is worth fixing: `docs/code-health.md`.
+- **Multiclassing (2014, 2026-12-10):** status and design in `docs/multiclassing.md` §5. Saved as `classOrder` (class of each
+  level) + `multi[classId]` (an added class's picks, same field names); helpers `systems/dnd5e/multiclass.ts` (`asClass`,
+  `classPatch`, `classDerived`, `mergeSlots`), tables `data2014/multiclass.ts`. Engine parts take `more` (added classes);
+  `Derived.classes` per class. An added class's section ids start with its id (`rogue-expertise`). UI: `ClassCards.tsx`,
+  `SpellsMulti.tsx`, `ClassChoice.tsx`. Session switch `sessions.allow_multiclass`. Tests `multiclass.test.ts`, browser
+  `node scripts/qa-multiclass.mjs [light] [phone]`. New engine code: compare single-class sheets with
+  `derive-snapshot.ts compare --new-fields-ok` (a new output field isn't a change).
 - D&D 5e classes share one shape (`data/classes.ts` → `ClassDef`); the engine (`derive.ts`,
   `progression.ts`) works from it, so a new class is data plus its level-1 choices.
 - Each rule set is a plugin under `src/systems/<id>/` implementing `GameSystem` (`src/systems/types.ts`), registered in `src/systems/registry.ts`.

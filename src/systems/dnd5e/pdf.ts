@@ -9,7 +9,7 @@ function pageMain(s: Sheet, c: Character, d: Derived, credits: string) {
   const f = s.f;
   s.blankPage();
   s.identityHeader(c.name, [
-    ["Class & Level", `${d.cls.name} ${c.level}${d.subclassActive && d.subclass ? ` (${d.subclass.name.replace(" Sorcery", "").replace(" Bloodline", "").replace(" Domain", "").replace(/^The /, "")})` : ""}`],
+    ["Class & Level", d.classes.length > 1 ? d.classLine : `${d.cls.name} ${c.level}${d.subclassActive && d.subclass ? ` (${d.subclass.name.replace(" Sorcery", "").replace(" Bloodline", "").replace(" Domain", "").replace(/^The /, "")})` : ""}`],
     [d.rules.speciesWord, d.species.name.replace(" (2014 legacy)", "") + (d.lineage ? ` (${d.lineage.name})` : "")],
     ["Background", d.bg.name.replace(" (2014 legacy)", "")],
     ["Player Name", c.playerName],
@@ -195,13 +195,16 @@ function pageSpells(s: Sheet, c: Character, d: Derived) {
   const f = s.f;
   s.newPage("Spells");
   const top = 72;
+  // multiclassing: each spellcasting class has its own ability, DC and attack (PHB p164)
+  const casters = d.classes.filter((k) => k.casting.SP && k.level >= k.casting.SP.startLevel);
+  const each = <T,>(f: (k: (typeof casters)[number]) => T) => (casters.length > 1 ? casters.map(f).join(" · ") : undefined);
   const items: [string, string][] = [
-    ["Class", d.cls.name],
-    ["Ability", d.castAbility],
-    ["Save DC", String(d.spellDc)],
-    ["Attack", signed(d.spellAttack)],
-    d.cls.sorcery ? ["Sorcery Pts", String(d.sorceryPoints)] : ["Slots", d.slots.map((n, i) => (n ? `${n}x${i + 1}` : "")).filter(Boolean).join(" ") || "—"],
-    [`Cantrips / ${d.spellsKind}`, `${d.cantripLimit} / ${d.preparedLimit}`],
+    ["Class", each((k) => k.def.name) ?? d.cls.name],
+    ["Ability", each((k) => k.casting.castAbility) ?? d.castAbility],
+    ["Save DC", each((k) => String(k.casting.spellDc)) ?? String(d.spellDc)],
+    ["Attack", each((k) => signed(k.casting.spellAttack)) ?? signed(d.spellAttack)],
+    d.cls.sorcery && casters.length < 2 ? ["Sorcery Pts", String(d.sorceryPoints)] : ["Slots", [d.slots, d.pactSlots ?? []].map((sl) => sl.map((n, i) => (n ? `${n}x${i + 1}` : "")).filter(Boolean).join(" ")).filter(Boolean).join(" + pact ") || "—"],
+    [casters.length > 1 ? "Cantrips / spells" : `Cantrips / ${d.spellsKind}`, each((k) => `${k.casting.cantripLimit}/${k.casting.preparedLimit}`) ?? `${d.cantripLimit} / ${d.preparedLimit}`],
   ];
   const bw = (W - 2 * M - 25) / 6;
   items.forEach(([l, v], i) => {

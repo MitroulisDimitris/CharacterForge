@@ -3,14 +3,18 @@ import { ABILITY_NAMES, type AbilityScores } from "../data/core";
 import { armorByName, type Armor } from "../data/equipment";
 import type { Breakdown, BreakdownLine, FeatEntry } from "./types";
 import { signed } from "../data/core";
-import type { ClassPicks, ClassView, Ctx } from "./context";
+import { classPicks, type ClassPicks, type ClassView, type Ctx } from "./context";
 import type { Items } from "./items";
 import type { Proficiencies } from "./proficiencies";
 
-export function defense(x: Ctx, k: ClassView, feats: FeatEntry[], hasFeat: (id: string) => boolean, { style, style2, hasInvocation }: ClassPicks, scores: AbilityScores, mods: AbilityScores, { readItems, isOn, activeItems, itemParts, itemCheck }: Items, { armorProfs, armorProficient }: Proficiencies, pb: number, unskilled: (a: string) => number, unskilledLine: (a: string) => BreakdownLine[]) {
+export function defense(x: Ctx, k: ClassView, feats: FeatEntry[], hasFeat: (id: string) => boolean, { style, style2, hasInvocation }: ClassPicks, scores: AbilityScores, mods: AbilityScores, { readItems, isOn, activeItems, itemParts, itemCheck }: Items, { armorProfs, armorProficient }: Proficiencies, pb: number, unskilled: (a: string) => number, unskilledLine: (a: string) => BreakdownLine[], more: ClassView[] = []) {
   const { is2014, species, lineage, exhaustion, warnings } = x;
-  const { def: CL, subclass, active: subclassActive } = k;
-  const level = k.level;
+  // Multiclassing: Unarmored Defense only from the class that gave it first (PHB p164); a style, an invocation or a
+  // subclass armour from any class.
+  const views = [k, ...more];
+  const morePicks = more.map((m) => classPicks(x, m));
+  const unarmored = views.find((v) => v.def.unarmored)?.def.unarmored;
+  const subAc = views.filter((v) => v.active && v.subclass!.unarmoredAc).map((v) => v.subclass!);
   // Worn armour and shields (magic ones read from the name: "Chain Mail +1", "Shield, +2").
   const owned = readItems
     .map((x) => {
@@ -24,15 +28,15 @@ export function defense(x: Ctx, k: ClassView, feats: FeatEntry[], hasFeat: (id: 
   const shieldUsable = !!shield && armorProfs.has("shield");
   if (shield && !shieldUsable) warnings.push({ level: "info", tab: "equipment", section: "armor-class", text: "You aren't proficient with shields, so your shield isn't counted in your AC." });
   const medMax = hasFeat("mediumArmorMaster") ? 3 : 2;
-  const defense = style === "defense" || style2 === "defense" || feats.some((f) => f.id === "fightingInitiate" && f.choices.style === "defense");
+  const defense = style === "defense" || style2 === "defense" || morePicks.some((p) => p.style === "defense" || p.style2 === "defense") || feats.some((f) => f.id === "fightingInitiate" && f.choices.style === "defense");
   type AcOption = { ac: number; note: string; armored: boolean; shieldOk: boolean; parts: BreakdownLine[] };
   const dexLine = (dex: number, cap?: number): BreakdownLine[] =>
     dex === 0 ? [] : [{ label: "Dexterity modifier", value: dex, note: cap !== undefined && mods.DEX > cap ? `Your Dexterity modifier is +${mods.DEX}; this armor allows at most +${cap}` : undefined }];
   const acOptions: AcOption[] = [{ ac: 10 + mods.DEX, note: "Unarmored (10 + DEX)", armored: false, shieldOk: true, parts: [{ label: "No armor: base", value: 10 }, ...dexLine(mods.DEX)] }];
-  if (CL.unarmored) acOptions.push({ ac: CL.unarmored.ac(scores), note: CL.unarmored.note, armored: false, shieldOk: CL.unarmored.shieldOk, parts: [{ label: CL.unarmored.note, value: CL.unarmored.ac(scores) }] });
-  if (subclassActive && subclass!.unarmoredAc) acOptions.push({ ac: subclass!.unarmoredAc(scores), note: subclass!.acNote!, armored: false, shieldOk: true, parts: [{ label: subclass!.acNote!, value: subclass!.unarmoredAc(scores) }] });
+  if (unarmored) acOptions.push({ ac: unarmored.ac(scores), note: unarmored.note, armored: false, shieldOk: unarmored.shieldOk, parts: [{ label: unarmored.note, value: unarmored.ac(scores) }] });
+  for (const sub of subAc) acOptions.push({ ac: sub.unarmoredAc!(scores), note: sub.acNote!, armored: false, shieldOk: true, parts: [{ label: sub.acNote!, value: sub.unarmoredAc!(scores) }] });
   if (hasFeat("dragonHide")) acOptions.push({ ac: 13 + mods.DEX, note: "Dragon Hide (13 + DEX)", armored: false, shieldOk: true, parts: [{ label: "Dragon Hide (feat): base", value: 13 }, ...dexLine(mods.DEX)] });
-  if (hasInvocation("armorOfShadows")) acOptions.push({ ac: 13 + mods.DEX, note: "Mage Armor (Armor of Shadows, 13 + DEX)", armored: false, shieldOk: true, parts: [{ label: "Mage Armor (Armor of Shadows): base", value: 13 }, ...dexLine(mods.DEX)] });
+  if (hasInvocation("armorOfShadows") || morePicks.some((p) => p.hasInvocation("armorOfShadows"))) acOptions.push({ ac: 13 + mods.DEX, note: "Mage Armor (Armor of Shadows, 13 + DEX)", armored: false, shieldOk: true, parts: [{ label: "Mage Armor (Armor of Shadows): base", value: 13 }, ...dexLine(mods.DEX)] });
   for (const { name, e } of activeItems)
     if (e.acBase) {
       const dex = e.acDexMax == null ? mods.DEX : Math.min(mods.DEX, e.acDexMax);
@@ -62,9 +66,10 @@ export function defense(x: Ctx, k: ClassView, feats: FeatEntry[], hasFeat: (id: 
   const acNote = best.note + (usingShield ? ` + ${shield!.name === "Shield" ? "Shield" : shield!.name}` : "") + acItems.map((p) => ` + ${p.value} ${p.label}`).join("");
   const wornArmor = best.armored ? bodyArmor.find((a) => best.note.startsWith(a.name)) : undefined;
   if (wornArmor?.strength && scores.STR < wornArmor.strength && !species.traits.some((t) => /not reduced by heavy armor/i.test(t.text))) warnings.push({ level: "info", tab: "equipment", section: "inventory", text: `${wornArmor.name} needs STR ${wornArmor.strength}: your speed drops by 10 ft while wearing it.` });
-  if (CL.id === "druid" && owned.some((a) => /mail|plate|chain|splint|breastplate/i.test(a.name))) warnings.push({ level: "info", tab: "equipment", section: "inventory", text: "Druids refuse to wear metal armor; pick hide, leather or padded armor and a wooden shield." });
+  if (views.some((v) => v.def.id === "druid") && owned.some((a) => /mail|plate|chain|splint|breastplate/i.test(a.name))) warnings.push({ level: "info", tab: "equipment", section: "inventory", text: "Druids refuse to wear metal armor; pick hide, leather or padded armor and a wooden shield." });
 
-  const initBonus = subclassActive && subclass!.initiativeBonus ? mods[subclass!.initiativeBonus] : 0;
+  const initSub = views.find((v) => v.active && v.subclass!.initiativeBonus)?.subclass;
+  const initBonus = initSub ? mods[initSub.initiativeBonus!] : 0;
   const alertBonus = hasFeat("alert") ? (is2014 ? 5 : pb) : 0;
   const initiative = mods.DEX + alertBonus + initBonus + unskilled("DEX") + itemCheck;
   const initiativeBd: Breakdown = {
@@ -73,7 +78,7 @@ export function defense(x: Ctx, k: ClassView, feats: FeatEntry[], hasFeat: (id: 
     lines: [
       { label: "Dexterity modifier", value: mods.DEX },
       ...(alertBonus ? [{ label: "Alert (feat)", value: alertBonus }] : []),
-      ...(initBonus ? [{ label: subclass!.name, note: `Your ${ABILITY_NAMES[subclass!.initiativeBonus!]} modifier`, value: initBonus }] : []),
+      ...(initBonus ? [{ label: initSub!.name, note: `Your ${ABILITY_NAMES[initSub!.initiativeBonus!]} modifier`, value: initBonus }] : []),
       ...unskilledLine("DEX"),
       ...itemParts.check,
     ],
@@ -81,7 +86,9 @@ export function defense(x: Ctx, k: ClassView, feats: FeatEntry[], hasFeat: (id: 
     notes: [],
   };
   const armorWorn: "none" | "light" | "medium" | "heavy" = wornArmor ? (wornArmor.category as "light" | "medium" | "heavy") : "none";
-  const classSpeed = CL.speedBonus ? CL.speedBonus(level, armorWorn, shieldUsable && best.shieldOk) : 0;
+  const speedParts = views.map((v) => ({ v, n: v.def.speedBonus ? v.def.speedBonus(v.level, armorWorn, shieldUsable && best.shieldOk) : 0 })).filter((p) => p.n);
+  const classSpeed = speedParts.reduce((s, p) => s + p.n, 0);
+  const speedLabel = (id: string, name: string) => (id === "monk" ? "Unarmored Movement (monk)" : id === "barbarian" ? "Fast Movement (barbarian)" : `${name} features`);
   // Dwarves: "Your speed is not reduced by wearing heavy armor" (PHB p20)
   const heavyArmorOk = species.traits.some((t) => /not reduced by heavy armor/i.test(t.text));
   const strPenalty = !heavyArmorOk && wornArmor?.strength && scores.STR < wornArmor.strength ? 10 : 0;
@@ -92,11 +99,11 @@ export function defense(x: Ctx, k: ClassView, feats: FeatEntry[], hasFeat: (id: 
     { label: `${lineage?.speed !== undefined ? lineage.name : species.name}: base speed`, value: lineage?.speed ?? species.speed },
     ...(is2014 && hasFeat("mobile") ? [{ label: "Mobile (feat)", value: 10 }] : []),
     ...(hasFeat("squatNimbleness") ? [{ label: "Squat Nimbleness (feat)", value: 5 }] : []),
-    ...(classSpeed ? [{ label: CL.id === "monk" ? "Unarmored Movement (monk)" : CL.id === "barbarian" ? "Fast Movement (barbarian)" : `${CL.name} features`, value: classSpeed }] : []),
+    ...speedParts.map((p) => ({ label: speedLabel(p.v.def.id, p.v.def.name), value: p.n })),
     ...(strPenalty ? [{ label: `${wornArmor!.name} needs STR ${wornArmor!.strength}`, value: -strPenalty }] : []),
     ...(speedNow !== speed ? [{ label: exhaustion >= 5 ? "Exhaustion 5: speed is 0" : `Exhaustion ${exhaustion}: speed halved`, value: speedNow - speed }] : []),
   ];
-  const darkvision = Math.max(lineage?.darkvision ?? species.darkvision, subclassActive ? (subclass!.darkvision ?? 0) : 0);
+  const darkvision = Math.max(lineage?.darkvision ?? species.darkvision, ...views.map((v) => (v.active ? (v.subclass!.darkvision ?? 0) : 0)));
   const resistances = [...species.resistances, ...(lineage?.resistances ?? []), ...(hasFeat("infernalConstitution") ? ["Cold", "Poison"] : [])];
   const immunities = species.immunities ?? [];
   return { ac, acNote, acLines, acItems, initiative, initiativeBd, speed, speedNow, speedLines, darkvision, resistances, immunities };

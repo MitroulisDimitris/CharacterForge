@@ -5,6 +5,7 @@ import type { FeatId, MagicInitiateList } from "./data/feats";
 import type { Edition } from "./rules";
 import { PARRY, clampLevel } from "../parry";
 import { SCHEMA_VERSION, migrate, schemaOf } from "./migrations";
+import type { ClassSlice } from "./multiclass";
 
 // The save format's version and its steps live in migrations.ts.
 export { SCHEMA_VERSION };
@@ -84,6 +85,11 @@ export interface Character {
   subclass: string;
   /** Dragon ancestor (2014 Draconic), divine affinity, etc. */
   subclassOption: string;
+  /** Multiclassing (multiclass.ts): the class each character level went to, first level first. Missing = every
+   *  level is `cls` (the flat class fields are always the first class's). */
+  classOrder?: string[];
+  /** Multiclassing: each added class's own picks, under the character's field names. */
+  multi?: Record<string, ClassSlice>;
 
   /** Hit points past level 1 default to the average of the hit die; a roll the player chose to make
    *  instead is kept here per level (index 0 = level 2; 0 or missing = the average). */
@@ -418,6 +424,9 @@ export function normalizeCharacter(raw: unknown, edition: Edition = "2024"): Cha
         ? Object.fromEntries(Object.entries(r.laterAsi).map(([l, p]) => [l, { ...p, choices: { ...emptyFeatChoices(), ...(p?.choices ?? {}) } }]))
         : {},
     cls: edition === "2024" ? "sorcerer" : typeof r.cls === "string" ? r.cls : "sorcerer",
+    // multiclassing (2014 only): kept as saved; a missing or broken list means one class
+    classOrder: edition === "2014" && Array.isArray(r.classOrder) && r.classOrder.every((x: unknown) => typeof x === "string") ? r.classOrder : undefined,
+    multi: edition === "2014" && r.multi && typeof r.multi === "object" ? r.multi : undefined,
     equipPicks: r.equipPicks && typeof r.equipPicks === "object" ? r.equipPicks : {},
     inventory: Array.isArray(r.inventory) ? r.inventory.map((i) => ({ ...i, id: i.id || newId() })) : d.inventory,
     level: clampLevel(r.level, edition === "2014" ? 10 : 5, d.level),

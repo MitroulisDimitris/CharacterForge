@@ -3,15 +3,18 @@ import { ABILITY_NAMES, signed, type Ability, type AbilityScores } from "../data
 import { cantripDamage } from "../data/spells";
 import { weaponByName, type Weapon } from "../data/equipment";
 import type { Attack, Breakdown, FeatEntry } from "./types";
-import type { ClassPicks, ClassView, Ctx } from "./context";
+import { classPicks, type ClassPicks, type ClassView, type Ctx } from "./context";
 import type { Items } from "./items";
 import type { Proficiencies } from "./proficiencies";
 import type { Spellcasting } from "./spellcasting";
 
-export function attacksOf(x: Ctx, k: ClassView, feats: FeatEntry[], { style, style2 }: ClassPicks, mods: AbilityScores, { readItems, isOn, activeItems }: Items, { weaponProficient, pickedWeapons }: Proficiencies, { spellRows, spellAttack, spellDc, castParts }: Spellcasting) {
+export function attacksOf(x: Ctx, k: ClassView, feats: FeatEntry[], { style, style2 }: ClassPicks, mods: AbilityScores, { readItems, isOn, activeItems }: Items, { weaponProficient, pickedWeapons }: Proficiencies, { spellRows, spellAttack, spellDc, castParts, parts: castingParts }: Spellcasting, more: ClassView[] = []) {
   const { pb } = x;
-  const { def: CL, subclass, active: subclassActive } = k;
-  const level = k.level;
+  const { def: CL, subclass } = k;
+  // Multiclassing: fighting styles from every class, Martial Arts from the monk levels, Hex Warrior from any class.
+  const morePicks = more.map((m) => classPicks(x, m));
+  const monkView = [k, ...more].find((v) => v.def.martialArts);
+  const hexWarrior = [k, ...more].some((v) => v.active && v.subclass!.weaponCha);
   const attacks: Attack[] = [];
   const seen = new Set<string>();
   // The (i) card of an attack: the to-hit parts, then the damage bonus under it.
@@ -30,10 +33,10 @@ export function attacksOf(x: Ctx, k: ClassView, feats: FeatEntry[], { style, sty
   };
   const kensei = subclass?.picks?.grants === "monkWeapon" ? pickedWeapons : [];
   const monkWeapon = (w: Weapon) =>
-    CL.id === "monk" && (w.name === "Shortsword" || kensei.includes(w.name) || (w.simple && !w.ranged && !/Heavy|Two-Handed/.test(w.properties)));
-  const dueling = style === "dueling" || style2 === "dueling" || feats.some((f) => f.id === "fightingInitiate" && f.choices.style === "dueling");
-  const archery = style === "archery" || style2 === "archery" || feats.some((f) => f.id === "fightingInitiate" && f.choices.style === "archery");
-  const maDie = CL.martialArts ? CL.martialArts(level) : undefined;
+    !!monkView && (w.name === "Shortsword" || kensei.includes(w.name) || (w.simple && !w.ranged && !/Heavy|Two-Handed/.test(w.properties)));
+  const dueling = style === "dueling" || style2 === "dueling" || morePicks.some((p) => p.style === "dueling" || p.style2 === "dueling") || feats.some((f) => f.id === "fightingInitiate" && f.choices.style === "dueling");
+  const archery = style === "archery" || style2 === "archery" || morePicks.some((p) => p.style === "archery" || p.style2 === "archery") || feats.some((f) => f.id === "fightingInitiate" && f.choices.style === "archery");
+  const maDie = monkView ? monkView.def.martialArts!(monkView.level) : undefined;
   const bowBonus = (w: Weapon) => activeItems.filter((x) => x.e.rangedDamage?.weapons.includes(w.name)).map((x) => ({ label: x.name, value: x.e.rangedDamage!.bonus }));
   for (const x of readItems) {
     const w = x.r.base ? weaponByName(x.r.base) : undefined;
@@ -42,7 +45,7 @@ export function attacksOf(x: Ctx, k: ClassView, feats: FeatEntry[], { style, sty
     const magic = isOn(x) ? x.r.effect!.weapon ?? 0 : 0;
     const prof = weaponProficient(w);
     let ab: Ability = w.finesse || monkWeapon(w) ? (mods.DEX >= mods.STR ? "DEX" : "STR") : w.ranged ? "DEX" : "STR";
-    if (subclassActive && subclass!.weaponCha && prof && !/Two-Handed/.test(w.properties) && mods.CHA > mods[ab]) ab = "CHA";
+    if (hexWarrior && prof && !/Two-Handed/.test(w.properties) && mods.CHA > mods[ab]) ab = "CHA";
     const m = mods[ab];
     const parts = [
       { label: ABILITY_NAMES[ab], value: m },
@@ -90,14 +93,17 @@ export function attacksOf(x: Ctx, k: ClassView, feats: FeatEntry[], { style, sty
     seen.add(r.name);
     const dmg = cantripDamage(r.spell, x.level)!; // cantrips scale with the character level
     // The class's own cantrips use the sheet's spell attack / save DC (a Rod of the Pact Keeper counts); racial and feat ones their own.
-    const own = r.kind === "Cantrip" && r.source === CL.name;
-    const atkBonus = own ? spellAttack : r.attackBonus;
-    const saveDc = own ? spellDc : r.saveDc;
+    // an added class's cantrip uses that class's spell attack and DC
+    const part = r.cls ? castingParts.find((p) => p.k.def.id === r.cls) : undefined;
+    const own = r.kind === "Cantrip" && (r.cls ? !!part : r.source === CL.name);
+    const cast = part ?? { spellAttack, spellDc, castParts };
+    const atkBonus = own ? cast.spellAttack : r.attackBonus;
+    const saveDc = own ? cast.spellDc : r.saveDc;
     const hit = r.spell.attack ? signed(atkBonus) : r.spell.save ? `${r.spell.save} ${saveDc}` : "—";
     const cantripInfo: Breakdown | undefined = r.spell.attack
-      ? { title: `${r.name}: attack`, signed: true, lines: own ? castParts(false, "spellAttack") : [{ label: "Proficiency bonus", value: pb }, { label: `${ABILITY_NAMES[r.ability]} modifier`, note: "Your spellcasting ability", value: mods[r.ability] }], total: signed(atkBonus), notes: [] }
+      ? { title: `${r.name}: attack`, signed: true, lines: own ? cast.castParts(false, "spellAttack") : [{ label: "Proficiency bonus", value: pb }, { label: `${ABILITY_NAMES[r.ability]} modifier`, note: "Your spellcasting ability", value: mods[r.ability] }], total: signed(atkBonus), notes: [] }
       : r.spell.save
-        ? { title: `${r.name}: save DC`, lines: own ? castParts(true, "spellDc") : [{ label: "Base", value: 8 }, { label: "Proficiency bonus", value: pb }, { label: `${ABILITY_NAMES[r.ability]} modifier`, note: "Your spellcasting ability", value: mods[r.ability] }], total: String(saveDc), notes: [] }
+        ? { title: `${r.name}: save DC`, lines: own ? cast.castParts(true, "spellDc") : [{ label: "Base", value: 8 }, { label: "Proficiency bonus", value: pb }, { label: `${ABILITY_NAMES[r.ability]} modifier`, note: "Your spellcasting ability", value: mods[r.ability] }], total: String(saveDc), notes: [] }
         : undefined;
     attacks.push({ name: r.name, bonus: hit, damage: dmg, notes: `${r.spell.range}, ${r.spell.components}`, via: r.spell.attack ?? (r.spell.save ? "area" : undefined), info: cantripInfo });
   }

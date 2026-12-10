@@ -78,20 +78,23 @@ export function Summary({ c, d, inSheet = false }: { c: Character; d: Derived; i
               </strong>
               {d.caster && <ScoreInfo b={d.breakdowns.spellAttack} />}
             </div>
-            {d.cls.sorcery ? (
+            {d.cls.sorcery && d.classes.length === 1 ? (
               <div>
                 <span className="muted">Sorcery Pts</span>
                 <strong>{d.sorceryPoints}</strong>
               </div>
             ) : (
               <div>
-                <span className="muted">Hit Die</span>
-                <strong>d{d.cls.hitDie}</strong>
+                <span className="muted">{d.hitDiceBySize.length > 1 ? "Hit Dice" : "Hit Die"}</span>
+                <strong>{d.hitDiceBySize.map((h) => `d${h.die}`).join(" + ")}</strong>
               </div>
             )}
             <div>
               <span className="muted">Slots</span>
-              <strong>{d.slots.filter(Boolean).length ? d.slots.map((n, i) => (n ? `${n}×${i + 1}` : "")).filter(Boolean).join(" ") + (d.pact ? " (pact)" : "") : "—"}</strong>
+              <strong>
+                {d.slots.filter(Boolean).length ? d.slots.map((n, i) => (n ? `${n}×${i + 1}` : "")).filter(Boolean).join(" ") + (d.pact ? " (pact)" : "") : "—"}
+                {d.pactSlots ? ` · ${d.pactSlots.map((n, i) => (n ? `${n}×${i + 1}` : "")).filter(Boolean).join(" ")} (pact)` : ""}
+              </strong>
             </div>
           </div>
           {d.exhaustion > 0 && (

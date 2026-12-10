@@ -1291,6 +1291,15 @@ button.sess-tr:focus-visible {
   min-width: 44px;
   min-height: 44px;
 }
+/* The host's multiclassing switch; players see a pill when it's off */
+.session-multi {
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.session-multi-off {
+  font-size: 12px;
+}
 
 /* Host / Join on the Sessions page itself, as on My characters (user, 2026-12-09) */
 .sess-page-actions .btn {

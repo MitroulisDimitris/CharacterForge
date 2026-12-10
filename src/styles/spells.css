@@ -286,3 +286,14 @@
   color: var(--green, #6fbf73);
 }
 
+
+/* Multiclassing: one block of numbers per spellcasting class */
+.spell-class + .spell-class {
+  margin-top: 0.8rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border);
+}
+.spell-class h4 {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-head);
+}
