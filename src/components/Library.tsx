@@ -3,11 +3,14 @@ import { getSystem, isAvailable, SYSTEM_LIST, systemInfo } from "../systems/regi
 import { bookAbbr, type AnySystem, type BaseCharacter, type DerivedBase, type Warning } from "../systems/types";
 import { buildTodos } from "../todo";
 import { openUnlocks } from "./LevelChange";
-import { exportJson, importFile, newRecordId, type StoredCharacter, type Theme } from "../storage";
+import { exportJson, newRecordId, parseImportFile, type StoredCharacter, type Theme } from "../storage";
 import { skinOf } from "../skins";
 import { Brand, SkinPicker } from "./Brand";
-import { Crest, MoreMenu } from "./Hero";
-import { DrawerHead, DrawerScrim, MainNav, MenuButton, type Place } from "./MainMenu";
+import { classColor, Crest, MoreMenu } from "./Hero";
+import { AccountRow, type Account } from "./AccountRow";
+import { isNew } from "../alive";
+import { Voice } from "../voice";
+import { DrawerHead, DrawerScrim, MainNav, MenuButton, SettingsLink, type Place } from "./MainMenu";
 
 interface Row {
   rec: StoredCharacter;
@@ -33,6 +36,7 @@ export function Library({
   go,
   sessionCount = 0,
   inSessions = () => [],
+  awarded = () => false,
   sessionsNav,
   sessionsStrip,
   onTheme,
@@ -54,6 +58,8 @@ export function Library({
   sessionCount?: number;
   /** Names of the sessions a character plays in. */
   inSessions?: (id: string) => string[];
+  /** The DM of one of its sessions awarded it a level it hasn't taken yet. */
+  awarded?: (id: string) => boolean;
   sessionsNav?: ReactNode;
   /** "Your sessions" cards at the top of the main area. */
   sessionsStrip?: ReactNode;
@@ -72,10 +78,17 @@ export function Library({
   const doImport = async (f: File | undefined) => {
     if (!f) return;
     try {
-      const rec = await importFile(f);
+      const { list, failed, backup } = parseImportFile(await f.text());
       // Only D&D 5e (2014) is open for now (REQUIREMENTS §1).
-      if (!isAvailable(rec.system)) throw new Error(`This character uses ${systemInfo(rec.system)?.name ?? rec.system}, which is coming soon.`);
-      onImport(rec);
+      const open = list.filter((r) => isAvailable(r.system));
+      if (!backup && !open.length) throw new Error(`This character uses ${systemInfo(list[0].system)?.name ?? list[0].system}, which is coming soon.`);
+      if (backup) {
+        const left = failed + list.length - open.length;
+        const skipped = left ? ` ${left} more can't be opened here.` : "";
+        if (!open.length) throw new Error(`There are no characters to add in that file.${skipped}`);
+        if (!confirm(`Add ${open.length} character${open.length === 1 ? "" : "s"} from this file?${skipped}\n\nThey're added next to the ones you have; nothing is replaced.`)) return;
+      }
+      open.forEach(onImport);
     } catch (e) {
       alert(e instanceof Error ? e.message : "Couldn't read that file.");
     }
@@ -109,6 +122,7 @@ export function Library({
   const empty = (
     <div className="empty card">
       <h3>No characters yet</h3>
+      <Voice room="characters" />
       <p className="muted">Create one to choose the game rules and allowed books, then build your character step by step.</p>
       <button type="button" className="btn primary" onClick={onNew}>
         + New character
@@ -169,6 +183,7 @@ export function Library({
             </button>
             {importInput}
             <SkinPicker theme={theme} onChange={onTheme} />
+            {go && <SettingsLink go={go} />}
             <AccountRow account={account} />
           </div>
           </div>
@@ -189,7 +204,7 @@ export function Library({
           ) : (
             <div className="hero-cards">
               {shown.map(({ rec, system, c, identity, problems }) => (
-                <article className={`hero-card ${problems ? "has-todo" : ""}`} key={rec.id}>
+                <article className={`hero-card ${problems ? "has-todo" : ""}`} key={rec.id} style={{ ["--lift" as string]: classColor(identity) }}>
                   <button type="button" className="hero-card-open" onClick={() => onOpen(rec.id)}>
                     <Crest identity={identity} level={c.level} maxLevel={system.maxLevel} size={92} badge={false} portrait={c.portrait} />
                     <span className="hero-card-text">
@@ -198,6 +213,8 @@ export function Library({
                         Level {c.level} · {identity}
                       </span>
                       <span className="hero-card-tags">
+                        {awarded(rec.id) && <span className="life-tag level">Level up ready</span>}
+                        {isNew(rec.id) && <span className="life-tag new">New</span>}
                         <span className="hero-system">{system.short}</span>
                         {problems > 0 && <span className="hero-todo-chip">{problems} to do</span>}
                         {inSessions(rec.id).length > 0 && (
@@ -240,6 +257,7 @@ export function Library({
         <div className="actions">
           {go && <MainNav current="characters" go={go} counts={{ sessions: sessionCount }} />}
           <SkinPicker theme={theme} onChange={onTheme} />
+          {go && <SettingsLink go={go} />}
           <AccountRow account={account} />
           <button type="button" className="btn ghost" onClick={() => fileRef.current?.click()}>
             Import JSON
@@ -282,30 +300,6 @@ export function Library({
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-type Account = { name: string; email: string; onLogout: () => void; onSettings?: () => void };
-
-/** Who is logged in, with "Log out" in the "⋯" menu. */
-function AccountRow({ account }: { account: Account }) {
-  return (
-    <div className="account-row" title={account.email}>
-      <span className="account-initial" aria-hidden="true">
-        {account.name.trim().charAt(0).toUpperCase() || "?"}
-      </span>
-      <span className="account-name">{account.name}</span>
-      <MoreMenu label="Account">
-        {account.onSettings && (
-          <button type="button" onClick={account.onSettings}>
-            Name and password
-          </button>
-        )}
-        <button type="button" onClick={account.onLogout}>
-          Log out
-        </button>
-      </MoreMenu>
     </div>
   );
 }

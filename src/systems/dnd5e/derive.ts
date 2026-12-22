@@ -233,10 +233,20 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
     })),
     /** "Fighter 4 / Rogue 1" (multiclassing), or "Fighter 5". */
     classLine: className,
+    /** Ability Score Improvements reached but not chosen yet ("fighter:4"): they add nothing until picked. */
+    asiOpen: c.asiOpen,
+    /** The character level that's tracked from (older ASI to-dos are marked done by hand). */
+    asiFrom: c.asiFrom ?? 0,
   };
 }
 
 export type Derived = ReturnType<typeof deriveCharacter>;
+
+/** The classes whose spellcasting has started, each with its own DC and attack (PHB p164: a Fighter 5 / Wizard 5 casts
+ *  with the Wizard's). Use this, not `d.caster` / `d.spellDc` (the first class's only), wherever a sheet shows them. */
+export function castersOf(d: Derived) {
+  return d.classes.filter((v) => v.casting.SP && v.level >= v.casting.SP.startLevel).map((v) => ({ id: v.id, name: v.def.name, k: v.casting }));
+}
 
 /** One class's spellcasting numbers (for the Spells tab and the trackers of that class). */
 function spellsCore(s: Omit<ClassSpells, "castParts">) {

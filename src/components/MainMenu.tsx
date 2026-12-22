@@ -4,9 +4,11 @@
 import { useEffect, type ReactNode } from "react";
 import { Brand } from "./Brand";
 
-export type Place = "characters" | "sessions" | "wiki" | "workshop";
+/** "settings" has its own button at the foot of the sidebar (`SettingsLink`), not a line in the menu. */
+export type Place = "characters" | "sessions" | "wiki" | "workshop" | "settings";
+type Listed = Exclude<Place, "settings">;
 
-const ICONS: Record<Place, ReactNode> = {
+const ICONS: Record<Listed, ReactNode> = {
   characters: (
     <>
       <circle cx="12" cy="8" r="4" />
@@ -32,15 +34,15 @@ const ICONS: Record<Place, ReactNode> = {
     </>
   ),
 };
-const LABELS: Record<Place, string> = { characters: "My characters", sessions: "Sessions", wiki: "Wiki", workshop: "Workshop" };
+const LABELS: Record<Listed, string> = { characters: "My characters", sessions: "Sessions", wiki: "Wiki", workshop: "Workshop" };
 /** Places still being built: a small "Beta" tag after the name. */
-const BETA: Partial<Record<Place, boolean>> = { workshop: true };
+const BETA: Partial<Record<Listed, boolean>> = { workshop: true };
 
 /** The main places. `children` render under the current one (the Wiki's sections). */
 export function MainNav({ current, go, counts = {}, children }: { current: Place; go: (p: Place) => void; counts?: Partial<Record<Place, number>>; children?: ReactNode }) {
   return (
     <nav className="main-nav" aria-label="Main">
-      {(Object.keys(LABELS) as Place[]).map((p) => (
+      {(Object.keys(LABELS) as Listed[]).map((p) => (
         <div key={p} className="main-nav-item">
           <button type="button" className={`main-nav-link ${current === p ? "on" : ""}`} aria-current={current === p ? "page" : undefined} onClick={() => go(p)}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
@@ -54,6 +56,20 @@ export function MainNav({ current, go, counts = {}, children }: { current: Place
         </div>
       ))}
     </nav>
+  );
+}
+
+/** Settings: at the foot of the sidebar, above the account. */
+export function SettingsLink({ on = false, go }: { on?: boolean; go: (p: Place) => void }) {
+  return (
+    <button type="button" className={`main-nav-link settings-link ${on ? "on" : ""}`} aria-current={on ? "page" : undefined} onClick={() => go("settings")}>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.5" />
+        <circle cx="12" cy="12" r="6.6" />
+        <path d="M12 2.5v2.9M12 18.6v2.9M2.5 12h2.9M18.6 12h2.9M5.3 5.3l2 2M16.7 16.7l2 2M18.7 5.3l-2 2M5.3 18.7l2-2" />
+      </svg>
+      <span>Settings</span>
+    </button>
   );
 }
 

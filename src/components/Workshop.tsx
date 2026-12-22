@@ -8,8 +8,9 @@ import { skinOf } from "../skins";
 import type { Theme } from "../storage";
 import { Brand, SkinPicker } from "./Brand";
 import { MoreMenu } from "./Hero";
-import { DrawerHead, DrawerScrim, MainNav, MenuButton, type Place } from "./MainMenu";
+import { DrawerHead, DrawerScrim, MainNav, MenuButton, SettingsLink, type Place } from "./MainMenu";
 import { MapViewer } from "./MapViewer";
+import { Voice } from "../voice";
 
 const ago = (t: number) => {
   const days = Math.floor((Date.now() - t) / 86400000);
@@ -92,6 +93,7 @@ export function Workshop({ theme, onTheme, go, userId, onOpen }: { theme: Theme;
       ) : maps.length === 0 ? (
         <div className="empty card">
           <h3>No maps yet</h3>
+          <Voice room="maps" />
           {!phone && <p className="muted">Paint the ground, place houses, trees and props, or start from a ready map and change anything.</p>}
           {!phone && (
             <button type="button" className="btn primary" onClick={() => onOpen(null)}>
@@ -143,6 +145,7 @@ export function Workshop({ theme, onTheme, go, userId, onOpen }: { theme: Theme;
             <MainNav current="workshop" go={(p) => (setMenu(false), go(p))} />
             <div className="hero-foot">
               <SkinPicker theme={theme} onChange={onTheme} />
+              <SettingsLink go={go} />
             </div>
           </div>
           <DrawerScrim open={menu} onClose={() => setMenu(false)} />
@@ -161,6 +164,7 @@ export function Workshop({ theme, onTheme, go, userId, onOpen }: { theme: Theme;
         <div className="actions">
           <MainNav current="workshop" go={go} />
           <SkinPicker theme={theme} onChange={onTheme} />
+          <SettingsLink go={go} />
           {!phone && (
             <button type="button" className="btn primary" onClick={() => onOpen(null)}>
               + New map

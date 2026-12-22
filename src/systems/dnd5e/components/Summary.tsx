@@ -2,10 +2,11 @@ import { ScoreInfo } from "../../../components/ScoreInfo";
 import type { Breakdown } from "../../types";
 import { ABILITIES, ABILITY_NAMES, signed } from "../data/core";
 import type { Character } from "../character";
-import type { Derived } from "../derive";
+import { castersOf, type Derived } from "../derive";
 import { EXHAUSTION } from "../../../live";
 import { RollChip, useCanRoll, useDice } from "../../../components/Dice";
 import { abilityCheck, attackRolls, classRolls, initiativeRoll, savingThrow, skillCheck, spellAttackRoll } from "../rollSpecs";
+import { Tick } from "../../../alive";
 
 /** AC, speed, initiative, proficiency and the spell numbers: the top of the Sheet tab. */
 export function SheetNumbers({ c, d, set }: { c: Character; d: Derived; set?: (patch: Partial<Character>) => void }) {
@@ -20,21 +21,23 @@ export function SheetNumbers({ c, d, set }: { c: Character; d: Derived; set?: (p
         <Stat label="Prof. Bonus" value={signed(d.pb)} info={d.breakdowns.pb} />
       </div>
       <Inspiration c={c} set={set} />
-      {d.caster && (
-        <div className="spell-banner">
+      {/* every class that casts (multiclassing: Fighter 5 / Wizard 5 shows the Wizard's), named when there are two */}
+      {castersOf(d).map(({ name, k }) => (
+        <div className="spell-banner" key={name}>
+          {castersOf(d).length > 1 && <span className="spell-banner-class">{name}</span>}
           <span>
-            Spell save DC <strong>{d.spellDc}</strong>
-            <ScoreInfo b={d.breakdowns.spellDc} inline />
+            Spell save DC <strong>{k.spellDc}</strong>
+            <ScoreInfo b={k.spellDcBd} inline />
           </span>
           <span>
             Spell attack{" "}
-            <RollChip spec={() => spellAttackRoll(d, "", d.spellAttack, d.castAbility)} label={`Roll a spell attack, ${signed(d.spellAttack)}`} icon={false}>
-              <strong>{signed(d.spellAttack)}</strong>
+            <RollChip spec={() => spellAttackRoll(d, "", k.spellAttack, k.castAbility)} label={`Roll a spell attack, ${signed(k.spellAttack)}`} icon={false}>
+              <strong>{signed(k.spellAttack)}</strong>
             </RollChip>
-            <ScoreInfo b={d.breakdowns.spellAttack} inline />
+            <ScoreInfo b={k.spellAttackBd} inline />
           </span>
         </div>
-      )}
+      ))}
       {d.exhaustion > 0 && (
         <p className="exhaustion-note" role="note">
           <strong>Exhaustion {d.exhaustion}:</strong> {EXHAUSTION.slice(1, d.exhaustion + 1).join(" · ")}.
@@ -47,6 +50,7 @@ export function SheetNumbers({ c, d, set }: { c: Character; d: Derived; set?: (p
 export function Summary({ c, d, inSheet = false }: { c: Character; d: Derived; inSheet?: boolean }) {
   const canRoll = useCanRoll();
   const dice = useDice();
+  const cast = castersOf(d)[0]?.k;
   return (
     <div className={`summary ${canRoll ? "rollable" : ""} ${inSheet ? "in-sheet" : ""}`}>
       {!inSheet && (
@@ -62,21 +66,21 @@ export function Summary({ c, d, inSheet = false }: { c: Character; d: Derived; i
           <div className="spell-strip">
             <div>
               <span className="muted">Spell DC</span>
-              <strong>{d.caster ? d.spellDc : "—"}</strong>
-              {d.caster && <ScoreInfo b={d.breakdowns.spellDc} />}
+              <strong>{cast ? cast.spellDc : "—"}</strong>
+              {cast && <ScoreInfo b={cast.spellDcBd} />}
             </div>
             <div>
               <span className="muted">Spell Attack</span>
               <strong>
-                {d.caster ? (
-                  <RollChip spec={() => spellAttackRoll(d, "", d.spellAttack, d.castAbility)} label={`Roll a spell attack, ${signed(d.spellAttack)}`} icon={false}>
-                    {signed(d.spellAttack)}
+                {cast ? (
+                  <RollChip spec={() => spellAttackRoll(d, "", cast.spellAttack, cast.castAbility)} label={`Roll a spell attack, ${signed(cast.spellAttack)}`} icon={false}>
+                    {signed(cast.spellAttack)}
                   </RollChip>
                 ) : (
                   "—"
                 )}
               </strong>
-              {d.caster && <ScoreInfo b={d.breakdowns.spellAttack} />}
+              {cast && <ScoreInfo b={cast.spellAttackBd} />}
             </div>
             {d.cls.sorcery && d.classes.length === 1 ? (
               <div>
@@ -117,8 +121,12 @@ export function Summary({ c, d, inSheet = false }: { c: Character; d: Derived; i
           const inner = (
             <>
               <span className="ability-name">{a}</span>
-              <span className="ability-mod">{signed(d.mods[a])}</span>
-              <span className="ability-score">{d.scores[a]}</span>
+              <span className="ability-mod">
+                <Tick value={d.mods[a]} text={signed(d.mods[a])} />
+              </span>
+              <span className="ability-score">
+                <Tick value={d.scores[a]} />
+              </span>
             </>
           );
           return (
@@ -289,7 +297,9 @@ export function Inspiration({ c, set }: { c: Character; set?: (patch: Partial<Ch
   const name = inspirationName(c);
   const star = (
     <svg viewBox="0 0 24 24" width="16" height="16" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />
+      <path className="insp-star" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />
+      {on && <path className="insp-spark" d="M22 0l.8 2.2L25 3l-2.2.8L22 6l-.8-2.2L19 3l2.2-.8z" />}
+      {on && <path className="insp-spark two" d="M1 15l.7 1.8 1.8.7-1.8.7L1 20l-.7-1.8-1.8-.7 1.8-.7z" />}
     </svg>
   );
   if (!set)

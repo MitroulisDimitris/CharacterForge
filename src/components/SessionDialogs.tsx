@@ -38,7 +38,7 @@ export function SessionsNav({ count, onAll, onHost, onJoin }: { count: number; o
 // ---------------------------------------------------------------------------------------------
 // Small dialog shell.
 
-export function Dialog({ title, intro, children, foot, onClose, label }: { title: string; intro?: ReactNode; children: ReactNode; foot: ReactNode; onClose: () => void; label?: string }) {
+export function Dialog({ title, intro, children, foot, onClose, label }: { title: string; intro?: ReactNode; children?: ReactNode; foot: ReactNode; onClose: () => void; label?: string }) {
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={label ?? title} onKeyDown={(e) => e.key === "Escape" && onClose()}>
       <div className="modal session-modal">
@@ -46,7 +46,7 @@ export function Dialog({ title, intro, children, foot, onClose, label }: { title
           <h2>{title}</h2>
           {intro && <p>{intro}</p>}
         </header>
-        <div className="modal-body">{children}</div>
+        {children != null && children !== false && <div className="modal-body">{children}</div>}
         <footer className="modal-foot">{foot}</footer>
       </div>
     </div>

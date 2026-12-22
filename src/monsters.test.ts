@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { atTheTable, attacks, average, initiative, mmPage, passivePerception, rollAttack, rollDice, signed } from "./monsters";
+import { atTheTable, attacks, average, darkSightOf, initiative, mmPage, passivePerception, rollAttack, rollDice, signed } from "./monsters";
 import type { Monster } from "./lookup";
 
 const seq = (...vals: number[]) => {
@@ -60,5 +60,16 @@ describe("monster page helpers", () => {
     expect(mmPage("owlbear")).toBe(249);
     expect(mmPage("brown-bear")).toBe(319);
     expect(mmPage("not-a-monster")).toBeUndefined();
+  });
+});
+
+describe("darkSightOf (session map tokens)", () => {
+  it("reads darkvision, and truesight / blindsight when longer", () => {
+    expect(darkSightOf("darkvision 60 ft., passive Perception 9")).toBe(60);
+    expect(darkSightOf("blindsight 60 ft., darkvision 120 ft., passive Perception 23")).toBe(120);
+    expect(darkSightOf("blindsight 60 ft. (blind beyond this radius), passive Perception 8")).toBe(60);
+    expect(darkSightOf("tremorsense 60 ft., passive Perception 10")).toBe(0);
+    expect(darkSightOf("passive Perception 10")).toBe(0);
+    expect(darkSightOf(undefined)).toBe(0);
   });
 });

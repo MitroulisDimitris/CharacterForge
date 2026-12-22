@@ -24,6 +24,15 @@
 .board-tools .spacer {
   flex: 1;
 }
+/* a tool's panel: under the toolbar, above the map, gliding open (the toolbar never moves; Chrome QA 2026-12-10) */
+.board-panel-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.board-panel-slot:empty {
+  margin-top: -8px; /* no extra gap in .board when nothing is open */
+}
 .board-view {
   width: 100%;
   position: relative;
@@ -427,6 +436,9 @@
 /* sight: what a player's tokens can't see (the map stays faintly there); walls while the DM paints them */
 .board-fog.unseen { opacity: .82; }
 .board-fog.walls { opacity: .55; image-rendering: pixelated; }
+/* the Workshop map's thin walls, shown while the DM paints walls */
+.board-edges { position: absolute; left: 0; top: 0; pointer-events: none; }
+.board-edges path { fill: none; stroke: rgb(196, 52, 44); stroke-width: 6; stroke-linecap: round; opacity: .8; }
 
 /* lines drawn during play */
 .board-drawings { position: absolute; inset: 0; pointer-events: none; overflow: visible; }

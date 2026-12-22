@@ -1,0 +1,34 @@
+/* Settings → Look → Motion (src/look.ts sets data-motion on <html>). A device that asks for reduced motion is handled beside each
+   animation; these rules do the same for the setting. JavaScript motion asks `still()` / `calm()` in look.ts.
+   A new animation that runs by itself (without a touch) must be added to the Calm list. */
+
+/* Calm: what moves by itself stops */
+:root[data-motion="calm"]
+  :is(
+    .mood-ok .crest-core, .mood-hurt .crest-core, .mood-low .crest-core, .mood-raging .crest-core, .mood-raging .class-icon,
+    .beat, .orb, .sparks i, .bubbles i,
+    .token.turn,
+    .ik-bgdrift, .ik-breathe, .ik-nodA, .ik-nodB, .ik-lids, .ik-la, .ik-lb, .ik-spill
+  ) {
+  animation: none !important;
+}
+
+/* Off: nothing moves */
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+:root[data-motion="off"] :is(.hero-card, .sess-card, .map-card, .wiki-card, .pip.on):hover,
+:root[data-motion="off"] .btn:active:not(:disabled) {
+  transform: none !important;
+}
+:root[data-motion="off"]::view-transition-old(root),
+:root[data-motion="off"]::view-transition-new(root) {
+  animation: none;
+}
+:root:is([data-motion="calm"], [data-motion="off"]) .ik-mote {
+  display: none;
+}

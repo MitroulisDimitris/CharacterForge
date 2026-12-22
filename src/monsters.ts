@@ -179,3 +179,11 @@ export function atTheTable(m: Monster): string[] {
   if (m.legendary_actions?.length) out.push(`Acts between your turns too (${m.legendary_actions.length} legendary actions).`);
   return out;
 }
+
+/** How far a monster sees in the dark, in feet, from its Senses line: darkvision, or truesight / blindsight when longer
+ *  (both see without light too); 0 when it has none. Tremorsense doesn't see. For its token on the session map. */
+export function darkSightOf(senses: string | undefined): number {
+  let best = 0;
+  for (const m of (senses ?? "").matchAll(/(darkvision|blindsight|truesight)\s+(\d+)\s*ft/gi)) best = Math.max(best, Number(m[2]));
+  return best;
+}

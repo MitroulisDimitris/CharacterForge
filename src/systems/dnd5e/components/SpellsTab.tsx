@@ -16,6 +16,7 @@ import { SpellParts } from "../../../components/SpellParts";
 import { searchFilter } from "../../../search";
 import { MultiSpells } from "./SpellsMulti";
 import { hoverOr } from "../../../pointer";
+import { ElementFx } from "../../../components/ElementFx";
 
 /**
  * Spells tab, two views (UI rules: calm first):
@@ -247,6 +248,7 @@ function SpellRowItem({ r, level, core, d, full }: { r: RowInfo; level: number; 
   return (
     <details className="spell-row">
       <summary>
+        <ElementFx damage={s?.damage} />
         <span className="spell-chip">{s ? (s.level === 0 ? "C" : s.level) : "?"}</span>
         <span className="spell-row-name">{r.name}</span>
         <span className="spell-row-meta">{s ? <SpellMeta r={r} level={level} d={d} /> : ""}</span>
@@ -390,6 +392,7 @@ export function LearnSpells({ c, d, set, core, always, sec = (x) => x }: { c: Ch
                 if (wizard && !isCantrip)
                   return (
                     <li key={s.name} className={`${inBook ? "on" : ""}`} {...bind(s.name)}>
+                      <ElementFx damage={s.damage} />
                       <label className="spell-pick">
                         <input type="checkbox" checked={inBook} disabled={!inBook && bookFull} onChange={() => toggleBook(s)} aria-label={`${s.name} in spellbook`} />
                         <SpellLine s={s} level={c.level} dc={d.spellDc} atk={d.spellAttack} core={core} />
@@ -403,6 +406,7 @@ export function LearnSpells({ c, d, set, core, always, sec = (x) => x }: { c: Ch
                   );
                 return (
                   <li key={s.name} className={`${on ? "on" : ""} ${isAlways ? "granted" : ""}`} {...bind(s.name)}>
+                    <ElementFx damage={s.damage} />
                     <label className="spell-pick">
                       <input type="checkbox" checked={on} disabled={isAlways || (!on && full)} onChange={() => toggle(s)} />
                       <SpellLine s={s} level={c.level} dc={d.spellDc} atk={d.spellAttack} core={core} />

@@ -7,6 +7,10 @@ import { Card, Field } from "./ui";
 import { BookChecklist, normalizeBooks } from "./BookChecklist";
 import { CreationStepper } from "./CreationStepper";
 import { skinOf } from "../skins";
+import { playSettings } from "../playSettings";
+
+/** The books ticked at the start: all of them but the ones switched off in Settings. */
+const startBooks = (s: AnySystem) => s.books.map((b) => b.id).filter((id) => !playSettings().skipBooks.includes(id));
 
 /**
  * New character: pick the rules and allowed books, then either build the character step by
@@ -38,7 +42,7 @@ export function NewCharacterWizard({
   const [resume, setResume] = useState<{ char: BaseCharacter; step: number; visited: number[] } | undefined>();
   const [system, setSystem] = useState<AnySystem | null>(startSystem);
   const [books, setBooks] = useState<string[]>(
-    presetSystem ? normalizeBooks(presetSystem, preset!.books) : startSystem ? normalizeBooks(startSystem, startSystem.books.map((b) => b.id)) : [],
+    presetSystem ? normalizeBooks(presetSystem, preset!.books) : startSystem ? normalizeBooks(startSystem, startBooks(startSystem)) : [],
   );
   const [templateId, setTemplateId] = useState("");
   const [name, setName] = useState("");
@@ -48,7 +52,7 @@ export function NewCharacterWizard({
     const t = s.templates[0];
     setSystem(s);
     setTemplateId(t?.id ?? "");
-    setBooks(normalizeBooks(s, s.creation ? s.books.map((b) => b.id) : (t?.books ?? [])));
+    setBooks(normalizeBooks(s, s.creation ? startBooks(s) : (t?.books ?? [])));
     setName("");
   };
 

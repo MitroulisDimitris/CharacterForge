@@ -1,3 +1,4 @@
+import { RACE_LOOK, raceKeyOf } from "../../../lore";
 import { ABILITIES, ABILITY_NAMES, SKILLS, type Ability, type SkillId } from "../data/core";
 import type { FeatId } from "../data/feats";
 import type { CasterAbility, Character } from "../character";
@@ -129,7 +130,7 @@ export function SpeciesTab({ c, d, set, books }: TabProps<Character, Derived>) {
           ))}
         <div className="option-grid">
           {list.map((s) => (
-            <button type="button" key={s.id} className={`option ${c.species === s.id ? "on" : ""}`} aria-pressed={c.species === s.id} onClick={() => pickSpecies(s.id)} {...bind(s.id)}>
+            <button type="button" key={s.id} className={`option ${c.species === s.id ? "on" : ""}`} aria-pressed={c.species === s.id} style={{ ["--torch" as string]: RACE_LOOK[raceKeyOf(s.id) ?? ""]?.tint }} onClick={() => pickSpecies(s.id)} {...bind(s.id)}>
               <strong>
                 {s.name}
                 {fits(s) && <span className="fit-tag">Good for {d.cls.name}</span>}

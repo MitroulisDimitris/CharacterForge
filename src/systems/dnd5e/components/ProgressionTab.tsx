@@ -3,6 +3,8 @@
 // each level's steps branch left and right. Tap a step to read it; choices glow gold and can be made
 // right here. A level-up tells the class's story on the tree, then the "Level up!" card shows (at
 // the class's top level, the big final story for Sorcerer, Fighter and Wizard).
+import { LevelArrow } from "../../../components/HoverBits";
+import { useEscape } from "../../../components/useEscape";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import type { ProgressProps } from "../../types";
@@ -494,7 +496,8 @@ function ClassTree({ c, d, set, books, celebrate, onCelebrated, onLevelUp, sideb
         )}
       </div>
       {showLevelUp && (
-        <button type="button" className="btn primary pt-levelup" onClick={onLevelUp}>
+        <button type="button" className="btn primary pt-levelup climb" onClick={onLevelUp}>
+          <LevelArrow />
           Level up to {(charLevel ?? lv) + 1}
         </button>
       )}
@@ -514,16 +517,6 @@ function ClassTree({ c, d, set, books, celebrate, onCelebrated, onLevelUp, sideb
       {st.story > 0 && <StoryCard cls={cls} num={`Level ${st.story}`} line={storyLine} sub={subText} chips={chips} onClose={() => setSt({ story: 0 })} onGo={goNew} />}
     </section>
   );
-}
-
-function useEscape(on: () => void) {
-  const ref = useRef(on);
-  ref.current = on;
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => e.key === "Escape" && ref.current();
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, []);
 }
 
 interface CardProps {

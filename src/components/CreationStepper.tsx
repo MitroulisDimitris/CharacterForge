@@ -4,6 +4,7 @@ import { Card } from "./ui";
 import { Warnings } from "./Warnings";
 import { Crest, SHORT } from "./Hero";
 import { JustChanged } from "./JustChanged";
+import { useCascade } from "../alive";
 
 /** Guided, step-by-step creation of a new character (systems with `creation`). */
 export function CreationStepper({
@@ -77,6 +78,8 @@ export function CreationStepper({
     setVisited((v) => new Set([...v, k]));
     window.scrollTo({ top: 0 });
   };
+  const contentRef = useRef<HTMLElement>(null);
+  useCascade(contentRef, i);
   const Summary = system.Summary;
   const Step = step?.Component;
 
@@ -316,7 +319,7 @@ export function CreationStepper({
           <p className="draft-note">Your progress is kept on this device. The character is saved to your account when you press Create character.</p>
           <div className="hero-foot">{hero.footer}</div>
         </aside>
-        <main className="hero-main creation-main">{content}</main>
+        <main ref={contentRef} className="hero-main creation-main">{content}</main>
         {showChanges && <JustChanged system={system} d={d} />}
       </div>
     );
@@ -330,7 +333,7 @@ export function CreationStepper({
       {stepsNav}
       <div className="layout creation-layout">
         <aside className="side">{summary}</aside>
-        <main className="main">{content}</main>
+        <main ref={contentRef} className="main">{content}</main>
       </div>
     </div>
   );

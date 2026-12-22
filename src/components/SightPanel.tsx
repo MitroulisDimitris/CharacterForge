@@ -60,7 +60,7 @@ export function SightPanel({
         Done
       </button>
       <p className="hint muted">
-        Walls stop movement and sight. {map.vision ? (lighting === "dark" ? "In the dark, players see only by light (pick a token to give it a torch) and darkvision." : lighting === "dim" ? "Dim light: players still see what's in sight." : "Players see what's in their tokens' line of sight.") : "Tick the box to hide from players what their tokens can't see."}
+        Walls stop movement and sight{map.walls ? ", the ones from your Workshop map (red lines) too" : ""}. {map.vision ? (lighting === "dark" ? "In the dark, players see only by light (pick a token to give it a torch) and darkvision." : lighting === "dim" ? "Dim light: players still see what's in sight." : "Players see what's in their tokens' line of sight.") : "Tick the box to hide from players what their tokens can't see."}
       </p>
     </div>
   );

@@ -7,7 +7,7 @@ import type { StoredCharacter, Theme } from "../storage";
 import { getSystem } from "../systems/registry";
 import { skinOf } from "../skins";
 import { Brand, SkinPicker } from "./Brand";
-import { DrawerHead, DrawerScrim, MainNav, MenuButton, type Place } from "./MainMenu";
+import { DrawerHead, DrawerScrim, MainNav, MenuButton, SettingsLink, type Place } from "./MainMenu";
 
 export interface SessionRow {
   s: SessionInfo;
@@ -296,6 +296,7 @@ export function SessionsPage({
               <div className="hero-foot-row">
                 <SkinPicker theme={theme} onChange={onTheme} />
               </div>
+              {go && <SettingsLink go={go} />}
             </div>
           </div>
           <DrawerScrim open={menu} onClose={() => setMenu(false)} />
@@ -320,6 +321,7 @@ export function SessionsPage({
             </button>
           )}
           <SkinPicker theme={theme} onChange={onTheme} />
+          {go && <SettingsLink go={go} />}
           <button type="button" className="btn" onClick={onHost}>
             Host a session
           </button>

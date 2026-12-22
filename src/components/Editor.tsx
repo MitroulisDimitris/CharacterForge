@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { setState as setFeedbackState } from "../trail";
 import { getSystem } from "../systems/registry";
 import { bookName, type BaseCharacter, type Warning } from "../systems/types";
@@ -8,7 +8,12 @@ import { TodoBox } from "./TodoBox";
 import { buildTodos, flashSection, type Todo } from "../todo";
 import { LevelChangeDialog, openUnlocks } from "./LevelChange";
 import { BooksDialog, hasOptionalBooks } from "./BookChecklist";
-import { Crest, MoreMenu, SideToggle } from "./Hero";
+import { classColor, Crest, MoreMenu, SideToggle } from "./Hero";
+import { Embers } from "./Embers";
+import { useCascade } from "../alive";
+import { moodOf } from "../mood";
+import { currentHp } from "../live";
+import { LevelArrow } from "./HoverBits";
 import { CameraIcon, PortraitDialog } from "./Portrait";
 import { SheetTab, SHEET_TAB } from "./SheetTab";
 import { PlayHp } from "./InPlay";
@@ -137,6 +142,8 @@ export function Editor({
 
   // Clicking a to-do: open its tab, then scroll to the section and make it glow.
   const bodyRef = useRef<HTMLDivElement>(null);
+  // The Progression tab has its own entrance (the tree grows).
+  useCascade(bodyRef, tab === PROGRESS_TAB ? null : tab);
   const [flash, setFlash] = useState<{ section?: string; words: string[]; n: number } | null>(null);
   useEffect(() => {
     if (!flash) return;
@@ -203,7 +210,8 @@ export function Editor({
         <span>
           {levelReady!.session} plays at level {target}. See what you gain and make your choices.
         </span>
-        <button type="button" className="btn primary small" onClick={() => changeLevel(target)}>
+        <button type="button" className="btn primary small climb" onClick={() => changeLevel(target)}>
+          <LevelArrow />
           Level up to {target}
         </button>
       </div>
@@ -258,10 +266,12 @@ export function Editor({
       ))}
     </nav>
   );
+  const hpMax = card?.hpMax ?? 0;
+  const mood = moodOf(currentHp(char.play ?? {}, hpMax), hpMax, char.play ?? {}, (char as { inspiration?: boolean }).inspiration === true);
   const portraitLabel = char.portrait ? "Change the portrait" : "Add a portrait";
   const crestButton = (size?: number) => (
     <button type="button" className="crest-btn" aria-label={portraitLabel} title={portraitLabel} onClick={() => setPortraitOpen(true)}>
-      <Crest identity={d.identity} level={char.level} maxLevel={system.maxLevel} portrait={char.portrait} size={size} badge={size === undefined} />
+      <Crest identity={d.identity} level={char.level} maxLevel={system.maxLevel} portrait={char.portrait} size={size} badge={size === undefined} species={hero ? (char as { species?: string }).species : undefined} mood={hero ? mood : undefined} />
       <span className="crest-cam" aria-hidden="true">
         <CameraIcon size={16} />
       </span>
@@ -312,9 +322,11 @@ export function Editor({
   // ---------- "Hero" skin: the character in a sidebar on the left (UI rules in CLAUDE.md) ----------
   if (hero) {
     const books = rec.books.map((b) => bookName(system, b)).join(", ");
+    const color = classColor(d.identity);
     return (
-      <div className="hero-shell">
+      <div className={`hero-shell ${color ? "class-look" : ""}`} style={color ? ({ "--crest-color": color } as CSSProperties) : undefined}>
         <aside className={`hero-side char-side ${sideOpen ? "open" : ""}`}>
+          {color && <Embers color={color} level={char.level} maxLevel={system.maxLevel} light={theme === "light"} />}
           <button type="button" className="hero-back" onClick={onBack} aria-label="My characters">
             ‹ <span className="back-label">My characters</span>
           </button>
@@ -348,7 +360,8 @@ export function Editor({
           />
           <div className="hero-foot">
             {char.level < maxLevel && (
-              <button type="button" className="btn primary hero-levelup" onClick={() => changeLevel(char.level + 1)}>
+              <button type="button" className="btn primary hero-levelup climb" onClick={() => changeLevel(char.level + 1)}>
+                <LevelArrow />
                 Level up to {char.level + 1}
               </button>
             )}

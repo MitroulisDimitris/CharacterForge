@@ -37,6 +37,7 @@ import { RollScope } from "./Dice";
 import { BlockNumbers, blockTitle, SpellsBox, spellSummary } from "./MonsterSpells";
 import { applyBuild, editableBlock, monsterSpells } from "../monsterSpells";
 import { useSmoothHeight } from "./smooth";
+import { Dialog } from "./SessionDialogs";
 
 const signed = (n: number) => (n >= 0 ? `+${n}` : String(n));
 const fmt = (n: number) => n.toLocaleString();
@@ -60,6 +61,8 @@ export function CombatView({
   const [error, setError] = useState("");
   const [saveState, setSaveState] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  // End fight asks in the app's own window, not the browser's (Chrome QA 2026-12-10)
+  const [ending, setEnding] = useState(false);
   // Monster kinds whose stat block is shown; stays open from one goblin's turn to the next.
   const [blocks, setBlocks] = useState<string[]>([]);
   // Fighters whose spells box is open (REQUIREMENTS §4.9): starts closed, stays as left.
@@ -187,8 +190,9 @@ export function CombatView({
 
   if (!combat) return <p className="muted">Getting the fight ready…</p>;
 
-  const endFight = () => {
-    if (!confirm("End the fight? The turn order and monster HP are cleared.")) return;
+  const endFight = () => setEnding(true);
+  const finishFight = () => {
+    setEnding(false);
     setEnded({ rounds: combat.round, xp: xpEarned(combat, members.length) });
     void beatenFoes(combat).then(setLootFoes);
     change(null, true);
@@ -329,6 +333,23 @@ export function CombatView({
           </span>
           <strong className="combat-now">{now ? `${now.name}'s turn` : "—"}</strong>
         </div>
+        {ending && (
+          <Dialog
+            title="End the fight?"
+            intro="The turn order and the monsters' hit points are cleared. Next you see the XP and the loot."
+            onClose={() => setEnding(false)}
+            foot={
+              <>
+                <button type="button" className="btn ghost" onClick={() => setEnding(false)}>
+                  Keep fighting
+                </button>
+                <button type="button" className="btn primary" autoFocus onClick={finishFight}>
+                  End fight
+                </button>
+              </>
+            }
+          />
+        )}
         {beaten ? (
           <button type="button" className="btn primary" onClick={endFight}>
             End fight

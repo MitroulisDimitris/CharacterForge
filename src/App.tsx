@@ -3,13 +3,14 @@ import { Library } from "./components/Library";
 import { NewCharacterWizard } from "./components/NewCharacterWizard";
 import { Editor } from "./components/Editor";
 import { Loading, Login, NewPassword } from "./components/Login";
-import { AccountDialog } from "./components/AccountDialog";
 import { HostDialog, JoinDialog, SessionsNav } from "./components/SessionDialogs";
 import { LazyScreen, lazyNamed } from "./lazy";
 import { SessionsPage, SessionsStrip, sessionRows } from "./components/SessionsOverview";
-import { skinOf } from "./skins";
-import { loadLastOpen, loadTheme, newRecordId, saveLastOpen, saveTheme, type StoredCharacter, type Theme } from "./storage";
-import { arrivedFrom, claimIfFresh, cloudConfigured, deleteCharacters, kickedOut, markFreshLogin, stillActiveLogin, loadCharacters, loadProfile, saveCharacters, supabase, type Profile, type Session } from "./cloud";
+import { loadThemeChoice, onDeviceTheme, saveThemeChoice, showSkin, skinFor, type ThemeChoice } from "./look";
+import { startPlaySettings, usePlaySettings } from "./playSettings";
+import { useKeepAwake } from "./keepAwake";
+import { loadLastOpen, newRecordId, saveLastOpen, type StoredCharacter, type Theme } from "./storage";
+import { arrivedFrom, claimIfFresh, cloudConfigured, deleteCharacters, kickedOut, markFreshLogin, stillActiveLogin, loadCharacters, loadProfile, saveCharacters, saveSettings, supabase, type Profile, type Session } from "./cloud";
 import {
   clearLevelAward,
   clearPendingJoin,
@@ -35,18 +36,21 @@ import { getSystem, loadSystems } from "./systems/registry";
 const SessionPage = lazyNamed(() => import("./components/Sessions"), "SessionPage");
 const Wiki = lazyNamed(() => import("./components/Wiki"), "Wiki");
 const Workshop = lazyNamed(() => import("./components/Workshop"), "Workshop");
+const Settings = lazyNamed(() => import("./components/Settings"), "Settings");
 const MapEditor = lazyNamed(() => import("./components/Workshop"), "MapEditor");
 import type { Place } from "./components/MainMenu";
+import { dmAwarded, markNew, markOpened } from "./alive";
 
 type View =
   | { kind: "library" }
   | { kind: "new"; forSession?: { preview: Preview; code: string } }
   /** `version`: a session seat that is this character's own version (Membership.version). */
-  | { kind: "edit"; id: string; version?: string }
+  | { kind: "edit"; id: string; version?: string; /** Opened from this session's page. */ from?: string }
   | { kind: "session"; id: string }
   | { kind: "sessions" }
   | { kind: "wiki" }
   | { kind: "workshop" }
+  | { kind: "settings" }
   /** A map in the builder; `id` null = a new map (made on its first save). */
   | { kind: "map"; id: string | null };
 export type SaveState = "saved" | "saving" | "error";
@@ -54,17 +58,27 @@ export type SaveState = "saved" | "saving" | "error";
 /** Login gate: the login page, or the logged-in account's app. */
 export default function Root() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
-  const [theme, setTheme] = useState<Theme>(loadTheme);
+  const [choice, setChoice] = useState<ThemeChoice>(loadThemeChoice);
+  const [theme, setTheme] = useState<Theme>(() => skinFor(choice));
   const [recovery, setRecovery] = useState(() => arrivedFrom() === "recovery");
   // A Verify or Reset link is a fresh login too.
   useState(() => arrivedFrom() && markFreshLogin());
   useState(() => takeJoinFromUrl());
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.layout = skinOf(theme).layout;
-    saveTheme(theme);
-  }, [theme]);
+    const show = () => {
+      showSkin(skinFor(choice));
+      setTheme(skinFor(choice));
+    };
+    show();
+    saveThemeChoice(choice);
+    if (choice === "auto") return onDeviceTheme(show);
+  }, [choice]);
+  // The page redraws in the new look right away (the switch cross-fades from a picture of the old one).
+  const pickTheme = (t: ThemeChoice) => {
+    setChoice(t);
+    setTheme(skinFor(t));
+  };
 
   useEffect(() => {
     if (!cloudConfigured) return;
@@ -80,7 +94,7 @@ export default function Root() {
   if (session === undefined) return <Loading text="Loading…" />;
   if (!session) return <Login />;
   if (recovery) return <NewPassword onDone={() => setRecovery(false)} />;
-  return <Account key={session.user.id} session={session} userId={session.user.id} email={session.user.email ?? ""} theme={theme} setTheme={setTheme} />;
+  return <Account key={session.user.id} session={session} userId={session.user.id} email={session.user.email ?? ""} theme={theme} choice={choice} setTheme={pickTheme} />;
 }
 
 /** Saves records shortly after they change; retries every 8 s if saving fails. */
@@ -121,7 +135,7 @@ function useAutosave<T>(list: T[] | null, keyOf: (x: T) => string, save: (change
   return [state, markSaved] as const;
 }
 
-function Account({ session, userId, email, theme, setTheme }: { session: Session; userId: string; email: string; theme: Theme; setTheme: (t: Theme) => void }) {
+function Account({ session, userId, email, theme, choice, setTheme }: { session: Session; userId: string; email: string; theme: Theme; choice: ThemeChoice; setTheme: (t: ThemeChoice) => void }) {
   const [lib, setLib] = useState<StoredCharacter[] | null>(null);
   const [sessions, setSessions] = useState<SessionInfo[]>([]);
   const [overview, setOverview] = useState<Overview[]>([]);
@@ -131,7 +145,7 @@ function Account({ session, userId, email, theme, setTheme }: { session: Session
   const [attempt, setAttempt] = useState(0);
   const [view, setView] = useState<View>({ kind: "library" });
   const [welcome, setWelcome] = useState(() => arrivedFrom() === "signup");
-  const [dialog, setDialog] = useState<{ kind: "settings" } | { kind: "host" } | { kind: "join"; code: string } | null>(null);
+  const [dialog, setDialog] = useState<{ kind: "host" } | { kind: "join"; code: string } | null>(null);
   const [notice, setNotice] = useState("");
   // What the DM changed on my session copies (HP, conditions, level awards), polled.
   const [hostSide, setHostSide] = useState<Record<string, { live: Membership["live"]; level_award: number | null }>>({});
@@ -189,6 +203,7 @@ function Account({ session, userId, email, theme, setTheme }: { session: Session
         markChars(list, true);
         markMembers(m, true);
         setProfile(p);
+        if (p) void startPlaySettings(userId, p.settings, (s) => saveSettings(userId, s));
         setLib(list);
         setSessions(s);
         setMemberships(m);
@@ -239,6 +254,10 @@ function Account({ session, userId, email, theme, setTheme }: { session: Session
     };
   }, [sessions, view.kind]);
 
+  // The screen stays on while a session is open, and on the sheet opened from it (Settings → Keep the screen on).
+  const table = view.kind === "session" ? view.id : view.kind === "edit" ? view.from : undefined;
+  useKeepAwake(usePlaySettings().awake && !!table && sessions.some((s) => s.id === table && s.status === "active"));
+
   // Warn before closing the page while a change isn't saved yet.
   useEffect(() => {
     if (save === "saved") return;
@@ -272,7 +291,7 @@ function Account({ session, userId, email, theme, setTheme }: { session: Session
     saveLastOpen(null);
     await supabase.auth.signOut();
   };
-  const account = { name: profile?.display_name || email, email, onLogout: logout, onSettings: profile ? () => setDialog({ kind: "settings" }) : undefined };
+  const account = { name: profile?.display_name || email, email, onLogout: logout };
   const sessionName = (id: string) => sessions.find((s) => s.id === id)?.name ?? "A session";
   const closeJoin = () => {
     clearPendingJoin();
@@ -296,8 +315,9 @@ function Account({ session, userId, email, theme, setTheme }: { session: Session
   };
   // A session opens the character, at its version for that session when the seat is one (2026-11-24).
   const openSheet = (characterId: string, memberId: string) => {
+    markOpened(characterId);
     const seat = memberships.find((m) => m.id === memberId);
-    setView({ kind: "edit", id: characterId, ...(seat?.version ? { version: memberId } : {}) });
+    setView({ kind: "edit", id: characterId, ...(seat?.version ? { version: memberId } : {}), ...(seat ? { from: seat.session_id } : {}) });
   };
 
   if (view.kind === "new") {
@@ -311,6 +331,7 @@ function Account({ session, userId, email, theme, setTheme }: { session: Session
         onCancel={() => setView({ kind: "library" })}
         onCreate={async (rec) => {
           upsert(rec);
+          markNew(rec.id);
           if (!forSession) return setView({ kind: "edit", id: rec.id });
           // Save it first: joining checks the saved character.
           try {
@@ -331,7 +352,13 @@ function Account({ session, userId, email, theme, setTheme }: { session: Session
   }
 
   /** The main menu: My characters · Sessions · Wiki · Workshop (REQUIREMENTS 4.7). */
-  const go = (p: Place) => setView(p === "characters" ? { kind: "library" } : p === "sessions" ? { kind: "sessions" } : p === "workshop" ? { kind: "workshop" } : { kind: "wiki" });
+  const go = (p: Place) => setView(p === "characters" ? { kind: "library" } : p === "sessions" ? { kind: "sessions" } : { kind: p });
+  if (view.kind === "settings")
+    return (
+      <LazyScreen>
+        <Settings theme={theme} choice={choice} onTheme={setTheme} go={go} account={account} profile={profile} userId={userId} lib={lib} onProfile={setProfile} />
+      </LazyScreen>
+    );
   if (view.kind === "workshop")
     return (
       <LazyScreen>
@@ -409,7 +436,7 @@ function Account({ session, userId, email, theme, setTheme }: { session: Session
       for (const { m, award } of awards)
         if (award && (lvl === award || (award > nowLevel && lvl > award) || (award < nowLevel && lvl < award))) dropAward(m.id);
     };
-    const pickVersion = (id: string | null) => setView({ kind: "edit", id: open.id, ...(id ? { version: id } : {}) });
+    const pickVersion = (id: string | null) => setView({ kind: "edit", id: open.id, ...(id ? { version: id } : {}), ...(table ? { from: table } : {}) });
     return (
       <Editor
         key={`${open.id}:${seat?.id ?? "main"}`}
@@ -499,6 +526,13 @@ function Account({ session, userId, email, theme, setTheme }: { session: Session
           go={go}
           sessionCount={sessions.length}
           inSessions={inSessions}
+          awarded={(id) =>
+            memberships.some((m) => {
+              if (m.character_id !== id) return false;
+              const own = (m.version ? m.data : lib.find((r) => r.id === id)?.data) as { level?: number } | undefined;
+              return dmAwarded(hostSide[m.id] ? hostSide[m.id].level_award : m.level_award, own?.level ?? 1, sessions.find((s) => s.id === m.session_id)?.level);
+            })
+          }
           sessionsNav={<SessionsNav count={sessions.length} onAll={() => setView({ kind: "sessions" })} onHost={() => setDialog({ kind: "host" })} onJoin={() => setDialog({ kind: "join", code: "" })} />}
           sessionsStrip={
             <SessionsStrip
@@ -511,7 +545,7 @@ function Account({ session, userId, email, theme, setTheme }: { session: Session
           }
           onDismissWelcome={() => setWelcome(false)}
           onTheme={setTheme}
-          onOpen={(id) => setView({ kind: "edit", id })}
+          onOpen={(id) => (markOpened(id), setView({ kind: "edit", id }))}
           onNew={() => setView({ kind: "new" })}
           onImport={(rec) => upsert(rec)}
           onDelete={(id) => {
@@ -521,7 +555,6 @@ function Account({ session, userId, email, theme, setTheme }: { session: Session
           onDuplicate={(rec) => upsert(rec)}
         />
       )}
-      {dialog?.kind === "settings" && profile && <AccountDialog profile={profile} email={email} onSaved={setProfile} onClose={() => setDialog(null)} />}
       {dialog?.kind === "host" && <HostDialog onClose={() => setDialog(null)} onCreated={reloadSessions} onOpen={openSession} />}
       {dialog?.kind === "join" && (
         <JoinDialog

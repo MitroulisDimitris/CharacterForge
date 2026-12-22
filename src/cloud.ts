@@ -40,6 +40,8 @@ export interface Profile {
   id: string;
   display_name: string;
   is_admin: boolean;
+  /** Dice and play choices (playSettings.ts); missing until migration 20261222_profile_settings.sql has run. */
+  settings?: unknown;
 }
 
 interface Row {
@@ -89,9 +91,16 @@ export function authError(message: string): string {
 }
 
 export async function loadProfile(userId: string): Promise<Profile | null> {
-  const { data, error } = await supabase.from("profiles").select("id, display_name, is_admin").eq("id", userId).maybeSingle();
+  const read = (cols: string) => supabase.from("profiles").select(cols).eq("id", userId).maybeSingle();
+  let { data, error } = await read("id, display_name, is_admin, settings");
+  if (error) ({ data, error } = await read("id, display_name, is_admin")); // the settings column isn't there yet
   if (error) throw error;
-  return data as Profile | null;
+  return data as unknown as Profile | null;
+}
+
+export async function saveSettings(id: string, settings: object): Promise<void> {
+  const { error } = await supabase.from("profiles").update({ settings }).eq("id", id);
+  if (error) throw error;
 }
 
 export async function loadCharacters(): Promise<StoredCharacter[]> {

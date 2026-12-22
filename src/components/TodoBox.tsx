@@ -3,6 +3,7 @@
 import { useRef, type ReactNode } from "react";
 import { useSmoothHeight } from "./smooth";
 import type { Todo } from "../todo";
+import { Voice } from "../voice";
 
 export function TodoBox({
   todos,
@@ -33,7 +34,12 @@ export function TodoBox({
       </span>
       {top}
       {todos.length === 0 ? (
-        top ? null : <span className="muted">Nothing to do right now. Everything checks out.</span>
+        top ? null : (
+          <div>
+            <Voice room="todo" />
+            <span className="muted">Everything checks out.</span>
+          </div>
+        )
       ) : (
         <ul className="todo-list">
           {todos.map((t) => (

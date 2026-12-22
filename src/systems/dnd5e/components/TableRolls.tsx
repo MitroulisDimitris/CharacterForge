@@ -5,7 +5,8 @@ import { useState, type ReactNode } from "react";
 import { ABILITIES, ABILITY_NAMES, signed, type Ability } from "../data/core";
 import { cantripDamage, type Spell } from "../data/spells";
 import type { Character } from "../character";
-import type { Derived } from "../derive";
+import { castersOf, type Derived } from "../derive";
+import { asClass } from "../multiclass";
 import { RollChip } from "../../../components/Dice";
 import { bonusOf, type RollSpec } from "../../../dice/roll";
 import { abilityCheck, attackRolls, classRolls, initiativeRoll, savingThrow, skillCheck, spellAttackRoll, spellDamageAdds, spellDiceBits, spellVia } from "../rollSpecs";
@@ -91,16 +92,25 @@ function spellRows(c: Character, d: Derived): Row[] {
     rows.push({ key: name, name, note: [lvl, s.save ? `${s.save} save${half ? ", half on a save" : ""}` : ""].filter(Boolean).join(" · "), chips });
   };
   const get = (n: string) => d.rules.getSpell(n);
-  c.cantrips.forEach((n) => add(n, get(n), d.spellAttack, d.castAbility));
-  c.prepared.forEach((n) => add(n, get(n), d.spellAttack, d.castAbility));
+  // each casting class's own spells with its own numbers (multiclassing: the added class's picks live in its slice)
+  const casters = castersOf(d);
+  for (const { id, k } of casters) {
+    const vc = id === c.cls ? c : asClass(c, id);
+    vc.cantrips.forEach((n) => add(n, get(n), k.spellAttack, k.castAbility));
+    vc.prepared.forEach((n) => add(n, get(n), k.spellAttack, k.castAbility));
+  }
   d.spellRows.filter((r) => r.kind === "Always" || r.kind === "Innate").forEach((r) => add(r.name, r.spell, r.attackBonus, r.ability));
-  if (d.caster)
-    rows.unshift({
-      key: "spell-attack",
-      name: "Spell attack",
-      note: `For a spell that rolls to hit · save DC ${d.spellDc}`,
-      chips: [{ spec: spellAttackRoll(d, "", d.spellAttack, d.castAbility), text: signed(d.spellAttack), label: `Roll a spell attack, ${signed(d.spellAttack)}` }],
-    });
+  casters
+    .slice()
+    .reverse()
+    .forEach(({ id, name, k }) =>
+      rows.unshift({
+        key: `spell-attack-${id}`,
+        name: casters.length > 1 ? `${name} spell attack` : "Spell attack",
+        note: `For a spell that rolls to hit · save DC ${k.spellDc}`,
+        chips: [{ spec: spellAttackRoll(d, "", k.spellAttack, k.castAbility), text: signed(k.spellAttack), label: `Roll a ${casters.length > 1 ? `${name} ` : ""}spell attack, ${signed(k.spellAttack)}` }],
+      }),
+    );
   return rows;
 }
 

@@ -125,6 +125,10 @@ export interface Unlock<D = any> {
   isDone?: (d: D) => boolean;
   /** Nice-to-know, not required (e.g. "you may swap a spell"). */
   optional?: boolean;
+  /** Hit points: what the step says when the player's setting is to roll them (then it's a choice, not a note). */
+  whenRolling?: string;
+  /** A patch to the character when the player presses Done on this step (e.g. keep the pick the card shows). */
+  onDone?: (c: any) => object;
 }
 
 export interface Progression<C, D> {
@@ -214,6 +218,8 @@ export interface TableCard {
   /** Hit dice (5e): the die, how many the character has, and the CON modifier each one adds. */
   hitDie?: number;
   hitDiceTotal?: number;
+  /** Multiclassing: every die size and how many (biggest first); missing = all are `hitDie`. */
+  hitDiceBySize?: { die: number; count: number }[];
   conMod?: number;
   /** Constitution saving throw bonus (concentration checks). */
   conSave?: number;

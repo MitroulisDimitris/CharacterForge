@@ -42,6 +42,8 @@ import {
 import { searchFilter } from "../search";
 import { BookChips, useBook } from "./BookChips";
 import { bookCode, bookCounts, type WikiBook } from "../wikiBooks";
+import { Voice } from "../voice";
+import { ElementFx } from "./ElementFx";
 
 /** Every monster in the list is from the Monster Manual (the SRD's monsters are the book's). */
 const monsterBook = (_m: MonsterBrief): WikiBook => "MM";
@@ -373,6 +375,7 @@ function SpellRow({ s, current, onOpen }: { s: SpellBrief; current: boolean; onO
   const c = SPELL_TINT[s.level_int] ?? "#8fb6e3";
   return (
     <button type="button" className={`mon-row spell-row ${current ? "on" : ""}`} aria-current={current ? "page" : undefined} onClick={onOpen}>
+      <ElementFx damage={RULES["2014"].getSpell(s.name)?.damage} />
       <span className="mon-icon spell-lvl" aria-hidden="true" style={{ width: 44, height: 44, background: `${c}1f`, borderColor: `${c}66`, color: c, ["--tint" as string]: c }}>
         {s.level_int === 0 ? "C" : s.level_int}
       </span>
@@ -689,6 +692,7 @@ export function Lookup({
           Show {Math.min(PAGE_SIZE, monsters.length - limit)} more
         </button>
       )}
+      {brief && !monsters.length && <Voice room="search" word={query} />}
       {brief && !monsters.length && <p className="muted">No monster matches{query ? ` “${query}”` : ""}. Try fewer filters.</p>}
     </section>
   );
@@ -788,6 +792,7 @@ export function Lookup({
                     Show {Math.min(PAGE_SIZE, spells.length - limit)} more
                   </button>
                 )}
+                {spellBrief && kind === "spell" && !spells.length && <Voice room="search" word={query} />}
                 {spellBrief && kind === "spell" && !spells.length && <p className="muted">No spell matches{query ? ` “${query}”` : ""}. Try another level or class.</p>}
               </section>
             )}

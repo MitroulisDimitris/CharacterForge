@@ -28,6 +28,8 @@ import {
 import { quipFor } from "../dice/quips";
 import { fxTypeOf } from "../dice/fxTypes";
 import { lazyNamed, LazyScreen } from "../lazy";
+import { still } from "../look";
+import { playSettings } from "../playSettings";
 
 // The animation code loads with the first damage roll (src/lazy.tsx).
 const DamageFx = lazyNamed(() => import("./DamageFx"), "DamageFx");
@@ -62,8 +64,6 @@ export const RollScope = ({
 }) => <ScopeCtx.Provider value={on}>{children}</ScopeCtx.Provider>;
 
 const isCompact = () => window.innerWidth < 720;
-const reducedMotion = () =>
-  !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export function DiceProvider({ children }: { children: ReactNode }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -134,17 +134,22 @@ export function DiceProvider({ children }: { children: ReactNode }) {
       setCard(null);
       setLeaving(false);
       const dice = diceFor(spec);
-      const reduced = reducedMotion();
-      table.current
-        .throw(dice, {
-          compact: isCompact(),
-          reduced,
-          faces: reduced ? dice.map((d) => randomFace(d.sides)) : undefined,
-        })
-        .then((faces) => {
+      const reduced = still();
+      const random = () => dice.map((d) => randomFace(d.sides));
+      // "Numbers only" (Settings): nothing is thrown, the result shows at once
+      const numbers = playSettings().dice === "numbers";
+      if (numbers) table.current.clear();
+      const thrown = numbers
+        ? Promise.resolve(random())
+        : table.current.throw(dice, {
+            compact: isCompact(),
+            reduced,
+            faces: reduced ? random() : undefined,
+          });
+      thrown.then((faces) => {
           if (id !== rollId.current) return;
           const res = resultOf(spec, dice, faces);
-          table.current?.setDropped(res.dropped);
+          if (!numbers) table.current?.setDropped(res.dropped);
           const share = sharing.current;
           setCard({
             id,

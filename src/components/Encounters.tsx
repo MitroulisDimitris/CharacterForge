@@ -11,6 +11,7 @@ import { StrengthMark } from "./MonsterSpells";
 import { MoreMenu } from "./Hero";
 import { cardOf, OnlyYou, type HostMember } from "./Party";
 import { CombatView } from "./Combat";
+import { Voice } from "../voice";
 
 const fmt = (n: number) => n.toLocaleString();
 const monsterLine = (ms: EncounterMonster[]) => ms.map((m) => `${m.count} × ${m.name}`).join(", ") || "No monsters yet";
@@ -470,7 +471,12 @@ export function EncountersTab({ sessionId, system, hostMembers, onPlayersChanged
       ))}
       <p className="muted">Difficulty uses the 2014 rules: Easy, Medium, Hard or Deadly for this party.</p>
       {error && <p className="auth-error">{error}</p>}
-      {list && list.length === 0 && <p className="muted">No encounters yet. Build one before the game, then open it at the table.</p>}
+      {list && list.length === 0 && (
+        <div>
+          <Voice room="encounters" />
+          <p className="muted">No encounters yet. Build one before the game, then open it at the table.</p>
+        </div>
+      )}
       <div className="roster">
         {list?.map((e) => {
           const r = rate(e.monsters, party);

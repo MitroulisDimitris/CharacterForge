@@ -9,12 +9,30 @@ import { applyDamage, applyHealing, currentHp, setTemp, type Live } from "./live
 export interface PlayState extends Live {
   /** The spell being concentrated on. */
   conc?: string;
+  /** Barbarian: raging (since a use of Rage was spent; ends by hand, at 0 HP or with a rest). */
+  rage?: boolean;
   /** Death saving throws so far (reset when you regain HP or become stable). */
   saves?: { ok: number; fail: number };
   /** Stable at 0 HP (three successes). */
   stable?: boolean;
   /** Hit Dice spent since they last came back. */
   hdUsed?: number;
+  /** Multiclassing: of those, how many of each die size ("10": 2); dice spent before this was kept count as the biggest. */
+  hdUsedBy?: Record<string, number>;
+}
+
+/** Hit Dice of each size, how many are left (multiclassing: "5d10 + 5d6"), biggest first. */
+export function hitDiceLeft(p: PlayState, sizes: { die: number; count: number }[]): { die: number; count: number; left: number }[] {
+  const by = p.hdUsedBy ?? {};
+  let loose = Math.max(0, (p.hdUsed ?? 0) - Object.values(by).reduce((s, n) => s + n, 0));
+  return [...sizes]
+    .sort((a, b) => b.die - a.die)
+    .map((h) => {
+      const own = Math.min(h.count, by[h.die] ?? 0);
+      const extra = Math.min(h.count - own, loose);
+      loose -= extra;
+      return { ...h, left: h.count - own - extra };
+    });
 }
 
 export interface PlayResult {
@@ -55,7 +73,7 @@ export function takeDamage(p: PlayState, max: number, amount: number, type: stri
   if (currentHp(next, max) === 0) {
     if (left >= max) notes.push(`${left} damage was left over after 0 HP, as much as your maximum: instant death.`);
     else notes.push("You drop to 0 HP and fall unconscious. Roll a death save at the start of each of your turns.");
-    next = withCondition({ ...next, saves: { ok: 0, fail: 0 }, stable: undefined }, "unconscious", true);
+    next = withCondition({ ...next, saves: { ok: 0, fail: 0 }, stable: undefined, rage: undefined }, "unconscious", true);
     if (p.conc) {
       notes.push(`Your concentration on ${p.conc} ends.`);
       next = { ...next, conc: undefined };
@@ -88,9 +106,10 @@ export function deathSave(p: PlayState, max: number, face: number): PlayResult {
 }
 
 /** Spend one Hit Die on a short rest: heal the rolled amount (die + CON, at least 0). */
-export function spendHitDie(p: PlayState, max: number, healed: number, total: number): PlayResult {
+export function spendHitDie(p: PlayState, max: number, healed: number, total: number, die?: number): PlayResult {
   if ((p.hdUsed ?? 0) >= total) return { play: p, notes: ["No Hit Dice left. A long rest brings back half of them."] };
-  const r = heal({ ...p, hdUsed: (p.hdUsed ?? 0) + 1 }, max, Math.max(0, healed));
+  const by = die ? { hdUsedBy: { ...(p.hdUsedBy ?? {}), [die]: (p.hdUsedBy?.[die] ?? 0) + 1 } } : {};
+  const r = heal({ ...p, ...by, hdUsed: (p.hdUsed ?? 0) + 1 }, max, Math.max(0, healed));
   return { play: r.play, notes: [`Healed ${Math.max(0, healed)}.`, ...r.notes] };
 }
 
@@ -107,7 +126,16 @@ export function longRest(p: PlayState, totalHitDice: number): PlayResult {
   const used = Math.max(0, (p.hdUsed ?? 0) - hitDiceBack(totalHitDice));
   if (p.hdUsed) notes.push(`${(p.hdUsed ?? 0) - used} Hit ${(p.hdUsed ?? 0) - used === 1 ? "Die" : "Dice"} back.`);
   if (p.exhaustion) notes.push(`If you ate and drank, lower your exhaustion by one level (to ${p.exhaustion - 1}) with the − button.`);
-  let next: PlayState = { ...p, hp: undefined, temp: undefined, saves: undefined, stable: undefined, hdUsed: used || undefined };
+  // the dice that come back: the biggest first (the book lets you choose; the biggest heal the most)
+  let back = (p.hdUsed ?? 0) - used;
+  const by = { ...(p.hdUsedBy ?? {}) };
+  for (const k of Object.keys(by).sort((a, b) => Number(b) - Number(a))) {
+    const n = Math.min(by[k], back);
+    by[k] -= n;
+    back -= n;
+    if (!by[k]) delete by[k];
+  }
+  let next: PlayState = { ...p, rage: undefined, hp: undefined, temp: undefined, saves: undefined, stable: undefined, hdUsed: used || undefined, hdUsedBy: Object.keys(by).length ? by : undefined };
   next = withCondition(next, "unconscious", false);
   return { play: clean(next), notes };
 }

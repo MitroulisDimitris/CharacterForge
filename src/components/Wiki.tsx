@@ -14,7 +14,7 @@ import { Brand, SkinPicker } from "./Brand";
 import { Lookup, pageHidesList } from "./Lookup";
 import { entryKey, pageRef, refOf } from "../wikiRefs";
 import CLASS_TABLES_JSON from "../data/classTables.json";
-import { DrawerHead, DrawerScrim, MainNav, MenuButton, type Place } from "./MainMenu";
+import { DrawerHead, DrawerScrim, MainNav, MenuButton, SettingsLink, type Place } from "./MainMenu";
 import { RollScope } from "./Dice";
 import { ItemsBrowse } from "./Items";
 import { loadItems, type Item } from "../items";
@@ -28,6 +28,7 @@ import { RACE_LOOK, bookPage, chipsOf, classArt, classIcon, loreOfClass, loreOfR
 import { LoreRows, LoreSpark } from "./Lore";
 import { SpellParts } from "./SpellParts";
 import type { SpellPart } from "../spellText";
+import { Voice } from "../voice";
 
 const KIND_OF: Record<WikiSection, LookupKind> = { spells: "spell", monsters: "monster", items: "item", classes: "class", races: "race", backgrounds: "background", feats: "feat", rules: "rule" };
 const SECTION_OF: Record<LookupKind, WikiSection> = { spell: "spells", monster: "monsters", item: "items", class: "classes", race: "races", background: "backgrounds", feat: "feats", rule: "rules", condition: "rules" };
@@ -36,7 +37,7 @@ const SECTION_OF: Record<LookupKind, WikiSection> = { spell: "spells", monster: 
 const EntryIcon = ({ e, S, size }: { e: WikiEntry; S: { icon: string; color: string }; size: number }) => {
   const color = e.sec === "classes" ? (CLASS_PROFILES[e.id]?.color ?? S.color) : S.color;
   if (e.sec !== "classes") return <Icon d={S.icon} color={S.color} size={size} />;
-  return <i className="wiki-glyph" style={{ width: size + 4, height: size + 4, background: color, ["--m" as string]: `url(${classIcon(e.id)})` }} />;
+  return <i className={`wiki-glyph glyph-${e.id}`} style={{ width: size + 4, height: size + 4, background: color, ["--m" as string]: `url(${classIcon(e.id)})` }} />;
 };
 const Icon = ({ d, color, size = 20 }: { d: string; color: string; size?: number }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke={color} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -121,6 +122,7 @@ export function Wiki({
             {nav}
             <div className="hero-foot">
               <SkinPicker theme={theme} onChange={onTheme} />
+              <SettingsLink go={go} />
             </div>
           </div>
           <DrawerScrim open={menu} onClose={() => setMenu(false)} />
@@ -139,6 +141,7 @@ export function Wiki({
         <div className="actions">
           <MainNav current="wiki" go={(p) => (p === "wiki" ? open(null) : go(p))} />
           <SkinPicker theme={theme} onChange={onTheme} />
+          <SettingsLink go={go} />
         </div>
       </header>
       <div className="wiki-classic">
@@ -260,6 +263,7 @@ function WikiHome({ onOpen }: { onOpen: (t: Target) => void }) {
               )}
             </section>
           ))}
+          {!groups.length && <Voice room="search" word={q} />}
           {!groups.length && <p className="muted">Nothing matches “{q.trim()}”. Try fewer letters, or a word from the text (fire, invisible, prone).</p>}
         </div>
       ) : (

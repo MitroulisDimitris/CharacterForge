@@ -415,6 +415,16 @@
   font-family: var(--font-head);
   font-size: 1.05rem;
 }
+/* multiclassing: one banner per casting class, named, the second sitting close under the first */
+.spell-banner + .spell-banner {
+  margin-top: 0.35rem;
+}
+.spell-banner-class {
+  font-family: var(--font-head);
+  color: var(--gold);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+}
 .abilities-head {
   display: flex;
   align-items: baseline;

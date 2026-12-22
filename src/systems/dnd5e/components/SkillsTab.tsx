@@ -1,4 +1,6 @@
-import { RARE_LANGUAGES, STANDARD_LANGUAGES, signed } from "../data/core";
+import { RARE_LANGUAGES, SKILL_IDS, STANDARD_LANGUAGES, signed, skillName, type SkillId } from "../data/core";
+import { SKILL_INFO } from "../data/skillInfo";
+import { useState } from "react";
 import type { Character } from "../character";
 import type { Derived } from "../derive";
 import type { TabProps } from "../../types";
@@ -7,6 +9,7 @@ import { Card, ChipPicker, Counter, Field } from "../../../components/ui";
 export function SkillsTab({ c, d, set }: TabProps<Character, Derived>) {
   return (
     <div className="stack">
+      <ClassSkillsAgain c={c} d={d} set={set} />
       <Card todo="skills" title="Skills" aside={<span className="muted">Change picks on the Class, {d.rules.speciesWord} and Background tabs</span>}>
         <table className="skill-table">
           <thead>
@@ -60,5 +63,32 @@ export function SkillsTab({ c, d, set }: TabProps<Character, Derived>) {
         </Field>
       </Card>
     </div>
+  );
+}
+
+/** While a class skill clashes with one from the background or race, the class's picks are here too, to swap it. */
+function ClassSkillsAgain({ c, d, set }: Pick<TabProps<Character, Derived>, "c" | "d" | "set">) {
+  const clash = d.warnings.find((w) => w.section === "class-skills" && /granted twice/.test(w.text));
+  const CL = d.cls;
+  // once open, it stays until the swap is finished (unticking the doubled skill ends the clash before the new pick)
+  const [open, setOpen] = useState(false);
+  const unfinished = c.classSkills.length < CL.skills.count;
+  if (clash && !open) setOpen(true);
+  if (open && !clash && !unfinished) setOpen(false);
+  if (!(clash || (open && unfinished)) || !CL.skills.count) return null;
+  const pool: SkillId[] = CL.skills.from === "any" ? SKILL_IDS : CL.skills.from;
+  const elsewhere = d.skills.filter((s) => s.proficient && !s.sources.includes(CL.name)).map((s) => s.id);
+  return (
+    <Card todo="class-skills" title={`${CL.name} skills`} aside={<Counter count={c.classSkills.length} max={CL.skills.count} label="Chosen" />}>
+      {clash && <p className="muted">{clash.text}</p>}
+      <ChipPicker
+        options={pool.map((s) => ({ value: s, label: skillName(s), hint: SKILL_INFO[s] }))}
+        selected={c.classSkills}
+        max={CL.skills.count}
+        locked={elsewhere.filter((s) => !c.classSkills.includes(s))}
+        lockedLabel={`from ${d.rules.speciesWord.toLowerCase()}/background`}
+        onChange={(classSkills) => set({ classSkills })}
+      />
+    </Card>
   );
 }

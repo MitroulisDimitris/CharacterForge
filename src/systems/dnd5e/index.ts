@@ -5,7 +5,7 @@ import { diffDerived } from "./preview";
 import { blankCharacter, bonusFeatCount, defaultCharacter, freshCharacter2014, normalizeCharacter, type Character } from "./character";
 import { RULES, classOf } from "./rules";
 import { CREATION_STEPS_2014 } from "./creation";
-import { deriveCharacter, type Derived } from "./derive";
+import { castersOf, deriveCharacter, type Derived } from "./derive";
 import { progression5e } from "./progression";
 import { isMulticlass } from "./multiclass";
 import { MAX_LEVEL } from "./data/sorcerer";
@@ -53,12 +53,13 @@ const tableCard5e = (_c: Character, d: Derived): TableCard => ({
   passivePerception: d.passivePerception,
   passiveInsight: d.passiveInsight,
   passiveInvestigation: d.passiveInvestigation,
-  spellDc: d.caster ? d.spellDc : undefined,
+  spellDc: castersOf(d)[0]?.k.spellDc,
   resistances: d.resistances,
   immunities: d.immunities,
   // multiclassing: dice of several sizes ("5d10 + 5d8"); the short rest rolls the biggest, all of them count
   hitDie: d.hitDiceBySize[0]?.die,
   hitDiceTotal: d.hitDiceBySize.reduce((n, h) => n + h.count, 0) || undefined,
+  hitDiceBySize: d.hitDiceBySize.length > 1 ? d.hitDiceBySize.map((h) => ({ die: h.die, count: h.count })) : undefined,
   conMod: d.mods.CON,
   conSave: d.saves.find((x) => x.ability === "CON")?.bonus,
 });

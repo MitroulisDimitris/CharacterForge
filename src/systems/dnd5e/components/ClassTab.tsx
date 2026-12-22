@@ -4,7 +4,7 @@ import type { Character } from "../character";
 import type { Derived } from "../derive";
 import { inBooks } from "../rules";
 import type { TabProps } from "../../types";
-import { Fragment, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { CLASS_PROFILES, STRENGTH_AXES } from "../data2014/profiles";
 import { PreviewHead, WithPreview, useHover } from "./Preview";
 import { Radar } from "../../../components/Radar";
@@ -16,6 +16,8 @@ import { deriveCharacter } from "../derive";
 import { asClass, classOrderOf, classPatch } from "../multiclass";
 import { LazyScreen, lazyNamed } from "../../../lazy";
 import { AskAldric } from "../../../components/AldricStrip";
+import { useDice } from "../../../components/Dice";
+import { usePlaySettings } from "../../../playSettings";
 import { CLASS_QUESTIONS, matchClasses, type HelperAnswers } from "../data2014/helper";
 
 const Innkeeper = lazyNamed(() => import("./Innkeeper"), "Innkeeper");
@@ -240,6 +242,19 @@ export function ClassTab(props: TabProps<Character, Derived>) {
   const dieAt = (l: number) => (multi ? (d.classes.find((k) => k.id === order[l - 1])?.def.hitDie ?? CL.hitDie) : CL.hitDie);
   const nameAt = (l: number) => (multi ? ` · ${d.classes.find((k) => k.id === order[l - 1])?.def.name ?? ""}` : "");
   const avgHp = CL.hitDie / 2 + 1;
+  const dice = useDice();
+  const rolling = usePlaySettings().hp === "roll";
+  // the dice land about a second later: the result goes to the newest state, and nowhere once this page is closed
+  const latest = useRef<typeof props | null>(props);
+  latest.current = props;
+  useEffect(() => () => void (latest.current = null), []);
+  const setHpRoll = (l: number, v: number) => {
+    const now = latest.current;
+    if (!now) return;
+    const rolls = Array.from({ length: now.c.level - 1 }, (_, i) => now.c.hpRolls[i] ?? 0);
+    rolls[l - 2] = v;
+    now.set({ hpRolls: rolls });
+  };
   const picker = is2014 && c.level === 1 && (
     <Card todo="class" title="Class" aside={<span className="muted">Changing it clears your class choices</span>}>
       <ClassPicker {...props} />
@@ -302,11 +317,7 @@ export function ClassTab(props: TabProps<Character, Derived>) {
             const die = dieAt(l);
             const avg = die / 2 + 1;
             const rolled = d.hpRolled[l - 2];
-            const setRoll = (v: number) => {
-              const rolls = Array.from({ length: c.level - 1 }, (_, i) => c.hpRolls[i] ?? 0);
-              rolls[l - 2] = v;
-              set({ hpRolls: rolls });
-            };
+            const setRoll = (v: number) => setHpRoll(l, v);
             return (
               <div className="hp-row" key={l}>
                 <span>
@@ -332,6 +343,15 @@ export function ClassTab(props: TabProps<Character, Derived>) {
                     <span className="muted">
                       {avg} (average{multi ? ` of a d${die}` : ""})
                     </span>
+                    {rolling && dice && (
+                      <button
+                        type="button"
+                        className="btn small"
+                        onClick={() => dice.roll({ label: `Hit points, level ${l}`, kind: "free", groups: [{ n: 1, sides: die }], tone: "player", onDone: (_r, faces) => setRoll(faces[0]) })}
+                      >
+                        Roll a d{die}
+                      </button>
+                    )}
                     <button type="button" className="link" onClick={() => setRoll(avg)}>
                       I rolled instead
                     </button>

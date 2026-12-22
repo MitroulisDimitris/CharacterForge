@@ -2,7 +2,7 @@
 import { ABILITIES, ABILITY_NAMES, signed } from "./data/core";
 import { cantripDamage, castingTimeLabel, levelLabel } from "./data/spells";
 import type { Character } from "./character";
-import type { Derived, SpellRow } from "./derive";
+import { castersOf, type Derived, type SpellRow } from "./derive";
 import { ACCENT, H, HEAD_FILL, INK, LINE, M, MUTED, Sheet, W, WHITE, createDoc, fit } from "../../pdf/primitives";
 
 function pageMain(s: Sheet, c: Character, d: Derived, credits: string) {
@@ -73,8 +73,10 @@ function pageMain(s: Sheet, c: Character, d: Derived, credits: string) {
   });
 
   s.statBox(rx, top + 184, third, "Prof. Bonus", signed(d.pb));
-  s.statBox(rx + third + 6, top + 184, third, "Spell Save DC", d.caster ? String(d.spellDc) : "—");
-  s.statBox(rx + 2 * (third + 6), top + 184, third, "Spell Attack", d.caster ? signed(d.spellAttack) : "—");
+  // multiclassing: each casting class's numbers ("15 / 13"), from castersOf
+  const casters = castersOf(d);
+  s.statBox(rx + third + 6, top + 184, third, "Spell Save DC", casters.length ? casters.map((x) => x.k.spellDc).join(" / ") : "—");
+  s.statBox(rx + 2 * (third + 6), top + 184, third, "Spell Attack", casters.length ? casters.map((x) => signed(x.k.spellAttack)).join(" / ") : "—");
 
   s.box(rx, top + 248, rw, 92, "Senses & Defenses");
   const senses = [

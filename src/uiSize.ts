@@ -1,4 +1,4 @@
-// How big the whole app is drawn (user, 2026-12-10: a − / + under the Dark / Light switch). CSS `zoom` on the page,
+// How big the whole app is drawn (user, 2026-12-10: a − / +, in Settings since 2026-12-22). CSS `zoom` on the page,
 // kept in localStorage beside the skin. Any vh / vw in the CSS is written calc(100vh / var(--z, 1)) so it still means the screen. The map builder always draws at 100% (src/styles/skins.css).
 
 export const UI_SIZES = [0.8, 0.85, 0.9, 0.95, 1, 1.1, 1.2] as const;
@@ -20,7 +20,6 @@ export function applyUiSize(size: number, save = true) {
     if (size === 1) localStorage.removeItem(KEY);
     else localStorage.setItem(KEY, String(size));
   }
-  window.dispatchEvent(new Event("ui-size"));
 }
 
 /** The next size up (+1) or down (−1), or the same one at either end. */

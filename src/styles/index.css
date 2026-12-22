@@ -4,6 +4,7 @@
 @import "./base.css";
 @import "./layout.css";
 @import "./skins.css";
+@import "./backgrounds.css";
 @import "./hero.css";
 @import "./character.css";
 @import "./spells.css";
@@ -27,4 +28,9 @@
 @import "./scoreInfo.css";
 @import "./lore.css";
 @import "./board.css";
+@import "./alive.css";
+@import "./hover.css";
+@import "./crestLife.css";
+@import "./settings.css";
+@import "./motion.css";
 @import "./light.css";

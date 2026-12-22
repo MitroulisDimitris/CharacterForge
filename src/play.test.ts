@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { currentHp } from "./live";
-import { deathSave, heal, hitDiceBack, longRest, setConc, spendHitDie, takeDamage, toggleCond } from "./play";
+import { deathSave, heal, hitDiceBack, hitDiceLeft, longRest, setConc, spendHitDie, takeDamage, toggleCond } from "./play";
 
 const strip = <T extends object>(p: T) => {
   const { log: _log, ...rest } = p as T & { log?: unknown };
@@ -73,5 +73,22 @@ describe("player's own tracker (PHB 196–198, 186)", () => {
     expect(r.notes.join(" ")).toMatch(/If you ate and drank, lower your exhaustion by one level \(to 1\)/);
     expect(hitDiceBack(1)).toBe(1);
     expect(hitDiceBack(8)).toBe(4);
+  });
+
+  it("multiclass hit dice: each size counted, the biggest come back first", () => {
+    const sizes = [{ die: 10, count: 5 }, { die: 6, count: 5 }];
+    expect(hitDiceLeft({}, sizes).map((h) => h.left)).toEqual([5, 5]);
+    let p = spendHitDie({ hp: 1 }, 60, 4, 10, 6).play;
+    p = spendHitDie(p, 60, 4, 10, 6).play;
+    p = spendHitDie(p, 60, 8, 10, 10).play;
+    expect(hitDiceLeft(p, sizes).map((h) => `${h.left}d${h.die}`)).toEqual(["4d10", "3d6"]);
+    // 10 dice: 5 back at most; here all 3
+    expect(longRest(p, 10).play.hdUsedBy).toBeUndefined();
+    // 8 spent (5 d10, 3 d6), 5 back: the d10s first
+    let q: typeof p = { hdUsed: 8, hdUsedBy: { "10": 5, "6": 3 } };
+    q = longRest(q, 10).play;
+    expect(hitDiceLeft(q, sizes).map((h) => h.left)).toEqual([5, 2]);
+    // spent before sizes were kept: they count as the biggest
+    expect(hitDiceLeft({ hdUsed: 2 }, sizes).map((h) => h.left)).toEqual([3, 5]);
   });
 });

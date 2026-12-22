@@ -190,7 +190,7 @@
   gap: 12px;
   padding: 16px;
   border-radius: 12px;
-  background: var(--surface);
+  background: var(--panel-fill, linear-gradient(transparent, transparent)), var(--panel-under, var(--surface));
   border: 1px solid var(--border);
   min-width: 0;
 }
@@ -435,3 +435,9 @@
   flex: none;
 }
 
+/* multiclassing: which Hit Die to spend on a short rest */
+.play-hd-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

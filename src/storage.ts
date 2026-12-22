@@ -1,4 +1,4 @@
-import { skinOf, type SkinId } from "./skins";
+import type { SkinId } from "./skins";
 // Browser storage for the character library, plus JSON import/export.
 import { getSystem, isSystemId, systemInfo } from "./systems/registry";
 import type { SystemId } from "./systems/types";
@@ -18,7 +18,6 @@ export interface StoredCharacter {
 const LIB_KEY = "character-forge:library:v2";
 const OLD_KEY = "character-forge:character";
 const LAST_KEY = "character-forge:last-open";
-const THEME_KEY = "character-forge:theme";
 
 export type Theme = SkinId;
 
@@ -82,12 +81,6 @@ export const saveLibrary = (list: StoredCharacter[]) => safeSet(LIB_KEY, JSON.st
 export const loadLastOpen = () => safeGet(LAST_KEY);
 export const saveLastOpen = (id: string | null) => (id ? safeSet(LAST_KEY, id) : safeSet(LAST_KEY, ""));
 
-export function loadTheme(): Theme {
-  const saved = safeGet(THEME_KEY); // a saved "hero" (the old name of today's Dark) and any removed skin fall back to the default
-  return skinOf(saved).id;
-}
-export const saveTheme = (t: Theme) => safeSet(THEME_KEY, t);
-
 // Letters of any language (Greek too) stay; only characters file systems dislike go.
 export const fileSafe = (s: string) => s.normalize("NFC").replace(/[^\p{L}\p{N}\p{M}_\- ]+/gu, "").trim().replace(/\s+/g, "_") || "character";
 
@@ -111,9 +104,11 @@ export interface ExportFile {
   pending?: string[];
 }
 
+const fileOf = (rec: StoredCharacter): ExportFile => ({ format: "character-forge", version: 2, system: rec.system, books: rec.books, character: rec.data, pending: rec.pending ?? [] });
+
 export function exportJson(rec: StoredCharacter) {
   const data = rec.data as { name?: string; level?: number };
-  const file: ExportFile = { format: "character-forge", version: 2, system: rec.system, books: rec.books, character: rec.data, pending: rec.pending ?? [] };
+  const file = fileOf(rec);
   const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
   downloadBlob(blob, `${fileSafe(data.name ?? "character")}_${rec.system}_lvl${data.level ?? 1}.json`);
 }
@@ -144,8 +139,43 @@ export function parseImport(text: string): StoredCharacter {
   throw new Error("This file doesn't look like a Character Forge save.");
 }
 
-export async function importFile(file: File): Promise<StoredCharacter> {
-  return parseImport(await file.text());
+/** Every character in one file (Settings → Save a copy). */
+export interface BackupFile {
+  format: "character-forge-backup";
+  version: 1;
+  saved: string;
+  characters: ExportFile[];
+}
+export const backupOf = (list: StoredCharacter[], when = new Date()): BackupFile => ({
+  format: "character-forge-backup",
+  version: 1,
+  saved: when.toISOString(),
+  characters: list.map(fileOf),
+});
+export function downloadBackup(list: StoredCharacter[]) {
+  const file = backupOf(list);
+  downloadBlob(new Blob([JSON.stringify(file)], { type: "application/json" }), `CharacterForge_${file.saved.slice(0, 10)}.json`);
+}
+
+/** One exported character, or a copy of all of them. `failed` = how many in a copy couldn't be read. */
+export function parseImportFile(text: string): { list: StoredCharacter[]; failed: number; backup: boolean } {
+  let data: Partial<BackupFile> | null = null;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    /* parseImport says what's wrong */
+  }
+  if (data?.format !== "character-forge-backup") return { list: [parseImport(text)], failed: 0, backup: false };
+  const all = Array.isArray(data.characters) ? data.characters : [];
+  const list: StoredCharacter[] = [];
+  for (const c of all) {
+    try {
+      list.push(parseImport(JSON.stringify(c)));
+    } catch {
+      /* counted below */
+    }
+  }
+  return { list, failed: all.length - list.length, backup: true };
 }
 
 // ---------- Character creation in progress (survives a reload / the phone closing the tab) ----------

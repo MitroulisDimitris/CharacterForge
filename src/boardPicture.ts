@@ -3,6 +3,7 @@
 // Players only ever download the picture.
 import type { Picture } from "./board";
 import { loadMap } from "./maps";
+import { workshopWalls, type WorkshopItem } from "./workshopWalls";
 
 /** Long side of the picture players get: iPhone Safari refuses canvases over about 16.7 million pixels. */
 export const PICTURE_MAX = 4096;
@@ -42,7 +43,8 @@ export async function drawForSession(mapId: string, max = PICTURE_MAX): Promise<
       window.addEventListener("message", onMsg);
       document.body.appendChild(frame);
     });
-    return { ...pic, name: row.name, updated: row.updated };
+    const items = (data as { items?: WorkshopItem[] }).items;
+    return { ...pic, walls: workshopWalls(items, pic.w, pic.h), name: row.name, updated: row.updated };
   } finally {
     frame.remove();
   }

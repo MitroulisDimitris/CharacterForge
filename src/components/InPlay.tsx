@@ -6,10 +6,13 @@ import { ScoreInfo } from "./ScoreInfo";
 import { useEffect, useRef, useState } from "react";
 import type { BaseCharacter, ResourcePool, TableCard } from "../systems/types";
 import { CONDITIONS, DAMAGE_TYPES, EXHAUSTION, conditionOf, currentHp } from "../live";
-import { deathSave, heal, longRest, setConc, setExh, setTempHp, spendHitDie, takeDamage, toggleCond, type PlayState } from "../play";
+import { deathSave, heal, hitDiceLeft, longRest, setConc, setExh, setTempHp, spendHitDie, takeDamage, toggleCond, type PlayState } from "../play";
 import { rest } from "../resources";
 import { ResourcePips } from "./ResourcePips";
 import { useDice } from "./Dice";
+import { pop, shake, useCount } from "../alive";
+import { setRage } from "../mood";
+import { CupIcon, MoonIcon } from "./HoverBits";
 
 type Set = (patch: Partial<BaseCharacter>) => void;
 const D20 = [{ n: 1, sides: 20 }];
@@ -22,11 +25,24 @@ export function PlayHp({ c, card, set, compact = false, onDown }: { c: BaseChara
   const [amount, setAmount] = useState("");
   const [type, setType] = useState("");
   const [crit, setCrit] = useState(false);
+  // pointing at Damage or Heal shows on the bar what it would do
+  const [peek, setPeek] = useState<"" | "damage" | "heal">("");
   // A note belongs to the state it was written for: any later change (a rest, a level up, the
   // In play panel) hides it.
   const [noteFor, setNoteFor] = useState<{ play: PlayState | undefined; level: number; text: string[] }>({ play: undefined, level: 0, text: [] });
   const notes = noteFor.play === c.play && noteFor.level === c.level ? noteFor.text : [];
   const setNotes = (text: string[], play: PlayState | undefined = c.play) => setNoteFor({ play, level: c.level, text });
+  // The number counts to its new value and flashes; damage shakes the crest. When the maximum changes too (a level), it just shows.
+  const shown = useCount(hp, max);
+  const numRef = useRef<HTMLElement>(null);
+  const before = useRef({ hp, max });
+  useEffect(() => {
+    const was = before.current;
+    before.current = { hp, max };
+    if (was.max !== max || was.hp === hp) return;
+    pop(numRef.current, hp > was.hp ? "var(--ok)" : "var(--err)");
+    if (hp < was.hp) shake(numRef.current?.closest(".hero-side")?.querySelector(".crest"));
+  }, [hp, max]);
   if (!max) return null;
   const n = Math.floor(Number(amount));
   const ok = amount.trim() !== "" && Number.isFinite(n) && n > 0;
@@ -38,6 +54,7 @@ export function PlayHp({ c, card, set, compact = false, onDown }: { c: BaseChara
     setAmount("");
     setType("");
     setCrit(false);
+    setPeek("");
   };
   const damage = () => {
     if (immune) return (setNotes([`You're immune to ${type.toLowerCase()} damage: no damage.`]), setAmount(""), setType(""));
@@ -46,19 +63,23 @@ export function PlayHp({ c, card, set, compact = false, onDown }: { c: BaseChara
   };
   const pct = Math.round((hp / max) * 100);
   const tone = pct > 50 ? "ok" : pct > 0 ? "hurt" : "down";
+  const then = !peek || !ok ? hp : peek === "heal" ? currentHp(heal(p, max, n).play, max) : immune ? hp : currentHp(takeDamage(p, max, n, type, resist, false, crit).play, max);
+  const peeks = (what: "damage" | "heal") => ({ onPointerEnter: () => setPeek(what), onPointerLeave: () => setPeek(""), onFocus: () => setPeek(what), onBlur: () => setPeek("") });
   return (
     <section className={`play-hp ${compact ? "compact" : ""}`} aria-label="Hit points">
       <div className="play-hp-top">
         <span className="hero-label">Hit points</span>
         {card?.hpInfo && <ScoreInfo b={card.hpInfo} />}
-        <span className="play-hp-num" aria-live="polite">
-          <strong>{hp}</strong> / {max}
+        <span className="play-hp-num">
+          <strong ref={numRef}>{shown}</strong> {then === hp ? `/ ${max}` : <span className="hp-then">→ {then}</span>}
           {p.temp ? <em title="Temporary hit points">+{p.temp} temp</em> : null}
         </span>
       </div>
       <div className="hp-bar" role="img" aria-label={`${hp} of ${max} hit points${p.temp ? `, plus ${p.temp} temporary` : ""}`}>
         <div className={`hp-fill ${tone}`} style={{ width: `${pct}%` }} />
+        {then !== hp && <i className={`hp-peek ${then < hp ? "loss" : "gain"}`} style={{ left: `${(Math.min(hp, then) / max) * 100}%`, width: `${(Math.abs(hp - then) / max) * 100}%` }} />}
       </div>
+      <span className="sr-only" aria-live="polite">{`${hp} of ${max} hit points`}</span>
       {hp === 0 && (
         <button type="button" className="play-down" onClick={onDown}>
           {p.stable ? "Down but stable" : `Down · death saves ${p.saves?.ok ?? 0}✓ ${p.saves?.fail ?? 0}✗`}
@@ -83,10 +104,10 @@ export function PlayHp({ c, card, set, compact = false, onDown }: { c: BaseChara
         </label>
       </div>
       <div className="play-hp-btns">
-        <button type="button" className="btn primary small" disabled={!ok} onClick={damage}>
+        <button type="button" className="btn primary small" disabled={!ok} onClick={damage} {...peeks("damage")}>
           Damage
         </button>
-        <button type="button" className="btn small" disabled={!ok} onClick={() => (({ play, notes }) => done(play, notes))(heal(p, max, n))}>
+        <button type="button" className="btn small" disabled={!ok} onClick={() => (({ play, notes }) => done(play, notes))(heal(p, max, n))} {...peeks("heal")}>
           Heal
         </button>
         <button type="button" className="btn ghost small" disabled={!ok} title="Temporary HP don't stack: this replaces them" onClick={() => done(setTempHp(p, n), [`Temporary HP: ${n}.`])}>
@@ -141,10 +162,15 @@ export function InPlayPanel({
   const latest = useRef({ c, set });
   latest.current = { c, set };
 
-  const die = card?.hitDie ?? 0;
   const total = card?.hitDiceTotal ?? 0;
   const con = card?.conMod ?? 0;
   const hdLeft = Math.max(0, total - (p.hdUsed ?? 0));
+  // multiclassing: dice of several sizes, each counted; the player picks which to spend (the biggest left by default)
+  const sizes = hitDiceLeft(p, card?.hitDiceBySize ?? (card?.hitDie ? [{ die: card.hitDie, count: total }] : []));
+  const mixed = sizes.length > 1;
+  const [dieWanted, setDieWanted] = useState(0);
+  const die = (sizes.find((h) => h.die === dieWanted && h.left) ?? sizes.find((h) => h.left) ?? sizes[0])?.die ?? 0;
+  const spendDie = mixed ? die : undefined;
   const play = (next: PlayState, ns: string[] = []) => {
     set({ play: next });
     setNotes(ns, next);
@@ -176,7 +202,7 @@ export function InPlayPanel({
       tone: "player",
       onDone: (r) => {
         const { c: now, set: setNow } = latest.current;
-        const out = spendHitDie(now.play ?? {}, max, r.total, total);
+        const out = spendHitDie(now.play ?? {}, max, r.total, total, spendDie);
         setNow({ play: out.play });
         setNotes(out.notes, out.play);
       },
@@ -185,14 +211,15 @@ export function InPlayPanel({
   const typedHitDie = () => {
     const v = Math.floor(Number(rolled));
     if (!Number.isFinite(v) || v < 1 || v > die) return setNotes([`Type what the d${die} showed (1–${die}).`]);
-    const r = spendHitDie(p, max, v + con, total);
+    const r = spendHitDie(p, max, v + con, total, spendDie);
     play(r.play, r.notes);
     setRolled("");
   };
   const finishShort = () => {
-    set(rest(c, pools, "short"));
+    const calm = p.rage ? setRage(p, false) : c.play;
+    set({ ...rest(c, pools, "short"), play: calm });
     setResting("");
-    setNotes(["Short rest done: features that come back on a short rest are back."], c.play);
+    setNotes(["Short rest done: features that come back on a short rest are back."], calm);
   };
   const doLong = () => {
     const r = longRest(p, total);
@@ -259,7 +286,11 @@ export function InPlayPanel({
         <div className="play-row">
           <span className="play-label">Hit Dice</span>
           <span>
-            <strong>{hdLeft}</strong> of {total} left (d{die} {con >= 0 ? "+" : "−"} {Math.abs(con)} each)
+            <strong>{hdLeft}</strong> of {total} left (
+            {mixed ? `${sizes.map((h) => `${h.left}d${h.die}`).join(" + ")}, ` : `d${die} `}
+            {con >= 0 ? "+" : "−"}
+            {mixed ? "" : " "}
+            {Math.abs(con)} each)
           </span>
         </div>
       )}
@@ -269,7 +300,16 @@ export function InPlayPanel({
           <strong>Short rest (at least 1 hour)</strong>
           {total > 0 && hp < max ? (
             <>
-              <span className="muted play-small">Spend Hit Dice to heal: each heals d{die} + CON. Spend one, see the result, then decide.</span>
+              <span className="muted play-small">Spend Hit Dice to heal: each heals its die + CON. Spend one, see the result, then decide.</span>
+              {mixed && (
+                <div className="play-hd-pick" role="group" aria-label="Which Hit Die">
+                  {sizes.map((h) => (
+                    <button key={h.die} type="button" className={`chip ${h.die === die ? "on" : ""}`} aria-pressed={h.die === die} disabled={!h.left} onClick={() => setDieWanted(h.die)}>
+                      d{h.die} · {h.left} left
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="play-hp-btns">
                 {dice && (
                   <button type="button" className="btn small" disabled={!hdLeft} onClick={rollHitDie}>
@@ -314,9 +354,11 @@ export function InPlayPanel({
       {!resting && (
         <div className="play-hp-btns play-rests">
           <button type="button" className="btn small ghost" onClick={() => setResting("short")}>
+            <CupIcon />
             Short rest
           </button>
           <button type="button" className="btn small ghost" onClick={() => setResting("long")}>
+            <MoonIcon />
             Long rest
           </button>
         </div>
@@ -333,6 +375,7 @@ export function InPlayPanel({
 /** One line for the Status button: active conditions, exhaustion, concentration. */
 function statusLine(p: PlayState): string[] {
   const out = (p.conditions ?? []).filter((x) => x !== "concentrating").map((id) => conditionOf(id)?.name ?? id);
+  if (p.rage) out.unshift("Raging");
   if (p.exhaustion) out.push(`Exhaustion ${p.exhaustion}`);
   if (p.conc) out.push(`Concentrating on ${p.conc}`);
   return out;
@@ -380,6 +423,18 @@ function StatusDialog({ p, card, concSpells, play, onClose }: { p: PlayState; ca
                 </p>
               ))}
           </div>
+
+          {p.rage && (
+            <div className="play-row">
+              <span className="play-label">Raging</span>
+              <span className="play-conc">
+                <span className="muted play-small">Lasts 1 minute.</span>
+                <button type="button" className="btn small ghost" onClick={() => play(setRage(p, false))}>
+                  End
+                </button>
+              </span>
+            </div>
+          )}
 
           <div className="play-row">
             <span className="play-label">Exhaustion</span>

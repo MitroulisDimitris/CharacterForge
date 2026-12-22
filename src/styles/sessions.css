@@ -660,7 +660,7 @@
   padding: 16px 18px;
   border-radius: 16px;
   border: 1px solid rgba(212, 166, 74, 0.45);
-  background: linear-gradient(180deg, var(--gold-soft), transparent 70%), var(--surface);
+  background: linear-gradient(180deg, var(--gold-soft), transparent 70%), var(--panel-fill, linear-gradient(transparent, transparent)), var(--panel-under, var(--surface));
   box-shadow: var(--shadow);
 }
 .sess-strip-head {

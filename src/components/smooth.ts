@@ -1,6 +1,7 @@
 // Boxes never jump (UI rule 18, user 2026-11-19): when a box's content changes its height by more
 // than a line, the box glides from the old height to the new one instead of snapping.
 import { useLayoutEffect, type RefObject } from "react";
+import { still } from "../look";
 
 const BUSY = "data-smooth-busy";
 
@@ -12,7 +13,6 @@ export function useSmoothHeight(ref: RefObject<HTMLElement | null>, { growOnly =
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || typeof ResizeObserver === "undefined") return;
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     let rect = el.getBoundingClientRect();
     let shown = rect.height;
     let width = rect.width;
@@ -40,7 +40,7 @@ export function useSmoothHeight(ref: RefObject<HTMLElement | null>, { growOnly =
       shown = target;
       // Inside (or around) a box that's already gliding, let that one do the moving.
       const nested = !!el.parentElement?.closest(`[${BUSY}]`) || !!el.querySelector(`[${BUSY}]`);
-      if (resized || nested || reduced?.matches || Math.abs(target - from) < minStep) {
+      if (resized || nested || still() || Math.abs(target - from) < minStep) {
         hold(target);
         return;
       }

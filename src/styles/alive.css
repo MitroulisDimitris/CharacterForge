@@ -1,0 +1,237 @@
+/* The app answering a touch, the embers and the class look (docs/alive-plan.md, picks of 2026-12-22; code in src/alive.ts, src/voice.tsx,
+   components/Embers.tsx, components/RaceMarks.tsx). Light-skin overrides sit beside the rules they change (CLAUDE.md, UI rules). */
+
+/* ---------- buttons go down when pressed; the main one stands on an edge ---------- */
+.btn {
+  transition:
+    transform 0.11s ease-out,
+    box-shadow 0.11s ease-out,
+    filter 0.11s ease-out,
+    background-color 0.15s,
+    border-color 0.15s;
+}
+:root[data-theme] .btn.primary {
+  --edge: #6d1623;
+  box-shadow: 0 3px 0 var(--edge), 0 7px 16px rgba(192, 53, 74, 0.22);
+}
+:root[data-theme="light"] .btn.primary {
+  --edge: #7a1c2c;
+  box-shadow: 0 3px 0 var(--edge), 0 6px 14px rgba(184, 46, 67, 0.2);
+}
+:root[data-theme] .btn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.97);
+  filter: brightness(0.92);
+}
+:root[data-theme] .btn.primary:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--edge), 0 2px 6px rgba(192, 53, 74, 0.2);
+}
+
+/* ---------- numbers and rings ---------- */
+.tick {
+  display: inline-block;
+}
+.play-hp-num strong {
+  display: inline-block;
+}
+.hp-bar .hp-fill {
+  transition:
+    width 0.45s cubic-bezier(0.2, 0.8, 0.3, 1),
+    background-color 0.3s;
+}
+.crest:not(.crest-hp) .crest-fill {
+  transition:
+    stroke 0.3s,
+    stroke-dashoffset 0.7s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+/* a full ring has no room to swing past its end */
+.crest:not(.crest-hp) .crest-fill.full {
+  transition-timing-function: ease, cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* ---------- a picked option carries a stamped check ---------- */
+.option {
+  position: relative;
+}
+.option.on::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  transform: rotate(-8deg);
+  background: var(--accent)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E")
+    center / 16px no-repeat;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+/* ---------- a voice in empty screens ---------- */
+.voice {
+  margin: 0 0 4px;
+  font-family: "Crimson Pro", "EB Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 21px;
+  line-height: 1.3;
+  color: var(--text);
+  text-wrap: balance;
+}
+.hero-todo .voice,
+.todo-box .voice {
+  font-size: 18px;
+}
+
+/* ---------- tags on My characters ---------- */
+.life-tag {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  transform: rotate(-3deg);
+}
+.life-tag.new {
+  background: #6fbf73;
+  color: #10230f;
+}
+.life-tag.level {
+  background: #ecc46e;
+  color: #1c1815;
+}
+:root[data-theme="light"] .life-tag.new {
+  background: #2f7d34;
+  color: #fff;
+}
+:root[data-theme="light"] .life-tag.level {
+  background: var(--gold);
+  color: #fff;
+}
+
+/* ---------- embers behind the hero sidebar ---------- */
+.char-side {
+  isolation: isolate;
+}
+.embers {
+  position: sticky;
+  top: 20px;
+  height: 0;
+  margin-bottom: -14px;
+  flex: none;
+  z-index: -1;
+  pointer-events: none;
+}
+.embers canvas {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+}
+/* the To do box is see-through gold: a solid base keeps the embers behind its words */
+.char-side .hero-todo.has {
+  background: linear-gradient(var(--gold-soft), var(--gold-soft)), var(--surface);
+}
+@media (max-width: 860px) {
+  /* over the pinned tabs below it, so its ⋯ menu isn't covered */
+  .hero-side.char-side {
+    position: relative;
+    z-index: 26;
+  }
+  .hero-side.char-side .embers {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+  }
+  .embers canvas {
+    top: 0;
+    left: 0;
+  }
+}
+
+/* ---------- the page takes the class colour (Medium), the crest its race's marks ---------- */
+.class-look {
+  --look: var(--crest-color);
+  --look-ink: color-mix(in srgb, var(--crest-color) 78%, #fff);
+}
+:root[data-theme="light"] .class-look {
+  --look: color-mix(in srgb, var(--crest-color) 80%, #5a3a18);
+  --look-ink: color-mix(in srgb, var(--crest-color) 42%, #2a1d12);
+}
+.class-look .char-main {
+  background: radial-gradient(1000px 520px at 62% -90px, color-mix(in srgb, var(--look) 16%, transparent), transparent 72%) no-repeat;
+}
+:root[data-theme] .class-look .char-side {
+  background:
+    radial-gradient(330px 300px at 50% 110px, color-mix(in srgb, var(--look) 22%, transparent), transparent 75%) no-repeat,
+    var(--side-fill, linear-gradient(180deg, #221a14, #15110e));
+}
+:root[data-theme="light"] .class-look .char-side {
+  background:
+    radial-gradient(330px 300px at 50% 110px, color-mix(in srgb, var(--look) 18%, transparent), transparent 75%) no-repeat,
+    linear-gradient(180deg, #f3e8cc, #e8d9b6);
+}
+/* the class colour glows right behind the way back */
+.class-look .back-label {
+  color: color-mix(in srgb, var(--muted) 60%, var(--text));
+}
+.class-look .char-main .card,
+.class-look .char-main .in-play {
+  border-top: 2px solid color-mix(in srgb, var(--look) 62%, var(--border));
+}
+.class-look .char-main .card-head h3,
+.class-look .char-main .in-play-head h3,
+.class-look .char-main .pool-label.slot,
+:root[data-theme="light"] .class-look .char-main .pool-label.slot {
+  color: var(--look-ink);
+}
+.class-look .pip.slot.on {
+  background: var(--look);
+  border-color: var(--look);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--look) 45%, transparent);
+}
+:root[data-theme="light"] .class-look .pip.slot.on {
+  background: var(--look);
+  border-color: var(--look);
+  box-shadow: none;
+}
+.crest.marked {
+  margin: 14px 0 6px;
+}
+.race-marks {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  fill: var(--race);
+}
+.race-marks.line {
+  fill: none;
+  stroke: var(--race);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:root[data-theme="light"] .race-marks {
+  filter: brightness(0.68) saturate(1.2);
+}
+@media (max-width: 860px) {
+  .crest.marked {
+    margin: 0;
+  }
+  .race-marks {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .hp-bar .hp-fill,
+  .crest:not(.crest-hp) .crest-fill {
+    transition: none;
+  }
+  :root[data-theme] .btn:active:not(:disabled) {
+    transform: none;
+  }
+}

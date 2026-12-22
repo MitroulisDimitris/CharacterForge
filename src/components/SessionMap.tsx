@@ -2,6 +2,7 @@
 // the party, move every token) and the players' board on their session page (see it live, move their own token).
 // Data and live updates: src/board.ts; the board itself: Board.tsx; a map's picture: src/boardPicture.ts.
 import { useEffect, useState } from "react";
+import { useEscape } from "./useEscape";
 import {
   addArea,
   addSessionMap,
@@ -15,6 +16,7 @@ import {
   showMap,
   updateArea,
   updateSessionMap,
+  backfillWalls,
   updateMapBoard,
   updateToken,
   type Area,
@@ -86,6 +88,21 @@ export function MapTab({ sessionId, userId, members, system }: { sessionId: stri
     setNotes([]);
     if (sourceId) loadNotes(sourceId).then(setNotes, () => setNotes([]));
   }, [sourceId, sourceAt]);
+  // Escape closes the open tool's panel (Chrome QA 2026-12-10); a picked token or area goes first (Board.tsx)
+  useEscape(() => {
+    setDrawing(null);
+    setPickedArea(null);
+    setFogTool(null);
+    setMonstersOpen(false);
+    setPen(null);
+  });
+  // maps added before the Workshop's walls came along get them once (the saved change comes back live)
+  const wallsUnset = current?.walls === "";
+  const currentId = current?.id;
+  useEffect(() => {
+    if (wallsUnset && current) backfillWalls(current).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentId, wallsUnset]);
 
   const act = async (label: string, f: () => Promise<void>) => {
     setBusy(label);
@@ -170,7 +187,8 @@ export function MapTab({ sessionId, userId, members, system }: { sessionId: stri
     if (areas === null) return setError(`Areas need one database update first: run ${AREAS_MIGRATION} in Supabase.`);
     const on = !drawing;
     only(on ? "area" : null);
-    setDrawing(on ? lastArea : null);
+    // the look carries over to the next area, the label doesn't (Chrome QA 2026-12-10)
+    setDrawing(on ? { ...lastArea, label: "" } : null);
   };
   const drawn = (geom: AreaGeom) => {
     const s = drawing;
@@ -178,6 +196,8 @@ export function MapTab({ sessionId, userId, members, system }: { sessionId: stri
     setDrawing(null);
     void act("", async () => {
       const a = await addArea({ session_id: sessionId, map_id: current.id, geom, color: s.color, label: s.label.trim(), difficult: s.difficult, hidden: s.hidden });
+      // on the board now, not only when the live update arrives (it merges by id)
+      setState((st) => (st && st !== "missing" && st.areas ? { ...st, areas: [...st.areas.filter((o) => o.id !== a.id), a] } : st));
       setPickedArea(a.id);
     });
   };
@@ -223,7 +243,7 @@ export function MapTab({ sessionId, userId, members, system }: { sessionId: stri
   };
   const onThisMap = current ? tokens.filter((t) => t.map_id === current.id) : [];
   const placeEncounter = (e: Encounter, hidden: boolean) =>
-    current && act("Putting the monsters on the map…", () => placeFoes(sessionId, current, onThisMap, missingFoes(e, onThisMap), hidden));
+    current && act("Putting the monsters on the map…", () => placeFoes(sessionId, current, onThisMap, missingFoes(e, onThisMap), hidden, extras));
   // the fight in progress (the latest started one): hit points for the DM's rings, by token
   const fight = encounters?.find((e) => e.combat?.started)?.combat;
   const hp: Record<string, { cur: number; max: number }> = {};
@@ -351,30 +371,34 @@ export function MapTab({ sessionId, userId, members, system }: { sessionId: stri
               </MoreMenu>
             </div>
           </div>
-          {drawing && (
-            <NewAreaPanel
-              s={drawing}
-              onChange={(s) => (setDrawing(s), setLastArea(s))}
-              onCancel={() => setDrawing(null)}
-            />
-          )}
-          {!drawing && areaPicked && <AreaEditor area={areaPicked} onChange={changeArea} onRemove={dropArea} />}
-          {sightOpen && fogTool && (
-            <SightPanel
-              map={current}
-              tool={fogTool}
-              onTool={setFogTool}
-              onMap={(patch) => act("", () => updateMapBoard(current.id, patch))}
-              onClearWalls={() => act("", () => updateMapBoard(current.id, { blocked: "" }))}
-              onDone={() => setFogTool(null)}
-            />
-          )}
-          {pen && <PenPanel color={pen} onColor={(c) => (setPen(c), setLastPen(c))} onClear={() => act("", () => clearDrawings(current.id, userId))} onClearAll={() => act("", () => clearDrawings(current.id))} onDone={() => setPen(null)} />}
-          {fogTool && !sightOpen && <FogPanel tool={fogTool} onChange={(t) => (setFogTool(t), setLastFog(t))} onAll={fogAll} onDone={() => setFogTool(null)} />}
-          {monstersOpen && <MonstersPanel encounters={encounters} onMap={onThisMap} busy={!!busy} onPlace={placeEncounter} onClose={() => setMonstersOpen(false)} />}
           {url ? (
             <Board
               key={current.id}
+              panel={
+                <>
+                {drawing && (
+                  <NewAreaPanel
+                    s={drawing}
+                    onChange={(s) => (setDrawing(s), setLastArea(s))}
+                    onCancel={() => setDrawing(null)}
+                  />
+                )}
+                {!drawing && areaPicked && <AreaEditor area={areaPicked} onChange={changeArea} onRemove={dropArea} />}
+                {sightOpen && fogTool && (
+                  <SightPanel
+                    map={current}
+                    tool={fogTool}
+                    onTool={setFogTool}
+                    onMap={(patch) => act("", () => updateMapBoard(current.id, patch))}
+                    onClearWalls={() => act("", () => updateMapBoard(current.id, { blocked: "" }))}
+                    onDone={() => setFogTool(null)}
+                  />
+                )}
+                {pen && <PenPanel color={pen} onColor={(c) => (setPen(c), setLastPen(c))} onClear={() => act("", () => clearDrawings(current.id, userId))} onClearAll={() => act("", () => clearDrawings(current.id))} onDone={() => setPen(null)} />}
+                {fogTool && !sightOpen && <FogPanel tool={fogTool} onChange={(t) => (setFogTool(t), setLastFog(t))} onAll={fogAll} onDone={() => setFogTool(null)} />}
+                {monstersOpen && <MonstersPanel encounters={encounters} onMap={onThisMap} busy={!!busy} onPlace={placeEncounter} onClose={() => setMonstersOpen(false)} />}
+                </>
+              }
               areas={areas ?? []}
               draw={drawing && { kind: drawing.kind, color: drawing.color }}
               onDrawn={drawn}

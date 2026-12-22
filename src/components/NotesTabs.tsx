@@ -10,6 +10,7 @@ import type { NoteEditorHandle } from "./NoteEditor";
 const NoteEditor = lazy(() => import("./NoteEditor").then((m) => ({ default: m.NoteEditor })));
 import { OnlyYou } from "./Party";
 import { MoreMenu } from "./Hero";
+import { still } from "../look";
 
 type Save = "saving" | "saved" | "offline" | "error";
 const SAVE_DELAY = 800;
@@ -39,7 +40,6 @@ const store = {
     }
   },
 };
-const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function download(name: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
@@ -398,7 +398,7 @@ export function NotesTab({ sessionId }: { sessionId: string }) {
   const order = (tabs ?? []).map((t) => t.id).join(",");
   useLayoutEffect(() => {
     const now = measure();
-    if (!reducedMotion()) {
+    if (!still()) {
       for (const m of now) {
         const from = dropFrom.current?.id === m.id ? dropFrom.current.left : lefts.current.get(m.id);
         if (from == null || from === m.left) continue;

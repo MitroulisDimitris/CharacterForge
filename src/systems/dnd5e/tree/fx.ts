@@ -6,10 +6,11 @@
 import { gsap } from "gsap";
 import { PARTY_FS, STORY_FS, TREE_FS } from "./shaders";
 import { GL_INDEX } from "./looks";
+import { calm, still } from "../../../look";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
-export const reducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+export const reducedMotion = still;
 
 function program(gl: WebGLRenderingContext, fs: string): WebGLProgram | null {
   const sh = (type: number, src: string) => {
@@ -127,11 +128,15 @@ export class TreeFx {
     ["res", "px", "t", "cls", "lvl", "root", "climbX", "y0", "head", "headOn", "rowY", "burst", "burstOn", "flash", "rflare", "nd"].forEach((k) => (this.uni[k] = gl.getUniformLocation(pr, k)));
     this.gl = gl;
     const reduce = reducedMotion();
+    const quiet = calm(); // the fire holds still until a level-up tells its story
     const start = performance.now();
-    let rootAt = { x: 0, y: 0 }, measured = 0;
+    let rootAt = { x: 0, y: 0 }, measured = 0, clock = 3, last = start;
     const U = this.uni;
     const frame = (now: number) => {
       if (this.dead) return;
+      if (quiet && !reduce && !this.tl && now - start > 1500 && now - last < 250) return void (this.raf = requestAnimationFrame(frame));
+      if (this.tl) clock += Math.min(0.1, (now - last) / 1000);
+      last = now;
       const cv = this.cv;
       const f = cv.isConnected ? fit(cv) : null;
       if (f) {
@@ -148,7 +153,7 @@ export class TreeFx {
         gl.viewport(0, 0, f.cw, f.ch);
         gl.uniform2f(U.res, f.cw, f.ch);
         gl.uniform1f(U.px, f.dpr);
-        gl.uniform1f(U.t, reduce ? 3 : (now - start) / 1000);
+        gl.uniform1f(U.t, reduce ? 3 : quiet ? clock : (now - start) / 1000);
         gl.uniform1f(U.cls, Math.max(0, GL_INDEX.indexOf(st.cls)));
         gl.uniform1f(U.lvl, st.lv / Math.max(1, st.maxLevel));
         gl.uniform2f(U.root, rootAt.x, rootAt.y);

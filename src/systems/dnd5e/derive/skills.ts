@@ -40,9 +40,11 @@ export function skillsAndSaves(x: Ctx, k: ClassView, { feats, featTab, featSecti
     if (f.id === "skillExpert" || f.id === "prodigy") f.choices.skills.slice(0, 1).forEach((s) => addSkill(s, featIn(R, f.id).name));
     if (f.id === "squatNimbleness") f.choices.skills.slice(0, 1).forEach((s) => addSkill(s, "Squat Nimbleness"));
   }
+  // A clash usually shows up after the class step (a background or race gives the same skill), so the first class's
+  // skill picks are offered again on the Skills tab while there is one (SkillsTab.tsx; Chrome QA 2026-12-10).
   for (const [s, from] of skillSources) {
     if (from.length > 1)
-      warnings.push({ level: "warn", tab: from.includes(CL.name) ? "class" : "skills", section: from.includes(CL.name) ? "class-skills" : "skills", text: `${skillName(s)} is granted twice (${from.join(" + ")}). Pick a different skill for one of them.` });
+      warnings.push({ level: "warn", tab: "skills", section: from.includes(CL.name) ? "class-skills" : "skills", text: `${skillName(s)} is granted twice (${from.join(" + ")}). Pick a different skill for one of them.` });
   }
 
   // Expertise (double proficiency).

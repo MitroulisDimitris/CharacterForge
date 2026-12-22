@@ -1,14 +1,16 @@
+import { useState } from "react";
 import { ABILITIES, ABILITY_NAMES, signed, type Ability, type SkillId } from "../data/core";
 import type { FeatId } from "../data/feats";
 import { featIn, inBooks } from "../rules";
 import type { TabProps } from "../../types";
-import { asiPatch, asiPick, emptyBonusFeat, type AbilityMethod, type AsiPick, type BonusFeat, type Character } from "../character";
+import { asiChosen, asiIsOpen, asiPatch, asiPick, emptyBonusFeat, type AbilityMethod, type AsiPick, type BonusFeat, type Character } from "../character";
 import { POINT_BUY_BUDGET, POINT_BUY_COST, STANDARD_ARRAY, asiSection, type Derived } from "../derive";
 import { asiLevels } from "../data2014/tables";
 import { asClass, classPatch } from "../multiclass";
 import { FeatChoicesEditor } from "./FeatChoicesEditor";
 import { assignRoll, baseFromRolls, roll4d6, rollTotal, ROLL_COUNT } from "../rolls";
 import { Card, Field, Segmented, Select } from "../../../components/ui";
+import { Tick } from "../../../alive";
 
 /** One die face, drawn (the dropped one is faded and struck through). */
 function Die({ n, dropped }: { n: number; dropped?: boolean }) {
@@ -203,14 +205,18 @@ export function AbilitiesTab({ c, d, set, books }: TabProps<Character, Derived>)
                       })}
                     </select>
                   ) : (
-                    <input type="number" min={3} max={18} value={c.base[a]} onChange={(e) => setBase(a, Number(e.target.value) || 0)} aria-label={`${ABILITY_NAMES[a]} base`} />
+                    <BaseInput value={c.base[a]} onChange={(v) => setBase(a, v)} label={`${ABILITY_NAMES[a]} base`} />
                   )}
                 </td>
                 <td className="muted">{d.bonuses[a].map((b) => `${signed(b.amount)} ${b.from}`).join(", ") || "—"}</td>
                 <td>
-                  <strong>{d.scores[a]}</strong>
+                  <strong>
+                    <Tick value={d.scores[a]} />
+                  </strong>
                 </td>
-                <td>{signed(d.mods[a])}</td>
+                <td>
+                  <Tick value={d.mods[a]} text={signed(d.mods[a])} />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -232,12 +238,24 @@ export function AbilitiesTab({ c, d, set, books }: TabProps<Character, Derived>)
               todo: asiSection(l, k.first ? undefined : k.id),
               p: asiPick(vc, l, rec),
               put: (patch: Partial<AsiPick>) => set(multi ? classPatch(c, k.id, asiPatch(vc, l, rec, patch)) : asiPatch(c, l, rec, patch)),
+              // reached but not chosen yet (asiOpen): it gives nothing until picked or kept
+              open: asiIsOpen(c, k.id, l),
+              keep: () => set(multi ? classPatch(c, k.id, asiChosen(vc, l)) : asiChosen(c, l)),
             }));
         })
-        .map(({ key, title, todo, p, put }) => {
+        .map(({ key, title, todo, p, put, open, keep }) => {
           const feat = featIn(R, p.feat);
           return (
-            <Card key={key} todo={todo} title={title}>
+            <Card key={key} todo={todo} title={title} aside={open ? <span className="counter under">Not chosen yet</span> : undefined}>
+              {open && (
+                <p className="asi-open muted">
+                  Nothing is added until you choose. Change the pick below, or{" "}
+                  <button type="button" className="link" onClick={keep}>
+                    keep this one
+                  </button>
+                  .
+                </p>
+              )}
               <fieldset className="plain">
                 <Field label="Feat" hint={feat.text}>
                   <Select<FeatId> value={p.feat} options={R.level4Feats.filter((f) => inBooks(books, f.book)).map((f) => ({ value: f.id, label: `${f.name}${f.category === "origin" ? " (origin)" : ""}${f.plusOne?.includes(d.cls.recommended[0]) && f.plusOne.length < 6 ? ` ★ good for ${d.cls.name}` : ""}` }))} onChange={(f) => put({ feat: f })} />
@@ -348,5 +366,39 @@ function BonusFeats({ c, d, set, books, takenSkills }: TabProps<Character, Deriv
         );
       })}
     </Card>
+  );
+}
+
+/** A typed base score, 3 to 18 (Chrome QA 2026-12-10: 99 was kept). Above 18 becomes 18 at once; below 3 is left
+ *  while typing ("1" on the way to "14") and becomes 3 when the box is left. */
+function BaseInput({ value, onChange, label }: { value: number; onChange: (v: number) => void; label: string }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const done = () => {
+    if (draft === null) return;
+    const v = Math.round(Number(draft));
+    onChange(Number.isFinite(v) ? Math.min(18, Math.max(3, v)) : value);
+    setDraft(null);
+  };
+  return (
+    <input
+      type="number"
+      inputMode="numeric"
+      min={3}
+      max={18}
+      value={draft ?? value}
+      aria-label={label}
+      onChange={(e) => {
+        const v = Math.round(Number(e.target.value));
+        if (e.target.value !== "" && Number.isFinite(v) && v > 18) {
+          setDraft("18");
+          onChange(18);
+        } else {
+          setDraft(e.target.value);
+          if (Number.isFinite(v) && v >= 3) onChange(v);
+        }
+      }}
+      onBlur={done}
+      onKeyDown={(e) => e.key === "Enter" && done()}
+    />
   );
 }

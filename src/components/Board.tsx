@@ -7,12 +7,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Area, SessionMap, Token } from "../board";
 import { allFogged, areaSquares, fillBits, filled, packBits, paintBits, route, rulerFeet, setBit, shiftArea, sizeDrawn, sizeSquares, unpackBits, type AreaGeom, type Bits, type Grid, type Square } from "../grid";
+import { hasEdges, unpackEdges } from "../edges";
 import { BoardAreas } from "./BoardAreas";
 import { BoardNotes } from "./BoardNotes";
 import { BoardDrawings } from "./BoardDrawings";
 import type { Drawing } from "../boardDrawings";
 import type { MapNote } from "../maps";
-import { BoardFog } from "./BoardFog";
+import { BoardEdges, BoardFog } from "./BoardFog";
+import { useSmoothHeight } from "./smooth";
+import { useEscape } from "./useEscape";
 import { tokenSeen, unseenOf, useSight } from "./BoardSight";
 
 type View = { x: number; y: number; s: number };
@@ -36,6 +39,9 @@ export interface BoardProps {
   onPick?: (t: Token | null) => void;
   /** Extra buttons for the toolbar (the DM's). */
   tools?: ReactNode;
+  /** A tool's panel (areas, fog, walls, pen, monsters, a picked token's choices): between the toolbar and the map, gliding
+   *  open and shut, so the toolbar's buttons never move under the pointer (rule 18; Chrome QA 2026-12-10). */
+  panel?: ReactNode;
   /** The board's greatest height (CSS); it follows the map's shape below that. */
   height?: string;
   /** Areas on this session's maps (the ones this person may see). */
@@ -76,8 +82,10 @@ const initials = (name: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join("") || "?";
 
-export function Board({ map, url, tokens, me, isHost, onMove, onDrag, sliding, onPick, tools, height = "min(calc(70vh / var(--z, 1)), 720px)", areas = [], draw = null, onDrawn, onPickArea, onAreaMove, fogTool = null, onFog, turn = null, hp, notes, canEditArea, drawings = [], pen = null, onPen }: BoardProps) {
+export function Board({ map, url, tokens, me, isHost, onMove, onDrag, sliding, onPick, tools, panel, height = "min(calc(70vh / var(--z, 1)), 720px)", areas = [], draw = null, onDrawn, onPickArea, onAreaMove, fogTool = null, onFog, turn = null, hp, notes, canEditArea, drawings = [], pen = null, onPen }: BoardProps) {
   const box = useRef<HTMLDivElement>(null);
+  const slot = useRef<HTMLDivElement>(null);
+  useSmoothHeight(slot);
   const [view, setView] = useState<View>({ x: 0, y: 0, s: 1 });
   const viewRef = useRef(view);
   viewRef.current = view;
@@ -102,6 +110,9 @@ export function Board({ map, url, tokens, me, isHost, onMove, onDrag, sliding, o
   const [wallsLocal, setWallsLocal] = useState<Bits | null>(null);
   useEffect(() => setWallsLocal(null), [map.blocked]);
   const walls = wallsLocal ?? savedWalls;
+  // the Workshop map's walls: thin, between squares (edges.ts)
+  const edges = useMemo(() => unpackEdges(map.walls, map.w, map.h), [map.walls, map.w, map.h]);
+  const anyWalls = walls.some((b) => b !== 0) || hasEdges(edges);
   const onWalls = fogTool?.layer === "walls";
   const fogOn = fog.some((x) => x !== 0);
   const [fogRect, setFogRect] = useState<{ a: Square; b: Square } | null>(null);
@@ -122,9 +133,9 @@ export function Board({ map, url, tokens, me, isHost, onMove, onDrag, sliding, o
   const g: Grid = useMemo(() => {
     const difficult = unpackBits(map.difficult, map.w, map.h);
     for (const a of mapAreas) if (a.difficult) for (const i of areaSquares(a.geom, map.w, map.h)) setBit(difficult, i, true);
-    return { w: map.w, h: map.h, difficult, blocked: walls };
+    return { w: map.w, h: map.h, difficult, blocked: walls, edges };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map.w, map.h, map.difficult, walls, areasKey]);
+  }, [map.w, map.h, map.difficult, walls, edges, areasKey]);
   const onMap = tokens.filter((t) => t.map_id === map.id);
   const posOf = (t: Token): Square => (drag?.id === t.id ? drag.at : moving[t.id] ?? sliding?.[t.id] ?? { x: t.x, y: t.y });
   const canMove = (t: Token) => isHost || (t.kind === "player" && !!me && t.member_id === me);
@@ -219,6 +230,12 @@ export function Board({ map, url, tokens, me, isHost, onMove, onDrag, sliding, o
     onPick?.(t);
     if (t && pickedArea) pickArea(null);
   };
+  // Escape first lets go of a picked token or area; only then does it close the tool's panel (SessionMap, PlayerBoard)
+  useEscape(() => {
+    if (!picked && !pickedArea) return false;
+    pick(null);
+    pickArea(null);
+  }, true, true);
   /** One dab of the fog brush (a fresh copy each time, so the canvas redraws). */
   const paintFog = (sq: Square) => {
     if (!fogTool) return;
@@ -268,7 +285,7 @@ export function Board({ map, url, tokens, me, isHost, onMove, onDrag, sliding, o
     if (x === t.x && y === t.y) return;
     const r = routeFor(t, { x, y });
     // players can't walk through walls (the DM places tokens anywhere)
-    if (!isHost && walls.some((b) => b !== 0) && !route(g, { x: t.x, y: t.y }, { x, y }, { n, others: othersOf(t) })) {
+    if (!isHost && anyWalls && !route(g, { x: t.x, y: t.y }, { x, y }, { n, others: othersOf(t) })) {
       setErr("A wall is in the way.");
       return;
     }
@@ -520,7 +537,7 @@ export function Board({ map, url, tokens, me, isHost, onMove, onDrag, sliding, o
   const inv = 1 / view.s;
   // players: a token entirely under the fog isn't shown (their own always is)
   // players with sight on: what none of their tokens sees is dark, and the tokens there aren't drawn
-  const sight = useSight(map, onMap, walls, me ?? undefined, isHost);
+  const sight = useSight(map, onMap, walls, me ?? undefined, isHost, edges);
   const unseen = useMemo(() => (sight ? unseenOf(sight, map.w, map.h) : null), [sight, map.w, map.h]);
   const seen = (t: Token) =>
     isHost || (!!me && t.member_id === me) || ((!fogOn || !allFogged(fog, map.w, posOf(t), sizeSquares(t.size))) && tokenSeen(sight, map.w, t, posOf(t)));
@@ -550,6 +567,9 @@ export function Board({ map, url, tokens, me, isHost, onMove, onDrag, sliding, o
         </button>
         {tools}
       </div>
+      <div ref={slot} className="board-panel-slot">
+        {panel}
+      </div>
       <div
         ref={box}
         className={`board-view${ruler || draw || fogTool || pen ? " measuring" : ""}`}
@@ -570,6 +590,7 @@ export function Board({ map, url, tokens, me, isHost, onMove, onDrag, sliding, o
           {fogOn && <BoardFog bits={fog} w={map.w} h={map.h} px={map.px} solid={!isHost} />}
           {unseen && <BoardFog bits={unseen} w={map.w} h={map.h} px={map.px} solid={false} tone="unseen" />}
           {isHost && (onWalls || walls.some((x) => x !== 0)) && fogTool?.layer === "walls" && <BoardFog bits={walls} w={map.w} h={map.h} px={map.px} solid={false} tone="walls" />}
+          {isHost && onWalls && <BoardEdges edges={edges} px={map.px} />}
           {(drawings.length > 0 || penLine) && <BoardDrawings drawings={drawings.filter((d) => d.map_id === map.id)} pending={penLine} penColor={pen?.color ?? "red"} px={map.px} w={W} h={H} inv={inv} />}
           {notes && notes.length > 0 && <BoardNotes notes={notes} px={map.px} inv={inv} />}
           {fogRect && fogTool && (

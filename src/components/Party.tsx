@@ -21,6 +21,8 @@ import {
   type Live,
 } from "../live";
 import { Crest, MoreMenu } from "./Hero";
+import { Seat } from "./Seat";
+import type { TableRoll } from "../rolls";
 import { FeatStepper } from "./SessionDialogs";
 
 export { FeatStepper };
@@ -131,11 +133,14 @@ export function PartyTab({
   onOpen,
   onChanged,
   bonusFeats,
+  rolls,
 }: {
   sessionId: string;
   system: string;
   /** Bonus feats the session gives. */
   bonusFeats?: number;
+  /** Tonight's rolls, newest first: they pop over whoever rolled. */
+  rolls?: TableRoll[] | null;
   members: HostMember[];
   roster: RosterRow[];
   onOpen: (memberId: string) => void;
@@ -179,7 +184,9 @@ export function PartyTab({
           return (
             <article key={m.id} className="roster-card party-card">
               <button type="button" className="party-open" onClick={() => onOpen(m.id)} aria-label={`Open ${name}'s sheet`}>
-                <Crest identity={identity} level={level} maxLevel={sys?.maxLevel ?? 20} size={60} badge={false} portrait={portrait} hp={card ? { cur: currentHp(m.live ?? {}, card.hpMax), max: card.hpMax } : { cur: 0, max: 0 }} />
+                <Seat id={m.id} table={sessionId} roll={rolls?.find((r) => r.member_id === m.id)} hp={card ? currentHp(m.live ?? {}, card.hpMax) : undefined}>
+                  <Crest identity={identity} level={level} maxLevel={sys?.maxLevel ?? 20} size={60} badge={false} portrait={portrait} hp={card ? { cur: currentHp(m.live ?? {}, card.hpMax), max: card.hpMax } : { cur: 0, max: 0 }} />
+                </Seat>
                 <span className="roster-text">
                   <strong>{name}</strong>
                   <span className="muted">
@@ -295,7 +302,9 @@ export function MemberView({ member, system, player, onBack, onChanged }: { memb
         ‹ Party
       </button>
       <header className="member-head">
-        <Crest identity={d.identity} level={c.level} maxLevel={sys.maxLevel} size={72} badge={false} portrait={c.portrait} hp={{ cur: currentHp(live, max), max }} />
+        <Seat id={member.id} table={`one:${member.id}`} hp={max ? currentHp(live, max) : undefined}>
+          <Crest identity={d.identity} level={c.level} maxLevel={sys.maxLevel} size={72} badge={false} portrait={c.portrait} hp={{ cur: currentHp(live, max), max }} />
+        </Seat>
         <div>
           <h2>{c.name || "Unnamed"}</h2>
           <span className="muted">

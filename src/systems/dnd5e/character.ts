@@ -143,6 +143,12 @@ export interface Character {
   inspiration?: boolean;
   /** The Ability Score Improvements after 4th (2014: 8th, and Fighter 6th, Rogue 10th), by level. Missing = not picked yet. */
   laterAsi: Record<string, AsiPick>;
+  /** Ability Score Improvements reached but not chosen yet ("fighter:4", `asiKey`): they give nothing until the player picks
+   *  (Chrome QA 2026-12-10: "Level up, choose later" added a default +2 anyway). Missing = not tracked yet (saves from
+   *  before): set by the first level-up after, which also sets `asiFrom`. */
+  asiOpen?: string[];
+  /** The character level `asiOpen` is tracked from: ASI to-dos from level-ups at or below it are marked done by hand. */
+  asiFrom?: number;
 
   classSkills: SkillId[];
   languages: string[];
@@ -408,7 +414,8 @@ export function normalizeCharacter(raw: unknown, edition: Edition = "2024"): Cha
     hpRolls,
     helper: r.helper && typeof r.helper === "object" ? Object.fromEntries(Object.entries(r.helper).filter(([, v]) => typeof v === "string")) : {},
     edition,
-    base: { ...d.base, ...(r.base ?? {}) },
+    // base scores are 3 to 18 whatever the method (a typed 99 was once kept: Chrome QA 2026-12-10)
+    base: Object.fromEntries(Object.entries({ ...d.base, ...(r.base ?? {}) }).map(([a, v]) => [a, typeof v === "number" && Number.isFinite(v) ? Math.min(18, Math.max(3, Math.round(v))) : (d.base as Record<string, number>)[a]])) as AbilityScores,
     coins: { ...d.coins, ...(r.coins ?? {}) },
     details: { ...d.details, ...(r.details ?? {}) },
     humanFeatChoices: { ...emptyFeatChoices(), ...(r.humanFeatChoices ?? {}) },
@@ -419,6 +426,8 @@ export function normalizeCharacter(raw: unknown, edition: Edition = "2024"): Cha
       : [],
     inspiration: r.inspiration === true,
     secrets: Array.isArray(r.secrets) ? r.secrets.filter((x: unknown) => typeof x === "string") : [],
+    asiOpen: Array.isArray(r.asiOpen) ? r.asiOpen.filter((x: unknown) => typeof x === "string") : undefined,
+    asiFrom: typeof r.asiFrom === "number" ? r.asiFrom : undefined,
     laterAsi:
       r.laterAsi && typeof r.laterAsi === "object"
         ? Object.fromEntries(Object.entries(r.laterAsi).map(([l, p]) => [l, { ...p, choices: { ...emptyFeatChoices(), ...(p?.choices ?? {}) } }]))
@@ -463,9 +472,17 @@ export function asiPick(c: Character, level: number, recommended: Ability[]): As
   return c.laterAsi?.[level] ?? { feat: "asi", mode: "+2", a: recommended[0], b: recommended[1] ?? recommended[0], plusOne: recommended[0], choices: emptyFeatChoices() };
 }
 
-/** The character patch that changes the pick at an ASI level. */
+/** An Ability Score Improvement's key in `asiOpen`: the class it comes from and that class's level. */
+export const asiKey = (cls: string, level: number) => `${cls}:${level}`;
+/** Whether that ASI is reached but not chosen yet. */
+export const asiIsOpen = (c: Pick<Character, "asiOpen">, cls: string, level: number) => !!c.asiOpen?.includes(asiKey(cls, level));
+/** The patch that marks an ASI chosen (`c` is the character or a class view of it: `cls` is the class). */
+export const asiChosen = (c: Pick<Character, "asiOpen" | "cls">, level: number): Partial<Character> =>
+  asiIsOpen(c, c.cls, level) ? { asiOpen: (c.asiOpen ?? []).filter((k) => k !== asiKey(c.cls, level)) } : {};
+
+/** The character patch that changes the pick at an ASI level (and so chooses it). */
 export function asiPatch(c: Character, level: number, recommended: Ability[], patch: Partial<AsiPick>): Partial<Character> {
   const next = { ...asiPick(c, level, recommended), ...patch };
-  if (level === 4) return { level4Feat: next.feat, level4AsiMode: next.mode, level4A: next.a, level4B: next.b, level4PlusOne: next.plusOne, level4Choices: next.choices };
-  return { laterAsi: { ...(c.laterAsi ?? {}), [level]: next } };
+  if (level === 4) return { ...asiChosen(c, level), level4Feat: next.feat, level4AsiMode: next.mode, level4A: next.a, level4B: next.b, level4PlusOne: next.plusOne, level4Choices: next.choices };
+  return { ...asiChosen(c, level), laterAsi: { ...(c.laterAsi ?? {}), [level]: next } };
 }

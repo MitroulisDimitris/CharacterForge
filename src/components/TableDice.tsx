@@ -9,6 +9,7 @@ import type { Membership, RosterRow } from "../sessions";
 import { addTableRoll, loadTableRolls, rollTag, rollTime, tableRollOf, type TableRoll } from "../rolls";
 import { NextRoll, RollScope, useDice } from "./Dice";
 import { Crest } from "./Hero";
+import { Seat } from "./Seat";
 import { fxTypeOf, type FxMode } from "../dice/fxTypes";
 import { lazyNamed, LazyScreen } from "../lazy";
 
@@ -16,6 +17,7 @@ import { lazyNamed, LazyScreen } from "../lazy";
 const DamageFx = lazyNamed(() => import("./DamageFx"), "DamageFx");
 import { cardOf } from "./Party";
 import { currentHp } from "../live";
+import { Voice } from "../voice";
 
 const POLL_MS = 5000;
 /** A pause this long between two rolls draws a faint line, so the DM's eye finds the new ones. */
@@ -114,12 +116,15 @@ export function PlayerTable({
   membership,
   systemId,
   onOpenSheet,
+  hp,
   children,
 }: {
   sessionId: string;
   membership: Membership;
   systemId: SystemId;
   onOpenSheet: () => void;
+  /** Current hit points in this session (the DM keeps them): the crest shakes when they drop. */
+  hp?: number;
   children?: ReactNode;
 }) {
   const system = getSystem(systemId);
@@ -156,7 +161,9 @@ export function PlayerTable({
     <section className="player-table" aria-label="Your character">
       <div className="player-table-main">
         <div className="player-table-head">
-          <Crest identity={s.identity ?? ""} level={s.level ?? 1} maxLevel={system.maxLevel} size={56} badge={false} portrait={s.portrait} />
+          <Seat id={membership.id} table={`me:${sessionId}`} roll={loaded?.[0]} hp={hp}>
+            <Crest identity={s.identity ?? ""} level={s.level ?? 1} maxLevel={system.maxLevel} size={56} badge={false} portrait={s.portrait} />
+          </Seat>
           <span className="player-table-id">
             <strong>{s.name ?? "Your character"}</strong>
             <span className="muted">
@@ -191,7 +198,10 @@ export function PlayerTable({
             ))}
           </ul>
         ) : (
-          <p className="muted">No rolls yet. Tap a gold chip to roll.</p>
+          <>
+            <Voice room="rolls" />
+            <p className="muted">No rolls yet. Tap a gold chip to roll.</p>
+          </>
         )}
       </aside>
     </section>
@@ -279,7 +289,10 @@ export function HostRolls({ rolls: loaded, roster, members: hostSeats = [], syst
           ))}
         </ul>
       ) : (
-        <p className="muted">No rolls yet tonight. Players' rolls on the session page show up here as they land.</p>
+        <>
+          <Voice room="rolls" />
+          <p className="muted">No rolls yet tonight. Players' rolls on the session page show up here as they land.</p>
+        </>
       )}
     </div>
   );

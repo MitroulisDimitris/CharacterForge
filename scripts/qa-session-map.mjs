@@ -28,6 +28,7 @@ const MAPNAME = "QA Map";
 const results = [];
 const check = (ok, what) => (results.push([ok, what]), console.log(`${ok ? "ok  " : "FAIL"} ${what}`));
 const errors = [];
+const nativeDialogs = [];
 const until = async (f, ms = 8000) => {
   const end = Date.now() + ms;
   for (;;) {
@@ -54,7 +55,7 @@ if (sErr) throw sErr;
 const probe = await host.from("session_maps").select("id").limit(1);
 if (probe.error) throw new Error("The maps-in-sessions tables are missing: run supabase/migrations/20261210_session_maps.sql first (" + probe.error.message + ")");
 // a small Workshop map: 20 × 14 squares, with a few pieces so the picture has something on it
-const { error: mErr } = await host.from("maps").insert({ name: MAPNAME, data: { v: 3, w: 20, h: 14, grid: 5, items: [], paths: [], notes: [{ id: 1, x: 52.5, y: 12.5, text: "QA secret door" }] } });
+const { error: mErr } = await host.from("maps").insert({ name: MAPNAME, data: { v: 3, w: 20, h: 14, grid: 5, items: [{ a: "wall", x: 92.5, y: 65, rot: 0, s: 1, v: 0, uid: 1, layer: "high" }], paths: [], notes: [{ id: 1, x: 52.5, y: 12.5, text: "QA secret door" }] } });
 if (mErr) throw mErr;
 const { data: code } = await host.rpc("session_code", { sid: session.id });
 const charId = "qa-map-" + Date.now().toString(36);
@@ -74,7 +75,7 @@ const open = async (email, pw, who) => {
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(`${who} page: ${e.message}`));
   p.on("console", (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && errors.push(`${who} console: ${m.text()}`));
-  p.on("dialog", (d) => d.accept());
+  p.on("dialog", (d) => (nativeDialogs.push(d.message()), d.accept()));
   await p.setViewport(phone && who === "player" ? { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { width: 1370, height: 950 });
   await p.goto(BASE, { waitUntil: "networkidle2" });
   await p.evaluate((t) => localStorage.setItem("character-forge:theme", t), light ? "light" : "dark");
@@ -126,11 +127,17 @@ try {
   const pic = row && (await host.storage.from("session-maps").download(row.picture));
   check(!!pic?.data && pic.data.size > 1000, `its picture is in the session-maps bucket (${pic?.data?.size ?? 0} bytes)`);
   await dm.waitForSelector(".board-pic", { timeout: 15000 });
+  // the Workshop map's wall (a stone wall in the bottom right corner) comes along as a thin wall (20261211_board_walls.sql)
+  if (row && "walls" in row) {
+    const wl = await until(async () => { const r = (await host.from("session_maps").select("walls").eq("id", row.id).single()).data; return r?.walls ? r : null; });
+    check(!!wl, `the Workshop map's walls come along (${wl ? wl.walls.length + " characters" : "none"})`);
+  } else console.log("skip Workshop walls: run supabase/migrations/20261211_board_walls.sql");
   check(await clickText(dm, ".smap-head button", "Add the party"), "dm: Add the party");
   const tok = await until(async () => (await host.from("session_tokens").select("*").eq("member_id", seat)).data?.[0]);
   check(!!tok && tok.kind === "player" && tok.name === "QA Map Player", "the player's token is placed, named after the character");
   // the DM's notes from the Workshop map: on the DM's board, never anywhere the player can reach
   check(!!(await until(() => dm.evaluate(() => [...document.querySelectorAll(".board-note")].some((n) => n.textContent.includes("QA secret door"))))), "dm: their note from the Workshop map is on the board");
+  await shot(dm, "1b-dm-map");
   check(await clickText(dm, ".smap-head button", "Show to players"), "dm: Show to players");
   check(!!(await until(async () => (await host.from("session_boards").select("map_id").eq("session_id", session.id).maybeSingle()).data?.map_id === row.id)), "the board shows that map");
 
@@ -225,19 +232,29 @@ try {
   const areasThere = !(await host.from("session_areas").select("id").limit(1)).error;
   if (!areasThere) check(false, "areas: the session_areas table is missing (run supabase/migrations/20261210_session_areas.sql)");
   else {
+    // the toolbar never moves when a panel opens or shuts (Chrome QA: the board jumped and clicks missed)
+    const btnTop = () => dm.evaluate(() => [...document.querySelectorAll(".board-tools button")].find((b) => b.textContent.trim() === "Mark an area")?.getBoundingClientRect().top + scrollY);
+    const top0 = await btnTop();
     check(await clickText(dm, ".board-tools button", "Mark an area"), "dm: Mark an area opens the area choices");
-    await wait(300);
+    await wait(400);
+    const top1 = await btnTop();
+    const between = await dm.evaluate(() => { const t = document.querySelector(".board > .board-tools").getBoundingClientRect(), p = document.querySelector(".board-panel-slot .area-panel")?.getBoundingClientRect(), v = document.querySelector(".board-view").getBoundingClientRect(); return !!p && p.top >= t.bottom - 1 && p.bottom <= v.top + 1; });
+    check(Math.abs(top1 - top0) < 1 && between, `dm: the panel opens between the toolbar and the map; the toolbar stays put (${Math.round(top0)} → ${Math.round(top1)})`);
     await clickText(dm, ".area-panel .seg button", "Rectangle");
     await dm.evaluate(() => { const i = document.querySelector('.area-panel input[aria-label="Label"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, "QA Cloud of Daggers"); i.dispatchEvent(new Event("input", { bubbles: true })); });
     await dm.evaluate(() => [...document.querySelectorAll(".area-panel label")].find((l) => l.textContent.includes("Difficult terrain"))?.querySelector("input").click());
     await dm.evaluate(() => document.querySelector('.area-swatch[aria-label="Purple"]')?.click());
-    const a0 = await squarePoint(dm, 8, 0), a1 = await squarePoint(dm, 8, 13);
+    await dm.evaluate(() => document.querySelector(".board-view").scrollIntoView({ block: "start" }));
+    await wait(300);
+    // drawn from the bottom up: the open panel floats over the top of the map
+    const a0 = await squarePoint(dm, 8, 13), a1 = await squarePoint(dm, 8, 0);
     await dm.mouse.move(a0.x, a0.y);
     await dm.mouse.down();
     await dm.mouse.move(a1.x, a1.y, { steps: 10 });
     const drawnSize = await dm.evaluate(() => document.querySelector(".board-areas .drawing text")?.textContent);
     await dm.mouse.up();
     check(drawnSize === "5 × 70 ft", `dm: the size shows while drawing (${drawnSize})`);
+    check(!!(await until(() => dm.evaluate(() => document.querySelectorAll(".board-areas [data-area]").length > 0), 3000)), "dm: the new area shows on the board straight away");
     const area = await until(async () => (await host.from("session_areas").select("*").eq("session_id", session.id)).data?.[0]);
     check(!!area && area.geom.kind === "rect" && area.geom.x === 8 && area.geom.w === 1 && area.geom.h === 14 && area.difficult && area.label === "QA Cloud of Daggers" && area.color === "purple",
       `the area is saved: a rectangle, difficult, labelled, purple (${area ? JSON.stringify({ ...area.geom, difficult: area.difficult, label: area.label, color: area.color }) : "none"})`);
@@ -276,6 +293,20 @@ try {
     check(plAreas.length === 0, "player: the hidden area can't be read from the database either");
     const plWrite = await player.from("session_areas").insert({ session_id: session.id, map_id: row.id, geom: { kind: "rect", x: 0, y: 0, w: 1, h: 1 }, hidden: true }).select("id");
     check(!!plWrite.error, "player: can't add hidden areas");
+    // the next area starts without the last one's label; Escape closes the panel
+    await dm.keyboard.press("Escape");
+    await wait(200);
+    await clickText(dm, ".board-tools button", "Mark an area");
+    await wait(300);
+    const label2 = await dm.evaluate(() => document.querySelector('.area-panel input[aria-label="Label"]')?.value);
+    check(label2 === "", `dm: a new area starts with no label (${JSON.stringify(label2)})`);
+    await dm.evaluate(() => document.activeElement?.blur());
+    await dm.keyboard.press("Escape");
+    await wait(300);
+    check(await dm.evaluate(() => !document.querySelector(".area-panel")), "dm: Escape closes the area panel");
+    await wait(400);
+    const top2 = await btnTop();
+    check(Math.abs(top2 - top0) < 1, `dm: closing it, the toolbar stays put too (${Math.round(top2)})`);
   }
 
   // ---------------------------------------------------------------- fog
@@ -319,6 +350,7 @@ try {
     return r?.length === 2 ? r : null;
   });
   check(!!gobs && gobs.every((t) => t.hidden && t.size === "Small" && t.kind === "monster" && /monster-art/.test(t.picture ?? "")), `two goblins placed, hidden, Small, with their picture (${gobs ? gobs.map((t) => `${t.name} ${t.size} hidden=${t.hidden}`).join(", ") : "none"})`);
+  if (gobs && "sight" in gobs[0]) check(gobs.every((t) => t.sight === 60), `the goblins see 60 ft in the dark, from their stat block (${gobs.map((t) => t.sight).join(", ")})`);
   const plGob = (await player.from("session_tokens").select("name").in("name", ["Goblin 1", "Goblin 2"])).data ?? [];
   check(plGob.length === 0, "player: the hidden goblins don't reach them");
   check(await dm.evaluate(() => [...document.querySelectorAll(".monsters-list li")].find((l) => l.textContent.includes("QA Ambush"))?.querySelector("button")?.disabled === true), "dm: the encounter shows it's on the map");
@@ -371,6 +403,50 @@ try {
     await shot(pl, "12-player-fight");
     await dm.evaluate(async (sid) => (await import("/src/board.ts")).syncFight(sid, null), session.id);
     check(!!(await until(() => pl.evaluate(() => !document.querySelector(".token.turn")))), "player: when the fight ends, nothing glows");
+    // Goblin 2 is down (0 HP): taking both off and putting the encounter back on brings only Goblin 1
+    // the DM takes both off the map (pick each, "Take … off the map")
+    for (const name of ["Goblin 1", "Goblin 2"]) {
+      await dm.evaluate(() => document.querySelector(".board-view").scrollIntoView({ block: "start" }));
+      await wait(600);
+      await dm.keyboard.press("Escape"); // nothing picked yet: a click on a picked token lets go of it
+      await wait(200);
+      // the token itself, wherever it's drawn
+      const q = await dm.evaluate((n) => { const e = [...document.querySelectorAll("[data-token]")].find((e) => e.getAttribute("aria-label")?.startsWith(n + ",")); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, name);
+      if (!q) continue;
+      await dm.mouse.click(q.x, q.y);
+      await wait(400);
+      await clickText(dm, ".board-tools button", `Take ${name} off the map`);
+      await wait(600);
+    }
+    const gone = await until(async () => ((await host.from("session_tokens").select("id").eq("session_id", session.id).in("name", ["Goblin 1", "Goblin 2"])).data ?? []).length === 0 || null);
+    check(!!gone, "dm: both goblins taken off the map");
+    await dm.evaluate(() => document.querySelector(".board-view").scrollIntoView({ block: "start" }));
+    await clickText(dm, ".board-tools button", "Monsters");
+    await until(() => dm.evaluate(() => [...document.querySelectorAll(".monsters-list li")].some((l) => l.textContent.includes("QA Ambush"))));
+    const putBtn = await dm.evaluate(() => { const b = [...document.querySelectorAll(".monsters-list li")].find((l) => l.textContent.includes("QA Ambush"))?.querySelector("button"); return b ? `${b.textContent} disabled=${b.disabled} · ${b.closest("li").innerText.replace(/\s+/g, " ")}` : "none"; });
+    console.log("  monsters panel:", putBtn);
+    await shot(dm, "11b-dm-monsters");
+    await dm.evaluate(() => [...document.querySelectorAll(".monsters-list li")].find((l) => l.textContent.includes("QA Ambush"))?.querySelector("button")?.click());
+    await wait(2500);
+    const back = (await host.from("session_tokens").select("name").eq("session_id", session.id).in("name", ["Goblin 1", "Goblin 2"])).data ?? [];
+    check(back.length === 1 && back[0].name === "Goblin 1", `the fallen goblin isn't put back on the map (${back.map((t) => t.name).join(", ") || "none"})`);
+    await dm.keyboard.press("Escape");
+    // End fight asks in the app's own window, not the browser's
+    const before = nativeDialogs.length;
+    await clickText(dm, ".tabs button", "Encounters");
+    await wait(1200);
+    check(await clickText(dm, "button", "Continue the fight"), "dm: Continue the fight");
+    await wait(1200);
+    check(await clickText(dm, "button", "End fight"), "dm: End fight");
+    await wait(500);
+    const ask = await dm.evaluate(() => document.querySelector('[aria-modal="true"]')?.innerText ?? "");
+    check(/End the fight\?/.test(ask) && nativeDialogs.length === before, `dm: End fight asks in the app's own window (${ask.replace(/\s+/g, " ").slice(0, 80)})`);
+    await shot(dm, "12b-dm-end-fight");
+    await clickText(dm, '[aria-modal="true"] button', "End fight");
+    check(!!(await until(() => dm.evaluate(() => [...document.querySelectorAll("button")].some((b) => b.textContent.includes("Back to encounters"))))), "dm: the fight ends: XP and loot");
+    await clickText(dm, "button", "Back to encounters");
+    await clickText(dm, ".tabs button", "Map");
+    await wait(1500);
   }
 
   check(!(await pl.evaluate(() => document.body.textContent.includes("QA secret door"))), "player: the DM's note isn't on their page");
@@ -430,6 +506,23 @@ try {
     const stayed = (await host.from("session_tokens").select("x").eq("id", plTok.id).single()).data;
     check(stayed?.x === px0, `player: can't move through the wall (still at x=${stayed?.x})`);
     check(await clickText(dm, ".area-panel button", "Clear walls"), "dm: Clear walls");
+    // thin walls (the Workshop's kind, between squares): one along the line right of the player stops them too
+    if ("walls" in row && devServer) {
+      await until(async () => { const m = (await host.from("session_maps").select("blocked").eq("id", row.id).single()).data; return m && /^A*=*$/.test(m.blocked || "") ? m : null; });
+      const thin = await dm.evaluate(async (w, h, x) => { const E = await import("/src/edges.ts"); const e = E.newEdges(w, h); E.addWallLine(e, x, 0, x, h); return E.packEdges(e); }, row.w, row.h, px0 + 1);
+      await host.from("session_maps").update({ walls: thin }).eq("id", row.id);
+      check(!!(await until(() => dm.evaluate(() => !!document.querySelector(".board-edges path")))), "dm: the thin wall shows while painting walls");
+      await shot(dm, "14b-dm-thin-wall");
+      await toTop(pl);
+      const mp2 = await squarePoint(pl, px0, gob.y), far2 = await squarePoint(pl, px0 + 2, gob.y);
+      if (!(await pl.evaluate((id) => document.querySelector(`[data-token="${id}"]`)?.classList.contains("picked"), plTok.id))) await pl.mouse.click(mp2.x, mp2.y);
+      await wait(250);
+      await pl.mouse.click(far2.x, far2.y);
+      await wait(1500);
+      const stayed2 = (await host.from("session_tokens").select("x").eq("id", plTok.id).single()).data;
+      check(stayed2?.x === px0, `player: can't step across a thin wall (still at x=${stayed2?.x})`);
+      await host.from("session_maps").update({ walls: "" }).eq("id", row.id);
+    } else console.log("skip thin walls: needs the dev server and supabase/migrations/20261211_board_walls.sql");
     await clickText(dm, ".area-panel .seg button", "Bright");
     await dm.evaluate(() => { const c = [...document.querySelectorAll(".area-panel label.check")].find((l) => l.textContent.includes("see only what")); if (c?.querySelector("input").checked) c.querySelector("input").click(); });
     await clickText(dm, ".area-panel button", "Done");

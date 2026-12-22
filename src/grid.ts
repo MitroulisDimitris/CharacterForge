@@ -11,6 +11,8 @@
  * Squares are numbered row by row: i = y * w + x. A token stands at its top-left square.
  */
 
+import { fitsBetween, stepOpen, type Edges } from "./edges";
+
 export const SQUARE_FT = 5;
 
 export type Size = "Tiny" | "Small" | "Medium" | "Large" | "Huge" | "Gargantuan";
@@ -74,6 +76,8 @@ export type Grid = {
   difficult?: Bits;
   /** Squares nobody can enter, whose corners diagonals can't cut (the DM marks them). */
   blocked?: Bits;
+  /** Thin walls between squares (the Workshop map's walls, edges.ts): no step crosses one. */
+  edges?: Edges;
 };
 export type Square = { x: number; y: number };
 
@@ -82,6 +86,7 @@ export type MoveOpts = { n?: number; others?: Set<number> };
 
 function footprint(g: Grid, x: number, y: number, n: number): { ok: boolean; hard: boolean } {
   if (x < 0 || y < 0 || x + n > g.w || y + n > g.h) return { ok: false, hard: false };
+  if (!fitsBetween(g.edges, x, y, n)) return { ok: false, hard: false };
   let hard = false;
   for (let dy = 0; dy < n; dy++)
     for (let dx = 0; dx < n; dx++) {
@@ -132,6 +137,7 @@ export function route(g: Grid, from: Square, to: Square, opts: MoveOpts = {}, li
           if (!f.ok) continue;
           // Corners: a diagonal step needs both straight steps beside it open
           if (dx && dy && (!free(x + dx, y) || !free(x, y + dy))) continue;
+          if (!stepOpen(g.edges, x, y, dx, dy, n)) continue;
           const step = f.hard || crowded(g, nx, ny, n, opts.others) ? 2 : 1;
           const j = ny * g.w + nx, nc = c + step;
           if (nc > limit) continue;
@@ -168,6 +174,7 @@ function straightest(g: Grid, n: number, others: Set<number> | undefined, cost: 
         const k = py * g.w + px;
         if (cost[k] === -1 || cost[k] + step !== cost[y * g.w + x]) continue;
         if (dx && dy && (!free(px + dx, py) || !free(px, py + dy))) continue;
+        if (!stepOpen(g.edges, px, py, dx, dy, n)) continue;
         const o = off(px, py) + (dx && dy ? 0.001 : 0); // a tie: the straight step
         if (o < bestOff) (bestOff = o), (best = { x: px, y: py });
       }

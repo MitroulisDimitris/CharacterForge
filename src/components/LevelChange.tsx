@@ -1,8 +1,9 @@
 // Level changes as a promotion (or demotion): show gains/losses, then walk through new choices.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { AnySystem, BaseCharacter, DerivedBase, Gain, StatLine, Unlock, Warning } from "../systems/types";
 import { liveTitle } from "../todo";
 import { ClassChoicePicker } from "./ClassChoice";
+import { playSettings } from "../playSettings";
 
 type Mode = { kind: "change"; target: number } | { kind: "resume"; ids: string[] };
 
@@ -27,6 +28,8 @@ export function unlocksBetween(system: AnySystem, char: BaseCharacter, books: st
     const c = { ...char, level: l };
     out.push(...system.progression.unlocksAt(c, system.derive(c, books), l));
   }
+  // "Hit points when you level up: Roll" (Settings): the note becomes a step. Done without a roll keeps the average.
+  if (playSettings().hp === "roll") return out.map((u) => (u.whenRolling ? { ...u, detail: u.whenRolling, optional: false, onDone: () => ({}) } : u));
   return out;
 }
 
@@ -123,7 +126,7 @@ export function LevelChangeDialog({ system, char: liveChar, books, pending, mode
   const unlock = steps[step];
   const tab = unlock ? system.tabs.find((t) => t.id === unlock.tab) ?? system.tabs[0] : undefined;
   // An optional step has nothing to finish: no "Not done yet", and Done always works (phone tour 2026-12-10).
-  const done = unlock?.isDone && !unlock.optional ? unlock.isDone(dNow) : undefined;
+  const done = unlock?.isDone && !unlock.optional && !unlock.onDone ? unlock.isDone(dNow) : undefined;
   /** Live rule checks for this step, so the player sees exactly what's missing: only its own section's when it has
    *  one (other to-dos on the same tab, e.g. skipped level-1 picks, aren't this step's business). */
   const notes =
@@ -154,12 +157,19 @@ export function LevelChangeDialog({ system, char: liveChar, books, pending, mode
     if (unlock) {
       const keep = !markDone && !unlock.optional;
       const p = keep ? [...new Set([...pend, unlock.id])] : pend.filter((x) => x !== unlock.id);
-      commit(current, p);
+      commit(markDone && unlock.onDone ? { ...current, ...unlock.onDone(current) } : current, p);
     }
     if (step + 1 < steps.length) setStep(step + 1);
     else if (mode.kind === "resume" || celebrated) onClose();
     else setStage("finish");
   };
+
+  // The hit point roll sits at the end of a long tab: start there.
+  const body = useRef<HTMLDivElement>(null);
+  const jumpTo = stage === "choose" && unlock?.whenRolling && !unlock.optional ? unlock.id : null;
+  useEffect(() => {
+    if (jumpTo) body.current?.querySelector('[data-todo="hit-points"]')?.scrollIntoView({ block: "center" });
+  }, [jumpTo]);
 
   const waiting = openUnlocks(system, current, books, pend);
   const Tab = tab?.Component;
@@ -281,7 +291,7 @@ export function LevelChangeDialog({ system, char: liveChar, books, pending, mode
                 </ul>
               )}
             </header>
-            <div className="modal-body embedded-tab">
+            <div className="modal-body embedded-tab" ref={body}>
               <Tab c={current} d={dNow} set={setChar} books={books} />
             </div>
             <footer className="modal-foot">

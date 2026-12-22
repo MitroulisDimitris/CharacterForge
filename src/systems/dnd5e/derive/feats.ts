@@ -1,6 +1,6 @@
 // Part of deriveCharacter (derive.ts): the feats (origin, Ability Score Improvements, bonus feats) and where each one's choices are made.
 import type { FeatId } from "../data/feats";
-import { asiPick } from "../character";
+import { asiIsOpen, asiPick } from "../character";
 import { asiLevels } from "../data2014/tables";
 import { featIn } from "../rules";
 import { asiSection, type FeatEntry } from "./types";
@@ -18,6 +18,7 @@ export function featsOf(x: Ctx, k: ClassView, more: ClassView[] = []) {
   // Ability Score Improvements (or feats): 4th for all; 2014 also 8th, Fighter 6th, Rogue 10th (data2014/tables.ts).
   for (const al of is2014 ? asiLevels(CL.id) : [4]) {
     if (level < al) continue;
+    if (asiIsOpen(c, CL.id, al)) continue; // reached, not chosen yet: its level-up to-do asks for it
     const p = asiPick(c, al, CL.recommended);
     feats.push({ id: p.feat, from: al === 4 ? L4 : `${CL.name} ${al}`, choices: p.choices, plusOne: p.plusOne, asiLevel: al });
   }
@@ -25,6 +26,7 @@ export function featsOf(x: Ctx, k: ClassView, more: ClassView[] = []) {
   for (const m of more)
     for (const al of asiLevels(m.def.id)) {
       if (m.level < al) continue;
+      if (asiIsOpen(c, m.def.id, al)) continue;
       const p = asiPick(m.c, al, m.def.recommended);
       feats.push({ id: p.feat, from: `${m.def.name} ${al}`, choices: p.choices, plusOne: p.plusOne, asiLevel: al, cls: m.def.id, pick: p });
     }

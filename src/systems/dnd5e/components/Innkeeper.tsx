@@ -7,11 +7,11 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ALDRIC_LINES, CLASS_QUESTIONS, matchClasses, type HelperAnswers } from "../data2014/helper";
 import { CLASS_PROFILES } from "../data2014/profiles";
+import { still } from "../../../look";
 import "../../../innkeeper.css";
 
 const img = (name: string) => `${import.meta.env.BASE_URL}innkeeper/${name}.webp`;
 const LAYERS = ["bg", "counter", "him", "lids"];
-const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const finePointer = () => typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 /** Dust in the lantern light: fixed spots (the same every time), each drifting up on its own clock. */
@@ -85,7 +85,7 @@ export function Innkeeper({
   const shown = useRef<string | null>(null);
   useEffect(() => {
     if (!ready) return;
-    if (reducedMotion()) {
+    if (still()) {
       setTyped(9999);
       return;
     }

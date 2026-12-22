@@ -9,13 +9,13 @@ import { deleteSession, featGap, featsWord, loadHostMembers, loadRoster, newSess
 import { BookChecklist, normalizeBooks } from "./BookChecklist";
 import { Brand, SkinPicker } from "./Brand";
 import { Crest, MoreMenu } from "./Hero";
-import { DrawerHead, DrawerScrim, MainNav, MenuButton, type Place } from "./MainMenu";
+import { DrawerHead, DrawerScrim, MainNav, MenuButton, SettingsLink, type Place } from "./MainMenu";
 import { Lookup } from "./Lookup";
 import { EncountersTab } from "./Encounters";
 import { MapTab } from "./SessionMap";
 import { PlayerBoard } from "./PlayerBoard";
 import { cardOf, FeatWarn, LiveView, MemberView, OnlyYou, PartyTab } from "./Party";
-import type { Live } from "../live";
+import { currentHp, type Live } from "../live";
 import { NotesTab } from "./NotesTabs";
 import { HostRolls, PlayerTable, useTableRolls } from "./TableDice";
 import { setState as setFeedbackState } from "../trail";
@@ -290,6 +290,9 @@ export function SessionPage({
     </section>
   );
 
+  const myMax = !isHost && membership ? (cardOf(membership, session.system).card?.hpMax ?? 0) : 0;
+  const myHp = myMax ? currentHp(myLive ?? membership?.live ?? {}, myMax) : undefined;
+
   // The player sees what the DM keeps for their character in this session (read-only, D3).
   const myState =
     !isHost && membership ? (
@@ -367,7 +370,7 @@ export function SessionPage({
               onChanged={() => setTick((n) => n + 1)}
             />
           ) : (
-            <PartyTab sessionId={session.id} system={session.system} bonusFeats={session.bonus_feats} members={members} roster={roster ?? []} onOpen={setViewMember} onChanged={() => setTick((n) => n + 1)} />
+            <PartyTab rolls={rolls} sessionId={session.id} system={session.system} bonusFeats={session.bonus_feats} members={members} roster={roster ?? []} onOpen={setViewMember} onChanged={() => setTick((n) => n + 1)} />
           ))}
         {hostTab === "encounters" && (
           <EncountersTab sessionId={session.id} system={session.system} hostMembers={members} onPlayersChanged={() => setTick((n) => n + 1)} />
@@ -383,7 +386,7 @@ export function SessionPage({
     <>
       {membership && !ended && <PlayerBoard sessionId={session.id} userId={userId} membership={membership} />}
       {membership && !ended ? (
-        <PlayerTable sessionId={session.id} membership={membership} systemId={session.system} onOpenSheet={() => onOpenSheet(membership.character_id, membership.id)}>
+        <PlayerTable hp={myHp} sessionId={session.id} membership={membership} systemId={session.system} onOpenSheet={() => onOpenSheet(membership.character_id, membership.id)}>
           {myState}
           {rosterView}
         </PlayerTable>
@@ -462,6 +465,7 @@ export function SessionPage({
           {go && (
             <div className="drawer-only">
               <MainNav current="sessions" go={(p) => (setSideOpen(false), go(p))} />
+              <SettingsLink go={go} />
             </div>
           )}
           {levelPick && (

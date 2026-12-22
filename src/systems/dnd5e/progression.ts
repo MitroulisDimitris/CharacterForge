@@ -4,7 +4,7 @@ import { profBonus, signed } from "./data/core";
 import { asiLevels } from "./data2014/tables";
 import { expertiseLimit, spellLimit } from "./data/classes";
 import type { Gain, Progression, Unlock } from "../types";
-import type { Character } from "./character";
+import { asiChosen, asiKey, type Character } from "./character";
 import { asiSection, secretsAt, type Derived } from "./derive";
 import { picksAt } from "./data/sorcerer";
 import { RULES, classOf, inBooks } from "./rules";
@@ -224,6 +224,10 @@ export const progression5e: Progression<Character, Derived> = {
         section: asiSection(cl, multi && !first ? id : undefined),
         detail: `Raise one ability by 2 (or two by 1), or take a feat instead. Most ${CL.name.toLowerCase()}s raise ${CL.primary.split(",")[0]} first.`,
         tab: "abilities",
+        // saves from before `asiOpen` (or level-ups before it was tracked): the player marks it done, as before
+        isDone: (dd) => !!dd.asiOpen && level > dd.asiFrom && !dd.asiOpen.includes(asiKey(CL.id, cl)),
+        // "Done" on this step keeps the pick shown on the card
+        onDone: (ch: Character) => asiChosen(asClass(ch, CL.id), cl),
       });
     // Tasha's versatility options: at each Ability Score Improvement level, an optional swap (only when the sheet has it).
     if (c.edition === "2014" && asiLevels(CL.id).includes(cl)) {
@@ -250,6 +254,7 @@ export const progression5e: Progression<Character, Derived> = {
         tab: "class",
         section: "hit-points",
         optional: true,
+        whenRolling: `Roll a d${CL.hitDie} for this level; your Constitution modifier is added. For the average (${CL.hitDie / 2 + 1}), press Done without rolling.`,
         isDone: (dd) => !!dd.hpRolled[level - 2],
       });
     // Known-spell casters (and the 2024 Sorcerer) may swap a spell when they level up.
@@ -311,12 +316,26 @@ export const progression5e: Progression<Character, Derived> = {
   },
 
   promote(c, level, choice) {
-    if (c.edition !== "2014" || !choice) return { ...c, level };
-    let cur = c;
-    while (cur.level < level) cur = addLevelIn(cur, choice, classOf(RULES["2014"], choice).recommended);
-    return cur;
+    let cur: Character = { ...c, level };
+    if (c.edition === "2014" && choice) {
+      cur = c;
+      while (cur.level < level) cur = addLevelIn(cur, choice, classOf(RULES["2014"], choice).recommended);
+    }
+    return withOpenAsis(c, cur);
   },
 };
+
+/** The Ability Score Improvements reached between two versions of a character are open until chosen (`asiOpen`). */
+function withOpenAsis(before: Character, after: Character): Character {
+  const was = (id: string) => classLevels(before).find((x) => x.id === id)?.level ?? (before.cls === id && !before.classOrder ? before.level : 0);
+  const fresh: string[] = [];
+  for (const { id, level } of classLevels(after))
+    for (const al of after.edition === "2014" ? asiLevels(id) : [4]) if (al <= level && al > was(id)) fresh.push(asiKey(id, al));
+  if (!fresh.length && after.asiOpen) return after;
+  // the first level-up that tracks them: ASIs reached before stay as they were (their to-dos are marked done by hand)
+  const since = after.asiOpen ? {} : { asiFrom: before.level };
+  return { ...after, ...since, asiOpen: [...new Set([...(after.asiOpen ?? []), ...fresh])] };
+}
 
 /** One class's choices that no longer fit when it goes down to `level` (its class level). */
 function demoteOne(c: Character, level: number): { c: Character; removed: string[] } {

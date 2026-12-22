@@ -2,6 +2,7 @@
 // beside it), live; move their own token; mark their own areas (a spell's template); draw lines. Areas and drawings
 // need migration 20261210_board_extras.sql: without it those buttons stay away.
 import { useState } from "react";
+import { useEscape } from "./useEscape";
 import { addArea, boardError, moveMyToken, removeArea, updateArea, type Area, type Token } from "../board";
 import { addDrawing, clearDrawings, tidyLine } from "../boardDrawings";
 import type { AreaGeom } from "../grid";
@@ -20,6 +21,7 @@ export function PlayerBoard({ sessionId, userId, membership }: { sessionId: stri
   const [pen, setPen] = useState<string | null>(null);
   const [lastPen, setLastPen] = useState("blue");
   const [err, setErr] = useState("");
+  useEscape(() => (setDrawing(null), setPickedArea(null), setPen(null)));
   const board = state && state !== "missing" ? state : null;
   // the map on the board first, then any the DM shows beside it
   const main = board?.shown ? board.maps.find((m) => m.id === board.shown) ?? null : null;
@@ -50,6 +52,7 @@ export function PlayerBoard({ sessionId, userId, membership }: { sessionId: stri
     setDrawing(null);
     void act(async () => {
       const a = await addArea({ session_id: sessionId, map_id: shown.id, geom, color: s.color, label: s.label.trim(), difficult: s.difficult, hidden: false });
+      setState((st) => (st && st !== "missing" && st.areas ? { ...st, areas: [...st.areas.filter((o) => o.id !== a.id), a] } : st));
       setPickedArea(a.id);
     });
   };
@@ -75,26 +78,30 @@ export function PlayerBoard({ sessionId, userId, membership }: { sessionId: stri
           {err || error}
         </p>
       )}
-      {drawing && <NewAreaPanel s={drawing} player onChange={(s) => (setDrawing(s), setLastArea(s))} onCancel={() => setDrawing(null)} />}
-      {!drawing && areaPicked && (
-        <AreaEditor
-          area={areaPicked}
-          player
-          onChange={(p) => act(() => updateArea(areaPicked.id, p))}
-          onRemove={() => act(async () => (await removeArea(areaPicked.id), setPickedArea(null)))}
-        />
-      )}
-      {pen && (
-        <PenPanel
-          color={pen}
-          onColor={(c) => (setPen(c), setLastPen(c))}
-          onClear={() => act(() => clearDrawings(shown.id, userId))}
-          onDone={() => setPen(null)}
-        />
-      )}
       {url ? (
         <Board
           key={shown.id}
+          panel={
+            <>
+          {drawing && <NewAreaPanel s={drawing} player onChange={(s) => (setDrawing(s), setLastArea(s))} onCancel={() => setDrawing(null)} />}
+          {!drawing && areaPicked && (
+            <AreaEditor
+              area={areaPicked}
+              player
+              onChange={(p) => act(() => updateArea(areaPicked.id, p))}
+              onRemove={() => act(async () => (await removeArea(areaPicked.id), setPickedArea(null)))}
+            />
+          )}
+          {pen && (
+            <PenPanel
+              color={pen}
+              onColor={(c) => (setPen(c), setLastPen(c))}
+              onClear={() => act(() => clearDrawings(shown.id, userId))}
+              onDone={() => setPen(null)}
+            />
+          )}
+            </>
+          }
           map={shown}
           url={url}
           tokens={board!.tokens}
@@ -119,7 +126,7 @@ export function PlayerBoard({ sessionId, userId, membership }: { sessionId: stri
           tools={
             extras && (
               <>
-                <button type="button" className={`btn mini${drawing ? " on" : ""}`} aria-pressed={!!drawing} onClick={() => (setPen(null), setPickedArea(null), setDrawing(drawing ? null : lastArea))} title="Mark your spell's area: a cloud, a wall of fire…">
+                <button type="button" className={`btn mini${drawing ? " on" : ""}`} aria-pressed={!!drawing} onClick={() => (setPen(null), setPickedArea(null), setDrawing(drawing ? null : { ...lastArea, label: "" }))} title="Mark your spell's area: a cloud, a wall of fire…">
                   Mark an area
                 </button>
                 <button type="button" className={`btn mini${pen ? " on" : ""}`} aria-pressed={!!pen} onClick={() => (setDrawing(null), setPen(pen ? null : lastPen))}>

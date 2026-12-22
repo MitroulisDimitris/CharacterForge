@@ -9,6 +9,7 @@ import { missingTable } from "./maps";
 import { sessionError } from "./sessions";
 import type { Lighting } from "./vision";
 import { loadDrawings, type Drawing } from "./boardDrawings";
+import { workshopWalls, type WorkshopItem } from "./workshopWalls";
 
 export interface SessionMap {
   id: string;
@@ -37,6 +38,8 @@ export interface SessionMap {
   vision?: boolean;
   /** Shown to players beside the main map (the party split up). */
   shown?: boolean;
+  /** Thin walls from the Workshop map (packed edges, src/edges.ts); missing before 20261211_board_walls.sql. */
+  walls?: string;
 }
 
 export type TokenKind = "player" | "monster" | "other";
@@ -173,6 +176,27 @@ export interface Picture {
   w: number;
   h: number;
   px: number;
+  /** The Workshop map's walls (packed edges, workshopWalls.ts). */
+  walls?: string;
+}
+
+/** Postgres / PostgREST: no such column (a migration not run yet). */
+const missingCol = (e: { code?: string } | null) => e?.code === "42703" || e?.code === "PGRST204";
+
+/** A map added before the Workshop's walls were carried over: fills them in once from its Workshop map (the DM's page). */
+export async function backfillWalls(m: SessionMap): Promise<void> {
+  if (m.walls !== "" || !m.source_id) return;
+  const { data } = await supabase.from("maps").select("data").eq("id", m.source_id).maybeSingle();
+  const items = (data?.data as { items?: WorkshopItem[] } | undefined)?.items;
+  const walls = workshopWalls(items, m.w, m.h);
+  if (walls) await saveWalls(m.id, walls);
+}
+
+/** Saves a map's Workshop walls; quietly does nothing before migration 20261211_board_walls.sql. */
+async function saveWalls(mapId: string, walls: string | undefined): Promise<void> {
+  if (walls === undefined) return;
+  const { error } = await supabase.from("session_maps").update({ walls }).eq("id", mapId);
+  if (error && !missingCol(error)) throw error;
 }
 
 /** Add a Workshop map to the session's maps. */
@@ -190,6 +214,10 @@ export async function addSessionMap(sessionId: string, source: { id: string; nam
     await supabase.storage.from("session-maps").remove([path]);
     throw error;
   }
+  if (pic.walls) {
+    await saveWalls(id, pic.walls);
+    return { ...(data as SessionMap), walls: pic.walls };
+  }
   return data as SessionMap;
 }
 
@@ -203,6 +231,8 @@ export async function updateSessionMap(m: SessionMap, source: { name: string; up
     .update({ name: source.name.slice(0, 120) || m.name, picture: path, w: pic.w, h: pic.h, px: pic.px, source_updated_at: new Date(source.updated).toISOString(), updated_at: new Date().toISOString() })
     .eq("id", m.id);
   if (error) throw error;
+  // the Workshop's walls follow its changes (the DM's painted ones, `blocked`, are left as they are)
+  await saveWalls(m.id, pic.walls ?? "");
   if (m.picture) await supabase.storage.from("session-maps").remove([m.picture]);
   if (pic.w < m.w || pic.h < m.h) {
     const { data } = await supabase.from("session_tokens").select("id, x, y, size").eq("map_id", m.id);

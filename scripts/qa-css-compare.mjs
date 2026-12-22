@@ -171,7 +171,7 @@ try {
       }
       if (ch === CHARS[0]) {
         if (await clickB("^Level up")) { await wait(1500); await compare(`${tag}: level up dialog`); await p.keyboard.press("Escape"); await wait(600); }
-        if (await p.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.trim() === "⋯" && x.offsetParent); b?.click(); return !!b; })) { await wait(500); await compare(`${tag}: ⋯ menu`); await p.keyboard.press("Escape"); await wait(300); }
+        if (await p.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => x.matches(".more-btn") && x.offsetParent); b?.click(); return !!b; })) { await wait(500); await compare(`${tag}: ⋯ menu`); await p.keyboard.press("Escape"); await wait(300); }
       }
       await home();
     }
