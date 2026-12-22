@@ -81,6 +81,9 @@
   font: inherit; text-align: left; cursor: pointer; background: var(--surface-2); border: 1px solid var(--border); transition: border-color .15s, background .15s;
 }
 .pt-opt.on { background: var(--gold-soft); border-color: var(--gold); }
+.pt-made { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); }
+.pt-made strong { font-size: 14px; }
+.pt-made span { font-size: 13px; line-height: 1.4; color: var(--muted); }
 .pt-opt[aria-disabled] { opacity: .55; cursor: default; }
 .pt-opt-row { display: flex; align-items: center; gap: 8px; width: 100%; }
 .pt-opt-row strong { flex: 1; font-size: 14px; }

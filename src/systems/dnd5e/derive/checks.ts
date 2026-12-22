@@ -9,6 +9,7 @@ import type { Feats } from "./feats";
 import { classSkillCount } from "./skills";
 import { expertiseLimit } from "../data/classes";
 import { classSection } from "./types";
+import { levelLimit, overLimit } from "./overLimit";
 
 export function choiceChecks(x: Ctx, k: ClassView, feats: Feats, picks: ClassPicks, speciesSkillCount: number, expertiseMax: number, pickedWeapons: string[], more: ClassView[] = []) {
   const { c, species, lineage, warnings } = x;
@@ -40,7 +41,7 @@ function classChecks(x: Ctx, k: ClassView, { styleActive, style2, deftExplorer: 
   if (subclassActive && subclass!.picks) {
     const want = picksAt(subclass!.picks, level);
     const have = c.subclassPicks.filter((p) => subclass!.picks!.options.some((o) => o.id === p)).length;
-    if (have !== want) warnings.push({ level: have > want ? "error" : "warn", tab: "class", section: sec("subclass"), text: `${subclass!.picks.label}: ${have} of ${want} chosen.` });
+    if (have !== want) warnings.push({ level: have > want ? "error" : "warn", tab: "class", section: sec("subclass"), text: `${subclass!.picks.label}: ${have} of ${want} chosen.`, info: overLimit(levelLimit(subclass!.picks.label, CL.name, level, want), have, want) });
     if (subclass!.picks.rule === "meleeAndRanged" && have === 2) {
       const ranged = pickedWeapons.filter((n) => weaponByName(n)?.ranged).length;
       if (ranged !== 1) warnings.push({ level: "error", tab: "class", section: sec("subclass"), text: `${subclass!.picks.label}: choose one melee and one ranged weapon.` });
@@ -48,7 +49,7 @@ function classChecks(x: Ctx, k: ClassView, { styleActive, style2, deftExplorer: 
   }
   if (CL.invocations && level >= 2) {
     const want = CL.invocations[level];
-    if (c.invocations.length !== want) warnings.push({ level: c.invocations.length > want ? "error" : "warn", tab: "class", section: sec("invocations"), text: `Eldritch Invocations: ${c.invocations.length} of ${want} chosen.` });
+    if (c.invocations.length !== want) warnings.push({ level: c.invocations.length > want ? "error" : "warn", tab: "class", section: sec("invocations"), text: `Eldritch Invocations: ${c.invocations.length} of ${want} chosen.`, info: overLimit(levelLimit("Eldritch Invocations", CL.name, level, want), c.invocations.length, want) });
     for (const id of c.invocations) {
       const x = INVOCATIONS.find((i) => i.id === id);
       if (!x) continue;
@@ -62,7 +63,7 @@ function classChecks(x: Ctx, k: ClassView, { styleActive, style2, deftExplorer: 
   }
   if (CL.pactBoonLevel && level >= CL.pactBoonLevel && !PACT_BOONS.some((b) => b.id === c.pactBoon)) warnings.push({ level: "warn", tab: "class", section: sec("pact-boon"), text: "Choose your Pact Boon." });
   if (CL.infusions && level >= 2 && c.infusions.length !== CL.infusions[level])
-    warnings.push({ level: c.infusions.length > CL.infusions[level] ? "error" : "warn", tab: "class", section: sec("infusions"), text: `Infusions: ${c.infusions.length} of ${CL.infusions[level]} known.` });
+    warnings.push({ level: c.infusions.length > CL.infusions[level] ? "error" : "warn", tab: "class", section: sec("infusions"), text: `Infusions: ${c.infusions.length} of ${CL.infusions[level]} known.`, info: overLimit(levelLimit("Infusions known", CL.name, level, CL.infusions[level]), c.infusions.length, CL.infusions[level]) });
   if (CL.choices?.includes("favoredEnemy") && !tashaRanger && !FAVORED_ENEMIES.includes(c.favoredEnemy)) warnings.push({ level: "warn", tab: "class", section: sec("ranger"), text: "Choose a favored enemy." });
   if (CL.choices?.includes("naturalExplorer") && !tashaRanger && !c.favoredTerrain) warnings.push({ level: "warn", tab: "class", section: sec("ranger"), text: "Choose a favored terrain." });
   // PHB ranger 6th / 10th: one more favored enemy and terrain (none of them twice)

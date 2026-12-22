@@ -5,7 +5,7 @@
 //
 // Numbers always come from the sheet as it is now ("Prepare 2 more spells (3 of 5)"), not from
 // what one level-up added, so the list says exactly how many clicks are left.
-import type { Unlock, Warning } from "./systems/types";
+import type { Breakdown, Unlock, Warning } from "./systems/types";
 
 export interface Todo {
   key: string;
@@ -17,6 +17,8 @@ export interface Todo {
   find: string[];
   /** A postponed level-up choice (can be dismissed, and done in the step-by-step dialog). */
   unlockId?: string;
+  /** Why something has to go: how the limit is reached (the (i) beside it). */
+  info?: Breakdown;
 }
 
 const strip = (s: string) => s.replace(/\.$/, "").trim();
@@ -160,7 +162,7 @@ export function actionText(text: string): string {
 export function buildTodos(warnings: Warning[], waiting: Unlock[]): { todos: Todo[]; notes: Todo[] } {
   const make = (w: Warning, key: string): Todo & { topic: string } => {
     const topic = topicOf(w.text);
-    return { key, text: actionText(w.text), tab: w.tab, section: w.section, find: findFor(topic, w.text), topic };
+    return { key, text: actionText(w.text), tab: w.tab, section: w.section, find: findFor(topic, w.text), topic, ...(w.info ? { info: w.info } : {}) };
   };
   const todos = warnings.filter((w) => w.level !== "info").map((w, i) => make(w, `w${i}:${w.text}`));
   const notes = warnings.filter((w) => w.level === "info").map((w, i) => make(w, `n${i}:${w.text}`));

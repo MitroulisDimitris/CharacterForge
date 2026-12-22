@@ -78,12 +78,12 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   const featInfo = featsOf(x, k, more);
   const { feats, hasFeat } = featInfo;
   const { bonuses, scores, mods, abilityBd, items } = abilityScores(x, k, feats);
-  const { activeItems, attunedCount, itemParts, scoreFrom } = items;
+  const { activeItems, attunedCount, attunedMax, attunedBd, itemParts, scoreFrom } = items;
   const profs = armorAndWeapons(x, k, featInfo, bonuses, more);
   const { armorProfs, martialProf, weaponList } = profs;
   const sk = skillsAndSaves(x, k, featInfo, picks, mods, itemParts, items.itemSave, items.itemCheck, more);
   const { saves, skills, skillBonus } = sk;
-  const { languageLimit, tools } = languagesAndTools(x, k, feats, picks, more);
+  const { languageLimit, languagesBd, tools } = languagesAndTools(x, k, feats, picks, more);
   const { hpMax, perLevel, hpRolled, hpLines, hpExtras, hitDiceText, hitDiceLines, hitDice } = hitPoints(x, k, mods, hasFeat, more);
   const { ac, acNote, acLines, acItems, initiative, initiativeBd, speed, speedNow, speedLines, darkvision, resistances, immunities } = defense(x, k, feats, hasFeat, picks, scores, mods, items, profs, pb, sk.unskilled, sk.unskilledLine, more);
   const spells = spellcasting(x, k, feats, picks, mods, items, more);
@@ -186,6 +186,7 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
     /** Equipped magic items that work right now (REQUIREMENTS 4.5a). */
     activeItems,
     attunedCount,
+    attunedMax,
     itemParts,
     /** Scores set by an item (Gauntlets of Ogre Power). */
     scoreFrom,
@@ -203,6 +204,8 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
       spellbook: spellbookBd,
       capacity: capacityBd,
       carried: carriedBd,
+      languages: languagesBd,
+      attuned: attunedBd,
       hitDice: { title: "Hit Dice", lines: hitDiceLines, total: hitDiceText, notes: more.length && hitDice.length > 1 ? ["Hit Dice of different sizes are kept apart; spend either kind on a short rest."] : [] } as Breakdown,
       passive: { perception: passiveBd("perception", observant), insight: passiveBd("insight", 0), investigation: passiveBd("investigation", observant) },
       pb: {

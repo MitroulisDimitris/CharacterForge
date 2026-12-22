@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from "react";
 import { useSmoothHeight } from "./smooth";
 import type { Todo } from "../todo";
 import { Voice } from "../voice";
+import { ScoreInfo } from "./ScoreInfo";
 
 export function TodoBox({
   todos,
@@ -47,6 +48,7 @@ export function TodoBox({
               <button type="button" className="link todo-go" onClick={() => onGo(t)} title={t.tab ? "Show me where" : undefined}>
                 {t.text}
               </button>
+              {t.info && <ScoreInfo b={t.info} inline label={`Why: ${t.text}`} />}
               {t.unlockId && (
                 <button type="button" className="hero-dismiss" title="Remove from the list (you can still do it later)" aria-label={`Dismiss ${t.text}`} onClick={() => onDismiss(t.unlockId!)}>
                   ×

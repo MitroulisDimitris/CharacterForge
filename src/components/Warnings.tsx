@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Warning } from "../systems/types";
+import { ScoreInfo } from "./ScoreInfo";
 
 /** Rule checks. On the sheet they start folded to one line (UI rules: calm first). */
 export function Warnings({ warnings, onJump, startOpen = true }: { warnings: Warning[]; onJump: (tab: string) => void; startOpen?: boolean }) {
@@ -20,7 +21,10 @@ export function Warnings({ warnings, onJump, startOpen = true }: { warnings: War
           {sorted.map((w, i) => (
             <li key={i} className={`w-${w.level}`}>
               <span className="w-dot" aria-hidden="true" />
-              <span>{w.text}</span>
+              <span>
+                {w.text}
+                {w.info && <ScoreInfo b={w.info} inline label={`Why: ${w.text}`} />}
+              </span>
               {w.tab && (
                 <button type="button" className="link" onClick={() => onJump(w.tab!)}>
                   Go

@@ -164,4 +164,5 @@ export function readItem(name: string): ReadItem {
 /** Magic weapons and armour without a known base ("Flame Tongue", "Weapon, +1"). */
 export const needsBase = (r: ReadItem) => !!r.effect && !r.base && (!!r.effect.weapon || !!r.effect.extra || (!!r.effect.armor && !r.effect.ac));
 
-export const MAX_ATTUNED = 3;
+/** Magic items a character can be attuned to at once: 3, or 4 from artificer level 10 (Magic Item Adept). */
+export const attuneLimit = (artificerLevel: number) => (artificerLevel >= 10 ? 4 : 3);

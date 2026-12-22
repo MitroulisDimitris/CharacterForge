@@ -83,6 +83,8 @@ function checkAll(d: Derived, c: Character) {
   expect(sumR(b.passive.insight), "passive Insight").toBe(d.passiveInsight);
   expect(sumR(b.passive.investigation), "passive Investigation").toBe(d.passiveInvestigation);
   expect(sumR(b.capacity), "capacity").toBe(d.capacity);
+  expect(sumR(b.languages), "languages").toBe(d.languageLimit);
+  expect(sumR(b.attuned), "attuned items").toBe(d.attunedMax);
   expect(sumR(b.carried), "weight carried").toBeCloseTo(d.carried, 1);
   if (d.caster) {
     expect(sumR(b.spellDc), "spell save DC").toBe(d.spellDc);

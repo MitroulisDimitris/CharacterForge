@@ -15,6 +15,7 @@ function Block({ b, head }: { b: Breakdown; head?: boolean }) {
   const signedFirst = b.signed ?? b.total.startsWith("+");
   return (
     <>
+      {b.lead && <p className="score-pop-lead">{b.lead}</p>}
       {head && <h4 className="score-pop-sub">{b.title}</h4>}
       <ul>
         {b.lines.map((l, i) => (
@@ -42,8 +43,8 @@ function Block({ b, head }: { b: Breakdown; head?: boolean }) {
   );
 }
 
-/** The (i) button. `inline` sits in a row of text (skills, pools) instead of the top right corner of a tile. */
-export function ScoreInfo({ b, inline = false }: { b: Breakdown; inline?: boolean }) {
+/** The (i) button. `inline` sits in a row of text (skills, pools) instead of the top right corner of a tile; `label` replaces its spoken name. */
+export function ScoreInfo({ b, inline = false, label }: { b: Breakdown; inline?: boolean; label?: string }) {
   const [at, setAt] = useState<DOMRect | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const close = () => {
@@ -63,7 +64,7 @@ export function ScoreInfo({ b, inline = false }: { b: Breakdown; inline?: boolea
   const style = at ? (above ? { bottom: window.innerHeight - at.top + 8, left, width: W } : { top: at.bottom + 8, left, width: W }) : undefined;
   return (
     <>
-      <button ref={btn} type="button" className={`score-info${inline ? " inline" : ""}`} aria-label={`How ${b.title.toLowerCase()} is worked out`} aria-expanded={!!at} onClick={() => setAt(btn.current!.getBoundingClientRect())}>
+      <button ref={btn} type="button" className={`score-info${inline ? " inline" : ""}`} aria-label={label ?? `How ${b.title.toLowerCase()} is worked out`} aria-expanded={!!at} onClick={() => setAt(btn.current!.getBoundingClientRect())}>
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9.5" />
           <path d="M12 11v6" />

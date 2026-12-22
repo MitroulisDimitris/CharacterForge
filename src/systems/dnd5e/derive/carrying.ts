@@ -33,6 +33,6 @@ export function carrying(x: Ctx, scores: AbilityScores, speciesFeatures: Feature
     total: `${Math.round(carriedTotal * 10) / 10} lb`,
     notes: [],
   };
-  if (carriedTotal > capacity) warnings.push({ level: "warn", tab: "equipment", section: "inventory", text: `Carrying ${carriedTotal.toFixed(1)} lb, over the ${capacity} lb you can carry. Drop or remove something.` });
+  if (carriedTotal > capacity) warnings.push({ level: "warn", tab: "equipment", section: "inventory", text: `Carrying ${carriedTotal.toFixed(1)} lb, over the ${capacity} lb you can carry. Drop or remove something.`, info: { ...carriedBd, lead: `You carry ${Math.round(carriedTotal * 10) / 10} lb and can carry ${capacity} lb.`, more: [capacityBd] } });
   return { carriedTotal, capacity, capacityBd, carriedBd };
 }

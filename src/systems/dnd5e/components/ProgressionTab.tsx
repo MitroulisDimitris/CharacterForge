@@ -66,6 +66,8 @@ interface Fx {
   told: number;
   igniting: boolean;
   justPick: string;
+  /** The made choice whose list is open again (Change). */
+  edit: string;
   party: number;
   story: number;
 }
@@ -113,7 +115,7 @@ function ClassTree({ c, d, set, books, celebrate, onCelebrated, onLevelUp, sideb
   const T = tree.look, cls = tree.cls, lv = tree.level, maxLevel = tree.maxLevel;
   const handled = useRef(0);
   const [st, setStRaw] = useState<Fx>(() => ({
-    sel: "", sheet: false, all: false, justPick: "", party: 0, story: 0, told: 0,
+    sel: "", sheet: false, all: false, justPick: "", edit: "", party: 0, story: 0, told: 0,
     just: celebrate ? celebrate.level : 0,
     igniting: !!celebrate && !reducedMotion(),
   }));
@@ -285,7 +287,7 @@ function ClassTree({ c, d, set, books, celebrate, onCelebrated, onLevelUp, sideb
 
   // each step's column (for the pop-in stagger), left to right
   const colOf = (n: TreeNode) => Math.round((PX[n.id] - CX) / (NEAR / 2)) + 3;
-  const select = (n: TreeNode) => setSt({ sel: n.id, sheet: !wide, all: false, justPick: st.justPick === n.id ? n.id : "" });
+  const select = (n: TreeNode) => setSt({ sel: n.id, sheet: !wide, all: false, edit: "", justPick: st.justPick === n.id ? n.id : "" });
 
   const nodeViews = nodesAll.map((n) => {
     const s = status(n);
@@ -347,6 +349,8 @@ function ClassTree({ c, d, set, books, celebrate, onCelebrated, onLevelUp, sideb
   const mine = tree.picks[node.id] ?? [];
   const need = node.n ?? 1;
   const opts = hasOpts ? (all ? node.choice! : node.choice!.slice(0, 3)) : [];
+  // a choice already made shows the pick, not the list again: it looked like a new choice (feedback, 2026-12-22)
+  const made = hasOpts && ns === "have" && mine.length >= need && justPick !== node.id && st.edit !== node.id ? node.choice!.filter((o) => mine.includes(o.id)) : [];
   const classTodo = d.warnings.some((w) => w.tab === "class" && w.level !== "info");
   const toggle = (id: string) => {
     const patch = pickPatch(c, d, node, id);
@@ -374,15 +378,35 @@ function ClassTree({ c, d, set, books, celebrate, onCelebrated, onLevelUp, sideb
         )}
       </div>
       <div className="pt-panel-scroll">
-        <span className="pt-label">{ns === "later" ? "What you’ll be able to do" : "What it does"}</span>
-        <p className="pt-text">{pText}</p>
+        {!(made.length > 0 && /^(Choose|Pick)\b/.test(pText ?? "")) && (
+          <>
+            <span className="pt-label">{ns === "later" ? "What you’ll be able to do" : "What it does"}</span>
+            <p className="pt-text">{pText}</p>
+          </>
+        )}
         {node.tip && !node.reveal && (
           <p className="pt-tip">
             <strong>Tip · </strong>
             {node.tip}
           </p>
         )}
-        {hasOpts && (
+        {made.length > 0 && (
+          <div className="pt-opts">
+            <div className="pt-opts-head">
+              <span className="pt-label">{made.length > 1 ? "Your picks" : "Your pick"}</span>
+              <button type="button" className="pt-more" onClick={() => setSt({ sel: node.id, edit: node.id, all: true })}>
+                Change
+              </button>
+            </div>
+            {made.map((o) => (
+              <div key={o.id} className="pt-made">
+                <strong>{o.name}</strong>
+                <span>{o.text}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {hasOpts && !made.length && (
           <div className="pt-opts">
             <div className="pt-opts-head">
               <span className="pt-label">Pick {need}</span>

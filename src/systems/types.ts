@@ -22,6 +22,8 @@ export interface Warning {
   tab?: string;
   /** The section on that tab that fixes it (a card's `todo` id). */
   section?: string;
+  /** Over a limit: how the limit is reached, for the (i) on the to-do. */
+  info?: Breakdown;
 }
 
 /** Fields every system's character has, so the shell can show and edit them. */
@@ -188,6 +190,8 @@ export interface BreakdownLine {
 /** How a number on the sheet is reached: each part with where it comes from, and the total. */
 export interface Breakdown {
   title: string;
+  /** One sentence above the lines (why the card is shown). */
+  lead?: string;
   lines: BreakdownLine[];
   /** The total as shown on the sheet ("16", "+3", "30 ft"). */
   total: string;

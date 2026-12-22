@@ -1,7 +1,8 @@
 // Part of deriveCharacter (derive.ts): how many languages the character may know, and its tools.
 import { featIn } from "../rules";
 import type { ClassPicks, ClassView, Ctx } from "./context";
-import { classSection, type FeatEntry } from "./types";
+import { classSection, type Breakdown, type BreakdownLine, type FeatEntry } from "./types";
+import { overLimit } from "./overLimit";
 import { classPicks } from "./context";
 import { MC_PROFICIENCIES } from "../data2014/multiclass";
 
@@ -11,25 +12,32 @@ export function languagesAndTools(x: Ctx, k: ClassView, feats: FeatEntry[], { de
   const level = k.level;
   const subclassLanguages = subclassActive ? (subclass!.languages ?? []) : [];
   const classLanguages = CL.languages ?? [];
-  let languageLimit = species.languages ? species.languages.length + (species.extraLanguages ?? 0) + (lineage?.extraLanguages ?? 0) : 3;
-  if (is2014) languageLimit += bg.custom ? Math.min(2, Math.max(0, c.bgCustomLanguages)) : (bg.languages ?? 0);
-  languageLimit += subclassLanguages.length + classLanguages.length;
-  if (subclassActive) languageLimit += subclass!.extraLanguages ?? 0;
-  if (CL.choices?.includes("favoredEnemy") && !deftExplorer) languageLimit += level >= 6 ? 2 : 1;
-  if (deftExplorer) languageLimit += 2;
+  // each part with where it comes from, for the (i) on the to-do
+  const lines: BreakdownLine[] = [];
+  const add = (label: string, value: number) => value && lines.push({ label, value });
+  if (species.languages) add(species.name, species.languages.length + (species.extraLanguages ?? 0) + (lineage?.extraLanguages ?? 0));
+  else add("Every character", 3);
+  if (is2014) add(`${bg.name} background`, bg.custom ? Math.min(2, Math.max(0, c.bgCustomLanguages)) : (bg.languages ?? 0));
+  add(CL.name, classLanguages.length);
+  if (subclassActive) add(subclass!.name, subclassLanguages.length + (subclass!.extraLanguages ?? 0));
+  if (CL.choices?.includes("favoredEnemy") && !deftExplorer) add("Favored Enemy", level >= 6 ? 2 : 1);
+  if (deftExplorer) add("Deft Explorer", 2);
   // Multiclassing: an added class's languages (Druidic, Thieves' Cant), its subclass's, Favored Enemy / Deft Explorer.
   const moreLanguages: [string, string][] = [];
   for (const m of more) {
     const mp = classPicks(x, m);
     for (const l of m.def.languages ?? []) moreLanguages.push([l, m.def.name]);
     if (m.active) for (const l of m.subclass!.languages ?? []) moreLanguages.push([l, m.subclass!.name]);
-    languageLimit += (m.def.languages ?? []).length + (m.active ? (m.subclass!.languages ?? []).length + (m.subclass!.extraLanguages ?? 0) : 0);
-    if (m.def.choices?.includes("favoredEnemy") && !mp.deftExplorer) languageLimit += m.level >= 6 ? 2 : 1;
-    if (mp.deftExplorer) languageLimit += 2;
+    add(m.def.name, (m.def.languages ?? []).length);
+    if (m.active) add(m.subclass!.name, (m.subclass!.languages ?? []).length + (m.subclass!.extraLanguages ?? 0));
+    if (m.def.choices?.includes("favoredEnemy") && !mp.deftExplorer) add("Favored Enemy", m.level >= 6 ? 2 : 1);
+    if (mp.deftExplorer) add("Deft Explorer", 2);
   }
-  for (const f of feats) languageLimit += featIn(R, f.id).languages ?? 0;
+  for (const f of feats) add(featIn(R, f.id).name, featIn(R, f.id).languages ?? 0);
+  const languageLimit = lines.reduce((s, l) => s + l.value, 0);
+  const languagesBd: Breakdown = { title: "Languages you can know", lines, total: String(languageLimit), notes: [] };
   if (c.languages.length < languageLimit) warnings.push({ level: "info", tab: "skills", section: "languages", text: `You can know ${languageLimit} languages; ${c.languages.length} chosen.` });
-  if (c.languages.length > languageLimit) warnings.push({ level: "warn", tab: "skills", section: "languages", text: `${c.languages.length} languages chosen but only ${languageLimit} allowed.` });
+  if (c.languages.length > languageLimit) warnings.push({ level: "warn", tab: "skills", section: "languages", text: `${c.languages.length} languages chosen but only ${languageLimit} allowed.`, info: overLimit(languagesBd, c.languages.length, languageLimit) });
   for (const [l, from] of moreLanguages) if (!c.languages.includes(l)) warnings.push({ level: "info", tab: "skills", section: "languages", text: `${from} lets you speak ${l}; add it to your languages.` });
   for (const l of [...subclassLanguages, ...classLanguages]) if (!c.languages.includes(l)) warnings.push({ level: "info", tab: "skills", section: "languages", text: `${l === "Druidic" || l === "Thieves' Cant" ? CL.name : subclass?.name} lets you speak ${l}; add it to your languages.` });
   const speciesTool = species.toolChoice?.includes(c.speciesTool ?? "") ? c.speciesTool! : "";
@@ -44,5 +52,5 @@ export function languagesAndTools(x: Ctx, k: ClassView, feats: FeatEntry[], { de
   for (const m of more)
     if (MC_PROFICIENCIES[m.def.id]?.instrument && !m.c.classTools.filter(Boolean).length)
       warnings.push({ level: "warn", tab: "class", section: classSection(m, "tools"), text: `${m.def.name}: choose a musical instrument.` });
-  return { languageLimit, tools };
+  return { languageLimit, languagesBd, tools };
 }

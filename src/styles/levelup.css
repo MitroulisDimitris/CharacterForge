@@ -322,6 +322,9 @@
   font-size: 14px;
   line-height: 1.35;
 }
+.todo-list .score-info.inline {
+  margin-top: 6px;
+}
 .todo-go.note {
   color: var(--muted);
   text-decoration-color: var(--border-strong);

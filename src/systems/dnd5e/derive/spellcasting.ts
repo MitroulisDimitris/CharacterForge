@@ -6,6 +6,7 @@ import { featIn, inBooks, onClassList } from "../rules";
 import { BOOK_NAMES, ORD, classPicks, type ClassPicks, type ClassView, type Ctx } from "./context";
 import { MI_ABILITY, classSection, secretsAt, type Breakdown, type BreakdownLine, type FeatEntry, type SpellRow } from "./types";
 import type { Items } from "./items";
+import { levelLimit, overLimit } from "./overLimit";
 
 /**
  * One class's spellcasting, as if it were the only class (PHB p164): its ability, DC and attack, its own slot table,
@@ -105,14 +106,14 @@ function classSpells(x: Ctx, k: ClassView, style: string, mods: AbilityScores, {
   const kindWord = SP?.label === "Prepared" ? "Prepared spells" : "Spells known";
   if (SP && level >= SP.startLevel) {
     if (c.cantrips.length !== cantripLimit)
-      warnings.push({ level: c.cantrips.length > cantripLimit ? "error" : "warn", tab: "spells", section: sec("cantrips"), text: `${k.first ? "" : `${CL.name} `}Cantrips: ${c.cantrips.length} of ${cantripLimit} chosen.` });
+      warnings.push({ level: c.cantrips.length > cantripLimit ? "error" : "warn", tab: "spells", section: sec("cantrips"), text: `${k.first ? "" : `${CL.name} `}Cantrips: ${c.cantrips.length} of ${cantripLimit} chosen.`, info: overLimit(cantripsBd, c.cantrips.length, cantripLimit) });
     if (SP.spellbook) {
       if (c.spellbook.length !== spellbookLimit)
-        warnings.push({ level: c.spellbook.length > spellbookLimit ? "error" : "warn", tab: "spells", section: sec("spells-1"), text: `Spellbook: ${c.spellbook.length} of ${spellbookLimit} spells written in.` });
+        warnings.push({ level: c.spellbook.length > spellbookLimit ? "error" : "warn", tab: "spells", section: sec("spells-1"), text: `Spellbook: ${c.spellbook.length} of ${spellbookLimit} spells written in.`, info: overLimit(spellbookBd, c.spellbook.length, spellbookLimit) });
       for (const n of c.prepared) if (!c.spellbook.includes(n)) warnings.push({ level: "error", tab: "spells", section: sec("your-spells"), text: `${n} is prepared but not in your spellbook.` });
     }
     if (c.prepared.length !== preparedLimit)
-      warnings.push({ level: c.prepared.length > preparedLimit ? "error" : SP.label === "Prepared" ? "info" : "warn", tab: "spells", section: sec("spells-1"), text: `${k.first ? "" : `${CL.name} `}${k.first ? kindWord : kindWord.toLowerCase()}: ${c.prepared.length} of ${preparedLimit} chosen.` });
+      warnings.push({ level: c.prepared.length > preparedLimit ? "error" : SP.label === "Prepared" ? "info" : "warn", tab: "spells", section: sec("spells-1"), text: `${k.first ? "" : `${CL.name} `}${k.first ? kindWord : kindWord.toLowerCase()}: ${c.prepared.length} of ${preparedLimit} chosen.`, info: overLimit(preparedBd, c.prepared.length, preparedLimit, SP.table ? undefined : `This number follows your ${ABILITY_NAMES[castAbility]}: when its modifier goes down, so does the number of spells.`) });
     for (const n of [...c.cantrips, ...c.prepared, ...c.spellbook.filter((x) => !c.prepared.includes(x))]) {
       const s = R.getSpell(n);
       if (!s) {
@@ -130,7 +131,7 @@ function classSpells(x: Ctx, k: ClassView, style: string, mods: AbilityScores, {
     }
     // Magical Secrets: any class's spell (allowed books), of a level the bard can cast, or a cantrip.
     if (secretsLimit && (c.secrets ?? []).length !== secretsLimit)
-      warnings.push({ level: (c.secrets ?? []).length > secretsLimit ? "error" : "warn", tab: "class", section: sec("secrets"), text: `Magical Secrets: ${(c.secrets ?? []).length} of ${secretsLimit} chosen.` });
+      warnings.push({ level: (c.secrets ?? []).length > secretsLimit ? "error" : "warn", tab: "class", section: sec("secrets"), text: `Magical Secrets: ${(c.secrets ?? []).length} of ${secretsLimit} chosen.`, info: overLimit(levelLimit("Magical Secrets", CL.name, level, secretsLimit), (c.secrets ?? []).length, secretsLimit) });
     for (const n of (c.secrets ?? []).slice(0, secretsLimit)) {
       const s = R.getSpell(n);
       if (!s) warnings.push({ level: "warn", tab: "class", section: sec("secrets"), text: `Magical Secrets: ${n} isn't a spell in this app.` });
@@ -153,7 +154,7 @@ function classSpells(x: Ctx, k: ClassView, style: string, mods: AbilityScores, {
   for (const n of [...c.prepared, ...c.cantrips]) if (alwaysNames.has(n)) warnings.push({ level: "warn", tab: "spells", section: sec("your-spells"), text: `${n} is already granted by your subclass; choose another spell.` });
   if (CL.sorcery && level >= metamagicLevel) {
     if (c.metamagic.length !== metamagicLimit)
-      warnings.push({ level: c.metamagic.length > metamagicLimit ? "error" : "warn", tab: "class", section: sec("metamagic"), text: `Metamagic: ${c.metamagic.length} of ${metamagicLimit} chosen.` });
+      warnings.push({ level: c.metamagic.length > metamagicLimit ? "error" : "warn", tab: "class", section: sec("metamagic"), text: `Metamagic: ${c.metamagic.length} of ${metamagicLimit} chosen.`, info: overLimit(levelLimit("Metamagic options", CL.name, level, metamagicLimit), c.metamagic.length, metamagicLimit) });
     for (const id of c.metamagic) {
       const m = metamagicList.find((x) => x.id === id);
       if (!m) warnings.push({ level: "warn", tab: "class", section: sec("metamagic"), text: `Unknown Metamagic option "${id}".` });

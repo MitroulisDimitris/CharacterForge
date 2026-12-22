@@ -6,7 +6,7 @@ import type { TabProps } from "../../types";
 import { Card } from "../../../components/ui";
 import { ScoreInfo } from "../../../components/ScoreInfo";
 import { StartingEquipment } from "./StartingEquipment";
-import { MAX_ATTUNED, readItem } from "../magicItems";
+import { readItem } from "../magicItems";
 
 /** The add-item list in alphabetical order: with the list focused, typing a letter jumps to the first item that starts with it. */
 const GEAR_A_Z = [...GEAR].sort((a, b) => a.name.localeCompare(b.name));
@@ -90,8 +90,9 @@ export function EquipmentTab(props: TabProps<Character, Derived>) {
         aside={
           <span className="inv-aside">
             {c.inventory.some((i) => readItem(i.name).effect?.attune) && (
-              <span className={d.attunedCount > MAX_ATTUNED ? "counter over" : "muted"} title="A character can be attuned to 3 magic items at most">
-                Attuned {d.attunedCount} of {MAX_ATTUNED}
+              <span className={d.attunedCount > d.attunedMax ? "counter over" : "muted"}>
+                Attuned {d.attunedCount} of {d.attunedMax}
+                <ScoreInfo b={d.breakdowns.attuned} inline />
               </span>
             )}
             <span className={d.carried > d.capacity ? "counter over" : "muted"}>
@@ -107,7 +108,7 @@ export function EquipmentTab(props: TabProps<Character, Derived>) {
             <tr>
               <th>Item</th>
               <th title="Worn or held: only these count for AC, attacks and magic">Worn</th>
-              <th title="Magic items that need attunement work only when attuned (3 at most)">Attuned</th>
+              <th title="Magic items that need attunement work only when attuned">Attuned</th>
               <th>Qty</th>
               <th>Weight (each)</th>
               <th>Total</th>
@@ -118,7 +119,7 @@ export function EquipmentTab(props: TabProps<Character, Derived>) {
             {c.inventory.map((i) => {
               const r = readItem(i.name);
               const needsAttune = !!r.effect?.attune;
-              const full = !i.attuned && d.attunedCount >= MAX_ATTUNED;
+              const full = !i.attuned && d.attunedCount >= d.attunedMax;
               return (
               <tr key={i.id}>
                 <td>
@@ -139,7 +140,7 @@ export function EquipmentTab(props: TabProps<Character, Derived>) {
                       type="checkbox"
                       checked={!!i.attuned}
                       disabled={full}
-                      title={full ? `Already attuned to ${MAX_ATTUNED} items: un-attune one first` : undefined}
+                      title={full ? `Already attuned to ${d.attunedMax} items: un-attune one first` : undefined}
                       onChange={(e) => update(i.id, { attuned: e.target.checked })}
                       aria-label={`Attuned to ${i.name}`}
                     />
