@@ -5,6 +5,7 @@ import { Warnings } from "./Warnings";
 import { Crest, SHORT } from "./Hero";
 import { JustChanged } from "./JustChanged";
 import { useCascade } from "../alive";
+import { flashSection } from "../todo";
 
 /** Guided, step-by-step creation of a new character (systems with `creation`). */
 export function CreationStepper({
@@ -79,6 +80,13 @@ export function CreationStepper({
     window.scrollTo({ top: 0 });
   };
   const contentRef = useRef<HTMLElement>(null);
+  /** A to-do's "Go": open its step (if it's another one), then scroll to the section and make it glow. */
+  const jump = (w: Warning) => {
+    const k = steps.findIndex((s) => s.tabs.includes(w.tab ?? ""));
+    if (k < 0) return;
+    if (k !== i) go(k);
+    window.setTimeout(() => flashSection(contentRef.current, w.section, []), k !== i ? 120 : 0);
+  };
   useCascade(contentRef, i);
   const Summary = system.Summary;
   const Step = step?.Component;
@@ -197,10 +205,8 @@ export function CreationStepper({
           <Step c={char} d={d} set={set} books={books} />
           <Warnings
             warnings={warnings.filter((w) => step.tabs.includes(w.tab ?? ""))}
-            onJump={(t) => {
-              const k = steps.findIndex((s) => s.tabs.includes(t));
-              if (k >= 0 && k !== i) go(k);
-            }}
+            clean="Nothing left to choose on this step."
+            onJump={jump}
           />
         </>
       ) : (
@@ -228,7 +234,7 @@ export function CreationStepper({
                     .map((w) => (
                       <li key={k + w.text}>
                         <span className="pill">{s.title}</span> {w.text}{" "}
-                        <button type="button" className="link" onClick={() => go(k)}>
+                        <button type="button" className="link" onClick={() => jump(w)}>
                           Go there
                         </button>
                       </li>
@@ -320,7 +326,7 @@ export function CreationStepper({
           <div className="hero-foot">{hero.footer}</div>
         </aside>
         <main ref={contentRef} className="hero-main creation-main">{content}</main>
-        {showChanges && <JustChanged system={system} d={d} />}
+        {showChanges && <JustChanged system={system} d={d} page={i} />}
       </div>
     );
   }
@@ -329,7 +335,7 @@ export function CreationStepper({
     <div className="creation">
       {phoneBar}
       {heroSheet}
-      {showChanges && <JustChanged system={system} d={d} />}
+      {showChanges && <JustChanged system={system} d={d} page={i} />}
       {stepsNav}
       <div className="layout creation-layout">
         <aside className="side">{summary}</aside>

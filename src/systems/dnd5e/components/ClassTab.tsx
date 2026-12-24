@@ -189,7 +189,7 @@ export function ClassPicker({ c, d, set, books }: TabProps<Character, Derived>) 
           />
         </LazyScreen>
       )}
-      <WithPreview panel={<ClassProfileCard k={shown} previewing={!!hover && hover !== c.cls} />}>
+      <WithPreview panel={<ClassProfileCard k={shown} previewing={!picked || (!!hover && hover !== c.cls)} />}>
         <div className={`option-grid compact-classes ${folded ? "folded" : ""}`}>
           {classes.map((k) => {
             const kp = CLASS_PROFILES[k.id];

@@ -526,6 +526,14 @@
     left: 18px;
   }
 }
+/* Creation has its buttons at the bottom: the note sits above them (QA 2026-12-25: it covered Next on phones). */
+:root.creating .just-changed {
+  bottom: 84px;
+}
+.just-changed.leaving {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
 /* A dialog on top has its own summary: the note would sit on its buttons (phone tour 2026-12-10). */
 body:has([aria-modal="true"]) .just-changed {
   display: none;
@@ -725,6 +733,35 @@ body:has([aria-modal="true"]) .just-changed {
 }
 .roll-slot small {
   font-size: 12px;
+}
+/* Phones: the name on its own line, the numbers under it, so Score and Mod are always in sight (QA 2026-12-25). */
+@media (max-width: 640px) {
+  .ability-table,
+  .ability-table tbody {
+    display: block;
+  }
+  .ability-table thead {
+    display: block;
+  }
+  .ability-table tr {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr) 46px 40px;
+    align-items: center;
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  }
+  .ability-table td {
+    border-bottom: 0;
+  }
+  .ability-table th {
+    border-bottom: 0;
+  }
+  .ability-table th:first-child {
+    display: none;
+  }
+  .ability-table td:first-child {
+    grid-column: 1 / -1;
+    padding-bottom: 0;
+  }
 }
 .ability-table select.roll-unset {
   border-color: var(--gold);

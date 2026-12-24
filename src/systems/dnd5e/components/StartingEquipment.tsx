@@ -32,6 +32,7 @@ export function StartingEquipment({ c, d, set, books, applyLabel = "Put it in my
     />
   );
   const { items, missing } = classKit(c, CL);
+  const open = c.equipMode === "kit" && missing.length > 0;
   const martial = d.weaponText.toLowerCase().includes("martial");
   const heavy = d.armorText.includes("heavy");
   const setPick = (id: string, option: number, picks: string[]) => set({ equipPicks: { ...c.equipPicks, [id]: { option, picks } } });
@@ -125,7 +126,6 @@ export function StartingEquipment({ c, d, set, books, applyLabel = "Put it in my
             <strong>From your background ({d.bg.name}):</strong> {d.bg.kit?.map((i) => `${i.qty > 1 ? `${i.qty} × ` : ""}${i.name}`).join(", ") || d.bg.equipment}
             {d.bg.gp ? `, ${d.bg.gp} GP` : ""}
           </p>
-          {missing.length > 0 && <p className="muted">Still to pick: {missing.join(", ")}.</p>}
         </div>
         </WithPreview>
       ) : (
@@ -141,9 +141,10 @@ export function StartingEquipment({ c, d, set, books, applyLabel = "Put it in my
         </div>
       )}
       <div className="row-actions">
-        <button type="button" className="btn primary" onClick={apply}>
+        <button type="button" className="btn primary" onClick={apply} disabled={open}>
           {applyLabel}
         </button>
+        {open && <span className="muted">Still to pick: {missing.join(", ")}.</span>}
       </div>
     </Card>
   );

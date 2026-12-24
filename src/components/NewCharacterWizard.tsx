@@ -210,7 +210,7 @@ export function NewCharacterWizard({
                     Build my character →
                   </button>
                   <span className="muted">
-                    {system.short} · {system.books.filter((b) => b.core || books.includes(b.id)).map((b) => b.abbr).join(", ")} · {system.creation.steps.length} short steps, starting at level 1
+                    {system.short} · {system.books.filter((b) => b.core || books.includes(b.id)).map((b) => b.abbr).join(", ")} · {system.creation.steps.length + 1} short steps, starting at level 1
                   </span>
                 </div>
               )}

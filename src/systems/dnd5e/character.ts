@@ -113,7 +113,8 @@ export interface Character {
   customAsi: Ability[];
   /** 2014 High Elf extra wizard cantrip. */
   speciesCantrip: string;
-  humanFeat: FeatId;
+  /** The race's feat (Variant Human, Custom Lineage); "" = not chosen yet. */
+  humanFeat: FeatId | "";
   /** +1 ability for a species feat that grants one (e.g. Resilient, Fey Touched). */
   humanFeatPlusOne: Ability;
   humanFeatChoices: FeatChoices;
@@ -151,6 +152,8 @@ export interface Character {
   asiFrom?: number;
 
   classSkills: SkillId[];
+  /** A skill granted twice (a race and a background, say) → the skill taken instead (PHB, chapter 4, Proficiencies). */
+  skillSwaps?: Partial<Record<SkillId, SkillId>>;
   languages: string[];
   extraTools: string;
 
@@ -395,6 +398,7 @@ export function freshCharacter2014(): Character {
     cls: "",
     subclass: "",
     species: "",
+    humanFeat: "",
     background: "",
     abilityMethod: "standard",
     base: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
@@ -436,6 +440,7 @@ export function normalizeCharacter(raw: unknown, edition: Edition = "2024"): Cha
     // multiclassing (2014 only): kept as saved; a missing or broken list means one class
     classOrder: edition === "2014" && Array.isArray(r.classOrder) && r.classOrder.every((x: unknown) => typeof x === "string") ? r.classOrder : undefined,
     multi: edition === "2014" && r.multi && typeof r.multi === "object" ? r.multi : undefined,
+    skillSwaps: r.skillSwaps && typeof r.skillSwaps === "object" ? r.skillSwaps : undefined,
     equipPicks: r.equipPicks && typeof r.equipPicks === "object" ? r.equipPicks : {},
     inventory: Array.isArray(r.inventory) ? r.inventory.map((i) => ({ ...i, id: i.id || newId() })) : d.inventory,
     level: clampLevel(r.level, edition === "2014" ? 10 : 5, d.level),

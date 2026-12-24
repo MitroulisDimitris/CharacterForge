@@ -82,7 +82,7 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
   const profs = armorAndWeapons(x, k, featInfo, bonuses, more);
   const { armorProfs, martialProf, weaponList } = profs;
   const sk = skillsAndSaves(x, k, featInfo, picks, mods, itemParts, items.itemSave, items.itemCheck, more);
-  const { saves, skills, skillBonus } = sk;
+  const { saves, skills, skillBonus, skillClashes } = sk;
   const { languageLimit, languagesBd, tools } = languagesAndTools(x, k, feats, picks, more);
   const { hpMax, perLevel, hpRolled, hpLines, hpExtras, hitDiceText, hitDiceLines, hitDice } = hitPoints(x, k, mods, hasFeat, more);
   const { ac, acNote, acLines, acItems, initiative, initiativeBd, speed, speedNow, speedLines, darkvision, resistances, immunities } = defense(x, k, feats, hasFeat, picks, scores, mods, items, profs, pb, sk.unskilled, sk.unskilledLine, more);
@@ -111,7 +111,8 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
     notes: [`Passive ${skillName(id)} = 10 + your ${skillName(id)} bonus.`],
   });
   const speciesShort = c.species || !is2014 ? species.name.replace(" (2014 legacy)", "") : "No race yet";
-  const className = is2014 && !R.classes.some((x) => x.id === c.cls) ? "No class yet" : more.length ? classLine(c, (id) => R.classes.find((x) => x.id === id)?.name ?? id) : `${CL.name} ${level}`;
+  const noClass = is2014 && !R.classes.some((x) => x.id === c.cls);
+  const className = noClass ? "No class yet" : more.length ? classLine(c, (id) => R.classes.find((x) => x.id === id)?.name ?? id) : `${CL.name} ${level}`;
   const identity = `${lineage && species.lineageLabel === "Subrace" ? lineage.name : speciesShort} · ${className}${subclassActive && !more.length ? ` (${subclass!.name})` : ""}`;
 
   const armorText = [...armorProfs].map((a) => (a === "shield" ? "shields" : `${a} armor`)).join(", ") || "None";
@@ -121,6 +122,8 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
     edition: c.edition,
     rules: R,
     cls: CL,
+    /** Creation, before a class is picked: `cls` is only a placeholder, so don't show its numbers. */
+    noClass,
     level,
     pb,
     species,
@@ -135,6 +138,7 @@ export function deriveCharacter(c: Character, books: string[] = ALL_BOOKS[c.edit
     mods,
     saves,
     skills,
+    skillClashes,
     tools,
     armorText,
     weaponText,

@@ -4,6 +4,7 @@ import type { AnySystem, BaseCharacter, DerivedBase, Gain, StatLine, Unlock, War
 import { liveTitle } from "../todo";
 import { ClassChoicePicker } from "./ClassChoice";
 import { playSettings } from "../playSettings";
+import { useDice } from "./Dice";
 
 type Mode = { kind: "change"; target: number } | { kind: "resume"; ids: string[] };
 
@@ -96,6 +97,9 @@ function GainList({ groups, lost }: { groups: { level: number; gains: Gain[] }[]
 export function LevelChangeDialog({ system, char: liveChar, books, pending, mode, onCommit, onClose, celebrated, multiclassOff }: Props) {
   // Freeze the character as it was when the dialog opened; edits go to `current`.
   const [char] = useState(liveChar);
+  // a roll's result window would sit on this dialog's buttons
+  const putDiceAway = useDice()?.close;
+  useEffect(() => putDiceAway?.(), [putDiceAway]);
   const from = char.level;
   const target = mode.kind === "change" ? mode.target : from;
   const up = mode.kind === "change" && target > from;

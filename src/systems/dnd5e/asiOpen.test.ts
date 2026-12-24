@@ -24,7 +24,13 @@ describe("open Ability Score Improvements", () => {
     const c = progression5e.promote!(fighter3(), 4, "fighter");
     const kept = { ...c, ...asiChosen(c, 4) };
     expect(kept.asiOpen).toEqual([]);
-    expect(deriveCharacter(kept, ALL).scores.CHA).toBe(11);
+    // the untouched default (+2 Charisma) becomes the class's main ability (QA 2026-12-25)
+    expect(deriveCharacter(kept, ALL).scores.STR).toBe(16);
+    expect(deriveCharacter(kept, ALL).scores.CHA).toBe(9);
+  });
+  it("a pick made before is kept, not replaced by the class's main ability", () => {
+    const c = progression5e.promote!({ ...fighter3(), level4A: "DEX" }, 4, "fighter");
+    expect(c.level4A).toBe("DEX");
   });
   it("multiclass: a second class's ASI is open by its own key", () => {
     let c: Character = { ...fighter3(), level: 7, classOrder: ["fighter", "fighter", "fighter", "fighter", "wizard", "wizard", "wizard"], asiOpen: [] };

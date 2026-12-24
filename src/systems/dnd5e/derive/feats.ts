@@ -14,7 +14,8 @@ export function featsOf(x: Ctx, k: ClassView, more: ClassView[] = []) {
   const L4 = `${CL.name} 4`;
   const feats: FeatEntry[] = [];
   if (!is2014 && !bg.legacy && bg.feat) feats.push({ id: bg.feat, from: `Background: ${bg.name}`, choices: c.bgFeatChoices, plusOne: "CHA" });
-  if (species.originFeat) feats.push({ id: c.humanFeat, from: `${R.speciesWord}: ${species.name}`, choices: c.humanFeatChoices, plusOne: c.humanFeatPlusOne });
+  if (species.originFeat && !c.humanFeat) warnings.push({ level: "warn", tab: "species", section: "species-choices", text: `Choose your ${species.name} feat.` });
+  if (species.originFeat && c.humanFeat) feats.push({ id: c.humanFeat, from: `${R.speciesWord}: ${species.name}`, choices: c.humanFeatChoices, plusOne: c.humanFeatPlusOne });
   // Ability Score Improvements (or feats): 4th for all; 2014 also 8th, Fighter 6th, Rogue 10th (data2014/tables.ts).
   for (const al of is2014 ? asiLevels(CL.id) : [4]) {
     if (level < al) continue;

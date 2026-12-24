@@ -47,6 +47,8 @@ interface DiceApi {
   roll: (spec: RollSpec) => void;
   next: Advantage;
   setNext: (a: Advantage) => void;
+  /** Put the dice and the result away (a dialog opens). */
+  close: () => void;
   /** While set, every finished roll is also handed to it; returns the way to stop. */
   share: (s: RollShare) => () => void;
 }
@@ -187,8 +189,8 @@ export function DiceProvider({ children }: { children: ReactNode }) {
     };
   }, []);
   const api = useMemo(
-    () => ({ roll, next, setNext, share }),
-    [roll, next, share],
+    () => ({ roll, next, setNext, share, close }),
+    [roll, next, share, close],
   );
   const holdOn = () => {
     hold.current = true;

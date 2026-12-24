@@ -42,9 +42,17 @@ export function skillsAndSaves(x: Ctx, k: ClassView, { feats, featTab, featSecti
   }
   // A clash usually shows up after the class step (a background or race gives the same skill), so the first class's
   // skill picks are offered again on the Skills tab while there is one (SkillsTab.tsx; Chrome QA 2026-12-10).
-  for (const [s, from] of skillSources) {
-    if (from.length > 1)
-      warnings.push({ level: "warn", tab: "skills", section: from.includes(CL.name) ? "class-skills" : "skills", text: `${skillName(s)} is granted twice (${from.join(" + ")}). Pick a different skill for one of them.` });
+  // Two fixed sources (a race and a background) can't be repicked: any other skill instead (PHB, chapter 4), `skillSwaps`.
+  const skillClashes: { skill: SkillId; from: string[]; pick?: SkillId }[] = [];
+  for (const [s, from] of [...skillSources]) {
+    if (from.length < 2) continue;
+    const own = from.includes(CL.name);
+    const want = own ? undefined : c.skillSwaps?.[s];
+    const pick = want && SKILLS.some((k) => k.id === want) && !skillSources.has(want) ? want : undefined;
+    if (pick) addSkill(pick, `${from[from.length - 1]} (instead of ${skillName(s)})`);
+    if (!own) skillClashes.push({ skill: s, from, pick });
+    if (!pick)
+      warnings.push({ level: "warn", tab: "skills", section: own ? "class-skills" : "skill-swap", text: `${skillName(s)} is granted twice (${from.join(" + ")}). Pick a different skill for one of them.` });
   }
 
   // Expertise (double proficiency).
@@ -134,5 +142,5 @@ export function skillsAndSaves(x: Ctx, k: ClassView, { feats, featTab, featSecti
     return { id: s.id, name: s.name, ability: s.ability as Ability, proficient: prof, expert, sources: skillSources.get(s.id) ?? [], bonus, info };
   });
   const skillBonus = (id: SkillId) => skills.find((s) => s.id === id)!.bonus;
-  return { speciesSkillCount, expertiseMax, saves, skills, skillBonus, unskilled, unskilledLine };
+  return { speciesSkillCount, expertiseMax, saves, skills, skillClashes, skillBonus, unskilled, unskilledLine };
 }

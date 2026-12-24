@@ -10,6 +10,7 @@ export function SkillsTab({ c, d, set }: TabProps<Character, Derived>) {
   return (
     <div className="stack">
       <ClassSkillsAgain c={c} d={d} set={set} />
+      <SkillSwap c={c} d={d} set={set} />
       <Card todo="skills" title="Skills" aside={<span className="muted">Change picks on the Class, {d.rules.speciesWord} and Background tabs</span>}>
         <table className="skill-table">
           <thead>
@@ -63,6 +64,34 @@ export function SkillsTab({ c, d, set }: TabProps<Character, Derived>) {
         </Field>
       </Card>
     </div>
+  );
+}
+
+/** A skill both your race and background give: pick any other one instead (it stays here, so it can be changed). */
+function SkillSwap({ c, d, set }: Pick<TabProps<Character, Derived>, "c" | "d" | "set">) {
+  if (!d.skillClashes.length) return null;
+  const left = d.skillClashes.filter((x) => !x.pick).length;
+  return (
+    <Card todo="skill-swap" title="Replacement skill" aside={<Counter count={d.skillClashes.length - left} max={d.skillClashes.length} label="Chosen" />}>
+      {d.skillClashes.map(({ skill, from, pick }) => (
+        <div key={skill} className="stack small-gap">
+          <p className="muted">
+            {from.join(" and ")} both give you {skillName(skill)}. Pick any other skill instead.
+          </p>
+          <ChipPicker<SkillId>
+            options={SKILL_IDS.filter((s) => s !== skill).map((s) => ({ value: s, label: skillName(s), hint: SKILL_INFO[s] }))}
+            selected={pick ? [pick] : []}
+            max={1}
+            locked={d.skills.filter((s) => s.proficient && s.id !== pick).map((s) => s.id)}
+            lockedLabel="proficient"
+            onChange={([next]) => {
+              const { [skill]: _old, ...rest } = c.skillSwaps ?? {};
+              set({ skillSwaps: next ? { ...rest, [skill]: next } : rest });
+            }}
+          />
+        </div>
+      ))}
+    </Card>
   );
 }
 

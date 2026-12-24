@@ -26,6 +26,10 @@ const WHAT: Record<string, string> = {
   monk: "the tradition you follow",
 };
 
+/** Changing a subclass: only Tasha's has a rule for it (page 8, "Changing Your Subclass"). */
+export const canChangeLater = (books: string[]) =>
+  books.includes("TCE") ? "With your DM's OK, you can change it at a level that gives you a new subclass feature (Tasha's Cauldron of Everything, page 8). " : "";
+
 /** `previewWith`: the sheet with a patch on this class (multiclassing: an added class's patch goes to its own picks). */
 export function SubclassPicker({ c, d, set, books, previewWith }: TabProps<Character, Derived> & { previewWith?: (patch: Partial<Character>) => Derived }) {
   const CL = d.cls;
@@ -116,7 +120,7 @@ export function SubclassPicker({ c, d, set, books, previewWith }: TabProps<Chara
   return (
     <>
       <p className="choice-intro">
-        Your {CL.subclassLabel.toLowerCase()} is {what}. It gives you powers now and more as you level up, and it can't be changed later. {hoverOr("Hover one to see what it gives you.", "Tap one to pick it and see what it gives you.")}
+        Your {CL.subclassLabel.toLowerCase()} is {what}. It gives you powers now and more as you level up, and it stays with you. {canChangeLater(books)}{hoverOr("Hover one to see what it gives you.", "Tap one to pick it and see what it gives you.")}
       </p>
       {help &&
         (aldric ? (

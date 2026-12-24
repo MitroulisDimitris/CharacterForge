@@ -4,6 +4,7 @@
 // right here. A level-up tells the class's story on the tree, then the "Level up!" card shows (at
 // the class's top level, the big final story for Sorcerer, Fighter and Wizard).
 import { LevelArrow } from "../../../components/HoverBits";
+import { canChangeLater } from "./SubclassPicker";
 import { useEscape } from "../../../components/useEscape";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
@@ -404,6 +405,7 @@ function ClassTree({ c, d, set, books, celebrate, onCelebrated, onLevelUp, sideb
                 <span>{o.text}</span>
               </div>
             ))}
+            {node.kind === "subclass" && canChangeLater(books) && <p className="muted small-text">{canChangeLater(books)}</p>}
           </div>
         )}
         {hasOpts && !made.length && (

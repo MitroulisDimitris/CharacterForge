@@ -50,14 +50,14 @@ export function SheetNumbers({ c, d, set }: { c: Character; d: Derived; set?: (p
 export function Summary({ c, d, inSheet = false }: { c: Character; d: Derived; inSheet?: boolean }) {
   const canRoll = useCanRoll();
   const dice = useDice();
-  const cast = castersOf(d)[0]?.k;
+  const cast = d.noClass ? undefined : castersOf(d)[0]?.k;
   return (
     <div className={`summary ${canRoll ? "rollable" : ""} ${inSheet ? "in-sheet" : ""}`}>
       {!inSheet && (
         <>
           <div className="stat-row">
             <Stat label="Armor Class" value={d.ac} title={d.acNote} info={d.breakdowns.ac} big />
-            <Stat label="Hit Points" value={d.hpMax} title={d.hpExtras.join(", ") || undefined} info={d.breakdowns.hp} big />
+            <Stat label="Hit Points" value={d.noClass ? "—" : d.hpMax} title={d.hpExtras.join(", ") || undefined} info={d.noClass ? undefined : d.breakdowns.hp} big />
             <Stat label="Initiative" value={signed(d.initiative)} roll={canRoll ? () => dice?.roll(initiativeRoll(d)) : undefined} info={d.breakdowns.initiative} />
             <Stat label="Speed" value={`${d.speed} ft`} title={d.exhaustion >= 2 ? `${d.baseSpeed} ft without exhaustion` : undefined} info={d.breakdowns.speed} />
             <Stat label="Prof. Bonus" value={signed(d.pb)} info={d.breakdowns.pb} />
@@ -82,7 +82,7 @@ export function Summary({ c, d, inSheet = false }: { c: Character; d: Derived; i
               </strong>
               {cast && <ScoreInfo b={cast.spellAttackBd} />}
             </div>
-            {d.cls.sorcery && d.classes.length === 1 ? (
+            {d.cls.sorcery && d.classes.length === 1 && !d.noClass ? (
               <div>
                 <span className="muted">Sorcery Pts</span>
                 <strong>{d.sorceryPoints}</strong>
@@ -90,13 +90,13 @@ export function Summary({ c, d, inSheet = false }: { c: Character; d: Derived; i
             ) : (
               <div>
                 <span className="muted">{d.hitDiceBySize.length > 1 ? "Hit Dice" : "Hit Die"}</span>
-                <strong>{d.hitDiceBySize.map((h) => `d${h.die}`).join(" + ")}</strong>
+                <strong>{d.noClass ? "—" : d.hitDiceBySize.map((h) => `d${h.die}`).join(" + ")}</strong>
               </div>
             )}
             <div>
               <span className="muted">Slots</span>
               <strong>
-                {d.slots.filter(Boolean).length ? d.slots.map((n, i) => (n ? `${n}×${i + 1}` : "")).filter(Boolean).join(" ") + (d.pact ? " (pact)" : "") : "—"}
+                {!d.noClass && d.slots.filter(Boolean).length ? d.slots.map((n, i) => (n ? `${n}×${i + 1}` : "")).filter(Boolean).join(" ") + (d.pact ? " (pact)" : "") : "—"}
                 {d.pactSlots ? ` · ${d.pactSlots.map((n, i) => (n ? `${n}×${i + 1}` : "")).filter(Boolean).join(" ")} (pact)` : ""}
               </strong>
             </div>

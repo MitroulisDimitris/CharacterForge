@@ -55,7 +55,7 @@ const slotText = (slots: number[]) => slots.map((n, i) => (n ? `${n}×${ORD[i + 
 
 export const progression5e: Progression<Character, Derived> = {
   snapshot: (d) => [
-    { label: "Hit Points", value: d.hpMax },
+    { label: "Hit Points", value: d.noClass ? "—" : d.hpMax },
     { label: "Armor Class", value: d.ac },
     { label: "Proficiency Bonus", value: signed(d.pb) },
     ...(d.caster
@@ -332,6 +332,12 @@ function withOpenAsis(before: Character, after: Character): Character {
   for (const { id, level } of classLevels(after))
     for (const al of after.edition === "2014" ? asiLevels(id) : [4]) if (al <= level && al > was(id)) fresh.push(asiKey(id, al));
   if (!fresh.length && after.asiOpen) return after;
+  // 4th level's own fields start as +2 Charisma: offer the class's main ability instead, unless something was picked before
+  const untouched = after.level4Feat === "asi" && after.level4AsiMode === "+2" && after.level4A === "CHA" && after.level4B === "CON";
+  if (untouched && fresh.includes(asiKey(after.cls, 4))) {
+    const [a, b] = classOf(RULES[after.edition], after.cls).recommended;
+    after = { ...after, level4A: a, level4B: b, level4PlusOne: a };
+  }
   // the first level-up that tracks them: ASIs reached before stay as they were (their to-dos are marked done by hand)
   const since = after.asiOpen ? {} : { asiFrom: before.level };
   return { ...after, ...since, asiOpen: [...new Set([...(after.asiOpen ?? []), ...fresh])] };

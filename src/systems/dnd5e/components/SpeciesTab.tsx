@@ -30,7 +30,7 @@ export function SpeciesTab({ c, d, set, books }: TabProps<Character, Derived>) {
   const takenSkills = d.skills.filter((s) => s.proficient).map((s) => s.id);
   const otherSkills = d.skills.filter((s) => s.proficient && !s.sources.includes(sp.name)).map((s) => s.id);
   const list = R.species.filter((s) => inBooks(books, s.book));
-  const feat = featIn(R, c.humanFeat);
+  const feat = c.humanFeat ? featIn(R, c.humanFeat) : null;
   const skillCount = sp.skillChoice?.count ?? d.lineage?.skillChoiceCount ?? 0;
   /** Racial feats only for the right race (2014 Xanathar's feats). */
   const raceOk = (f: { req?: { species?: string[]; lineage?: string[]; small?: boolean } }) =>
@@ -53,6 +53,8 @@ export function SpeciesTab({ c, d, set, books }: TabProps<Character, Derived>) {
       legacyAsi: [],
       customAsi: [],
       speciesCantrip: "",
+      // a feat left from a race that gives none was never picked here (older saves carry a default one)
+      ...(is2014 && !sp.originFeat ? { humanFeat: "" as const } : {}),
       languages: next.languages ? [...next.languages] : c.languages.includes("Common") ? c.languages : ["Common", ...c.languages],
     };
   };
@@ -138,7 +140,7 @@ export function SpeciesTab({ c, d, set, books }: TabProps<Character, Derived>) {
               </strong>
               <span>
                 {s.sizes.join("/")} · {s.speed} ft{s.darkvision ? ` · Darkvision ${s.darkvision} ft` : ""}
-                {is2014 && s.asi ? ` · ${asiSummary(s.asi.fixed) || "+1 to two"}` : ""}
+                {is2014 && s.asi ? ` · ${[asiSummary(s.asi.fixed), s.asi.chooseCount ? `+${s.asi.chooseAmount ?? 1} to ${s.asi.chooseCount === 1 ? "one" : "two"}` : ""].filter(Boolean).join(", ")}` : ""}
               </span>
               <small className="muted">{s.traits.map((t) => t.name).join(", ")}</small>
             </button>
@@ -147,6 +149,8 @@ export function SpeciesTab({ c, d, set, books }: TabProps<Character, Derived>) {
         </WithPreview>
       </Card>
 
+      {sp.id && (
+      <>
       <Card todo="species-choices" title={`${sp.name} choices`}>
         <div className="grid-3">
           {sp.sizes.length > 1 && (
@@ -260,10 +264,10 @@ export function SpeciesTab({ c, d, set, books }: TabProps<Character, Derived>) {
               <strong>{is2014 ? "Feat" : "Versatile: Origin feat"}</strong>
             </div>
             <div className="grid-3">
-              <Field label="Feat" hint={feat.text}>
-                <Select<FeatId> value={c.humanFeat} options={R.speciesFeats.filter((f) => inBooks(books, f.book) && (raceOk(f) || f.id === c.humanFeat)).map((f) => ({ value: f.id, label: f.name + (f.book !== (is2014 ? "PHB14" : "PHB24") ? ` (${f.book})` : "") + (f.plusOne?.includes(d.cls.recommended[0]) && f.plusOne.length < 6 ? ` ★ good for ${d.cls.name}` : "") }))} onChange={(humanFeat) => set({ humanFeat })} />
+              <Field label="Feat" hint={feat?.text}>
+                <Select<FeatId | ""> value={c.humanFeat} options={[...(c.humanFeat ? [] : [{ value: "" as const, label: "Choose a feat…" }]), ...R.speciesFeats.filter((f) => inBooks(books, f.book) && (raceOk(f) || f.id === c.humanFeat)).map((f) => ({ value: f.id, label: f.name + (f.book !== (is2014 ? "PHB14" : "PHB24") ? ` (${f.book})` : "") + (f.plusOne?.includes(d.cls.recommended[0]) && f.plusOne.length < 6 ? ` ★ good for ${d.cls.name}` : "") }))]} onChange={(humanFeat) => set({ humanFeat })} />
               </Field>
-              {feat.plusOne && (
+              {feat?.plusOne && (
                 <Field label="+1 to">
                   <Select<Ability>
                     value={feat.plusOne.includes(c.humanFeatPlusOne) ? c.humanFeatPlusOne : feat.plusOne[0]}
@@ -273,7 +277,7 @@ export function SpeciesTab({ c, d, set, books }: TabProps<Character, Derived>) {
                 </Field>
               )}
             </div>
-            <FeatChoicesEditor feat={c.humanFeat} value={c.humanFeatChoices} onChange={(humanFeatChoices) => set({ humanFeatChoices })} takenSkills={takenSkills} edition={c.edition} />
+            {c.humanFeat && <FeatChoicesEditor feat={c.humanFeat} value={c.humanFeatChoices} onChange={(humanFeatChoices) => set({ humanFeatChoices })} takenSkills={takenSkills} edition={c.edition} />}
           </div>
         )}
       </Card>
@@ -290,6 +294,8 @@ export function SpeciesTab({ c, d, set, books }: TabProps<Character, Derived>) {
           ))}
         </ul>
       </Card>
+      </>
+      )}
     </div>
   );
 }

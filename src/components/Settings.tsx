@@ -127,7 +127,7 @@ function Look({ theme, choice, onTheme }: Props) {
   const pickTheme = (t: ThemeChoice) => (skinFor(t) === theme ? onTheme(t) : changeSkin(skinFor(t), () => onTheme(t)));
   return (
     <>
-      <Row title="Theme" stack>
+      <Row title="Theme" note={theme === "light" ? "Dark also has a choice of backgrounds." : undefined} stack>
         <Choice<ThemeChoice> label="Theme" options={[["dark", "Dark"], ["light", "Light"], ["auto", "Match device"]]} value={choice} onPick={pickTheme} />
       </Row>
       {theme === "dark" && (

@@ -1,6 +1,6 @@
 // Chrome QA 2026-12-10 fixes, test account only:
-//  1. a Fighter 3 levels up with "Level up, choose later": no Ability Score Improvement is added (Charisma stays 9),
-//     the Abilities tab says "Not chosen yet", "keep this one" applies it (Charisma 11);
+//  1. a Fighter 3 levels up with "Level up, choose later": no Ability Score Improvement is added (Strength stays 16),
+//     the Abilities tab says "Not chosen yet", "keep this one" applies it: the Fighter's main ability, not Charisma (Strength 18; QA 2026-12-25);
 //  2. a Fighter 5 / Wizard 5: the Sheet shows the Wizard's spell save DC and attack, and the Hit Dice line shows
 //     both sizes (5d10 + 5d6);
 //  3. a skill granted twice (Fighter's Athletics + Soldier's Athletics) is flagged on the Skills tab, which offers the swap;
@@ -11,7 +11,7 @@ import os from "os";
 import path from "path";
 import puppeteer from "puppeteer-core";
 import { cleanupQA } from "./qa-cleanup.mjs";
-const BASE = "http://localhost:5173";
+const BASE = process.argv.find((a) => a.startsWith("base="))?.slice(5) ?? "http://localhost:5173";
 const light = process.argv.includes("light"), phone = process.argv.includes("phone");
 const env = Object.fromEntries(fs.readFileSync(".env.local", "utf8").split(/\r?\n/).filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim()]));
 const OUT = `test-results/asi-later/${light ? "light" : "dark"}-${phone ? "phone" : "desk"}`;
@@ -60,23 +60,30 @@ try {
     await p.mouse.click(...at);
     await wait(2200);
   };
-  // the Charisma score on the Abilities tab's table
+  // the Strength score on the Abilities tab's table
   const cha = async () => {
     await tab("Abilities");
     await wait(900);
-    return p.evaluate(() => { const row = [...document.querySelectorAll("tr")].find((r) => /Charisma/.test(r.textContent)); const td = row ? [...row.querySelectorAll("td")] : []; return Number(td[td.length - 2]?.textContent.trim()); });
+    return p.evaluate(() => { const row = [...document.querySelectorAll("tr")].find((r) => /^Strength/.test(r.textContent.trim())); const td = row ? [...row.querySelectorAll("td")] : []; return Number(td[td.length - 2]?.textContent.trim()); });
   };
 
   // ---------- 1. Fighter 3 → 4, choose later
   await importChar(F3);
-  check((await cha()) === 10, "Fighter 3: Charisma 10 (9 + Human)");
+  check((await cha()) === 16, "Fighter 3: Strength 16 (15 + Human)");
+  // a roll's result window goes when the level-up opens (QA 2026-12-25: it sat on the buttons)
+  await tab("Sheet");
+  await wait(600);
+  await p.evaluate(() => [...document.querySelectorAll('button[aria-label^="Roll"], .rollable .ability button, .roll-chip')].find((x) => x.getClientRects().length)?.click());
+  await p.waitForSelector(".dice-card", { timeout: 10000 }).catch(() => {});
+  check(!!(await p.$(".dice-card")), "a roll shows its result window");
   await p.evaluate(() => document.querySelector(".hero-levelup")?.click());
   await p.waitForSelector('[aria-label="Level up"]', { timeout: 10000 });
   await wait(700);
+  check(!(await p.$(".dice-card")), "it is gone once the level-up is open");
   check(await clickText('[aria-label="Level up"] button', "Level up, choose later"), "Level up, choose later");
   await wait(1500);
   const c1 = await cha();
-  check(c1 === 10, `the skipped Ability Score Improvement adds nothing (Charisma ${c1})`);
+  check(c1 === 16, `the skipped Ability Score Improvement adds nothing (Strength ${c1})`);
   const card = await p.evaluate(() => [...document.querySelectorAll(".counter.under")].some((x) => x.textContent.includes("Not chosen yet")));
   check(card, "the Level 4 feat card says Not chosen yet");
   const todo = await p.evaluate(() => [...document.querySelectorAll(".todo-go")].filter((x) => /Ability Score Improvement/.test(x.textContent)).length);
@@ -85,7 +92,7 @@ try {
   check(await clickText(".asi-open button", "keep this one"), "keep this one");
   await wait(1200);
   const c2 = await cha();
-  check(c2 === 12, `kept: +2 Charisma (Charisma ${c2})`);
+  check(c2 === 18, `kept: +2 Strength (Strength ${c2})`);
   check(!(await p.evaluate(() => [...document.querySelectorAll(".counter.under")].some((x) => x.textContent.includes("Not chosen yet")))), "the Not chosen yet label is gone");
 
   // ---------- 1b. Fighter 3 → 4, choose now: Done on the ASI step keeps the pick shown; Skip for later leaves it open
@@ -112,8 +119,8 @@ try {
     const ch = await cha();
     const open = await p.evaluate(() => [...document.querySelectorAll(".counter.under")].some((x) => x.textContent.includes("Not chosen yet")));
     const todos = await p.evaluate(() => [...document.querySelectorAll(".todo-go")].filter((x) => /Ability Score Improvement/.test(x.textContent)).length);
-    if (how === "done") check(ch === 12 && !open && todos === 0, `choose now, Done: the pick is applied, no to-do (Charisma ${ch}, open ${open}, to-dos ${todos})`);
-    else check(ch === 10 && open && todos === 1, `choose now, Skip for later: nothing added, still open (Charisma ${ch}, open ${open}, to-dos ${todos})`);
+    if (how === "done") check(ch === 18 && !open && todos === 0, `choose now, Done: the pick is applied, no to-do (Strength ${ch}, open ${open}, to-dos ${todos})`);
+    else check(ch === 16 && open && todos === 1, `choose now, Skip for later: nothing added, still open (Strength ${ch}, open ${open}, to-dos ${todos})`);
   }
 
   // ---------- 1c. a save from before: Fighter 4 with its ASI to-do pending and no open list: the to-do stays

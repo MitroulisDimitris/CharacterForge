@@ -382,7 +382,7 @@ export function LearnSpells({ c, d, set, core, always, sec = (x) => x }: { c: Ch
         const full = isCantrip ? c.cantrips.length >= d.cantripLimit : c.prepared.length >= d.preparedLimit;
         const left = wizard ? d.spellbookLimit - c.spellbook.length : d.preparedLimit - c.prepared.length;
         return (
-          <Card key={lvl} todo={sec(isCantrip ? "cantrips" : `spells-${lvl}`)} title={isCantrip ? "Cantrips" : `${levelLabel(lvl)} spells`} aside={isCantrip ? <span className={`muted spell-left ${full ? "done" : ""}`}>{full ? "All chosen" : `${d.cantripLimit - c.cantrips.length} more to choose`}</span> : <span className={`muted spell-left ${left <= 0 ? "done" : ""}`}>{d.slots[lvl - 1] || "no"} slots · {left <= 0 ? "all chosen" : `${left} more to choose`}</span>}>
+          <Card key={lvl} todo={sec(isCantrip ? "cantrips" : `spells-${lvl}`)} title={isCantrip ? "Cantrips" : `${levelLabel(lvl)} spells`} aside={isCantrip ? <span className={`muted spell-left ${full ? "done" : ""}`}>{full ? "All chosen" : `${d.cantripLimit - c.cantrips.length} more to choose`}</span> : <span className={`muted spell-left ${left === 0 ? "done" : ""}`}>{d.slots[lvl - 1] || "no"} slots · {left < 0 ? `${-left} too many` : left === 0 ? "all chosen" : `${left} more to choose`}</span>}>
             <ul className="spell-list">
               {list.map((s) => {
                 const on = chosen.includes(s.name);

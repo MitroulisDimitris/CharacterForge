@@ -60,6 +60,8 @@ const variants: { label: string; patch: Partial<Character>; books?: string[] }[]
   { label: "no race / background", patch: {} },
   { label: "half-elf, custom background", patch: { species: "halfElf", background: "custom14" } },
   { label: "elf (lineage open)", patch: { species: "elf14", lineage: "" } },
+  { label: "a skill from both race and background", patch: { species: "halfOrc14", background: "soldier14" } },
+  { label: "variant human, no feat yet", patch: { species: "humanVariant14" } },
   { label: "custom lineage", patch: { species: "customLineage" }, books: ALL_BOOKS },
 ];
 
