@@ -32,7 +32,7 @@ describe("rules pages with the book's text (task 7)", () => {
     const texts = JSON.parse(readFileSync("public/wiki-text-2014.json", "utf-8")) as Record<string, { page: number; text: unknown[] }>;
     const ids = RULE_BOOK.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
-    const wiki = new Set(localEntries().filter((e) => e.sec === "rules").map((e) => e.id));
+    const wiki = new Set(localEntries().filter((e) => e.sec === "rules" || e.sec === "dm").map((e) => e.id));
     for (const p of RULE_BOOK) {
       if (p.under) expect(RULE_PAGES.some((r) => r.id === p.under), `${p.id} is under a page that doesn't exist`).toBe(true);
       else expect(wiki.has(`bk-${p.id}`), p.id).toBe(true);

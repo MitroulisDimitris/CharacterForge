@@ -27,10 +27,13 @@ import { CLASS_PROFILES } from "../systems/dnd5e/data2014/profiles";
 import { RACE_LOOK, bookPage, chipsOf, classArt, classIcon, loreOfClass, loreOfRace, raceKeyOf, sparkText, useLore } from "../lore";
 import { LoreRows, LoreSpark } from "./Lore";
 import { SpellParts } from "./SpellParts";
+import { ruleProse } from "./RollTable";
+import { DmTopics } from "./WikiDm";
+import { DM_TOPICS } from "../dmTopics";
 import type { SpellPart } from "../spellText";
 import { Voice } from "../voice";
 
-const KIND_OF: Record<WikiSection, LookupKind> = { spells: "spell", monsters: "monster", items: "item", classes: "class", races: "race", backgrounds: "background", feats: "feat", rules: "rule" };
+const KIND_OF: Record<WikiSection, LookupKind> = { spells: "spell", monsters: "monster", items: "item", classes: "class", races: "race", backgrounds: "background", feats: "feat", rules: "rule", dm: "rule" };
 const SECTION_OF: Record<LookupKind, WikiSection> = { spell: "spells", monster: "monsters", item: "items", class: "classes", race: "races", background: "backgrounds", feat: "feats", rule: "rules", condition: "rules" };
 
 /** The entry's small icon: a class gets its own emblem in its colour, the rest the section's icon. */
@@ -50,7 +53,7 @@ interface Target {
   sec: WikiSection;
   id?: string;
 }
-const targetOf = (r: LookupRef): Target => (r.kind === "condition" ? { sec: "rules", id: `cond-${r.slug}` } : { sec: SECTION_OF[r.kind], id: r.slug });
+const targetOf = (r: LookupRef): Target => (r.kind === "condition" ? { sec: "rules", id: `cond-${r.slug}` } : { sec: r.kind === "rule" && localEntries().some((e) => e.sec === "dm" && e.id === r.slug) ? "dm" : SECTION_OF[r.kind], id: r.slug });
 
 export function Wiki({
   lib,
@@ -202,6 +205,7 @@ function WikiHome({ onOpen }: { onOpen: (t: Target) => void }) {
       backgrounds: [],
       feats: [],
       rules: [],
+      dm: [],
     };
     for (const e of local) if (hit(e.name, e.words)) rows[e.sec].push({ id: e.id, name: e.name, line: e.line });
     return SECTIONS.map((s) => ({ s, rows: rows[s.id] })).filter((g) => g.rows.length);
@@ -338,9 +342,10 @@ function Star({ r }: { r: LookupRef }) {
 function LocalBrowse({ sec, start }: { sec: WikiSection; start?: string }) {
   const S = sectionOf(sec);
   const [q, setQ] = useState("");
-  const [chip, setChip] = useState("");
-  const [openId, setOpenId] = useState<string | null>(start ?? null);
   const all = useMemo(() => localEntries().filter((e) => e.sec === sec), [sec]);
+  // the DM section is browsed by topic: a page opened from a search or a star shows its topic's list
+  const [chip, setChip] = useState(() => (sec === "dm" && all.find((e) => e.id === start)?.tags[0]) || "");
+  const [openId, setOpenId] = useState<string | null>(start ?? null);
   const query = q.trim().toLowerCase();
   const [book, setBook] = useBook(sec);
   const pool = all.filter((e) => !chip || e.tags.includes(chip));
@@ -352,16 +357,30 @@ function LocalBrowse({ sec, start }: { sec: WikiSection; start?: string }) {
     if (cur) addRecent({ kind: KIND_OF[sec], slug: cur.id, name: cur.name });
   }, [cur, sec]);
   const chips = CHIPS[sec];
+  const topic = sec === "dm" ? DM_TOPICS.find((t) => t.id === chip) : undefined;
+  const pickTopic = (id: string) => {
+    setChip(id);
+    setOpenId(null);
+    setQ("");
+    setBook("");
+    window.scrollTo({ top: 0 });
+  };
+  const what = sec === "dm" ? (topic?.name ?? "the DM pages") : S.label.toLowerCase();
 
   return (
     <div className={`lookup ${cur ? "has-page" : ""}`}>
-      <SectionHead title={S.label} />
+      {topic && (
+        <button type="button" className="link dm-back" onClick={() => pickTopic("")}>
+          ‹ All topics
+        </button>
+      )}
+      <SectionHead title={topic?.name ?? S.label} />
       <label className="lk-search">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />
           <path d="M20 20l-4-4" />
         </svg>
-        <input type="search" value={q} onChange={(e) => (setQ(e.target.value), pageHidesList() && setOpenId(null))} placeholder={`Search ${S.label.toLowerCase()}, or browse below`} aria-label={`Search ${S.label.toLowerCase()}`} />
+        <input type="search" value={q} onChange={(e) => (setQ(e.target.value), pageHidesList() && setOpenId(null))} placeholder={`Search ${what}, or browse below`} aria-label={`Search ${what}`} />
       </label>
       {chips && (
         <div className="lk-filters" role="group" aria-label="Filter">
@@ -372,55 +391,61 @@ function LocalBrowse({ sec, start }: { sec: WikiSection; start?: string }) {
           ))}
         </div>
       )}
-      <BookChips counts={counts} value={book} onChange={(b) => (setBook(b), pageHidesList() && setOpenId(null))} />
-      <div className="lk-browse">
-        <div className="lk-list">
-          <span className="mon-count muted">
-            {list.length} {list.length === 1 ? "entry" : "entries"}
-          </span>
-          <div className="mon-rows">
-            {list.map((e) => (
-              <button key={e.id} type="button" className={`mon-row ${cur?.id === e.id ? "on" : ""}`} aria-current={cur?.id === e.id ? "page" : undefined} onClick={() => setOpenId(cur?.id === e.id ? null : e.id)}>
-                <span className="mon-icon" aria-hidden="true" style={{ width: 44, height: 44, background: `${(e.sec === "classes" && CLASS_PROFILES[e.id]?.color) || S.color}1a`, borderColor: `${(e.sec === "classes" && CLASS_PROFILES[e.id]?.color) || S.color}55` }}>
-                  <EntryIcon e={e} S={S} size={20} />
-                </span>
-                <span className="mon-row-text">
-                  <strong>{e.name}</strong>
-                  <small>{e.line}</small>
-                </span>
-              </button>
-            ))}
+      {sec === "dm" && !topic && !query && !cur ? (
+        <DmTopics entries={all} onPick={pickTopic} />
+      ) : (
+        <>
+        <BookChips counts={counts} value={book} onChange={(b) => (setBook(b), pageHidesList() && setOpenId(null))} />
+        <div className="lk-browse">
+          <div className="lk-list">
+            <span className="mon-count muted">
+              {list.length} {list.length === 1 ? "entry" : "entries"}
+            </span>
+            <div className="mon-rows">
+              {list.map((e) => (
+                <button key={e.id} type="button" className={`mon-row ${cur?.id === e.id ? "on" : ""}`} aria-current={cur?.id === e.id ? "page" : undefined} onClick={() => setOpenId(cur?.id === e.id ? null : e.id)}>
+                  <span className="mon-icon" aria-hidden="true" style={{ width: 44, height: 44, background: `${(e.sec === "classes" && CLASS_PROFILES[e.id]?.color) || S.color}1a`, borderColor: `${(e.sec === "classes" && CLASS_PROFILES[e.id]?.color) || S.color}55` }}>
+                    <EntryIcon e={e} S={S} size={20} />
+                  </span>
+                  <span className="mon-row-text">
+                    <strong>{e.name}</strong>
+                    <small>{topic ? e.line.slice(topic.name.length + 3) : e.line}</small>
+                  </span>
+                </button>
+              ))}
+            </div>
+            {!list.length && (
+              <p className="muted">
+                Nothing matches.{" "}
+                <button type="button" className="link" onClick={() => (setQ(""), setChip(""), setBook(""))}>
+                  Clear the search
+                </button>
+              </p>
+            )}
           </div>
-          {!list.length && (
-            <p className="muted">
-              Nothing matches.{" "}
-              <button type="button" className="link" onClick={() => (setQ(""), setChip(""), setBook(""))}>
-                Clear the search
-              </button>
-            </p>
+          {cur && (
+            <div className="lk-page">
+              <article className="mon-page wiki-page" aria-label={cur.name} style={{ ["--mon" as string]: S.color }}>
+                <button type="button" className="link mon-back" onClick={() => setOpenId(null)}>
+                  ‹ {topic?.name ?? S.label}
+                </button>
+                <header className="wiki-page-head">
+                  <span className="mon-icon" aria-hidden="true" style={{ width: 60, height: 60, background: `${(cur.sec === "classes" && CLASS_PROFILES[cur.id]?.color) || S.color}1a`, borderColor: `${(cur.sec === "classes" && CLASS_PROFILES[cur.id]?.color) || S.color}66` }}>
+                    <EntryIcon e={cur} S={S} size={30} />
+                  </span>
+                  <div className="wiki-page-title">
+                    <h2>{cur.name}</h2>
+                    <span className="wiki-line" style={{ color: S.color }}>{cur.line}</span>
+                  </div>
+                  <Star r={{ kind: KIND_OF[sec], slug: cur.id, name: cur.name }} />
+                </header>
+                <EntryBody key={cur.id} e={cur} />
+              </article>
+            </div>
           )}
         </div>
-        {cur && (
-          <div className="lk-page">
-            <article className="mon-page wiki-page" aria-label={cur.name} style={{ ["--mon" as string]: S.color }}>
-              <button type="button" className="link mon-back" onClick={() => setOpenId(null)}>
-                ‹ {S.label}
-              </button>
-              <header className="wiki-page-head">
-                <span className="mon-icon" aria-hidden="true" style={{ width: 60, height: 60, background: `${(cur.sec === "classes" && CLASS_PROFILES[cur.id]?.color) || S.color}1a`, borderColor: `${(cur.sec === "classes" && CLASS_PROFILES[cur.id]?.color) || S.color}66` }}>
-                  <EntryIcon e={cur} S={S} size={30} />
-                </span>
-                <div className="wiki-page-title">
-                  <h2>{cur.name}</h2>
-                  <span className="wiki-line" style={{ color: S.color }}>{cur.line}</span>
-                </div>
-                <Star r={{ kind: KIND_OF[sec], slug: cur.id, name: cur.name }} />
-              </header>
-              <EntryBody e={cur} />
-            </article>
-          </div>
-        )}
-      </div>
+        </>
+      )}
     </div>
   );
 }
@@ -689,7 +714,7 @@ function EntryBody({ e }: { e: WikiEntry }) {
     const t = texts?.[entryKey("rules", e.id)];
     return (
       <>
-        {t && <SpellParts parts={t.text} prose={(x) => x} />}
+        {t && <SpellParts parts={t.text} prose={ruleProse} rolls />}
         {page && <p className="muted wiki-book">{`${bookLabel(page.book)}, page ${page.page}`}</p>}
       </>
     );

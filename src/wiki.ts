@@ -6,9 +6,10 @@ import { RULES } from "./systems/dnd5e/rules";
 import { ABILITY_NAMES, skillName, type Ability, type SkillId } from "./systems/dnd5e/data/core";
 import { bookCode, type WikiBook } from "./wikiBooks";
 import { entryKey, refBookOf } from "./wikiRefs";
+import { dmTopicOf } from "./dmTopics";
 import ruleBook from "./data/ruleBook.json";
 
-export type WikiSection = "spells" | "monsters" | "items" | "classes" | "races" | "backgrounds" | "feats" | "rules";
+export type WikiSection = "spells" | "monsters" | "items" | "classes" | "races" | "backgrounds" | "feats" | "rules" | "dm";
 
 export const SECTIONS: { id: WikiSection; label: string; color: string; desc: string; icon: string }[] = [
   { id: "spells", label: "Spells", color: "#8fb6e3", desc: "Every spell: level, school, who can cast it.", icon: "M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z M19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" },
@@ -19,6 +20,7 @@ export const SECTIONS: { id: WikiSection; label: string; color: string; desc: st
   { id: "backgrounds", label: "Backgrounds", color: "#e0485e", desc: "Skills, tools and the feature each one gives.", icon: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11" },
   { id: "feats", label: "Feats", color: "#6fbf73", desc: "Every feat and what you need to take it.", icon: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" },
   { id: "rules", label: "Rules", color: "#b9a3e8", desc: "Conditions, combat, resting.", icon: "M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3z M21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z" },
+  { id: "dm", label: "DM", color: "#6fb3a8", desc: "Traps, treasure, encounters, NPCs, worlds.", icon: "M4 4h16v13H9l-5 4z M8 9h8 M8 13h5" },
 ];
 export const sectionOf = (id: WikiSection) => SECTIONS.find((s) => s.id === id)!;
 
@@ -156,18 +158,21 @@ export const chapterTag = (chapter: string) => `ch-${chapter.toLowerCase().repla
 /** Chapters whose chip is one the Rules section already has ("Combat"): their pages get that chip's tag too. */
 const SHARED_CHIP: Record<string, string> = { Combat: "combat" };
 /** The chapters that have pages of their own, in the order the list gives them (one chip each, bar the shared ones). */
-export const ruleChapters = (pages: RuleBookPage[] = RULE_BOOK): string[] => [...new Set(pages.filter((p) => !p.under && !SHARED_CHIP[p.chapter]).map((p) => p.chapter))];
+export const ruleChapters = (pages: RuleBookPage[] = RULE_BOOK): string[] => [...new Set(pages.filter((p) => !p.under && !SHARED_CHIP[p.chapter] && !dmTopicOf(p)).map((p) => p.chapter))];
 
 export function bookRuleEntries(pages: RuleBookPage[]): WikiEntry[] {
-  return pages.filter((p) => !p.under).map((p) => ({
-    sec: "rules" as const,
-    id: `bk-${p.id}`,
-    name: p.name,
-    line: `${p.chapter} · ${bookLabel(p.book)}`,
-    words: [p.name, p.chapter, p.words ?? ""].join(" ").toLowerCase(),
-    tags: [chapterTag(p.chapter), ...(SHARED_CHIP[p.chapter] ? [SHARED_CHIP[p.chapter]] : [])],
-    book: bookCode(p.book),
-  }));
+  return pages.filter((p) => !p.under).map((p) => {
+    const dm = dmTopicOf(p);
+    return {
+      sec: dm ? ("dm" as const) : ("rules" as const),
+      id: `bk-${p.id}`,
+      name: p.name,
+      line: `${dm?.name ?? p.chapter} · ${bookLabel(p.book)}`,
+      words: [p.name, p.chapter, dm?.name ?? "", p.words ?? ""].join(" ").toLowerCase(),
+      tags: dm ? [dm.id] : [chapterTag(p.chapter), ...(SHARED_CHIP[p.chapter] ? [SHARED_CHIP[p.chapter]] : [])],
+      book: bookCode(p.book),
+    };
+  });
 }
 
 let entriesCache: WikiEntry[] | null = null;

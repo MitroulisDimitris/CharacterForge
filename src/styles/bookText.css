@@ -71,6 +71,30 @@
     color: var(--muted);
   }
 }
+/* a random table: its die, what came up, and that row (components/RollTable.tsx) */
+.roll-table-top {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 8px 0 2px;
+}
+.roll-table-top .roll-chip {
+  flex: none;
+}
+.roll-table-top p {
+  margin: 0;
+  min-width: 0;
+}
+.roll-table-top p > strong {
+  margin-right: 4px;
+  color: var(--gold);
+}
+.roll-table-top ~ .spell-table td:first-child {
+  white-space: nowrap;
+}
+.spell-table tr.picked {
+  background: var(--gold-soft);
+}
 /* a table of many short cells (spell slots by level) keeps its columns and scrolls inside its own box on phones */
 .spell-table-scroll {
   overflow-x: auto;

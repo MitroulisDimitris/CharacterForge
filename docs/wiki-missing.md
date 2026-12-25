@@ -10,7 +10,7 @@ Rules pages in the Wiki now: 485.
 | 8.5 Worlds, adventures and NPCs | pp. 9-98 | **Done 2026-12-09** (87 pages, 4 chapters). Prose built from the text layer, not read word by word against the scan; tables and garbled starts checked on the page images. Pictures (maps, art, the pantheon symbols) are not in the Wiki |
 | Appendix C: Maps | p. 310 onward | Not done (8.4 stopped at p. 309). Mostly pictures of maps |
 | Appendix D: Dungeon Master Inspiration | after Appendix C | Not done (a reading list) |
-| Sample sentient items and sample artifacts | ch. 7, "Sample Artifacts" | Blackrazor, Moonblade and Vecna's artifacts are already under Items; Axe of the Dwarvish Lords, Book of Vile Darkness, Orb of Dragonkind and Wand of Orcus are not |
+| Sample sentient items and sample artifacts | ch. 7 | **All in** under Items (checked 2026-12-26) |
 | Chapter 7 intro, chapter 8 intro | ch. 7, ch. 8 openers | Left out on purpose (drop-cap pages) |
 | "The Sky" random encounters | ch. 5 | In the text layer only, not on the printed page, so left out |
 | 7.11 your proofreading | pp. 267-268 | Firearms, Explosives, Alien Technology (typed from the images, re-read by Claude): waiting for you to check them in the Wiki |
@@ -47,7 +47,7 @@ Variants that are written as changes inside another entry are left out: Acererak
 ## Not a book, but open
 
 - Task 9 is done (2026-12-09): the check was rerun and its leads checked; `src/coverage.test.ts` keeps the per-book counts from dropping. The gaps it found (Tasha's Maneuver Options, Battle Master Builds, Beast Master Companions; the PHB, DMG and MM introductions) were built the same day: 41 pages, 485 Rules pages in all (`scripts/rulebook_extras.py`).
-- Rules chips: 7 chapter chips from 8.4 and 8.7 fill the first phone screen; merging them into one or two is proposed.
+- Rules chips: done 2026-12-26, the DM chapters have their own section (`src/dmTopics.ts`).
 - Light theme leftovers (CHECKLIST).
 
 ## 8.5 source check (2026-12-09; 8.5 was then built from the PDF text layer, the upload used as the second reading): the uploaded DMG text (`reference/books/DMG.upload.txt`)

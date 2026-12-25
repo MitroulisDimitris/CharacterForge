@@ -43,7 +43,10 @@ export interface RollSpec {
   /** Recharge: the lowest d6 that recharges it. */
   need?: number;
   tone: "monster" | "player";
-  /** Told the result when the dice land (hit dice heal you, a death save marks itself). Not repeated by "Roll again". */
+  /** The sum is multiplied ("4d6 × 100" gold). */
+  times?: number;
+  /** Told the result when the dice land (hit dice heal you, a death save marks itself). Not repeated by "Roll again", unless `again`. */
+  again?: boolean;
   onDone?: (r: RollResult, faces: number[]) => void;
 }
 
@@ -171,6 +174,10 @@ export function resultOf(spec: RollSpec, dice: DieSpec[], faces: number[]): Roll
     }
     partLines();
     total += bonus;
+    if (spec.times) {
+      total *= spec.times;
+      lines.push({ k: `× ${spec.times}`, v: String(total) });
+    }
     if (spec.kind === "damage" || spec.kind === "heal") total = Math.max(spec.kind === "damage" ? 1 : 0, total);
     if (spec.half) sub = `Half on a successful save: ${Math.floor(total / 2)}.`;
   }

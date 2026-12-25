@@ -3,6 +3,7 @@
 // Spells tab and the Wiki each have their own).
 import type { ReactNode } from "react";
 import type { SpellPart } from "../spellText";
+import { RollTable } from "./RollTable";
 
 /** "Fireworks. The target…" / "Coming of Age. You touch…" / "Pack Tactics (Land Only). The…": the
  *  lead words in bold (up to five words, then an optional bracket). */
@@ -67,7 +68,8 @@ function Block({ lines, prose }: { lines: string[]; prose: (t: string) => ReactN
   );
 }
 
-export function SpellParts({ parts, higher, prose }: { parts: SpellPart[]; higher?: string; prose: (t: string) => ReactNode }) {
+/** `rolls`: a random table gets a die to roll on it. */
+export function SpellParts({ parts, higher, prose, rolls }: { parts: SpellPart[]; higher?: string; prose: (t: string) => ReactNode; rolls?: boolean }) {
   return (
     <>
       {parts.map((p, i) => {
@@ -104,7 +106,7 @@ export function SpellParts({ parts, higher, prose }: { parts: SpellPart[]; highe
           const grid = head.length >= 4 && head.every((c) => c.length <= 3) && rows.every((r) => r.every((c) => c.length <= 3));
           const compact = grid || head.length >= 8 || (head.length >= 6 && head.every((c) => c.length <= 18) && rows.every((r) => r.every((c) => c.length <= 14)));
           const wide = !compact && head.length >= 3 && (head.length >= 4 || rows.some((r) => r.some((c) => c.length > 70))); // two columns just wrap
-          const table = (
+          const table = (picked = -1) => (
             <table key={compact ? undefined : i} className={`spell-table${wide ? " wide" : ""}`}>
               <thead>
                 <tr>
@@ -117,7 +119,7 @@ export function SpellParts({ parts, higher, prose }: { parts: SpellPart[]; highe
               </thead>
               <tbody>
                 {rows.map((r, k) => (
-                  <tr key={k}>
+                  <tr key={k} className={k === picked ? "picked" : undefined}>
                     {r.map((c, j) => (
                       <td key={j} data-label={head[j]}>
                         {j > 0 ? prose(c) : c}
@@ -128,12 +130,13 @@ export function SpellParts({ parts, higher, prose }: { parts: SpellPart[]; highe
               </tbody>
             </table>
           );
-          return compact ? (
-            <div key={i} className="spell-table-scroll">
-              {table}
-            </div>
+          const boxed = (picked?: number) => (compact ? <div key={i} className="spell-table-scroll">{table(picked)}</div> : table(picked));
+          return rolls ? (
+            <RollTable key={i} table={p.table}>
+              {boxed}
+            </RollTable>
           ) : (
-            table
+            boxed()
           );
         }
         return <Block key={i} lines={p.block} prose={prose} />;

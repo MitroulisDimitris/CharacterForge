@@ -300,7 +300,7 @@ export function DiceProvider({ children }: { children: ReactNode }) {
                   <button
                     type="button"
                     className="btn ghost small dice-again"
-                    onClick={() => roll({ ...card.spec, onDone: undefined })}
+                    onClick={() => roll({ ...card.spec, onDone: card.spec.again ? card.spec.onDone : undefined })}
                   >
                     <svg
                       viewBox="0 0 24 24"
