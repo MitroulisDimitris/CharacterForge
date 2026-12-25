@@ -1,0 +1,125 @@
+/* The easter eggs in Settings (show.ts), loaded with them. The same in Dark and Light: a picture, a door, a game. */
+.egg {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* most of the time taps are for him, not for the page underneath (Log out!) */
+.egg.blocks {
+  pointer-events: auto;
+  touch-action: none;
+}
+html.egg-clip {
+  overflow-x: clip;
+}
+.egg-him {
+  position: absolute;
+  left: 0;
+  top: 0;
+  aspect-ratio: 655 / 526;
+  background: url("./kanye.webp") center / contain no-repeat;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+.egg-him.hot {
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.egg-edge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+}
+/* the button he took */
+.egg-loot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: #d4a64a;
+  color: #1c1408;
+  font: 600 14px/1 var(--font-body);
+  white-space: nowrap;
+  pointer-events: none;
+}
+[data-egg-gone] {
+  visibility: hidden !important;
+}
+/* it turned into him */
+[data-egg-ye] {
+  background: url("./kanye.webp") center / contain no-repeat !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: transparent !important;
+  caret-color: transparent;
+  scale: 1.5;
+}
+[data-egg-ye] > *,
+[data-egg-ye]::before,
+[data-egg-ye]::after {
+  visibility: hidden !important;
+}
+/* the way out; left of the Feedback button */
+.egg-door {
+  position: absolute;
+  right: 150px;
+  bottom: 0;
+  z-index: 2;
+  width: 62px;
+  height: 108px;
+  padding: 0;
+  border: 4px solid #1b4a2c;
+  border-bottom: 0;
+  background: #050403;
+  perspective: 300px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.egg-door:focus-visible {
+  outline: 2px solid #f0c75e;
+  outline-offset: 2px;
+}
+.egg-door i {
+  position: absolute;
+  inset: 0;
+  background: #2f8a50;
+  transform-origin: 0 50%;
+  transition: transform 0.4s cubic-bezier(0.5, 0, 0.3, 1);
+}
+.egg-door.open i {
+  transform: rotateY(-105deg);
+}
+.egg-door i::before {
+  content: "";
+  position: absolute;
+  inset: 8px 9px 54px;
+  border: 2px solid #1f6a3b;
+}
+.egg-door i::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 58px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f0c75e;
+}
+.egg-game {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  cursor: crosshair;
+}
+@media (max-width: 860px) {
+  .egg-door {
+    right: 76px;
+  }
+}

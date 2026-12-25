@@ -2,6 +2,7 @@
 // playSettings.ts), Account. Opened from the gear at the foot of the sidebar.
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { authError, MIN_PASSWORD, saveDisplayName, saveSettings, supabase, type Profile } from "../cloud";
+import { useEggs, type Eggs } from "../eggs/find";
 import { BACKGROUNDS, deviceStill, loadBackground, loadMotion, setBackground, setMotion, skinFor, type Background, type Motion, type ThemeChoice } from "../look";
 import { changePlaySettings, usePlaySettings, type PlaySettings } from "../playSettings";
 import { downloadBackup, type StoredCharacter, type Theme } from "../storage";
@@ -11,6 +12,7 @@ import { AccountRow, type Account } from "./AccountRow";
 import { Brand, changeSkin, SkinPicker } from "./Brand";
 import { DrawerHead, DrawerScrim, MainNav, MenuButton, SettingsLink, type Place } from "./MainMenu";
 import { useSmoothHeight } from "./smooth";
+import { SongRow } from "./SongRow";
 
 const TABS = [
   { id: "look", name: "Look" },
@@ -36,6 +38,7 @@ export function Settings(props: Props) {
   const [menu, setMenu] = useState(false);
   const [tab, setTab] = useState<TabId>("look");
   const strip = useRef<HTMLDivElement>(null);
+  const eggs = useEggs();
   const arrows = (e: KeyboardEvent) => {
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!step) return;
@@ -45,11 +48,13 @@ export function Settings(props: Props) {
     strip.current?.querySelectorAll("button")[i]?.focus();
   };
   return (
-    <div className="hero-shell">
+    <div className="hero-shell settings-page">
       <aside className={`hero-side drawer-side ${menu ? "open" : ""}`}>
         <MenuButton open={menu} onClick={() => setMenu(true)} />
         <Brand />
-        <span className="drawer-title">Settings</span>
+        <span className="drawer-title" onClick={eggs.title}>
+          Settings
+        </span>
         <div className="hero-side-extra">
           <DrawerHead open={menu} onClose={() => setMenu(false)} />
           <MainNav current="settings" go={go} />
@@ -62,7 +67,9 @@ export function Settings(props: Props) {
         <DrawerScrim open={menu} onClose={() => setMenu(false)} />
       </aside>
       <main className="hero-main settings">
-        <h1 className="settings-title">Settings</h1>
+        <h1 className="settings-title">
+          <span onClick={eggs.title}>Settings</span>
+        </h1>
         <div className="tabs" role="tablist" aria-label="Settings" ref={strip} onKeyDown={arrows}>
           {TABS.map((t) => (
             <button key={t.id} type="button" role="tab" id={`set-tab-${t.id}`} aria-controls="set-panel" aria-selected={tab === t.id} tabIndex={tab === t.id ? 0 : -1} className={tab === t.id ? "on" : ""} onClick={() => setTab(t.id)}>
@@ -71,7 +78,7 @@ export function Settings(props: Props) {
           ))}
         </div>
         <Panel key={tab} tab={tab}>
-          {tab === "look" ? <Look {...props} /> : tab === "play" ? <Play userId={props.userId} /> : <AccountTab {...props} />}
+          {tab === "look" ? <Look {...props} eggs={eggs} /> : tab === "play" ? <Play userId={props.userId} /> : <AccountTab {...props} eggs={eggs} />}
         </Panel>
       </main>
     </div>
@@ -121,7 +128,7 @@ const MOTION_SAYS: Record<Motion, string> = {
   off: "Nothing moves.",
 };
 
-function Look({ theme, choice, onTheme }: Props) {
+function Look({ theme, choice, onTheme, eggs }: Props & { eggs: Eggs }) {
   const [bg, setBg] = useState<Background>(loadBackground);
   const [motion, setMotionShown] = useState<Motion>(loadMotion);
   const pickTheme = (t: ThemeChoice) => (skinFor(t) === theme ? onTheme(t) : changeSkin(skinFor(t), () => onTheme(t)));
@@ -151,21 +158,35 @@ function Look({ theme, choice, onTheme }: Props) {
         </div>
       )}
       <Row title="App size">
-        <AppSize />
+        <AppSize eggs={eggs} />
       </Row>
       <Row title="Motion" note={deviceStill() ? "Your device is set to reduce motion, so nothing moves." : MOTION_SAYS[motion]} stack>
-        <Choice<Motion> label="Motion" options={[["full", "Full"], ["calm", "Calm"], ["off", "Off"]]} value={motion} onPick={(m) => (setMotion(m), setMotionShown(m))} />
+        <Choice<Motion> label="Motion" options={[["full", "Full"], ["calm", "Calm"], ["off", "Off"]]} value={motion} onPick={(m) => (m !== motion && eggs.motion(), setMotion(m), setMotionShown(m))} />
       </Row>
     </>
   );
 }
 
 /** − 100% + : how big the whole app is drawn (src/uiSize.ts). Tapping the number goes back to 100%. */
-function AppSize() {
+function AppSize({ eggs }: { eggs: Eggs }) {
   const [size, setSize] = useState(readUiSize);
+  // + past the biggest size (src/eggs/find.ts): only the number goes on, and it comes back by itself
+  const [past, setPast] = useState<{ times: number; text: string } | null>(null);
+  useEffect(() => {
+    if (!past) return;
+    const t = window.setTimeout(() => setPast(null), 2500);
+    return () => window.clearTimeout(t);
+  }, [past]);
   const go = (next: number) => {
+    setPast(null);
     applyUiSize(next);
     setSize(next);
+  };
+  const biggest = size === UI_SIZES[UI_SIZES.length - 1];
+  const bigger = () => {
+    if (!biggest) return go(stepUiSize(size, 1));
+    const times = (past?.times ?? 0) + 1, text = eggs.bigger(times);
+    setPast(text ? { times, text } : null);
   };
   return (
     <div className="set-size" role="group" aria-label="App size">
@@ -173,9 +194,9 @@ function AppSize() {
         −
       </button>
       <button type="button" className="now" title="Back to 100%" aria-label={`${Math.round(size * 100)}%, back to 100%`} onClick={() => go(1)}>
-        {Math.round(size * 100)}%
+        {past?.text ?? `${Math.round(size * 100)}%`}
       </button>
-      <button type="button" aria-label="Bigger" disabled={size === UI_SIZES[UI_SIZES.length - 1]} onClick={() => go(stepUiSize(size, 1))}>
+      <button type="button" aria-label="Bigger" aria-disabled={biggest} onClick={bigger}>
         +
       </button>
     </div>
@@ -220,16 +241,17 @@ function Play({ userId }: { userId: string }) {
 type Said = { ok: boolean; text: string } | null;
 const Says = ({ said }: { said: Said }) => said && <span className={said.ok ? "set-ok" : "set-bad"}>{said.text}</span>;
 
-function AccountTab({ profile, account, lib, onProfile }: Props) {
+function AccountTab({ profile, account, lib, onProfile, eggs }: Props & { eggs: Eggs }) {
   return (
     <>
-      {profile && <NameRow profile={profile} onProfile={onProfile} />}
+      {profile && <NameRow profile={profile} onProfile={onProfile} eggs={eggs} />}
       <PasswordRow email={account.email} />
       <Row title="Save a copy" note="All your characters in one file.">
         <button type="button" className="btn small" disabled={!lib.length} onClick={() => downloadBackup(lib)}>
           Download
         </button>
       </Row>
+      {profile?.is_admin && <SongRow />}
       <Row title="Log out">
         <button type="button" className="btn small" onClick={account.onLogout}>
           Log out
@@ -239,7 +261,7 @@ function AccountTab({ profile, account, lib, onProfile }: Props) {
   );
 }
 
-function NameRow({ profile, onProfile }: { profile: Profile; onProfile: (p: Profile) => void }) {
+function NameRow({ profile, onProfile, eggs }: { profile: Profile; onProfile: (p: Profile) => void; eggs: Eggs }) {
   const [name, setName] = useState(profile.display_name);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<Said>(null);
@@ -247,6 +269,7 @@ function NameRow({ profile, onProfile }: { profile: Profile; onProfile: (p: Prof
   const save = async (e: FormEvent) => {
     e.preventDefault();
     if (!next || next === profile.display_name) return;
+    if (eggs.name(next)) return setName(profile.display_name);
     setBusy(true);
     setSaid(null);
     try {

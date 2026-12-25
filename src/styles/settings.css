@@ -6,6 +6,14 @@
   margin: 6px 0 12px;
   font: 700 28px/1.2 var(--font-head);
 }
+.settings-title span,
+.settings-page .drawer-title {
+  display: inline-block;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
 .set-panel {
   padding: 4px 22px;
 }
@@ -175,7 +183,7 @@
   background: none;
   font-variant-numeric: tabular-nums;
 }
-.set-size button:disabled {
+.set-size button:is(:disabled, [aria-disabled="true"]) {
   opacity: 0.4;
   cursor: default;
 }
@@ -198,6 +206,22 @@
   border-color: var(--gold);
   background: var(--gold-soft);
   color: var(--text);
+}
+.set-song {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.set-song label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.set-song .set-field {
+  width: 64px;
 }
 .set-switch {
   position: relative;
