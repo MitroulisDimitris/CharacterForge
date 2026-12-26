@@ -1,7 +1,7 @@
 // Part of deriveCharacter (derive.ts): how many languages the character may know, and its tools.
 import { featIn } from "../rules";
 import type { ClassPicks, ClassView, Ctx } from "./context";
-import { classSection, type Breakdown, type BreakdownLine, type FeatEntry } from "./types";
+import { classSection, enemiesAt, type Breakdown, type BreakdownLine, type FeatEntry } from "./types";
 import { overLimit } from "./overLimit";
 import { classPicks } from "./context";
 import { MC_PROFICIENCIES } from "../data2014/multiclass";
@@ -20,7 +20,7 @@ export function languagesAndTools(x: Ctx, k: ClassView, feats: FeatEntry[], { de
   if (is2014) add(`${bg.name} background`, bg.custom ? Math.min(2, Math.max(0, c.bgCustomLanguages)) : (bg.languages ?? 0));
   add(CL.name, classLanguages.length);
   if (subclassActive) add(subclass!.name, subclassLanguages.length + (subclass!.extraLanguages ?? 0));
-  if (CL.choices?.includes("favoredEnemy") && !deftExplorer) add("Favored Enemy", level >= 6 ? 2 : 1);
+  if (CL.choices?.includes("favoredEnemy") && !deftExplorer) add("Favored Enemy", enemiesAt(level));
   if (deftExplorer) add("Deft Explorer", 2);
   // Multiclassing: an added class's languages (Druidic, Thieves' Cant), its subclass's, Favored Enemy / Deft Explorer.
   const moreLanguages: [string, string][] = [];
@@ -30,7 +30,7 @@ export function languagesAndTools(x: Ctx, k: ClassView, feats: FeatEntry[], { de
     if (m.active) for (const l of m.subclass!.languages ?? []) moreLanguages.push([l, m.subclass!.name]);
     add(m.def.name, (m.def.languages ?? []).length);
     if (m.active) add(m.subclass!.name, (m.subclass!.languages ?? []).length + (m.subclass!.extraLanguages ?? 0));
-    if (m.def.choices?.includes("favoredEnemy") && !mp.deftExplorer) add("Favored Enemy", m.level >= 6 ? 2 : 1);
+    if (m.def.choices?.includes("favoredEnemy") && !mp.deftExplorer) add("Favored Enemy", enemiesAt(m.level));
     if (mp.deftExplorer) add("Deft Explorer", 2);
   }
   for (const f of feats) add(featIn(R, f.id).name, featIn(R, f.id).languages ?? 0);

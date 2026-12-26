@@ -5,8 +5,8 @@ import { asiLevels } from "./data2014/tables";
 import { expertiseLimit, spellLimit } from "./data/classes";
 import type { Gain, Progression, Unlock } from "../types";
 import { asiChosen, asiKey, type Character } from "./character";
-import { asiSection, secretsAt, type Derived } from "./derive";
-import { picksAt } from "./data/sorcerer";
+import { ARCANUM_LEVELS, arcanaAt, asiSection, masteryAt, secretsAt, signatureAt, type Derived } from "./derive";
+import { growthAt, picksAt, textAt, type LevelFeature } from "./data/sorcerer";
 import { RULES, classOf, inBooks } from "./rules";
 import { MC_PROFICIENCIES, missingPrereq } from "./data2014/multiclass";
 import { ABILITY_NAMES, type Ability } from "./data/core";
@@ -25,6 +25,18 @@ const TIPS: Record<string, string> = {
   "Sorcerous Versatility": "At each Ability Score Improvement you can swap a Metamagic option or a cantrip you regret.",
   "Draconic Resilience": "You're tougher than a typical sorcerer: extra HP every level and natural armor when you wear none.",
 };
+
+/** What a subclass's powers gain at this class level: not what a new power at this level already says, nor the same growth twice. */
+function subGrowth(features: LevelFeature[], fresh: LevelFeature[], cl: number): Gain[] {
+  const said = fresh.map((f) => `${f.name} ${f.text}`).join(" ");
+  const base = (n: string) => n.replace(/ \((damage|temporary HP)\)$/, "");
+  const growing = features.filter((f) => growthAt(f, cl) && !said.includes(f.name));
+  return growing
+    .filter((f) => base(f.name) === f.name || !growing.some((x) => x.name === base(f.name)))
+    // the Battle Master's dice have their own line; one that goes up at every level isn't news
+    .filter((f) => f.name !== "Combat Superiority" && !(f.name === "Superiority Dice" && /Superiority/.test(said.replace(f.name, ""))) && !(growthAt(f, cl - 1) && growthAt(f, cl - 2)))
+    .map((f) => ({ name: `${base(f.name)} improves`, text: textAt(f, cl) }));
+}
 
 const classCount = (d: Derived, kind: "Cantrip" | "Prepared") => d.spellRows.filter((r) => r.kind === kind && r.source === d.cls.name).length;
 /** Multiclassing: the class that took character level `level`, and its view on the sheet derived at that level. */
@@ -91,7 +103,7 @@ export const progression5e: Progression<Character, Derived> = {
       // Optional (book-tagged) features only if the derived sheet included them (book allowed).
       // only what's on this character's sheet: allowed Tasha's options, and nothing they replaced
       .filter((f) => onSheet(f.name))
-      .forEach((f) => gains.push({ name: f.name + (f.book ? " (Tasha's optional)" : ""), text: (f.dyn ? f.dyn(cl) : "") + f.text, tip: TIPS[f.name] }));
+      .forEach((f) => gains.push({ name: f.name + (f.book ? " (Tasha's optional)" : ""), text: textAt(f, cl), tip: TIPS[f.name] }));
     if (multi) {
       const { now, before } = slotsAround(d, view.id);
       if (now.slots.length > before.slots.length)
@@ -108,18 +120,21 @@ export const progression5e: Progression<Character, Derived> = {
     if (CL.sorcery && CL.sorcery.points[cl] > CL.sorcery.points[cl - 1] && cl > 2) gains.push({ name: "More Sorcery Points", text: `You now have ${CL.sorcery.points[cl]} Sorcery Points.` });
     // Features that scale (rages, Sneak Attack, Martial Arts die, Ki, Bardic Inspiration…).
     CL.features
-      .filter((f) => f.level < cl && f.dyn && f.dyn(cl) && f.dyn(cl) !== f.dyn(cl - 1))
+      .filter((f) => growthAt(f, cl) && (f.dyn || !CL.features.some((x) => x.level === cl && x.text.includes(f.name))))
       // only features on this character's sheet (not a Tasha's option it didn't take)
       .filter((f) => onSheet(f.name))
-      .forEach((f) => gains.push({ name: `${f.name} improves`, text: f.dyn!(cl).trim() }));
+      .forEach((f) => gains.push({ name: `${f.name} improves`, text: growthAt(f, cl) }));
     if (profBonus(level) > profBonus(level - 1))
       gains.push({ name: `Proficiency bonus +${profBonus(level)}`, text: `Your proficiency bonus rises from +${profBonus(level - 1)} to +${profBonus(level)}.`, tip: "Attacks, spell DC, proficient skills and saves all go up by 1." });
-    if (level === 5) {
-      if (multi ? d.classes.some((k) => k.casting.cantripLimit > 0) : SP?.cantrips.some(Boolean)) gains.push({ name: "Stronger cantrips", text: "Damage cantrips now roll two dice (e.g. Fire Bolt 2d10).", tip: "Cantrips scale with your character level, not your spell slots." });
+    const dice = { 5: ["two", 2], 11: ["three", 3], 17: ["four", 4] }[level];
+    if (dice) {
+      if (multi ? d.classes.some((k) => k.casting.cantripLimit > 0) : SP?.cantrips.some(Boolean)) gains.push({ name: "Stronger cantrips", text: `Damage cantrips now roll ${dice[0]} dice (e.g. Fire Bolt ${dice[1]}d10).`, tip: "Cantrips scale with your character level, not your spell slots." });
     }
     if (cl >= CL.subclassLevel && sub) {
-      sub.features.filter((f) => f.level === cl && cl !== CL.subclassLevel).forEach((f) => gains.push({ name: f.name, text: (f.dyn ? f.dyn(cl) : "") + f.text, tip: TIPS[f.name] }));
-      const spells = sub.spells.filter((g) => g.minLevel === cl && cl !== CL.subclassLevel).map((g) => g.spell);
+      const fresh = sub.features.filter((f) => f.level === cl && cl !== CL.subclassLevel);
+      fresh.forEach((f) => gains.push({ name: f.name, text: textAt(f, cl), tip: TIPS[f.name] }));
+      gains.push(...subGrowth(sub.features, fresh, cl));
+      const spells = sub.spells.filter((g) => g.minLevel === cl && cl !== CL.subclassLevel && !g.note).map((g) => g.spell);
       if (spells.length) gains.push({ name: `${sub.name}: new spells`, text: `You always have ${spells.join(" and ")} ${c.edition === "2014" && SP?.label === "Known" ? "known" : "prepared"}; they don't count against your limit.` });
     }
     d.species.traits.filter((t) => t.minLevel === level).forEach((t) => gains.push({ name: t.name, text: t.text }));
@@ -204,12 +219,25 @@ export const progression5e: Progression<Character, Derived> = {
       const n = secrets(cl) - secrets(cl - 1);
       out.push({ id: `${level}:secrets`, level, title: `Magical Secrets: learn ${n} spells from any class`, detail: "Any class's spell list, of a level you can cast, or a cantrip. They count as bard spells for you.", tab: "class", ...at("secrets"), isDone: (dd) => own(dd).every((w) => !w.text.startsWith("Magical Secrets:")) });
     }
+    const rules = c.edition === "2014" ? CL.id : "";
+    if (arcanaAt(rules, cl) > arcanaAt(rules, cl - 1)) {
+      const nth = ORD[6 + ARCANUM_LEVELS.indexOf(cl)];
+      out.push({ id: `${level}:arcanum`, level, title: `Mystic Arcanum: choose ${nth === "8th" ? "an" : "a"} ${nth}-level spell`, detail: "A warlock spell you can cast once per long rest without a slot.", tab: "class", ...at("arcanum"), isDone: (dd) => own(dd).every((w) => !w.text.includes(`Mystic Arcanum: choose ${nth === "8th" ? "an" : "a"} ${nth}`)) });
+    }
+    if (masteryAt(rules, cl) && !masteryAt(rules, cl - 1))
+      out.push({ id: `${level}:mastery`, level, title: "Spell Mastery: choose two spells", detail: "A 1st-level and a 2nd-level spell from your spellbook that you can cast without a slot, as often as you like. Shield and Misty Step are strong picks.", tab: "class", ...at("spell-mastery"), isDone: (dd) => own(dd).every((w) => !w.text.startsWith("Spell Mastery: choose")) });
+    if (signatureAt(rules, cl) && !signatureAt(rules, cl - 1))
+      out.push({ id: `${level}:signature`, level, title: "Signature Spells: choose two spells", detail: "Two 3rd-level spells from your spellbook: always prepared, and each can be cast once per short rest without a slot.", tab: "class", ...at("signature-spells"), isDone: (dd) => own(dd).every((w) => !w.text.startsWith("Signature Spells: choose")) });
     if (CL.pactBoonLevel === cl)
       out.push({ id: `${level}:pact`, level, title: "Choose your Pact Boon", detail: "Chain (a clever familiar), Blade (a summoned weapon), Tome (three extra cantrips) or Talisman (a lucky amulet).", tab: "class", ...at("pact-boon"), isDone: (dd) => own(dd).every((w) => w.text !== "Choose your Pact Boon.") });
     if (CL.infusions && CL.infusions[cl] > (CL.infusions[cl - 1] ?? 0))
       out.push({ id: `${level}:infusions`, level, title: `Learn ${CL.infusions[cl] - (CL.infusions[cl - 1] ?? 0)} infusions`, detail: "Infusions turn ordinary items into magic ones after a Long Rest. Enhanced Defense and Enhanced Weapon are simple, strong picks.", tab: "class", ...at("infusions"), isDone: (dd) => own(dd).every((w) => !w.text.startsWith("Infusions:")) });
     const picks = sub?.picks;
-    if (picks && picksAt(picks, cl) > picksAt(picks, cl - 1))
+    // separate choices, one per level (the Hunter's techniques, the Totem Warrior's gifts)
+    const step = picks?.groups?.find((g) => g.level === cl);
+    if (step)
+      out.push({ id: `${level}:picks`, level, title: `Choose your ${step.label}`, detail: `One of the options your ${sub!.name} offers at this level.`, tab: "class", ...at("subclass"), isDone: (dd) => own(dd).every((w) => !w.text.startsWith(`${step.label}:`)) });
+    else if (picks && !picks.groups && picksAt(picks, cl) > picksAt(picks, cl - 1))
       out.push({ id: `${level}:picks`, level, title: `Choose ${picks.label.toLowerCase()}`, detail: `Your ${sub!.name} lets you pick ${picksAt(picks, cl)} ${picks.label.toLowerCase()}.`, tab: "class", ...at("subclass"), isDone: (dd) => own(dd).every((w) => !w.text.startsWith(`${picks.label}:`)) });
     if (CL.sorcery) {
       const nm = CL.sorcery.metamagicKnown[cl] - (CL.sorcery.metamagicKnown[cl - 1] ?? 0);
@@ -240,9 +268,9 @@ export const progression5e: Progression<Character, Derived> = {
     // A new ranger's 1st-level choices (favored enemy and terrain, or Tasha's options)
     if (multi && !first && CL.id === "ranger" && cl === 1)
       out.push({ id: `${level}:ranger1`, level, title: "Make your ranger choices", detail: "Pick them in the Ranger card on the Class tab.", tab: "class", section: `${id}-ranger`, isDone: (dd) => own(dd).every((w) => w.section !== `${id}-ranger`) });
-    // PHB ranger: another favored enemy and terrain at 6th, a third terrain at 10th (not with Tasha's Deft Explorer / Favored Foe)
-    if (c.edition === "2014" && CL.id === "ranger" && (cl === 6 || cl === 10) && onSheet("Natural Explorer"))
-      out.push({ id: `${level}:ranger`, level, title: cl === 6 ? "Choose another favored enemy and terrain" : "Choose a third favored terrain", detail: "Pick them in the Ranger card on the Class tab.", tab: "class", ...at("ranger"), isDone: (dd) => own(dd).every((w) => !/favored (enemy|terrain) \((6th|10th) level\)/.test(w.text)) });
+    // PHB ranger: another favored enemy and terrain at 6th, a third terrain at 10th, a third enemy at 14th (not with Tasha's Deft Explorer / Favored Foe)
+    if (c.edition === "2014" && CL.id === "ranger" && (((cl === 6 || cl === 10) && onSheet("Natural Explorer")) || (cl === 14 && onSheet("Favored Enemy"))))
+      out.push({ id: `${level}:ranger`, level, title: cl === 6 ? "Choose another favored enemy and terrain" : cl === 10 ? "Choose a third favored terrain" : "Choose a third favored enemy", detail: "Pick them in the Ranger card on the Class tab.", tab: "class", ...at("ranger"), isDone: (dd) => own(dd).every((w) => !/favored (enemy|terrain) \((6th|10th|14th) level\)/.test(w.text)) });
     if (c.edition === "2014" && CL.id === "fighter" && subId === "champion" && cl === 10)
       out.push({ id: `${level}:style2`, level, title: "Choose an Additional Fighting Style", detail: "A second Fighting Style for your Champion.", tab: "class", ...at("fighting-style-2"), isDone: (dd) => own(dd).every((w) => !w.text.startsWith("Additional Fighting Style")) });
     if (level > 1)
@@ -404,6 +432,27 @@ function demoteOne(c: Character, level: number): { c: Character; removed: string
     const max = CL.infusions[level] ?? 0;
     if (c.infusions.length > max) removed.push(`${c.infusions.length - max} infusion(s)`);
     extra.infusions = c.infusions.slice(0, max);
+  }
+  const rules = c.edition === "2014" ? CL.id : "";
+  // Mystic Arcanum, Spell Mastery, Signature Spells: gone below their level
+  const trim = (key: "arcanum" | "spellMastery" | "signatureSpells", max: number, what: string) => {
+    const gone = (c[key] ?? []).slice(max).filter(Boolean);
+    if (!gone.length) return;
+    gone.forEach((n) => removed.push(`${n} (${what})`));
+    extra[key] = c[key].slice(0, max);
+  };
+  trim("arcanum", arcanaAt(rules, level), "Mystic Arcanum");
+  trim("spellMastery", masteryAt(rules, level) ? 2 : 0, "Spell Mastery");
+  trim("signatureSpells", signatureAt(rules, level) ? 2 : 0, "Signature Spells");
+  const subPicks = CL.subclasses.find((x) => x.id === c.subclass)?.picks;
+  if (subPicks && level >= CL.subclassLevel) {
+    const option = (id: string) => subPicks.options.find((o) => o.id === id);
+    const groupLevel = (g?: string) => subPicks.groups?.find((x) => x.id === g)?.level ?? 0;
+    const fits = c.subclassPicks.filter((id) => Math.max(option(id)?.level ?? 0, groupLevel(option(id)?.group)) <= level).slice(0, picksAt(subPicks, level));
+    if (fits.length < c.subclassPicks.length) {
+      c.subclassPicks.filter((id) => !fits.includes(id)).forEach((id) => removed.push(`${option(id)?.name ?? id} (${subPicks.label})`));
+      extra.subclassPicks = fits;
+    }
   }
   if (level < CL.subclassLevel && c.subclassPicks.length) {
     removed.push("Subclass picks");

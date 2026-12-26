@@ -39,6 +39,7 @@ export const classResetPatch = (cls: ClassDef, level: number): Partial<Character
   favoredEnemy2: "",
   favoredTerrain2: "",
   favoredTerrain3: "",
+  favoredEnemy3: "",
   fightingStyle2: "",
   deftExpertise: "",
   classTools: [],
@@ -50,6 +51,10 @@ export const classResetPatch = (cls: ClassDef, level: number): Partial<Character
   tomeCantrips: [],
   infusions: [],
   styleCantrips: [],
+  secrets: [],
+  arcanum: [],
+  spellMastery: [],
+  signatureSpells: [],
   equipPicks: {},
   level: Math.min(level, cls.maxLevel),
 });

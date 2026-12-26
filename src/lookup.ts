@@ -5,8 +5,7 @@
 // from the characters' own spell data (user, 2026-11-22).
 import { RULES } from "./systems/dnd5e/rules";
 import type { Spell as BookSpell } from "./systems/dnd5e/data/spells";
-// 6th- to 9th-level book spells the SRD lacks: Wiki only (characters stop at level 10).
-import { SPELLS_69, TCE_LISTS_69 } from "./systems/dnd5e/data2014/spells69";
+import { TCE_LISTS_69 } from "./systems/dnd5e/data2014/spells69";
 import { bookRef, loadSpellTexts, plainText, type FullSpellText, type SpellPart, type SpellTexts } from "./spellText";
 import { searchList } from "./search";
 
@@ -191,7 +190,7 @@ const spellsFile = () =>
     load<Record<string, number>>("spell-pages-2014.json").catch(() => ({}) as Record<string, number>),
   ]).then(
     // Every SRD spell is in the 2014 Player's Handbook (pages: scripts/spellpages.py).
-    ([srd, texts, pages]) => withBookSpells(srd.map((x) => (pages[x.name] ? { ...x, book: `Player's Handbook, page ${pages[x.name]}` } : x)), [...RULES["2014"].spells, ...SPELLS_69], texts),
+    ([srd, texts, pages]) => withBookSpells(srd.map((x) => (pages[x.name] ? { ...x, book: `Player's Handbook, page ${pages[x.name]}` } : x)), RULES["2014"].spells, texts),
     (e) => {
       spellsAll = null;
       throw e;

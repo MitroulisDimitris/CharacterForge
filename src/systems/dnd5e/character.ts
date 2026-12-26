@@ -173,6 +173,8 @@ export interface Character {
   favoredEnemy2: string;
   favoredTerrain2: string;
   favoredTerrain3: string;
+  /** ... and a third favored enemy at 14th. */
+  favoredEnemy3: string;
   /** Champion 10th: Additional Fighting Style. */
   fightingStyle2: string;
   /** Ranger: use Tasha's Favored Foe and Deft Explorer instead. */
@@ -196,8 +198,14 @@ export interface Character {
   infusions: string[];
   /** Blessed Warrior / Druidic Warrior fighting style: two cantrips. */
   styleCantrips: string[];
-  /** Bard: spells from any class (Magical Secrets at 10th; College of Lore's Additional Magical Secrets at 6th). */
+  /** Bard: spells from any class (Magical Secrets at 10th, 14th and 18th; College of Lore's Additional Magical Secrets at 6th). */
   secrets: string[];
+  /** Warlock, Mystic Arcanum: the 6th-, 7th-, 8th- and 9th-level spell, in that order ("" = not chosen). */
+  arcanum: string[];
+  /** Wizard 18th, Spell Mastery: a 1st-level and a 2nd-level spell. */
+  spellMastery: string[];
+  /** Wizard 20th, Signature Spells: two 3rd-level spells. */
+  signatureSpells: string[];
 
   // ----- custom background (2014 PHB) -----
   bgCustomSkills: SkillId[];
@@ -325,6 +333,7 @@ export function blankCharacter(edition: Edition): Character {
     favoredEnemy2: "",
     favoredTerrain2: "",
     favoredTerrain3: "",
+    favoredEnemy3: "",
     fightingStyle2: "",
     rangerTasha: false,
     deftExpertise: "",
@@ -338,6 +347,9 @@ export function blankCharacter(edition: Edition): Character {
     infusions: [],
     styleCantrips: [],
     secrets: [],
+    arcanum: [],
+    spellMastery: [],
+    signatureSpells: [],
     bgCustomSkills: [],
     bgCustomLanguages: 2,
     bgCustomTools: "",
@@ -430,6 +442,9 @@ export function normalizeCharacter(raw: unknown, edition: Edition = "2024"): Cha
       : [],
     inspiration: r.inspiration === true,
     secrets: Array.isArray(r.secrets) ? r.secrets.filter((x: unknown) => typeof x === "string") : [],
+    arcanum: Array.isArray(r.arcanum) ? r.arcanum.filter((x: unknown) => typeof x === "string") : [],
+    spellMastery: Array.isArray(r.spellMastery) ? r.spellMastery.filter((x: unknown) => typeof x === "string") : [],
+    signatureSpells: Array.isArray(r.signatureSpells) ? r.signatureSpells.filter((x: unknown) => typeof x === "string") : [],
     asiOpen: Array.isArray(r.asiOpen) ? r.asiOpen.filter((x: unknown) => typeof x === "string") : undefined,
     asiFrom: typeof r.asiFrom === "number" ? r.asiFrom : undefined,
     laterAsi:
@@ -443,7 +458,7 @@ export function normalizeCharacter(raw: unknown, edition: Edition = "2024"): Cha
     skillSwaps: r.skillSwaps && typeof r.skillSwaps === "object" ? r.skillSwaps : undefined,
     equipPicks: r.equipPicks && typeof r.equipPicks === "object" ? r.equipPicks : {},
     inventory: Array.isArray(r.inventory) ? r.inventory.map((i) => ({ ...i, id: i.id || newId() })) : d.inventory,
-    level: clampLevel(r.level, edition === "2014" ? 10 : 5, d.level),
+    level: clampLevel(r.level, edition === "2014" ? 20 : 5, d.level),
     // a save from a newer copy of the app keeps its version (and its unknown fields, above)
     schema: Math.max(schemaOf(r as Record<string, unknown>), SCHEMA_VERSION),
   };

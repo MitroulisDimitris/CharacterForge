@@ -108,7 +108,7 @@ export function SpellsTab({ c, d, set, books }: TabProps<Character, Derived>) {
         />
         {view === "learn" && <span className="muted">{howTo}</span>}
         {/* The To do list asks for these when it jumps to a spell list (hidden, not tabbable). */}
-        <button type="button" hidden tabIndex={-1} data-todo-reveals="cantrips spells-1 spells-2 spells-3 spells-4 spells-5" onClick={() => setView("learn")} />
+        <button type="button" hidden tabIndex={-1} data-todo-reveals="cantrips spells-1 spells-2 spells-3 spells-4 spells-5 spells-6 spells-7 spells-8 spells-9" onClick={() => setView("learn")} />
         <button type="button" hidden tabIndex={-1} data-todo-reveals="your-spells" onClick={() => setView("mine")} />
       </div>
 
@@ -132,8 +132,10 @@ export function MySpells({ c, d, core, onLearn, sec = (x) => x, granted = () => 
     rows.push(r);
   };
   const own = d.castAbility;
+  // a wizard's Spell Mastery: a prepared spell cast without a slot
+  const noteOf = (n: string) => d.spellRows.find((r) => r.kind === "Prepared" && r.name === n)?.note;
   c.cantrips.forEach((n) => add({ key: "c" + n, s: get(n), name: n, dc: d.spellDc, atk: d.spellAttack, granted: false, ability: own }));
-  c.prepared.forEach((n) => add({ key: "p" + n, s: get(n), name: n, dc: d.spellDc, atk: d.spellAttack, granted: false, ability: own }));
+  c.prepared.forEach((n) => add({ key: "p" + n, s: get(n), name: n, note: noteOf(n), dc: d.spellDc, atk: d.spellAttack, granted: false, ability: own }));
   d.spellRows
     .filter((r) => (r.kind === "Always" || r.kind === "Innate") && granted(r))
     .forEach((r) => add({ key: "g" + r.source + r.name, s: r.spell, name: r.name, source: r.source, note: r.note, dc: r.saveDc, atk: r.attackBonus, granted: true, ability: r.ability }));
@@ -267,6 +269,11 @@ function SpellRowItem({ r, level, core, d, full }: { r: RowInfo; level: number; 
             {r.source}
           </span>
         )}
+        {!r.granted && r.note && (
+          <span className="tag granted" title={r.note}>
+            At will
+          </span>
+        )}
         <span className="spell-chev" aria-hidden="true">
           ›
         </span>
@@ -290,7 +297,7 @@ function SpellRowItem({ r, level, core, d, full }: { r: RowInfo; level: number; 
                 <SpellDice text={s.desc} r={r} d={d} />
               </p>
             )}
-            {r.granted && r.note && <p className="muted">{r.note}</p>}
+            {r.note && <p className="muted">{r.note}</p>}
           </>
         ) : (
           <p className="muted">DC {r.dc}, attack {signed(r.atk)}.</p>
@@ -382,7 +389,7 @@ export function LearnSpells({ c, d, set, core, always, sec = (x) => x }: { c: Ch
         const full = isCantrip ? c.cantrips.length >= d.cantripLimit : c.prepared.length >= d.preparedLimit;
         const left = wizard ? d.spellbookLimit - c.spellbook.length : d.preparedLimit - c.prepared.length;
         return (
-          <Card key={lvl} todo={sec(isCantrip ? "cantrips" : `spells-${lvl}`)} title={isCantrip ? "Cantrips" : `${levelLabel(lvl)} spells`} aside={isCantrip ? <span className={`muted spell-left ${full ? "done" : ""}`}>{full ? "All chosen" : `${d.cantripLimit - c.cantrips.length} more to choose`}</span> : <span className={`muted spell-left ${left === 0 ? "done" : ""}`}>{d.slots[lvl - 1] || "no"} slots · {left < 0 ? `${-left} too many` : left === 0 ? "all chosen" : `${left} more to choose`}</span>}>
+          <Card key={lvl} todo={sec(isCantrip ? "cantrips" : `spells-${lvl}`)} title={isCantrip ? "Cantrips" : `${levelLabel(lvl)} spells`} aside={isCantrip ? <span className={`muted spell-left ${full ? "done" : ""}`}>{full ? "All chosen" : `${d.cantripLimit - c.cantrips.length} more to choose`}</span> : <span className={`muted spell-left ${left === 0 ? "done" : ""}`}>{d.slots[lvl - 1] || "no"} slot{d.slots[lvl - 1] === 1 ? "" : "s"} · {left < 0 ? `${-left} too many` : left === 0 ? "all chosen" : `${left} more to choose`}</span>}>
             <ul className="spell-list">
               {list.map((s) => {
                 const on = chosen.includes(s.name);

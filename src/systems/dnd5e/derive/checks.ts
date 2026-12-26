@@ -41,7 +41,15 @@ function classChecks(x: Ctx, k: ClassView, { styleActive, style2, deftExplorer: 
   if (subclassActive && subclass!.picks) {
     const want = picksAt(subclass!.picks, level);
     const have = c.subclassPicks.filter((p) => subclass!.picks!.options.some((o) => o.id === p)).length;
-    if (have !== want) warnings.push({ level: have > want ? "error" : "warn", tab: "class", section: sec("subclass"), text: `${subclass!.picks.label}: ${have} of ${want} chosen.`, info: overLimit(levelLimit(subclass!.picks.label, CL.name, level, want), have, want) });
+    // separate choices (the Hunter's techniques): each reached one needs its own pick
+    const groups = (subclass!.picks.groups ?? []).filter((g) => level >= g.level);
+    const inGroup = (g: string) => subclass!.picks!.options.filter((o) => o.group === g && c.subclassPicks.includes(o.id)).length;
+    if (groups.length) {
+      for (const g of groups) {
+        const n = inGroup(g.id);
+        if (n !== 1) warnings.push({ level: n > 1 ? "error" : "warn", tab: "class", section: sec("subclass"), text: `${g.label}: ${n} of 1 chosen.`, info: overLimit(levelLimit(g.label, CL.name, level, 1), n, 1) });
+      }
+    } else if (have !== want) warnings.push({ level: have > want ? "error" : "warn", tab: "class", section: sec("subclass"), text: `${subclass!.picks.label}: ${have} of ${want} chosen.`, info: overLimit(levelLimit(subclass!.picks.label, CL.name, level, want), have, want) });
     if (subclass!.picks.rule === "meleeAndRanged" && have === 2) {
       const ranged = pickedWeapons.filter((n) => weaponByName(n)?.ranged).length;
       if (ranged !== 1) warnings.push({ level: "error", tab: "class", section: sec("subclass"), text: `${subclass!.picks.label}: choose one melee and one ranged weapon.` });
@@ -71,6 +79,7 @@ function classChecks(x: Ctx, k: ClassView, { styleActive, style2, deftExplorer: 
     if (!FAVORED_ENEMIES.includes(c.favoredEnemy2) || c.favoredEnemy2 === c.favoredEnemy) warnings.push({ level: "warn", tab: "class", section: sec("ranger"), text: "Choose a second favored enemy (6th level)." });
     if (!c.favoredTerrain2 || c.favoredTerrain2 === c.favoredTerrain) warnings.push({ level: "warn", tab: "class", section: sec("ranger"), text: "Choose a second favored terrain (6th level)." });
     if (level >= 10 && (!c.favoredTerrain3 || [c.favoredTerrain, c.favoredTerrain2].includes(c.favoredTerrain3))) warnings.push({ level: "warn", tab: "class", section: sec("ranger"), text: "Choose a third favored terrain (10th level)." });
+    if (level >= 14 && (!FAVORED_ENEMIES.includes(c.favoredEnemy3) || [c.favoredEnemy, c.favoredEnemy2].includes(c.favoredEnemy3))) warnings.push({ level: "warn", tab: "class", section: sec("ranger"), text: "Choose a third favored enemy (14th level)." });
   }
   // Champion 10th: Additional Fighting Style
   if (style2 !== undefined && subclassActive && subclass!.id === "champion" && level >= 10 && (!c.fightingStyle2 || c.fightingStyle2 === c.fightingStyle))

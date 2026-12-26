@@ -4,7 +4,7 @@ import type { Spell } from "../data/spells";
 import { spellLimit } from "../data/classes";
 import { featIn, inBooks, onClassList } from "../rules";
 import { BOOK_NAMES, ORD, classPicks, type ClassPicks, type ClassView, type Ctx } from "./context";
-import { MI_ABILITY, classSection, secretsAt, type Breakdown, type BreakdownLine, type FeatEntry, type SpellRow } from "./types";
+import { ARCANUM_LEVELS, MI_ABILITY, arcanaAt, classSection, masteryAt, secretsAt, signatureAt, type Breakdown, type BreakdownLine, type FeatEntry, type SpellRow } from "./types";
 import type { Items } from "./items";
 import { levelLimit, overLimit } from "./overLimit";
 
@@ -37,7 +37,7 @@ function classSpells(x: Ctx, k: ClassView, style: string, mods: AbilityScores, {
   const slots = SP && level >= SP.startLevel ? SP.slots[level] : [];
   const maxSpellLevel = slots.length;
   const cantripLimit = SP ? (SP.cantrips[level] ?? 0) : 0;
-  // Magical Secrets (bard 10th) are two of the Spells Known: the rest is the bard list.
+  // Magical Secrets (bard 10th, 14th, 18th) are part of the Spells Known: the rest is the bard list.
   const secrets = secretsAt(is2014 ? CL.id : "", subclassActive ? subclass!.id : "", level);
   const secretsLimit = secrets.fromClass + secrets.fromLore;
   const preparedLimit = SP ? spellLimit(SP, level, mods[castAbility]) - secrets.fromClass : 0;
@@ -53,7 +53,7 @@ function classSpells(x: Ctx, k: ClassView, style: string, mods: AbilityScores, {
       preparedLines.push({ label: SP.formula === "half" ? `Half your ${casterName} level` : `Your ${casterName} level`, note: SP.formula === "half" ? `${level} ÷ 2, rounded down` : undefined, value: lv });
       if (mods[castAbility] + lv < 1) preparedLines.push({ label: "At least 1 spell", value: 1 - (mods[castAbility] + lv) });
     }
-    if (secrets.fromClass) preparedLines.push({ label: "Magical Secrets", note: "Two of your spells known come from any class", value: -secrets.fromClass });
+    if (secrets.fromClass) preparedLines.push({ label: "Magical Secrets", note: `${{ 2: "Two", 4: "Four", 6: "Six" }[secrets.fromClass]} of your spells known come from any class`, value: -secrets.fromClass });
   }
   const preparedBd: Breakdown = { title: SP?.label === "Prepared" ? "Spells you can prepare" : "Spells known", lines: preparedLines, total: String(preparedLimit), notes: [] };
   const spellbookBd: Breakdown = { title: "Spellbook", lines: SP?.spellbook ? [tableLine("Spells in your spellbook at this level", spellbookLimit)] : [], total: String(spellbookLimit), notes: [] };
@@ -72,7 +72,13 @@ function classSpells(x: Ctx, k: ClassView, style: string, mods: AbilityScores, {
 
   const spellRows: SpellRow[] = [];
   c.cantrips.forEach((n) => spellRows.push(casterRow(n, CL.name, "Cantrip", castAbility)));
-  c.prepared.forEach((n) => spellRows.push(casterRow(n, CL.name, "Prepared", castAbility)));
+  // Wizard: Spell Mastery (18th) and Signature Spells (20th); warlock: Mystic Arcanum (11th on)
+  const mastery = is2014 && masteryAt(CL.id, level) ? c.spellMastery.slice(0, 2) : [];
+  const signature = is2014 && signatureAt(CL.id, level) ? c.signatureSpells.slice(0, 2) : [];
+  const arcana = is2014 ? arcanaAt(CL.id, level) : 0;
+  c.prepared.forEach((n) => spellRows.push(casterRow(n, CL.name, "Prepared", castAbility, mastery.includes(n) ? "At will at its lowest level (Spell Mastery)" : undefined)));
+  signature.filter(Boolean).forEach((n) => spellRows.push(casterRow(n, "Signature Spells", "Always", castAbility, "1 / Short Rest without a slot")));
+  c.arcanum.slice(0, arcana).filter(Boolean).forEach((n) => spellRows.push(casterRow(n, "Mystic Arcanum", "Always", castAbility, "1 / Long Rest without a slot")));
   (c.secrets ?? []).slice(0, secretsLimit).forEach((n) => spellRows.push(casterRow(n, "Magical Secrets", "Always", castAbility)));
   if (subclassActive) {
     const always = is2014 && SP?.label === "Known" ? "known" : "always prepared";
@@ -139,6 +145,28 @@ function classSpells(x: Ctx, k: ClassView, style: string, mods: AbilityScores, {
       else if (!inBooks(books, s.book)) warnings.push({ level: "error", tab: "class", section: sec("secrets"), text: `Magical Secrets: ${n} needs ${BOOK_NAMES[s.book] ?? s.book}, which isn't allowed.` });
       else if ([...c.cantrips, ...c.prepared].includes(n)) warnings.push({ level: "warn", tab: "class", section: sec("secrets"), text: `Magical Secrets: you already know ${n} as a bard spell; pick another.` });
     }
+    // Mystic Arcanum: one warlock spell of each level, 6th to 9th
+    for (let i = 0; i < arcana; i++) {
+      const lv = 6 + i;
+      const n = c.arcanum[i];
+      const at = { tab: "class", section: sec("arcanum") } as const;
+      const s = n ? R.getSpell(n) : undefined;
+      if (!n) warnings.push({ level: "warn", ...at, text: `Mystic Arcanum: choose ${lv === 8 ? "an" : "a"} ${ORD[lv]}-level warlock spell (warlock ${ARCANUM_LEVELS[i]}).` });
+      else if (!s || s.level !== lv || !onList(s)) warnings.push({ level: "error", ...at, text: `Mystic Arcanum: ${n} isn't ${lv === 8 ? "an" : "a"} ${ORD[lv]}-level warlock spell you can choose.` });
+    }
+    // Spell Mastery and Signature Spells: from the spellbook, of the right level
+    const fromBook = (what: string, section: string, picks: string[], levels: number[]) =>
+      levels.forEach((lv, i) => {
+        const n = picks[i];
+        const at = { tab: "class", section: sec(section) } as const;
+        if (!n) warnings.push({ level: "warn", ...at, text: `${what}: choose a ${ORD[lv]}-level spell from your spellbook.` });
+        else if (R.getSpell(n)?.level !== lv || !c.spellbook.includes(n)) warnings.push({ level: "error", ...at, text: `${what}: ${n} isn't a ${ORD[lv]}-level spell in your spellbook.` });
+        else if (picks.indexOf(n) !== i) warnings.push({ level: "error", ...at, text: `${what}: ${n} is chosen twice.` });
+        else if (what === "Spell Mastery" && !c.prepared.includes(n)) warnings.push({ level: "info", tab: "spells", section: sec("your-spells"), text: `Spell Mastery: prepare ${n} to cast it without a slot.` });
+        else if (what === "Signature Spells" && c.prepared.includes(n)) warnings.push({ level: "info", tab: "spells", section: sec("your-spells"), text: `${n} is always prepared as a Signature Spell; you can prepare another spell instead.` });
+      });
+    if (is2014 && masteryAt(CL.id, level)) fromBook("Spell Mastery", "spell-mastery", c.spellMastery, [1, 2]);
+    if (is2014 && signatureAt(CL.id, level)) fromBook("Signature Spells", "signature-spells", c.signatureSpells, [3, 3]);
   } else if (c.cantrips.length || c.prepared.length) {
     warnings.push({ level: "warn", tab: "spells", section: sec("your-spells"), text: `${CL.name}s don't cast spells at level ${level}; remove the chosen spells.` });
   }
@@ -147,10 +175,12 @@ function classSpells(x: Ctx, k: ClassView, style: string, mods: AbilityScores, {
       const s = R.getSpell(n);
       return s && !subclass!.spellSchools!.includes(s.school);
     });
-    if (off.length > 1)
-      warnings.push({ level: "warn", tab: "spells", section: sec("your-spells"), text: `${subclass!.name}: only one of your spells may be from outside ${subclass!.spellSchools.join(" and ")} at this level (${off.join(", ")}).` });
+    // one of the 3rd-level picks, and those of 8th, 14th and 20th level, may be from any school (PHB p75, p98)
+    const free = 1 + (is2014 ? [8, 14, 20].filter((l) => level >= l).length : 0);
+    if (off.length > free)
+      warnings.push({ level: "warn", tab: "spells", section: sec("your-spells"), text: `${subclass!.name}: only ${["", "one", "two", "three", "four"][free]} of your spells may be from outside ${subclass!.spellSchools.join(" and ")} at this level (${off.join(", ")}).` });
   }
-  const alwaysNames = new Set(allRows.filter((r) => r.kind === "Always" && r.source !== "Magical Secrets").map((r) => r.name));
+  const alwaysNames = new Set(allRows.filter((r) => r.kind === "Always" && !["Magical Secrets", "Signature Spells", "Mystic Arcanum"].includes(r.source)).map((r) => r.name));
   for (const n of [...c.prepared, ...c.cantrips]) if (alwaysNames.has(n)) warnings.push({ level: "warn", tab: "spells", section: sec("your-spells"), text: `${n} is already granted by your subclass; choose another spell.` });
   if (CL.sorcery && level >= metamagicLevel) {
     if (c.metamagic.length !== metamagicLimit)

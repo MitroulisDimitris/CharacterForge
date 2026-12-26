@@ -29,6 +29,25 @@ export interface LevelFeature extends Feature {
   replaces?: string;
   /** Level-dependent detail put in front of the text (e.g. "3 rages, +2 damage"). */
   dyn?: (level: number) => string;
+  /** Words of the text or uses that change from a class level (data2014/grow.ts). */
+  grow?: { text?: Grow[]; uses?: Grow[] };
+}
+/** From this class level, these words become those. */
+export type Grow = [level: number, from: string, to: string];
+const grown = (s: string, rules: Grow[] | undefined, level: number) => (rules ?? []).reduce((t, [at, from, to]) => (level >= at ? t.split(from).join(to) : t), s);
+/** A feature's own words at a class level, without the `dyn` part in front. */
+export const wordsAt = (f: LevelFeature, level: number) => grown(f.text, f.grow?.text, level);
+/** A feature's whole text at a class level. */
+export const textAt = (f: LevelFeature, level: number) => (f.dyn ? f.dyn(level) : "") + wordsAt(f, level);
+export const usesAt = (f: LevelFeature, level: number) => (f.uses === undefined ? undefined : grown(f.uses, f.grow?.uses, level));
+
+/** What a feature already gained gets at this class level (a bigger number, other words, more uses), or "". */
+export function growthAt(f: LevelFeature, level: number): string {
+  if (f.level >= level) return "";
+  const lead = f.dyn && f.dyn(level) !== f.dyn(level - 1) ? f.dyn(level).trim() : "";
+  const words = wordsAt(f, level) !== wordsAt(f, level - 1) ? wordsAt(f, level) : "";
+  const uses = usesAt(f, level) !== usesAt(f, level - 1) ? `Uses: ${usesAt(f, level)}.` : "";
+  return [lead, words, uses].filter(Boolean).join(" ");
 }
 
 export interface Metamagic {
@@ -57,7 +76,9 @@ export interface SubclassPicks {
   /** How many picks at each level (index = level). */
   count: number[];
   /** `level`: only from that class level (Rune Knight's Hill and Storm runes at 7th, 6th-level disciplines). */
-  options: { id: string; name: string; text: string; level?: number }[];
+  options: { id: string; name: string; text: string; level?: number; group?: string }[];
+  /** Separate choices made at different levels, one pick each (the Hunter's three, the Totem Warrior's two). */
+  groups?: { id: string; label: string; level: number }[];
   /** The picks are weapons: "weapon" = proficiency; "monkWeapon" = proficiency + counts as a monk weapon (Kensei). */
   grants?: "weapon" | "monkWeapon";
   /** Kensei: one melee and one ranged pick. */

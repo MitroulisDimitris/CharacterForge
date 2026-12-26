@@ -169,7 +169,15 @@ if (process.argv.includes("compare")) {
       if (JSON.stringify(a) === JSON.stringify(b)) continue;
     }
     diff++;
-    if (diff <= 5) {
+    // `--each`: one line per value that changed, for every sheet
+    if (process.argv.includes("--each")) {
+      const walk = (a: unknown, b: unknown, at: string) => {
+        if (JSON.stringify(a) === JSON.stringify(b)) return;
+        if (a && b && typeof a === "object" && typeof b === "object") for (const x of new Set([...Object.keys(a), ...Object.keys(b)])) walk((a as Record<string, unknown>)[x], (b as Record<string, unknown>)[x], `${at}.${x}`);
+        else console.log(`${k} ${at}: ${JSON.stringify(a)?.slice(0, 300)} -> ${JSON.stringify(b)?.slice(0, 300)}`);
+      };
+      walk(JSON.parse(before[k] ?? "{}"), JSON.parse(v), "");
+    } else if (diff <= 5) {
       const a = JSON.parse(before[k] ?? "{}"), b = JSON.parse(v);
       const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((x) => JSON.stringify(a[x]) !== JSON.stringify(b[x]));
       console.log(`DIFF ${k}: ${keys.join(", ")}`);

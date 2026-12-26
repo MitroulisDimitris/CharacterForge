@@ -92,6 +92,15 @@ export function skillsAndSaves(x: Ctx, k: ClassView, { feats, featTab, featSecti
     saveProfs.add(a);
     saveFrom[a] ??= "Resilient (feat)";
   }
+  // Monk 14, Diamond Soul: every save; rogue 15, Slippery Mind: Wisdom (PHB p79, p96)
+  if (is2014)
+    for (const v of [k, ...more]) {
+      const [gets, from]: [readonly Ability[], string] = v.def.id === "monk" && v.level >= 14 ? [ABILITIES, "Diamond Soul"] : v.def.id === "rogue" && v.level >= 15 ? [["WIS"], "Slippery Mind"] : [[], ""];
+      for (const a of gets) {
+        saveProfs.add(a);
+        saveFrom[a] ??= from;
+      }
+    }
   // Paladin's Aura of Protection (6th): + CHA modifier (min +1) to the paladin's own saves too
   const aura = is2014 && [k, ...more].some((v) => v.def.id === "paladin" && v.level >= 6) ? Math.max(1, mods.CHA) : 0;
   const saves = ABILITIES.map((a) => {

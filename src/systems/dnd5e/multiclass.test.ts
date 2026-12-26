@@ -23,8 +23,8 @@ const mc = (order: string[], patch: Partial<Character> = {}, base: Partial<Chara
 const times = (id: string, n: number) => Array.from({ length: n }, () => id);
 
 describe("multiclassing tables", () => {
-  it("the Multiclass Spellcaster table matches the full caster table for levels 1-10", () => {
-    for (let l = 1; l <= 10; l++) expect(MC_SLOTS[l]).toEqual(FULL_SLOTS[l]);
+  it("the Multiclass Spellcaster table matches the full caster table for levels 1-20", () => {
+    for (let l = 1; l <= 20; l++) expect(MC_SLOTS[l]).toEqual(FULL_SLOTS[l]);
     expect(MC_SLOTS[20]).toEqual([4, 3, 3, 3, 3, 2, 2, 1, 1]);
   });
   it("caster levels: full, half down, third down, artificer half up", () => {
@@ -138,7 +138,7 @@ describe("multiclass characters", () => {
   it("Fighter 5 / Ranger 5: Extra Attack doesn't add up", () => {
     const d = deriveCharacter(mc([...times("fighter", 5), ...times("ranger", 5)]), ALL);
     const ranger = d.featureGroups.find((g) => g.title === "Ranger Features")!;
-    expect(ranger.items.find((f) => f.name === "Extra Attack")!.text).toMatch(/still attack only twice/);
+    expect(ranger.items.find((f) => f.name === "Extra Attack")!.text).toMatch(/only the better one counts/);
   });
 
   it("an added Fighter gives martial weapons and its Fighting Style", () => {

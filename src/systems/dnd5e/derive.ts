@@ -28,7 +28,7 @@ import { carrying } from "./derive/carrying";
 import { choiceChecks } from "./derive/checks";
 import { classLine, mergeSlots } from "./multiclass";
 export type { Breakdown, BreakdownLine, Warning } from "./derive/types";
-export { POINT_BUY_BUDGET, POINT_BUY_COST, STANDARD_ARRAY, asiSection, secretsAt, type Attack, type FeatEntry, type SpellRow } from "./derive/types";
+export { POINT_BUY_BUDGET, POINT_BUY_COST, STANDARD_ARRAY, ARCANUM_LEVELS, asiSection, arcanaAt, masteryAt, secretsAt, signatureAt, type Attack, type FeatEntry, type SpellRow } from "./derive/types";
 
 /** Every book each edition knows about (used when no list is given, e.g. tests). */
 export const ALL_BOOKS: Record<Edition, string[]> = {

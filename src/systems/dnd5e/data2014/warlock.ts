@@ -1,5 +1,5 @@
-// Warlock Pact Boons and Eldritch Invocations available up to 5th level (2014: PHB, Xanathar's,
-// Tasha's), and Artificer infusions up to 5th level. Summaries in our own words.
+// Warlock Pact Boons and Eldritch Invocations (2014: PHB, Xanathar's,
+// Tasha's), and the Artificer's infusions, all levels. Summaries in our own words.
 
 export interface Invocation {
   id: string;
@@ -72,6 +72,14 @@ export const INVOCATIONS: Invocation[] = [
   I("tricksterEscape", "Trickster's Escape", "XGE", "Cast Freedom of Movement on yourself once without a slot (once per Long Rest).", { level: 7 }),
   I("relentlessHex", "Relentless Hex", "XGE", "Bonus Action: teleport up to 30 ft to a space within 5 ft of the creature cursed by your Hex or warlock curse, if you can see it.", { level: 7, hex: true }),
   I("protectionOfTheTalisman", "Protection of the Talisman", "TCE", "When your talisman's wearer fails a saving throw, they can add a d4 (PB times per Long Rest).", { level: 7, pact: "talisman" }),
+  // Level 12 and 15 prerequisites (PHB p110-111, XGE p57, TCE p71)
+  I("lifedrinker", "Lifedrinker", "PHB14", "Your pact weapon's hits deal extra necrotic damage equal to your CHA modifier (min 1).", { level: 12, pact: "blade" }),
+  I("bondOfTheTalisman", "Bond of the Talisman", "TCE", "Action: teleport to the free space closest to your talisman's wearer on the same plane; the wearer can teleport to you the same way (PB times per Long Rest).", { level: 12, pact: "talisman" }),
+  I("chainsOfCarceri", "Chains of Carceri", "PHB14", "Cast Hold Monster at will on a celestial, fiend or elemental, without a slot or material components (once per Long Rest on the same creature).", { level: 15, pact: "chain" }),
+  I("masterOfMyriadForms", "Master of Myriad Forms", "PHB14", "Cast Alter Self at will, without a slot.", { level: 15 }),
+  I("visionsOfDistantRealms", "Visions of Distant Realms", "PHB14", "Cast Arcane Eye at will, without a slot.", { level: 15 }),
+  I("witchSight", "Witch Sight", "PHB14", "See the true form of any shapechanger, or creature hidden by illusion or transmutation magic, within 30 ft in your line of sight.", { level: 15 }),
+  I("shroudOfShadow", "Shroud of Shadow", "XGE", "Cast Invisibility at will, without a slot.", { level: 15 }),
   I("rebukeOfTheTalisman", "Rebuke of the Talisman", "TCE", "Reaction when the talisman's wearer is hit: the attacker takes PB psychic damage and is pushed 10 ft.", { pact: "talisman" }),
 ];
 
@@ -100,5 +108,7 @@ export const INFUSIONS: Infusion[] = [
   { id: "replicate6", name: "Replicate Magic Item (6th-level items)", text: "Boots of elvenkind, cloak of elvenkind (attunement), cloak of the manta ray, eyes of charming (attunement), gloves of thievery, lantern of revealing, pipes of haunting or ring of water walking. Learn it again for another item.", level: 6 },
   { id: "helmOfAwareness", name: "Helm of Awareness", text: "A helmet (attunement): Advantage on initiative, and the wearer can't be surprised while not incapacitated.", level: 10 },
   { id: "replicate10", name: "Replicate Magic Item (10th-level items)", text: "Boots of striding and springing, boots of the winterlands, bracers of archery, brooch of shielding, cloak of protection, eyes of the eagle, gauntlets of ogre power, gloves of missile snaring, gloves of swimming and climbing, hat of disguise, headband of intellect, helm of telepathy, medallion of thoughts, necklace of adaptation, periapt of wound closure, pipes of the sewers, quiver of Ehlonna (no attunement), ring of jumping, ring of mind shielding, slippers of spider climbing or winged boots (all others need attunement). Learn it again for another item.", level: 10 },
+  { id: "arcanePropulsionArmor", name: "Arcane Propulsion Armor", text: "Armor (attunement): +5 ft walking speed, and gauntlets that are magic weapons for an empty hand (1d8 force, thrown 20/60 ft, flying back at once). It can't be removed against the wearer's will, and it replaces missing limbs.", level: 14 },
+  { id: "replicate14", name: "Replicate Magic Item (14th-level items)", text: "Amulet of health, belt of hill giant strength, boots of levitation, boots of speed, bracers of defense, cloak of the bat, dimensional shackles, gem of seeing, horn of blasting, ring of free action, ring of protection or ring of the ram (all need attunement but the shackles and the horn). Learn it again for another item.", level: 14 },
   { id: "returningWeapon", name: "Returning Weapon", text: "A thrown weapon: +1 to hit and damage, and it flies back to your hand." },
 ];

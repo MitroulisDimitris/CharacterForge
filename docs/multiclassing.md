@@ -98,7 +98,7 @@ Keep every existing character valid without a migration:
     examples, sorcerer / warlock slots, artificer rounding), the existing 2014 tests unchanged, browser round on PC
     and phone (level up into a second class, the session switch off and on).
 
-Notes: the app's cap stays at character level 10, so every class level is ≤ 10 and the shared slot table only
+Notes (2026-12-10; since 2026-12-26 the cap is 20 and all 20 rows are used): the app's cap stays at character level 10, so every class level is ≤ 10 and the shared slot table only
 needs the first 10 rows (slots up to 5th level, which the app has). Multiclassing for 2024 / 3.5 / PF2e is out of scope.
 
 ## 5. Status (2026-12-10, user: "now let's do multiclassing. Plan and implement it")

@@ -1,4 +1,4 @@
-// What each 2014 class gains at levels 2-10 (level 1 lives in classes.ts), plus the class-wide
+// What each 2014 class gains at levels 2-10 (level 1 lives in classes.ts, 11-20 in features1120.ts), plus the class-wide
 // numbers that scale with level. Summaries in our own words.
 import type { LevelFeature } from "../data/sorcerer";
 import type { ClassDef } from "../data/classes";
@@ -15,7 +15,7 @@ export const RANGER_STYLES = ["archery", "defense", "dueling", "twoWeapon", "bli
 /** Per-class additions: features at 2-5, level-1 feature text that scales, and class numbers. */
 export const LEVELS: Record<string, { features: LevelFeature[]; dyn?: Record<string, (level: number) => string>; extra?: Partial<ClassDef> }> = {
   barbarian: {
-    dyn: { Rage: (l) => `${TABLES.barbarian.rages[l]} rages per Long Rest, +${TABLES.barbarian.rageDamage[l]} damage. ` },
+    dyn: { Rage: (l) => `${TABLES.barbarian.rages[l] >= 99 ? "Unlimited rages" : `${TABLES.barbarian.rages[l]} rages per Long Rest`}, +${TABLES.barbarian.rageDamage[l]} damage. ` },
     features: [
       F("Barbarian", 2, "Reckless Attack", "On your first attack of a turn you can attack recklessly: Advantage on STR melee attacks this turn, but attacks against you have Advantage until your next turn."),
       F("Barbarian", 2, "Danger Sense", "Advantage on DEX saves against effects you can see (traps, spells), unless Blinded, Deafened or Incapacitated."),
@@ -26,7 +26,7 @@ export const LEVELS: Record<string, { features: LevelFeature[]; dyn?: Record<str
       F("Barbarian", 5, "Fast Movement", "+10 ft speed while you aren't wearing heavy armor."),
       F("Barbarian", 7, "Feral Instinct", "Advantage on initiative rolls. If you're surprised at the start of combat and not incapacitated, you can act normally on your first turn, but only if you enter your rage before doing anything else."),
       T("Barbarian", 7, "Instinctive Pounce", "As part of the Bonus Action to enter your rage, you can move up to half your speed."),
-      F("Barbarian", 9, "Brutal Critical", "on a critical hit with a melee attack, when you roll the extra damage.", { dyn: (l) => `Roll ${TABLES.barbarian.brutalCriticalDice[l]} additional weapon damage die ` }),
+      F("Barbarian", 9, "Brutal Critical", "on a critical hit with a melee attack, when you roll the extra damage.", { dyn: (l) => `Roll ${TABLES.barbarian.brutalCriticalDice[l]} additional weapon damage ${TABLES.barbarian.brutalCriticalDice[l] > 1 ? "dice" : "die"} ` }),
       T("Barbarian", 10, "Primal Knowledge (10th)", "Proficiency in one more skill from the barbarian list (add it on the Skills tab)."),
     ],
     extra: { speedBonus: (l, armor) => (l >= 5 && armor !== "heavy" ? 10 : 0) },
@@ -50,7 +50,7 @@ export const LEVELS: Record<string, { features: LevelFeature[]; dyn?: Record<str
   },
   cleric: {
     features: [
-      F("Cleric", 2, "Channel Divinity", "Channel divine energy: Turn Undead (undead within 30 ft that fail a WIS save flee for 1 minute) or your domain's option. Uses come back on a Short or Long Rest.", { uses: "1 / Short Rest", dyn: (l) => `${TABLES.cleric.channelDivinity[l] === 2 ? "Twice" : "Once"} per rest. ` }),
+      F("Cleric", 2, "Channel Divinity", "Channel divine energy: Turn Undead (undead within 30 ft that fail a WIS save flee for 1 minute) or your domain's option. Uses come back on a Short or Long Rest.", { uses: "1 / Short Rest", dyn: (l) => `${["", "Once", "Twice", "Three times"][TABLES.cleric.channelDivinity[l]]} per rest. ` }),
       T("Cleric", 2, "Harness Divine Power", "Bonus Action: spend a Channel Divinity to regain a spell slot of up to half your PB (round up).", { uses: "1 / Long Rest" }),
       ASI("Cleric"),
       T("Cleric", 4, "Cantrip Versatility", "At each Ability Score Improvement, you can swap a cleric cantrip."),

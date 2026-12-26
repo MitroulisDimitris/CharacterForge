@@ -64,13 +64,18 @@ export function abilityScores(x: Ctx, k: ClassView, feats: FeatEntry[]) {
     }
   }
 
+  // Barbarian 20, Primal Champion: +4 Strength and Constitution, and their maximum is 24 (PHB p49)
+  const champion = is2014 && CL.id === "barbarian" && k.level >= 20;
+  const cap = (a: Ability) => (champion && (a === "STR" || a === "CON") ? 24 : 20);
+  if (champion) (["STR", "CON"] as Ability[]).forEach((a) => addBonus(a, 4, "Primal Champion"));
+
   const scores = {} as AbilityScores;
   const mods = {} as AbilityScores;
   for (const a of ABILITIES) {
     const raw = c.base[a] + bonuses[a].reduce((s, b) => s + b.amount, 0);
-    scores[a] = Math.min(20, raw);
+    scores[a] = Math.min(cap(a), raw);
     mods[a] = mod(scores[a]);
-    if (raw > 20) warnings.push({ level: "warn", tab: "abilities", section: "ability-scores", text: `${ABILITY_NAMES[a]} would be ${raw}; ability scores cap at 20, so ${raw - 20} point(s) are wasted.` });
+    if (raw > cap(a)) warnings.push({ level: "warn", tab: "abilities", section: "ability-scores", text: `${ABILITY_NAMES[a]} would be ${raw}; ability scores cap at ${cap(a)}, so ${raw - cap(a)} point(s) are wasted.` });
   }
 
   // ---------- equipped magic items (REQUIREMENTS 4.5a) ----------
@@ -82,9 +87,9 @@ export function abilityScores(x: Ctx, k: ClassView, feats: FeatEntry[]) {
   const abilityBd = {} as Record<Ability, Breakdown>;
   for (const a of ABILITIES) {
     const raw = c.base[a] + bonuses[a].reduce((s, b) => s + b.amount, 0);
-    const capped = Math.min(20, raw);
+    const capped = Math.min(cap(a), raw);
     const lines: BreakdownLine[] = [{ label: "Base score", note: METHOD_NAME[c.abilityMethod], value: c.base[a] }, ...bonuses[a].map((b) => ({ label: b.from, value: b.amount }))];
-    if (raw > 20) lines.push({ label: "Scores stop at 20", value: 20 - raw });
+    if (raw > cap(a)) lines.push({ label: `Scores stop at ${cap(a)}`, value: cap(a) - raw });
     if (scores[a] !== capped) lines.push({ label: scoreFrom[a] ?? "Item", note: `Sets your score to ${scores[a]} when that is higher`, value: scores[a] - capped });
     abilityBd[a] = { title: `${ABILITY_NAMES[a]} score`, lines, total: String(scores[a]), notes: [`Modifier: (score − 10) ÷ 2, rounded down = ${signed(mods[a])}`] };
   }

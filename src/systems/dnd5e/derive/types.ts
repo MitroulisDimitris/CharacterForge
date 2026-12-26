@@ -59,12 +59,22 @@ export interface Attack {
   via?: "ranged" | "melee" | "area";
 }
 
-/** Bard spells from any class: Magical Secrets (2 at 10th, part of Spells Known) and the College of Lore's Additional
+/** Bard spells from any class: Magical Secrets (2 at 10th, 4 at 14th, 6 at 18th, part of Spells Known) and the College of Lore's Additional
  *  Magical Secrets (2 at 6th, on top). PHB p54-55. */
 export const secretsAt = (cls: string, subclass: string, level: number) => ({
-  fromClass: cls === "bard" && level >= 10 ? 2 : 0,
+  fromClass: cls === "bard" ? (level >= 18 ? 6 : level >= 14 ? 4 : level >= 10 ? 2 : 0) : 0,
   fromLore: cls === "bard" && subclass === "lore" && level >= 6 ? 2 : 0,
 });
+
+/** Mystic Arcanum (PHB p108): a warlock's 6th-, 7th-, 8th- and 9th-level spells, from warlock 11, 13, 15 and 17.
+ *  `Character.arcanum[i]` holds the one of spell level 6 + i. */
+export const ARCANUM_LEVELS = [11, 13, 15, 17];
+export const arcanaAt = (cls: string, level: number) => (cls === "warlock" ? ARCANUM_LEVELS.filter((l) => level >= l).length : 0);
+/** Wizard 18: Spell Mastery (a 1st- and a 2nd-level spell). Wizard 20: Signature Spells (two 3rd-level ones). PHB p115. */
+export const masteryAt = (cls: string, level: number) => cls === "wizard" && level >= 18;
+export const signatureAt = (cls: string, level: number) => cls === "wizard" && level >= 20;
+/** Favored enemies of a PHB ranger: 1, 2 from 6th, 3 from 14th. */
+export const enemiesAt = (level: number) => (level >= 14 ? 3 : level >= 6 ? 2 : 1);
 
 /** Where an ASI level's card is on the Abilities tab (4th keeps the old "feat" id). */
 export const asiSection = (level: number, cls?: string) => `${cls ? `${cls}-` : ""}${level === 4 ? "feat" : `feat-${level}`}`;

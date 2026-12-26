@@ -179,7 +179,9 @@ export const levelLabel = (l: number) => (l === 0 ? "Cantrip" : ["1st", "2nd", "
 export function cantripDamage(spell: Spell, charLevel: number): string | undefined {
   if (!spell.damage) return undefined;
   if (!spell.scales || charLevel < 5) return spell.damage;
-  return spell.damage.replace(/^1d(\d+)/, "2d$1");
+  // two dice at 5th level, three at 11th, four at 17th ("1d8 Necrotic (1d12 if hurt)": both)
+  const n = charLevel >= 17 ? 4 : charLevel >= 11 ? 3 : 2;
+  return spell.damage.replace(/\b1d(\d+)/g, `${n}d$1`);
 }
 
 export const castingTimeLabel = (t: string) =>

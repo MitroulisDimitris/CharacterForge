@@ -1,4 +1,5 @@
-// The 2014 class tables for levels 1-10, read off the book pages (task 1 of docs/levels-6-10.md, 2026-12-03).
+// The 2014 class tables for levels 1-20 (1-10: docs/levels-6-10.md, 2026-12-03; 11-20: docs/levels-11-20.md,
+// 2026-12-26, from src/data/classTables.json, which was read off the same pages; classTables.test.ts compares the two).
 // Every array is indexed by class level (index 0 = level 0, unused), the same shape as the `spell` blocks in
 // classes.ts, so the engine can read them directly. Slots: index = character level, value = slots per spell level
 // (1st first). Checked against the page images (reference/books/tables610/*.png): PHB p47 Barbarian, p53 Bard, p57
@@ -6,113 +7,122 @@
 // Sorcerer, p106 Warlock, p113 Wizard; TCE p10 Artificer, p43-44 Psi Warrior and Rune Knight. classes.test checks
 // levels 1-5 against the numbers the app already had (verified 2026-11-10).
 
-export const TABLE_MAX_LEVEL = 10;
+export const TABLE_MAX_LEVEL = 20;
 
 /** Proficiency bonus by level (every class table). */
-export const PROFICIENCY = [0, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4];
+export const PROFICIENCY = [0, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6];
 
 /** Bard, Cleric, Druid, Sorcerer, Wizard (identical columns in all five tables). */
-export const FULL_SLOTS = [[], [2], [3], [4, 2], [4, 3], [4, 3, 2], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 2], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2]];
+export const FULL_SLOTS = [[], [2], [3], [4, 2], [4, 3], [4, 3, 2], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 2], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2],
+  [4, 3, 3, 3, 2, 1], [4, 3, 3, 3, 2, 1], [4, 3, 3, 3, 2, 1, 1], [4, 3, 3, 3, 2, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1, 1], [4, 3, 3, 3, 3, 1, 1, 1, 1], [4, 3, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 3, 2, 2, 1, 1],
+];
 /** Paladin and Ranger. */
-export const HALF_SLOTS = [[], [], [2], [3], [3], [4, 2], [4, 2], [4, 3], [4, 3], [4, 3, 2], [4, 3, 2]];
+export const HALF_SLOTS = [[], [], [2], [3], [3], [4, 2], [4, 2], [4, 3], [4, 3], [4, 3, 2], [4, 3, 2],
+  [4, 3, 3], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 1], [4, 3, 3, 2], [4, 3, 3, 2], [4, 3, 3, 3, 1], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2], [4, 3, 3, 3, 2],
+];
 /** Artificer (half caster, but slots from 1st level). */
-export const ARTIFICER_SLOTS = [[], [2], [2], [3], [3], [4, 2], [4, 2], [4, 3], [4, 3], [4, 3, 2], [4, 3, 2]];
+export const ARTIFICER_SLOTS = [[], [2], [2], [3], [3], [4, 2], [4, 2], [4, 3], [4, 3], [4, 3, 2], [4, 3, 2],
+  [4, 3, 3], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 1], [4, 3, 3, 2], [4, 3, 3, 2], [4, 3, 3, 3, 1], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2], [4, 3, 3, 3, 2],
+];
 /** Eldritch Knight and Arcane Trickster (by fighter / rogue level, from 3rd). */
-export const THIRD_SLOTS = [[], [], [], [2], [3], [3], [3], [4, 2], [4, 2], [4, 2], [4, 3]];
+export const THIRD_SLOTS = [[], [], [], [2], [3], [3], [3], [4, 2], [4, 2], [4, 2], [4, 3],
+  [4, 3], [4, 3], [4, 3, 2], [4, 3, 2], [4, 3, 2], [4, 3, 3], [4, 3, 3], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 1],
+];
 
 export const TABLES = {
   barbarian: {
-    rages: [0, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4],
-    rageDamage: [0, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3],
-    brutalCriticalDice: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1],
+    /** 99 = unlimited (20th). */
+    rages: [0, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 99],
+    rageDamage: [0, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4],
+    brutalCriticalDice: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3],
   },
   bard: {
-    cantrips: [0, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4],
-    known: [0, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14],
+    cantrips: [0, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+    known: [0, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 15, 16, 18, 19, 19, 20, 22, 22, 22],
     slots: FULL_SLOTS,
-    inspirationDie: [0, 6, 6, 6, 6, 8, 8, 8, 8, 8, 10],
-    songOfRestDie: [0, 0, 6, 6, 6, 6, 6, 6, 6, 8, 8],
+    inspirationDie: [0, 6, 6, 6, 6, 8, 8, 8, 8, 8, 10, 10, 10, 10, 10, 12, 12, 12, 12, 12, 12],
+    songOfRestDie: [0, 0, 6, 6, 6, 6, 6, 6, 6, 8, 8, 8, 8, 10, 10, 10, 10, 12, 12, 12, 12],
   },
   cleric: {
-    cantrips: [0, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5],
+    cantrips: [0, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
     slots: FULL_SLOTS,
-    channelDivinity: [0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2],
+    channelDivinity: [0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3],
     /** Destroy Undead: the highest CR destroyed (5th: 1/2, 8th: 1). */
-    destroyUndead: ["", "", "", "", "", "1/2", "1/2", "1/2", "1", "1", "1"],
+    destroyUndead: ["", "", "", "", "", "1/2", "1/2", "1/2", "1", "1", "1", "2", "2", "2", "3", "3", "3", "4", "4", "4", "4"],
   },
   druid: {
-    cantrips: [0, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4],
+    cantrips: [0, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
     slots: FULL_SLOTS,
     /** Beast Shapes table (PHB p66): highest CR, and the limit (2nd: no flying or swimming; 4th: no flying; 8th: none). */
-    wildShapeCR: ["", "", "1/4", "1/4", "1/2", "1/2", "1/2", "1/2", "1", "1", "1"],
-    wildShapeLimit: ["", "", "noFlyNoSwim", "noFlyNoSwim", "noFly", "noFly", "noFly", "noFly", "", "", ""],
+    wildShapeCR: ["", "", "1/4", "1/4", "1/2", "1/2", "1/2", "1/2", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1"],
+    wildShapeLimit: ["", "", "noFlyNoSwim", "noFlyNoSwim", "noFly", "noFly", "noFly", "noFly", "", "", "", "", "", "", "", "", "", "", "", "", ""],
   },
   fighter: {
-    asi: [4, 6, 8],
-    indomitable: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1],
-    eldritchKnight: { cantrips: [0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 3], known: [0, 0, 0, 3, 4, 4, 4, 5, 6, 6, 7], slots: THIRD_SLOTS },
-    /** Battle Master (PHB p73, text): dice 4 → 5 at 7th; d8 → d10 at 10th; maneuvers 3, +2 at 7th and 10th. */
-    battleMaster: { dice: [0, 0, 0, 4, 4, 4, 4, 5, 5, 5, 5], die: [0, 0, 0, 8, 8, 8, 8, 8, 8, 8, 10], maneuvers: [0, 0, 0, 3, 3, 3, 3, 5, 5, 5, 7] },
-    /** Arcane Archer (XGE p28, text): two options at 3rd, one more at 7th and 10th. */
-    arcaneShotOptions: [0, 0, 0, 2, 2, 2, 2, 3, 3, 3, 4],
-    /** Psi Warrior (TCE p43): dice = twice the proficiency bonus; d6, d8 from 5th (d10 at 11th). */
-    psionicDie: [0, 0, 0, 6, 6, 8, 8, 8, 8, 8, 8],
-    /** Rune Knight Runes Known (TCE p44): 2 at 3rd, 3 at 7th, 4 at 10th. */
-    runes: [0, 0, 0, 2, 2, 2, 2, 3, 3, 3, 4],
+    asi: [4, 6, 8, 12, 14, 16, 19],
+    indomitable: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3],
+    eldritchKnight: { cantrips: [0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], known: [0, 0, 0, 3, 4, 4, 4, 5, 6, 6, 7, 8, 8, 9, 10, 10, 11, 11, 11, 12, 13], slots: THIRD_SLOTS },
+    /** Battle Master (PHB p73, text): dice 4 → 5 at 7th, 6 at 15th; d8 → d10 at 10th, d12 at 18th; maneuvers 3, +2 at 7th, 10th and 15th. */
+    battleMaster: { dice: [0, 0, 0, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6], die: [0, 0, 0, 8, 8, 8, 8, 8, 8, 8, 10, 10, 10, 10, 10, 10, 10, 10, 12, 12, 12], maneuvers: [0, 0, 0, 3, 3, 3, 3, 5, 5, 5, 7, 7, 7, 7, 7, 9, 9, 9, 9, 9, 9] },
+    /** Arcane Archer (XGE p28, text): two options at 3rd, one more at 7th, 10th, 15th and 18th. */
+    arcaneShotOptions: [0, 0, 0, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 6, 6, 6],
+    /** Psi Warrior (TCE p43): dice = twice the proficiency bonus; d6, d8 from 5th, d10 from 11th, d12 from 17th. */
+    psionicDie: [0, 0, 0, 6, 6, 8, 8, 8, 8, 8, 8, 10, 10, 10, 10, 10, 10, 12, 12, 12, 12],
+    /** Rune Knight Runes Known (TCE p44): 2 at 3rd, 3 at 7th, 4 at 10th, 5 at 15th. */
+    runes: [0, 0, 0, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5],
   },
   monk: {
-    martialArts: [0, 4, 4, 4, 4, 6, 6, 6, 6, 6, 6],
-    ki: [0, 0, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-    unarmoredMovement: [0, 0, 10, 10, 10, 10, 15, 15, 15, 15, 20],
+    martialArts: [0, 4, 4, 4, 4, 6, 6, 6, 6, 6, 6, 8, 8, 8, 8, 8, 8, 10, 10, 10, 10],
+    ki: [0, 0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+    unarmoredMovement: [0, 0, 10, 10, 10, 10, 15, 15, 15, 15, 20, 20, 20, 20, 25, 25, 25, 25, 30, 30, 30],
   },
   paladin: { slots: HALF_SLOTS },
-  ranger: { known: [0, 0, 2, 3, 3, 4, 4, 5, 5, 6, 6], slots: HALF_SLOTS },
+  ranger: { known: [0, 0, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11], slots: HALF_SLOTS },
   rogue: {
-    asi: [4, 8, 10],
-    sneakAttackDice: [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5],
-    arcaneTrickster: { cantrips: [0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 4], known: [0, 0, 0, 3, 4, 4, 4, 5, 6, 6, 7], slots: THIRD_SLOTS },
+    asi: [4, 8, 10, 12, 16, 19],
+    sneakAttackDice: [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10],
+    arcaneTrickster: { cantrips: [0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], known: [0, 0, 0, 3, 4, 4, 4, 5, 6, 6, 7, 8, 8, 9, 10, 10, 11, 11, 11, 12, 13], slots: THIRD_SLOTS },
   },
   sorcerer: {
-    points: [0, 0, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-    cantrips: [0, 4, 4, 4, 5, 5, 5, 5, 5, 5, 6],
-    known: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    points: [0, 0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+    cantrips: [0, 4, 4, 4, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6],
+    known: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13, 13, 14, 14, 15, 15, 15, 15],
     slots: FULL_SLOTS,
-    /** Metamagic: two at 3rd, a third at 10th. */
-    metamagic: [0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 3],
+    /** Metamagic: two at 3rd, a third at 10th, a fourth at 17th. */
+    metamagic: [0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4],
   },
   warlock: {
-    cantrips: [0, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4],
-    known: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10],
-    pactSlots: [0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2],
-    pactSlotLevel: [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5],
-    invocations: [0, 0, 2, 2, 2, 3, 3, 4, 4, 5, 5],
+    cantrips: [0, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+    known: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15],
+    pactSlots: [0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4],
+    pactSlotLevel: [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
+    invocations: [0, 0, 2, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8],
   },
   wizard: {
-    cantrips: [0, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5],
+    cantrips: [0, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
     slots: FULL_SLOTS,
     /** Spellbook: six at 1st, two more each level. */
-    spellbook: [0, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24],
+    spellbook: [0, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44],
   },
   artificer: {
-    infusionsKnown: [0, 0, 4, 4, 4, 4, 6, 6, 6, 6, 8],
-    infusedItems: [0, 0, 2, 2, 2, 2, 3, 3, 3, 3, 4],
-    cantrips: [0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3],
+    infusionsKnown: [0, 0, 4, 4, 4, 4, 6, 6, 6, 6, 8, 8, 8, 8, 10, 10, 10, 10, 12, 12, 12],
+    infusedItems: [0, 0, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6],
+    cantrips: [0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4],
     slots: ARTIFICER_SLOTS,
   },
 } as const;
 
-/** Every class gets an Ability Score Improvement at 4th and 8th; Fighter also at 6th, Rogue also at 10th. */
-export const asiLevels = (cls: string): number[] => (cls === "fighter" ? [4, 6, 8] : cls === "rogue" ? [4, 8, 10] : [4, 8]);
+/** Every class gets an Ability Score Improvement at 4th, 8th, 12th, 16th and 19th; Fighter also at 6th and 14th, Rogue at 10th. */
+export const asiLevels = (cls: string): readonly number[] => (cls === "fighter" ? TABLES.fighter.asi : cls === "rogue" ? TABLES.rogue.asi : [4, 8, 12, 16, 19]);
 
 /**
- * Subclass spells gained at class level 7 and 9 (paladin oaths, ranger subclasses and artificer specialists: 9th only,
+ * Subclass spells gained at class level 7 and 9, and 13 and 17 for the half casters (paladin oaths, ranger subclasses and artificer specialists: 9th, 13th and 17th,
  * their 3rd-level spells). Names as in the books. Checked on the page or from clean text with every name readable:
  * PHB p59-63 domains, p68 Circle of the Land, p86-88 oaths, p108-110 patrons; XGE p18 Forge, p20 Grave, p38-39 oaths,
  * p42-43 rangers, p54-55 patrons; TCE p14-19 specialists, p31-34 domains, p36 Spores, p40 Wildfire, p53-55 oaths,
  * p58-60 rangers, p67-68 sorcerers, p72-73 patrons. Warlock patrons list spell levels 4 and 5 (learned when the warlock
  * has slots of that level, 7th and 9th); the Genie adds its kind's spells to the Genie spells.
  */
-export const SUBCLASS_SPELLS_7_9: Record<string, Record<string, Partial<Record<7 | 9, string[]>>>> = {
+export const SUBCLASS_SPELLS: Record<string, Record<string, Partial<Record<7 | 9 | 13 | 17, string[]>>>> = {
   cleric: {
     knowledge: { 7: ["arcane eye", "confusion"], 9: ["legend lore", "scrying"] },
     life: { 7: ["death ward", "guardian of faith"], 9: ["mass cure wounds", "raise dead"] },
@@ -140,20 +150,20 @@ export const SUBCLASS_SPELLS_7_9: Record<string, Record<string, Partial<Record<7
     wildfire: { 7: ["aura of life", "fire shield"], 9: ["flame strike", "mass cure wounds"] },
   },
   paladin: {
-    devotion: { 9: ["beacon of hope", "dispel magic"] },
-    ancients: { 9: ["plant growth", "protection from energy"] },
-    vengeance: { 9: ["haste", "protection from energy"] },
-    conquest: { 9: ["bestow curse", "fear"] },
-    redemption: { 9: ["counterspell", "hypnotic pattern"] },
-    glory: { 9: ["haste", "protection from energy"] },
-    watchers: { 9: ["counterspell", "nondetection"] },
+    devotion: { 9: ["beacon of hope", "dispel magic"], 13: ["freedom of movement", "guardian of faith"], 17: ["commune", "flame strike"] },
+    ancients: { 9: ["plant growth", "protection from energy"], 13: ["ice storm", "stoneskin"], 17: ["commune with nature", "tree stride"] },
+    vengeance: { 9: ["haste", "protection from energy"], 13: ["banishment", "dimension door"], 17: ["hold monster", "scrying"] },
+    conquest: { 9: ["bestow curse", "fear"], 13: ["dominate beast", "stoneskin"], 17: ["cloudkill", "dominate person"] },
+    redemption: { 9: ["counterspell", "hypnotic pattern"], 13: ["Otiluke's resilient sphere", "stoneskin"], 17: ["hold monster", "wall of force"] },
+    glory: { 9: ["haste", "protection from energy"], 13: ["compulsion", "freedom of movement"], 17: ["commune", "flame strike"] },
+    watchers: { 9: ["counterspell", "nondetection"], 13: ["aura of purity", "banishment"], 17: ["hold monster", "scrying"] },
   },
   ranger: {
-    gloomStalker: { 9: ["fear"] },
-    horizonWalker: { 9: ["haste"] },
-    monsterSlayer: { 9: ["magic circle"] },
-    feyWanderer: { 9: ["dispel magic"] },
-    swarmkeeper: { 9: ["gaseous form"] },
+    gloomStalker: { 9: ["fear"], 13: ["greater invisibility"], 17: ["seeming"] },
+    horizonWalker: { 9: ["haste"], 13: ["banishment"], 17: ["teleportation circle"] },
+    monsterSlayer: { 9: ["magic circle"], 13: ["banishment"], 17: ["hold monster"] },
+    feyWanderer: { 9: ["dispel magic"], 13: ["dimension door"], 17: ["mislead"] },
+    swarmkeeper: { 9: ["gaseous form"], 13: ["arcane eye"], 17: ["insect plague"] },
   },
   sorcerer: {
     aberrant: { 7: ["Evard's black tentacles", "summon aberration"], 9: ["Rary's telepathic bond", "telekinesis"] },
@@ -173,9 +183,9 @@ export const SUBCLASS_SPELLS_7_9: Record<string, Record<string, Partial<Record<7
     "genie:marid": { 7: ["control water"], 9: ["cone of cold"] },
   },
   artificer: {
-    alchemist: { 9: ["gaseous form", "mass healing word"] },
-    armorer: { 9: ["hypnotic pattern", "lightning bolt"] },
-    artillerist: { 9: ["fireball", "wind wall"] },
-    battleSmith: { 9: ["aura of vitality", "conjure barrage"] },
+    alchemist: { 9: ["gaseous form", "mass healing word"], 13: ["blight", "death ward"], 17: ["cloudkill", "raise dead"] },
+    armorer: { 9: ["hypnotic pattern", "lightning bolt"], 13: ["fire shield", "greater invisibility"], 17: ["passwall", "wall of force"] },
+    artillerist: { 9: ["fireball", "wind wall"], 13: ["ice storm", "wall of fire"], 17: ["cone of cold", "wall of force"] },
+    battleSmith: { 9: ["aura of vitality", "conjure barrage"], 13: ["aura of purity", "fire shield"], 17: ["banishing smite", "mass cure wounds"] },
   },
 };

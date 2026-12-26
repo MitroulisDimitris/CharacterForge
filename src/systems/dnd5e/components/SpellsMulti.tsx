@@ -16,7 +16,7 @@ import { spellAttackRoll } from "../rollSpecs";
 import { asClass, classDerived, classPatch } from "../multiclass";
 import { LearnSpells, MySpells } from "./SpellsTab";
 
-const LEVEL_SECTIONS = ["cantrips", "spells-1", "spells-2", "spells-3", "spells-4", "spells-5"];
+const LEVEL_SECTIONS = ["cantrips", "spells-1", "spells-2", "spells-3", "spells-4", "spells-5", "spells-6", "spells-7", "spells-8", "spells-9"];
 
 export function MultiSpells({ c, d, set }: TabProps<Character, Derived>) {
   const core = "PHB14";

@@ -14,9 +14,9 @@ import { MC_SLOTS, casterLevels } from "./data2014/multiclass";
 /** The fields that belong to one class (everything else is the character's: race, scores, background, hpRolls…). */
 export const SLICE_KEYS = [
   "subclass", "subclassOption", "classSkills", "cantrips", "prepared", "spellbook", "metamagic", "fightingStyle",
-  "fightingStyle2", "expertise", "favoredEnemy", "favoredTerrain", "favoredEnemy2", "favoredTerrain2", "favoredTerrain3",
+  "fightingStyle2", "expertise", "favoredEnemy", "favoredTerrain", "favoredEnemy2", "favoredTerrain2", "favoredTerrain3", "favoredEnemy3",
   "rangerTasha", "deftExpertise", "classTools", "subclassSkills", "subclassCantrip", "subclassPicks", "invocations",
-  "pactBoon", "tomeCantrips", "infusions", "styleCantrips", "secrets", "level4Feat", "level4AsiMode", "level4A",
+  "pactBoon", "tomeCantrips", "infusions", "styleCantrips", "secrets", "arcanum", "spellMastery", "signatureSpells", "level4Feat", "level4AsiMode", "level4A",
   "level4B", "level4PlusOne", "level4Choices", "laterAsi",
 ] as const satisfies readonly (keyof Character)[];
 export type SliceKey = (typeof SLICE_KEYS)[number];
@@ -51,9 +51,9 @@ export function newSlice(recommended: string[]): ClassSlice {
   const b = (recommended[1] ?? a) as Character["level4B"];
   return {
     subclass: "", subclassOption: "", classSkills: [], cantrips: [], prepared: [], spellbook: [], metamagic: [], fightingStyle: "",
-    fightingStyle2: "", expertise: [], favoredEnemy: "", favoredTerrain: "", favoredEnemy2: "", favoredTerrain2: "", favoredTerrain3: "",
+    fightingStyle2: "", expertise: [], favoredEnemy: "", favoredTerrain: "", favoredEnemy2: "", favoredTerrain2: "", favoredTerrain3: "", favoredEnemy3: "",
     rangerTasha: false, deftExpertise: "", classTools: [], subclassSkills: [], subclassCantrip: "", subclassPicks: [], invocations: [],
-    pactBoon: "", tomeCantrips: [], infusions: [], styleCantrips: [], secrets: [], level4Feat: "asi", level4AsiMode: "+2", level4A: a,
+    pactBoon: "", tomeCantrips: [], infusions: [], styleCantrips: [], secrets: [], arcanum: [], spellMastery: [], signatureSpells: [], level4Feat: "asi", level4AsiMode: "+2", level4A: a,
     level4B: b, level4PlusOne: a, level4Choices: { skills: [], miList: "Wizard", miAbility: "INT", miCantrips: ["", ""], miSpell: "" }, laterAsi: {},
   };
 }

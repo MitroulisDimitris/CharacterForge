@@ -4,7 +4,7 @@ import { readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 import { freshCharacter2014 } from "./character";
 import { deriveCharacter } from "./derive";
-import { SUBCLASS_SPELLS_7_9 } from "./data2014/tables";
+import { SUBCLASS_SPELLS } from "./data2014/tables";
 import { RULES } from "./rules";
 
 const R = RULES["2014"];
@@ -33,7 +33,7 @@ describe("4th- and 5th-level spells (2014)", () => {
 
   it("every subclass spell of 7th and 9th level is in the app", () => {
     const names = new Set(R.spells.map((s) => s.name.toLowerCase()));
-    for (const subs of Object.values(SUBCLASS_SPELLS_7_9))
+    for (const subs of Object.values(SUBCLASS_SPELLS))
       for (const lv of Object.values(subs)) for (const list of Object.values(lv)) for (const n of list ?? []) expect(names.has(n.toLowerCase()), titled(n)).toBe(true);
   });
 

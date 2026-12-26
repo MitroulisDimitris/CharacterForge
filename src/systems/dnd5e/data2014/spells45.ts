@@ -118,6 +118,26 @@ export const SPELLS_45: Spell[] = [
 
 /** 4th- and 5th-level class lists ("@TCE" = only with Tasha's). The sorcerer list is the `sorcerer` flag. */
 export const LISTS_45: Record<string, string[]> = {
+  "artificer": [
+    "Arcane Eye",
+    "Elemental Bane",
+    "Fabricate",
+    "Freedom of Movement",
+    "Leomund's Secret Chest",
+    "Mordenkainen's Faithful Hound",
+    "Mordenkainen's Private Sanctum",
+    "Otiluke's Resilient Sphere",
+    "Stone Shape",
+    "Stoneskin",
+    "Summon Construct",
+    "Animate Objects",
+    "Bigby's Hand",
+    "Creation",
+    "Greater Restoration",
+    "Skill Empowerment",
+    "Transmute Rock",
+    "Wall of Stone"
+  ],
   "bard": [
     "Compulsion",
     "Confusion",

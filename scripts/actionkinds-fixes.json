@@ -1,6 +1,5 @@
 {
   "_comment": "Hand corrections to scripts/actionkinds.py proposals, checked against the book text. kind: action | bonus | reaction | free | boost | passive. cost: {pool, n} (n a number, or 'level' for Twinned Spell). options: extra rows a feature opens (Ki, Font of Magic).",
-
   "Hide in Plain Sight": {"kind": "passive"},
   "Rock Gnome": {"kind": "passive"},
   "Pact of the Chain": {"kind": "passive"},
@@ -14,7 +13,6 @@
   "Escape the Horde": {"kind": "passive"},
   "Multiattack Defense": {"kind": "passive"},
   "Quickened Healing": {"kind": "action", "cost": {"pool": "ki", "n": 2}},
-
   "Martial Arts": {"kind": "bonus", "note": "One unarmed strike after the Attack action with an unarmed strike or a monk weapon"},
   "Instinctive Pounce": {"kind": "boost"},
   "Combat Inspiration": {"kind": "boost"},
@@ -33,12 +31,7 @@
   "Primal Awareness": {"kind": "action"},
   "Wild Shape": {"kind": "action"},
   "Font of Magic": {"kind": "bonus", "note": "Turn sorcery points into a spell slot, or a slot into points"},
-  "Ki": {"kind": "passive", "options": [
-    {"name": "Flurry of Blows", "kind": "bonus", "cost": {"pool": "ki", "n": 1}, "note": "Two unarmed strikes after you take the Attack action"},
-    {"name": "Patient Defense", "kind": "bonus", "cost": {"pool": "ki", "n": 1}, "note": "Take the Dodge action"},
-    {"name": "Step of the Wind", "kind": "bonus", "cost": {"pool": "ki", "n": 1}, "note": "Take the Disengage or Dash action; your jump distance doubles"}
-  ]},
-
+  "Ki": {"kind": "passive", "options": [{"name": "Flurry of Blows", "kind": "bonus", "cost": {"pool": "ki", "n": 1}, "note": "Two unarmed strikes after you take the Attack action"}, {"name": "Patient Defense", "kind": "bonus", "cost": {"pool": "ki", "n": 1}, "note": "Take the Dodge action"}, {"name": "Step of the Wind", "kind": "bonus", "cost": {"pool": "ki", "n": 1}, "note": "Take the Disengage or Dash action; your jump distance doubles"}]},
   "Quickened Spell": {"kind": "bonus", "cost": {"pool": "sorcery", "n": 2}, "note": "Cast a 1-action spell as a bonus action"},
   "Careful Spell": {"kind": "boost", "cost": {"pool": "sorcery", "n": 1}},
   "Distant Spell": {"kind": "boost", "cost": {"pool": "sorcery", "n": 1}},
@@ -49,7 +42,6 @@
   "Twinned Spell": {"kind": "boost", "cost": {"pool": "sorcery", "n": "level"}},
   "Seeking Spell": {"kind": "boost", "cost": {"pool": "sorcery", "n": 2}},
   "Transmuted Spell": {"kind": "boost", "cost": {"pool": "sorcery", "n": 1}},
-
   "Commander's Strike": {"kind": "bonus", "cost": {"pool": "superiority", "n": 1}},
   "Disarming Attack": {"kind": "boost", "cost": {"pool": "superiority", "n": 1}},
   "Distracting Strike": {"kind": "boost", "cost": {"pool": "superiority", "n": 1}},
@@ -73,7 +65,6 @@
   "Grappling Strike (Tasha's)": {"kind": "bonus", "cost": {"pool": "superiority", "n": 1}},
   "Quick Toss (Tasha's)": {"kind": "bonus", "cost": {"pool": "superiority", "n": 1}},
   "Tactical Assessment (Tasha's)": {"kind": "boost", "cost": {"pool": "superiority", "n": 1}},
-
   "Banishing Arrow": {"kind": "boost"},
   "Beguiling Arrow": {"kind": "boost"},
   "Bursting Arrow": {"kind": "boost"},
@@ -82,7 +73,6 @@
   "Piercing Arrow": {"kind": "boost"},
   "Seeking Arrow": {"kind": "boost"},
   "Shadow Arrow": {"kind": "boost"},
-
   "Fangs of the Fire Snake": {"kind": "boost", "cost": {"pool": "ki", "n": 1}},
   "Fist of Four Thunders": {"kind": "action", "cost": {"pool": "ki", "n": 2}},
   "Fist of Unbroken Air": {"kind": "action", "cost": {"pool": "ki", "n": 2}},
@@ -92,7 +82,6 @@
   "Water Whip": {"kind": "action", "cost": {"pool": "ki", "n": 2}},
   "Clench of the North Wind": {"kind": "action", "cost": {"pool": "ki", "n": 3}},
   "Gong of the Summit": {"kind": "action", "cost": {"pool": "ki", "n": 3}},
-
   "Lucky": {"kind": "free", "note": "Spend a luck point to roll another d20"},
   "Sentinel": {"kind": "reaction", "note": "Opportunity attacks; attack when a creature near you attacks someone else"},
   "Mage Slayer": {"kind": "reaction", "note": "Attack a spellcaster who casts a spell within 5 ft of you"},
@@ -107,5 +96,28 @@
   "Dragon Fear": {"kind": "action"},
   "Orcish Fury": {"kind": "boost"},
   "Dwarven Fortitude": {"kind": "boost"},
-  "Flames of Phlegethos": {"kind": "boost"}
+  "Flames of Phlegethos": {"kind": "boost"},
+  "Stroke of Luck": {"kind": "free"},
+  "Relentless Rage": {"kind": "free"},
+  "Diamond Soul": {"kind": "free", "cost": {"pool": "ki", "n": 1}},
+  "Drunkard's Luck": {"kind": "free", "cost": {"pool": "ki", "n": 2}},
+  "Peerless Skill": {"kind": "free"},
+  "Master Duelist": {"kind": "free"},
+  "Death Strike": {"kind": "boost"},
+  "Rend Mind": {"kind": "boost"},
+  "Improved Divine Smite": {"kind": "boost"},
+  "Overchannel": {"kind": "boost"},
+  "Master of Hexes": {"kind": "free"},
+  "Searing Vengeance": {"kind": "free"},
+  "Call the Hunt": {"kind": "free"},
+  "Arcane Charge": {"kind": "free"},
+  "Blazing Revival": {"kind": "free"},
+  "Improved War Magic": {"kind": "bonus", "note": "One weapon attack after you use your action to cast a spell"},
+  "Battle Magic": {"kind": "bonus", "note": "One weapon attack after you use your action to cast a bard spell"},
+  "Body of the Astral Self": {"kind": "reaction"},
+  "Multiattack": {"kind": "passive"},
+  "Superior Hunter's Defense": {"kind": "passive"},
+  "Totemic Attunement": {"kind": "passive"},
+  "Empty Body": {"kind": "action", "cost": {"pool": "ki", "n": 4}},
+  "Quivering Palm": {"kind": "boost", "cost": {"pool": "ki", "n": 3}}
 }

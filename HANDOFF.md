@@ -442,7 +442,7 @@ Spells: levels 0–3 only (enough for character level 5).
 - Phase 4 books (SCAG, Elemental Evil — free PDF, Volo's, Tome of Foes, Monsters of the Multiverse,
   Fizban's, DMG options): user said "leave them for now". Phase 5: setting books, guided creation
   for the other rule sets.
-- Levels 11–20, spells above 5th level, multiclassing: not built (levels 6–10 and 4th/5th-level spells done 2026-12-03).
+- Levels 11–20 and 6th–9th-level spells: built 2026-12-26 (`docs/levels-11-20.md`). Multiclassing: built 2026-12-10.
 - Text-only (no numbers): subclass tool choices (Battle Master artisan's tool, Kensei
   calligrapher's/painter's supplies, Mastermind gaming set); Gloom Stalker +30 ft darkvision when
   already having darkvision; Bladesong AC; various feat/invocation effects.

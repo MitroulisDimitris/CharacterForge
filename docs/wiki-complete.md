@@ -26,7 +26,7 @@ page images. Rule as always: content from the books only, tables and numbers che
    Calm-first: one row of chips, the current book shown on each card as it is now.
 2. **Spells 6th–9th.** Every non-SRD 6th–9th spell from PHB/XGE/TCE with book text (same pipeline as task 3 of the
    levels plan: `scripts/spelltext.py` + `spelltextclean.py` + hand fixes on the pages), and book text for the SRD ones.
-   Not on characters yet (levels 11–20), Wiki only.
+   On characters too since 2026-12-26 (`docs/levels-11-20.md`).
 3. **The whole Monster Manual.** Every stat block from `MM.md`, parsed and checked against the page images (the biggest
    task: OCR'd stat blocks), art and pages with the existing pipeline (`docs/monster-art.md`), plus spells for
    spellcasting monsters (`monsterSpells.ts`). Split by letter range.

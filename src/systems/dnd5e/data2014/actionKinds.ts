@@ -27,6 +27,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Action Surge": {
   "kind": "free"
  },
+ "Alter Memories": {
+  "kind": "action"
+ },
  "Ambush (Tasha's)": {
   "kind": "boost",
   "cost": {
@@ -39,6 +42,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  },
  "Arcane Armor": {
   "kind": "action"
+ },
+ "Arcane Charge": {
+  "kind": "free"
  },
  "Arcane Deflection": {
   "kind": "reaction"
@@ -58,8 +64,17 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Arms of the Astral Self": {
   "kind": "bonus"
  },
+ "Attunement of the Wolf": {
+  "kind": "bonus"
+ },
  "Aura of the Guardian": {
   "kind": "reaction"
+ },
+ "Avenging Angel": {
+  "kind": "action"
+ },
+ "Awakened Astral Self": {
+  "kind": "bonus"
  },
  "Bait and Switch (Tasha's)": {
   "kind": "boost",
@@ -79,6 +94,10 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  },
  "Bastion of Law": {
   "kind": "action"
+ },
+ "Battle Magic": {
+  "kind": "bonus",
+  "note": "One weapon attack after you use your action to cast a bard spell"
  },
  "Beguiling Arrow": {
   "kind": "boost"
@@ -101,13 +120,22 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Bladesong": {
   "kind": "bonus"
  },
+ "Blazing Revival": {
+  "kind": "free"
+ },
  "Blessed Strikes": {
   "kind": "boost"
  },
  "Blessing of the Trickster": {
   "kind": "action"
  },
+ "Body of the Astral Self": {
+  "kind": "reaction"
+ },
  "Bolstering Magic": {
+  "kind": "action"
+ },
+ "Bond of the Talisman": {
   "kind": "action"
  },
  "Boots of the Winding Path": {
@@ -126,8 +154,14 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Breath Weapon": {
   "kind": "action"
  },
+ "Bulwark of Force": {
+  "kind": "bonus"
+ },
  "Bursting Arrow": {
   "kind": "boost"
+ },
+ "Call the Hunt": {
+  "kind": "free"
  },
  "Careful Spell": {
   "kind": "boost",
@@ -221,6 +255,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Circle of Mortality": {
   "kind": "bonus"
  },
+ "Cleansing Touch": {
+  "kind": "action"
+ },
  "Clench of the North Wind": {
   "kind": "action",
   "cost": {
@@ -230,6 +267,12 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  },
  "Cloak of Flies": {
   "kind": "bonus"
+ },
+ "Cloak of Shadows": {
+  "kind": "action"
+ },
+ "Clockwork Cavalcade": {
+  "kind": "action"
  },
  "Cloud Rune": {
   "kind": "reaction"
@@ -242,6 +285,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  },
  "Combat Wild Shape": {
   "kind": "bonus"
+ },
+ "Command Undead": {
+  "kind": "action"
  },
  "Commander's Strike": {
   "kind": "bonus",
@@ -257,10 +303,16 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
    "n": 1
   }
  },
+ "Corona of Light": {
+  "kind": "action"
+ },
  "Cosmic Omen": {
   "kind": "reaction"
  },
  "Countercharm": {
+  "kind": "action"
+ },
+ "Create Thrall": {
   "kind": "action"
  },
  "Crossbow Expert": {
@@ -281,6 +333,12 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Dampen Elements": {
   "kind": "reaction"
  },
+ "Dark Delirium": {
+  "kind": "action"
+ },
+ "Death Strike": {
+  "kind": "boost"
+ },
  "Defensive Duelist": {
   "kind": "reaction"
  },
@@ -289,6 +347,13 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  },
  "Detect Portal": {
   "kind": "action"
+ },
+ "Diamond Soul": {
+  "kind": "free",
+  "cost": {
+   "pool": "ki",
+   "n": 1
+  }
  },
  "Disarming Attack": {
   "kind": "boost",
@@ -303,6 +368,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
    "pool": "sorcery",
    "n": 1
   }
+ },
+ "Distant Strike": {
+  "kind": "boost"
  },
  "Distracting Strike": {
   "kind": "boost",
@@ -323,17 +391,33 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Divine Strike": {
   "kind": "boost"
  },
+ "Draconic Presence": {
+  "kind": "action"
+ },
  "Dragon Fear": {
   "kind": "action"
  },
+ "Dragon Wings": {
+  "kind": "bonus"
+ },
  "Dreadful Strikes": {
   "kind": "boost"
+ },
+ "Drunkard's Luck": {
+  "kind": "free",
+  "cost": {
+   "pool": "ki",
+   "n": 2
+  }
  },
  "Dwarven Fortitude": {
   "kind": "boost"
  },
  "Eagle": {
   "kind": "bonus"
+ },
+ "Elder Champion": {
+  "kind": "action"
  },
  "Eldritch Cannon": {
   "kind": "action"
@@ -343,6 +427,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  },
  "Eldritch Strike": {
   "kind": "boost"
+ },
+ "Elegant Maneuver": {
+  "kind": "bonus"
  },
  "Elemental Gift": {
   "kind": "bonus"
@@ -361,6 +448,13 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
   "cost": {
    "pool": "sorcery",
    "n": 1
+  }
+ },
+ "Empty Body": {
+  "kind": "action",
+  "cost": {
+   "pool": "ki",
+   "n": 4
   }
  },
  "Enfeebling Arrow": {
@@ -407,6 +501,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Fade Away": {
   "kind": "reaction"
  },
+ "Faithful Summons": {
+  "kind": "free"
+ },
  "Fangs of the Fire Snake": {
   "kind": "boost",
   "cost": {
@@ -417,6 +514,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Fast Hands": {
   "kind": "bonus"
  },
+ "Fathomless Plunge": {
+  "kind": "action"
+ },
  "Favored Foe": {
   "kind": "boost"
  },
@@ -426,6 +526,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
    "pool": "superiority",
    "n": 1
   }
+ },
+ "Ferocious Charger": {
+  "kind": "boost"
  },
  "Fey Presence": {
   "kind": "action"
@@ -456,12 +559,21 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Flash of Genius": {
   "kind": "reaction"
  },
+ "Flurry of Healing and Harm": {
+  "kind": "boost"
+ },
+ "Foe Slayer": {
+  "kind": "boost"
+ },
  "Font of Magic": {
   "kind": "bonus",
   "note": "Turn sorcery points into a spell slot, or a slot into points"
  },
  "Form of the Beast": {
   "kind": "boost"
+ },
+ "Fortified Position": {
+  "kind": "bonus"
  },
  "Frenzy": {
   "kind": "bonus"
@@ -481,6 +593,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Genie's Vessel": {
   "kind": "action"
  },
+ "Ghost Walk": {
+  "kind": "bonus"
+ },
  "Ghostly Gaze": {
   "kind": "action"
  },
@@ -489,6 +604,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  },
  "Giant's Might": {
   "kind": "bonus"
+ },
+ "Glorious Defense": {
+  "kind": "reaction"
  },
  "Goading Attack": {
   "kind": "boost",
@@ -540,6 +658,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Hand of Healing": {
   "kind": "action"
  },
+ "Hand of Ultimate Mercy": {
+  "kind": "action"
+ },
  "Harness Divine Power": {
   "kind": "bonus"
  },
@@ -566,6 +687,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Hill Rune": {
   "kind": "bonus"
  },
+ "Holy Nimbus": {
+  "kind": "action"
+ },
  "Horde Breaker": {
   "kind": "boost"
  },
@@ -578,11 +702,27 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Hunter's Sense": {
   "kind": "action"
  },
+ "Hurl through Hell": {
+  "kind": "boost"
+ },
  "Hypnotic Gaze": {
   "kind": "action"
  },
+ "Illusory Reality": {
+  "kind": "bonus"
+ },
  "Illusory Self": {
   "kind": "reaction"
+ },
+ "Improved Divine Smite": {
+  "kind": "boost"
+ },
+ "Improved Duplicity": {
+  "kind": "bonus"
+ },
+ "Improved War Magic": {
+  "kind": "bonus",
+  "note": "One weapon attack after you use your action to cast a spell"
  },
  "Indomitable": {
   "kind": "free",
@@ -590,6 +730,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  },
  "Infectious Fury": {
   "kind": "boost"
+ },
+ "Infectious Inspiration": {
+  "kind": "reaction"
  },
  "Insightful Fighting": {
   "kind": "bonus"
@@ -605,6 +748,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  },
  "Investment of the Chain Master": {
   "kind": "bonus"
+ },
+ "Invincible Conqueror": {
+  "kind": "action"
  },
  "Ki": {
   "options": [
@@ -646,6 +792,15 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Lay on Hands": {
   "kind": "action"
  },
+ "Lifedrinker": {
+  "kind": "boost"
+ },
+ "Limited Wish": {
+  "kind": "action"
+ },
+ "Living Legend": {
+  "kind": "bonus"
+ },
  "Lucky": {
   "kind": "free",
   "note": "Spend a luck point to roll another d20"
@@ -666,6 +821,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  },
  "Magic Awareness": {
   "kind": "action"
+ },
+ "Magic-User's Nemesis": {
+  "kind": "reaction"
  },
  "Magical Tinkering": {
   "kind": "action"
@@ -703,6 +861,18 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
   "kind": "bonus",
   "note": "One unarmed strike after the Attack action with an unarmed strike or a monk weapon"
  },
+ "Master Duelist": {
+  "kind": "free"
+ },
+ "Master Transmuter": {
+  "kind": "action"
+ },
+ "Master of Hexes": {
+  "kind": "free"
+ },
+ "Master of Nature": {
+  "kind": "bonus"
+ },
  "Master of Tactics": {
   "kind": "bonus"
  },
@@ -726,8 +896,14 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Minor Conjuration": {
   "kind": "action"
  },
+ "Misdirection": {
+  "kind": "reaction"
+ },
  "Misty Escape": {
   "kind": "reaction"
+ },
+ "Mortal Bulwark": {
+  "kind": "bonus"
  },
  "Nature's Veil": {
   "kind": "bonus"
@@ -738,7 +914,22 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "One with the Blade": {
   "kind": "boost"
  },
+ "One with the Word": {
+  "kind": "reaction"
+ },
+ "Opportunist": {
+  "kind": "reaction"
+ },
  "Orcish Fury": {
+  "kind": "boost"
+ },
+ "Order's Wrath": {
+  "kind": "boost"
+ },
+ "Otherworldly Wings": {
+  "kind": "bonus"
+ },
+ "Overchannel": {
   "kind": "boost"
  },
  "Pact of the Blade": {
@@ -756,6 +947,12 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  },
  "Path of the Kensei": {
   "kind": "bonus"
+ },
+ "Peerless Skill": {
+  "kind": "free"
+ },
+ "Perfected Armor": {
+  "kind": "reaction"
  },
  "Performance of Creation": {
   "kind": "action"
@@ -806,6 +1003,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Psychic Blades|Soulknife": {
   "kind": "bonus"
  },
+ "Psychic Veil": {
+  "kind": "action"
+ },
  "Pushing Attack": {
   "kind": "boost",
   "cost": {
@@ -835,6 +1035,13 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
   },
   "note": "Cast a 1-action spell as a bonus action"
  },
+ "Quivering Palm": {
+  "kind": "boost",
+  "cost": {
+   "pool": "ki",
+   "n": 3
+  }
+ },
  "Radiant Sun Bolt": {
   "kind": "action"
  },
@@ -843,6 +1050,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  },
  "Rage": {
   "kind": "bonus"
+ },
+ "Raging Storm": {
+  "kind": "reaction"
  },
  "Rally": {
   "kind": "bonus",
@@ -853,6 +1063,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  },
  "Ranger's Companion": {
   "kind": "action"
+ },
+ "Rapid Strike": {
+  "kind": "boost"
  },
  "Rebuke of the Talisman": {
   "kind": "reaction"
@@ -871,6 +1084,12 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Relentless Hex": {
   "kind": "bonus"
  },
+ "Relentless Rage": {
+  "kind": "free"
+ },
+ "Rend Mind": {
+  "kind": "boost"
+ },
  "Repelling Blast": {
   "kind": "boost"
  },
@@ -879,6 +1098,12 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  },
  "Restore Balance": {
   "kind": "reaction"
+ },
+ "Retaliation": {
+  "kind": "reaction"
+ },
+ "Revelation in Flesh": {
+  "kind": "bonus"
  },
  "Riposte": {
   "kind": "reaction",
@@ -905,6 +1130,12 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  },
  "Searing Arc Strike": {
   "kind": "bonus"
+ },
+ "Searing Sunburst": {
+  "kind": "action"
+ },
+ "Searing Vengeance": {
+  "kind": "free"
  },
  "Second Chance": {
   "kind": "reaction"
@@ -935,8 +1166,17 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Shadow Arts": {
   "kind": "action"
  },
+ "Shadow Lore": {
+  "kind": "action"
+ },
  "Shadow Step": {
   "kind": "bonus"
+ },
+ "Shadow Walk": {
+  "kind": "bonus"
+ },
+ "Shadowy Dodge": {
+  "kind": "reaction"
  },
  "Shape the Flowing River": {
   "kind": "action",
@@ -944,6 +1184,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
    "pool": "ki",
    "n": 1
   }
+ },
+ "Sharpen the Blade": {
+  "kind": "bonus"
  },
  "Sharpshooter": {
   "kind": "boost",
@@ -957,6 +1200,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  },
  "Slasher": {
   "kind": "boost"
+ },
+ "Slayer's Counter": {
+  "kind": "reaction"
  },
  "Slayer's Prey": {
   "kind": "bonus"
@@ -973,7 +1219,25 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Soul Blades": {
   "kind": "bonus"
  },
+ "Soul of Artifice": {
+  "kind": "reaction"
+ },
+ "Soul of Vengeance": {
+  "kind": "reaction"
+ },
+ "Spectral Defense": {
+  "kind": "reaction"
+ },
+ "Spell Bombardment": {
+  "kind": "boost"
+ },
+ "Spell Thief": {
+  "kind": "reaction"
+ },
  "Spell-Refueling Ring": {
+  "kind": "action"
+ },
+ "Spell-Storing Item": {
   "kind": "action"
  },
  "Spirit Shield": {
@@ -984,6 +1248,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  },
  "Spreading Spores": {
   "kind": "bonus"
+ },
+ "Stalker's Flurry": {
+  "kind": "boost"
  },
  "Starry Form": {
   "kind": "bonus"
@@ -1013,6 +1280,15 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Storm Rune": {
   "kind": "bonus"
  },
+ "Storm's Fury": {
+  "kind": "reaction"
+ },
+ "Strength before Death": {
+  "kind": "reaction"
+ },
+ "Stroke of Luck": {
+  "kind": "free"
+ },
  "Stunning Strike": {
   "kind": "boost"
  },
@@ -1023,8 +1299,17 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
    "n": 1
   }
  },
+ "Sudden Strike": {
+  "kind": "bonus"
+ },
  "Summon Wildfire Spirit": {
   "kind": "action"
+ },
+ "Sun Shield": {
+  "kind": "bonus"
+ },
+ "Swarming Dispersal": {
+  "kind": "reaction"
  },
  "Sweeping Attack": {
   "kind": "boost",
@@ -1059,6 +1344,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Telekinetic Adept": {
   "kind": "bonus"
  },
+ "Telekinetic Master": {
+  "kind": "bonus"
+ },
  "Telepathic Speech": {
   "kind": "bonus"
  },
@@ -1086,6 +1374,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Tomb of Levistus": {
   "kind": "reaction"
  },
+ "Trance of Order": {
+  "kind": "bonus"
+ },
  "Transmuted Spell": {
   "kind": "boost",
   "cost": {
@@ -1107,8 +1398,23 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
    "n": "level"
   }
  },
+ "Umbral Form": {
+  "kind": "bonus"
+ },
+ "Unbreakable Majesty": {
+  "kind": "bonus"
+ },
  "Uncanny Dodge": {
   "kind": "reaction"
+ },
+ "Unearthly Recovery": {
+  "kind": "bonus"
+ },
+ "Unerring Accuracy": {
+  "kind": "boost"
+ },
+ "Unerring Eye": {
+  "kind": "action"
  },
  "Universal Speech": {
   "kind": "action"
@@ -1122,11 +1428,23 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Unwavering Mark": {
   "kind": "boost"
  },
+ "Vanish": {
+  "kind": "bonus"
+ },
+ "Versatile Trickster": {
+  "kind": "bonus"
+ },
  "Vigilant Blessing": {
   "kind": "action"
  },
+ "Vigilant Rebuke": {
+  "kind": "reaction"
+ },
  "Visage of the Astral Self": {
   "kind": "bonus"
+ },
+ "Volley": {
+  "kind": "action"
  },
  "War Caster": {
   "kind": "reaction",
@@ -1146,12 +1464,18 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
  "Warding Maneuver": {
   "kind": "reaction"
  },
+ "Warping Implosion": {
+  "kind": "action"
+ },
  "Water Whip": {
   "kind": "action",
   "cost": {
    "pool": "ki",
    "n": 2
   }
+ },
+ "Whirlwind Attack": {
+  "kind": "action"
  },
  "Wholeness of Body": {
   "kind": "action"
@@ -1160,6 +1484,9 @@ export const ACTION_KINDS: Record<string, ActionInfo> = {
   "kind": "action"
  },
  "Wild Shape": {
+  "kind": "action"
+ },
+ "Wind Soul": {
   "kind": "action"
  },
  "Wizardly Quill": {

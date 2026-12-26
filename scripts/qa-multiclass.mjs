@@ -10,7 +10,7 @@ import os from "os";
 import path from "path";
 import puppeteer from "puppeteer-core";
 import { cleanupQA } from "./qa-cleanup.mjs";
-const BASE = "http://localhost:5173";
+const BASE = process.argv.find((a) => a.startsWith("http")) ?? "http://localhost:5173";
 const light = process.argv.includes("light"), phone = process.argv.includes("phone");
 const env = Object.fromEntries(fs.readFileSync(".env.local", "utf8").split(/\r?\n/).filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim()]));
 const OUT = `test-results/multiclass/${light ? "light" : "dark"}-${phone ? "phone" : "desk"}`;

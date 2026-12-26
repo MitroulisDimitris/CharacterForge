@@ -1,17 +1,18 @@
-// The class tables read off the book pages for levels 1-10 (data2014/tables.ts, task 1 of docs/levels-6-10.md) must agree
+// The class tables read off the book pages for levels 1-20 (data2014/tables.ts, task 1 of docs/levels-6-10.md) must agree
 // with the numbers the app already uses for levels 1-5 (checked against the SRD and the books on 2026-11-10). A mismatch
 // means one of the two was copied wrong.
 import { describe, expect, it } from "vitest";
 import { CLASSES_2014, classById } from "./data2014/classes";
-import { PROFICIENCY, SUBCLASS_SPELLS_7_9, TABLES, TABLE_MAX_LEVEL } from "./data2014/tables";
+import { PROFICIENCY, SUBCLASS_SPELLS, TABLES, TABLE_MAX_LEVEL } from "./data2014/tables";
 
 const upTo5 = <T,>(a: readonly T[]) => a.slice(0, 6);
 /** Warlock slots as the app stores them: per spell level, all at the pact slot level. */
 const pactAsSlots = (n: number, lvl: number) => Array.from({ length: lvl }, (_, i) => (i === lvl - 1 ? n : 0));
 
-describe("2014 class tables (levels 1-10)", () => {
-  it("every column runs to level 10", () => {
+describe("2014 class tables (levels 1-20)", () => {
+  it("every column runs to level 20", () => {
     const walk = (o: unknown, path: string) => {
+      if (path.endsWith(".asi")) return; // a list of levels, not a column
       if (Array.isArray(o)) {
         if (o.length > 3) expect(o.length, path).toBe(TABLE_MAX_LEVEL + 1);
         return;
@@ -64,7 +65,7 @@ describe("2014 class tables (levels 1-10)", () => {
   });
 
   it("subclass spell tables name subclasses the app has", () => {
-    for (const [cls, subs] of Object.entries(SUBCLASS_SPELLS_7_9)) {
+    for (const [cls, subs] of Object.entries(SUBCLASS_SPELLS)) {
       const ids = classById(cls)!.subclasses.map((s) => s.id);
       for (const key of Object.keys(subs)) expect(ids, `${cls}: ${key}`).toContain(key.split(":")[0]);
     }

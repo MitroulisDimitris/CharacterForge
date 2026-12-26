@@ -13,6 +13,7 @@ import type { Derived } from "../derive";
 import { inBooks, onClassList } from "../rules";
 import type { TabProps } from "../../types";
 import { useState } from "react";
+import { HighLevelCards } from "./HighLevelCards";
 import { SubclassPicker } from "./SubclassPicker";
 import { Card, ChipPicker, Counter, Field, Select } from "../../../components/ui";
 import { SKILL_INFO } from "../data/skillInfo";
@@ -211,11 +212,12 @@ export function ClassCards(props: ClassCardsProps) {
       )}
 
       {d.secretsLimit > 0 && <SecretsCard c={c} d={d} set={set} books={books} sec={sec} />}
+      <HighLevelCards c={c} d={d} set={set} books={books} sec={sec} />
 
       {CL.invocations && (CL.invocations[c.level] ?? 0) > 0 && (
         <Card todo={sec("invocations")} title="Eldritch Invocations" aside={<Counter count={c.invocations.length} max={CL.invocations[c.level]} label="Known" />}>
           <div className="option-grid compact">
-            {INVOCATIONS.filter((x) => inBooks(books, x.book)).map((x) => {
+            {INVOCATIONS.filter((x) => inBooks(books, x.book) && (!x.level || x.level <= c.level || c.invocations.includes(x.id))).map((x) => {
               const on = c.invocations.includes(x.id);
               const needs = [x.level && `warlock ${x.level}`, x.eldritchBlast && "Eldritch Blast", x.pact && `Pact of the ${x.pact[0].toUpperCase() + x.pact.slice(1)}`, x.hex && "Hex or a curse feature"].filter(Boolean).join(", ");
               const unmet = (!!x.level && c.level < x.level) || (x.eldritchBlast && !c.cantrips.includes("Eldritch Blast")) || (!!x.pact && c.pactBoon !== x.pact) || (!!x.hex && !c.prepared.includes("Hex") && c.subclass !== "hexblade");
@@ -262,12 +264,12 @@ export function ClassCards(props: ClassCardsProps) {
       {CL.infusions && (CL.infusions[c.level] ?? 0) > 0 && (
         <Card todo={sec("infusions")} title="Infusions" aside={<Counter count={c.infusions.length} max={CL.infusions[c.level]} label="Known" />}>
           <div className="option-grid compact">
-            {INFUSIONS.map((x) => {
+            {INFUSIONS.filter((x) => !x.level || x.level <= c.level || c.infusions.includes(x.id)).map((x) => {
               const on = c.infusions.includes(x.id);
               return (
                 <button type="button" key={x.id} className={`option ${on ? "on" : ""}`} aria-pressed={on} disabled={c.level < 2 || (!on && (c.infusions.length >= CL.infusions![c.level] || (!!x.level && c.level < x.level)))} onClick={() => set({ infusions: on ? c.infusions.filter((i) => i !== x.id) : [...c.infusions, x.id] })}>
                   <strong>{x.name}</strong>
-                  <span>{x.text}{x.level ? ` Needs artificer ${x.level}.` : ""}</span>
+                  <span>{x.text}</span>
                 </button>
               );
             })}
@@ -320,6 +322,11 @@ export function ClassCards(props: ClassCardsProps) {
                   <Select value={c.favoredTerrain3} options={[{ value: "", label: "Choose…" }, ...FAVORED_TERRAINS.filter((e) => e !== c.favoredTerrain && e !== c.favoredTerrain2).map((e) => ({ value: e, label: e }))]} onChange={(favoredTerrain3) => set({ favoredTerrain3 })} />
                 </Field>
               )}
+              {c.level >= 14 && (
+                <Field label="Third favored enemy (14th)" hint="And one more language it speaks.">
+                  <Select value={c.favoredEnemy3} options={[{ value: "", label: "Choose…" }, ...FAVORED_ENEMIES.filter((e) => e !== c.favoredEnemy && e !== c.favoredEnemy2).map((e) => ({ value: e, label: e }))]} onChange={(favoredEnemy3) => set({ favoredEnemy3 })} />
+                </Field>
+              )}
             </div>
           )}
         </Card>
@@ -360,13 +367,38 @@ export function ClassCards(props: ClassCardsProps) {
               </Field>
             </div>
           )}
-          {sub && d.subclassActive && sub.picks && (
+          {sub && d.subclassActive &&
+            sub.picks?.groups
+              ?.filter((g) => c.level >= g.level)
+              .map((g) => {
+                const inGroup = sub.picks!.options.filter((o) => o.group === g.id);
+                const others = c.subclassPicks.filter((p) => !inGroup.some((o) => o.id === p));
+                return (
+                  <div key={g.id}>
+                    <h4>
+                      {g.label} <Counter count={c.subclassPicks.length - others.length} max={1} label="Chosen" />
+                    </h4>
+                    <div className="option-grid compact">
+                      {inGroup.map((o) => {
+                        const on = c.subclassPicks.includes(o.id);
+                        return (
+                          <button type="button" key={o.id} className={`option ${on ? "on" : ""}`} aria-pressed={on} onClick={() => set({ subclassPicks: on ? others : [...others, o.id] })}>
+                            <strong>{o.name}</strong>
+                            <span>{o.text}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+          {sub && d.subclassActive && sub.picks && !sub.picks.groups && (
             <>
               <h4>
                 {sub.picks.label} <Counter count={c.subclassPicks.length} max={picksAt(sub.picks, c.level)} label="Chosen" />
               </h4>
               <div className="option-grid compact">
-                {sub.picks.options.map((o) => {
+                {sub.picks.options.filter((o) => !o.level || o.level <= c.level || c.subclassPicks.includes(o.id)).map((o) => {
                   const on = c.subclassPicks.includes(o.id);
                   return (
                     <button type="button" key={o.id} className={`option ${on ? "on" : ""}`} aria-pressed={on} disabled={!on && (c.subclassPicks.length >= picksAt(sub.picks, c.level) || (!!o.level && c.level < o.level))} onClick={() => set({ subclassPicks: on ? c.subclassPicks.filter((p) => p !== o.id) : [...c.subclassPicks, o.id] })}>

@@ -1,14 +1,16 @@
 // The 2014 classes (Player's Handbook; Artificer from Tasha's), level 1 for now.
 // Numbers follow the books; feature text is summarized in our own words.
-// Level-ups past 1 for these classes come in a later phase (maxLevel 1).
+// `complete()` at the end adds every later level (levels.ts, features610.ts, features1120.ts, grow.ts).
 import { mod, type GrantedSpell, type SkillId } from "../data/core";
 import { sorcererClass, type ClassDef } from "../data/classes";
 import type { KitItem } from "../data/equipment";
 import type { LevelFeature, Subclass } from "../data/sorcerer";
 import { METAMAGIC_2014, SORCERER_2014, SORCERER_FEATURES_2014, SUBCLASSES_2014 } from "./sorcerer";
 import { LEVELS } from "./levels";
-import { ARTIFICER_SLOTS, FULL_SLOTS, HALF_SLOTS, SUBCLASS_SPELLS_7_9, TABLES, TABLE_MAX_LEVEL, asiLevels } from "./tables";
+import { ARTIFICER_SLOTS, FULL_SLOTS, HALF_SLOTS, SUBCLASS_SPELLS, TABLES, TABLE_MAX_LEVEL, asiLevels } from "./tables";
 import { CLASS_610, SAVES_610, SUB_610 } from "./features610";
+import { CLASS_1120, SUB_1120 } from "./features1120";
+import { withGrow } from "./grow";
 import { SPELLS_2014 } from "./spells";
 import { ARTIFICER_SPECIALISTS, BARBARIAN_PATHS, BARD_COLLEGES, DOMAIN_CHANNEL, DRUID_CIRCLES, FIGHTER_ARCHETYPES, MONK_TRADITIONS, PALADIN_OATHS, RANGER_ARCHETYPES, ROGUE_ARCHETYPES, WIZARD_TRADITIONS } from "./subclasses";
 
@@ -522,7 +524,7 @@ const ranger: ClassDef = {
   features: [
     F("Ranger", "Favored Enemy", "Choose a type of creature (or two humanoid races). Advantage on Survival checks to track them and on INT checks to recall facts about them, and you learn one language they speak."),
     F("Ranger", "Natural Explorer", "Choose a favored terrain. There you double your Proficiency Bonus on INT and WIS checks about it, difficult terrain doesn't slow your group, you can't get lost by non-magical means, and you forage, track and travel more effectively."),
-    { ...F("Ranger", "Favored Foe", "Replaces Favored Enemy. When you hit a creature, mark it (like concentration, 1 minute): the first hit each turn against it deals the extra die of damage.", "PB / Long Rest", "TCE"), replaces: "Favored Enemy", dyn: (l: number) => `Extra die: 1d${l >= 6 ? 6 : 4}. ` },
+    { ...F("Ranger", "Favored Foe", "Replaces Favored Enemy. When you hit a creature, mark it (like concentration, 1 minute): the first hit each turn against it deals the extra die of damage.", "PB / Long Rest", "TCE"), replaces: "Favored Enemy", dyn: (l: number) => `Extra die: 1d${l >= 14 ? 8 : l >= 6 ? 6 : 4}. ` },
     { ...F("Ranger", "Deft Explorer", "Replaces Natural Explorer. Canny: choose one skill you're proficient in to gain expertise (double PB), and learn two languages.", undefined, "TCE"), replaces: "Natural Explorer" },
   ],
   subclassLevel: 3,
@@ -698,7 +700,7 @@ const SUBCLASSES: Record<string, Subclass[]> = {
 // Cleric domains gain their Channel Divinity option at 2nd level.
 DOMAINS.forEach((d) => DOMAIN_CHANNEL[d.id] && d.features.push(DOMAIN_CHANNEL[d.id]));
 
-/** The Ability Score Improvements after 4th (8th for everyone; Fighter 6th, Rogue 10th), as features on the list. */
+/** The Ability Score Improvements after 4th (asiLevels), as features on the list. */
 const laterAsis = (k: ClassDef): LevelFeature[] =>
   asiLevels(k.id)
     .filter((l) => l > 4 && l <= TABLE_MAX_LEVEL)
@@ -711,42 +713,46 @@ const spellName = (n: string) => {
   return name;
 };
 
-/** Subclass spells gained at 7th and 9th level (tables.ts, checked on the pages): always-prepared lists, the Land and
+type TableLevel = 7 | 9 | 13 | 17;
+const TABLE_LEVELS = [7, 9, 13, 17] as const;
+
+/** Subclass spells gained at 7th and 9th level, and at 13th and 17th for half casters (tables.ts, checked on the pages): always-prepared lists, the Land and
  *  Genie choices, and warlock patrons' expanded lists (4th-level spells from warlock 7th, 5th from 9th). */
 function withSubclassSpells(cls: string, sub: Subclass): Subclass {
-  const table = SUBCLASS_SPELLS_7_9[cls] ?? {};
-  const add = (rows: Partial<Record<7 | 9, string[]>> | undefined, label: string): GrantedSpell[] =>
-    ([7, 9] as const).flatMap((lvl) => (rows?.[lvl] ?? []).map((n) => ({ spell: spellName(n), minLevel: lvl, source: label })));
+  const table = SUBCLASS_SPELLS[cls] ?? {};
+  const add = (rows: Partial<Record<TableLevel, string[]>> | undefined, label: string): GrantedSpell[] =>
+    TABLE_LEVELS.flatMap((lvl) => (rows?.[lvl] ?? []).map((n) => ({ spell: spellName(n), minLevel: lvl, source: label })));
   const label = sub.spells[0]?.source ?? `${sub.name} spell`;
   const own = table[sub.id];
   const options = sub.options?.map((o) => {
     const rows = table[`${sub.id}:${o.id}`];
     if (!rows) return o;
-    if (cls === "warlock") return { ...o, expanded: [...(o.expanded ?? []), ...([7, 9] as const).flatMap((lvl) => (rows[lvl] ?? []).map((n) => [spellName(n), lvl] as [string, number]))] };
+    if (cls === "warlock") return { ...o, expanded: [...(o.expanded ?? []), ...TABLE_LEVELS.flatMap((lvl) => (rows[lvl] ?? []).map((n) => [spellName(n), lvl] as [string, number]))] };
     return { ...o, spells: [...(o.spells ?? []), ...add(rows, o.spells?.[0]?.source ?? label)] };
   });
   if (cls === "warlock")
-    return { ...sub, options, expanded: own ? [...(sub.expanded ?? []), ...([7, 9] as const).flatMap((lvl) => (own[lvl] ?? []).map((n) => [spellName(n), lvl] as [string, number]))] : sub.expanded };
+    return { ...sub, options, expanded: own ? [...(sub.expanded ?? []), ...TABLE_LEVELS.flatMap((lvl) => (own[lvl] ?? []).map((n) => [spellName(n), lvl] as [string, number]))] : sub.expanded };
   return { ...sub, options, spells: [...sub.spells, ...add(own, label)] };
 }
 
-/** Levels 6-10 (features610.ts) and the 7th/9th-level subclass spells. */
-function with610(k: ClassDef): ClassDef {
+/** Levels 6-10 (features610.ts), 11-20 (features1120.ts), what grows (grow.ts) and the subclass spells from 7th level. */
+function withLater(k: ClassDef): ClassDef {
   const subs = SUB_610[k.id] ?? {};
+  const later = SUB_1120[k.id] ?? {};
   return {
     ...k,
-    features: [...k.features, ...(CLASS_610[k.id] ?? [])],
-    subclasses: k.subclasses.map((s) => withSubclassSpells(k.id, { ...s, features: [...s.features, ...(subs[s.id] ?? [])], saveAt: SAVES_610[k.id]?.[s.id] ?? s.saveAt })),
+    features: withGrow(k.id, [...k.features, ...(CLASS_610[k.id] ?? []), ...(CLASS_1120[k.id] ?? [])]),
+    subclasses: k.subclasses.map((s) => withSubclassSpells(k.id, { ...s, features: withGrow(`${k.id}:${s.id}`, [...s.features, ...(subs[s.id] ?? []), ...(later[s.id] ?? [])]), saveAt: SAVES_610[k.id]?.[s.id] ?? s.saveAt })),
   };
 }
 
-/** Level 1 definition + levels 2-10 (levels.ts, features610.ts) + subclasses (subclasses.ts). */
+/** Level 1 definition + levels 2-20 (levels.ts, features610.ts, features1120.ts) + subclasses (subclasses.ts). */
 function complete(k: ClassDef): ClassDef {
-  if (k.id === "sorcerer") return with610({ ...k, features: [...k.features, ...laterAsis(k)], maxLevel: TABLE_MAX_LEVEL });
+  if (k.id === "sorcerer") return withLater({ ...k, features: [...k.features, ...laterAsis(k)], maxLevel: TABLE_MAX_LEVEL });
   const L = LEVELS[k.id];
   if (!L) return k;
   const features = [...k.features, ...L.features, ...laterAsis(k)].map((f) => (L.dyn?.[f.name] && !f.dyn ? { ...f, dyn: L.dyn[f.name] } : f));
-  return with610({ ...k, ...L.extra, features, subclasses: SUBCLASSES[k.id] ?? k.subclasses, maxLevel: TABLE_MAX_LEVEL });
+  return withLater({ ...k, ...L.extra, features, subclasses: SUBCLASSES[k.id] ?? k.subclasses, maxLevel: TABLE_MAX_LEVEL });
 }
 
 export const CLASSES_2014: ClassDef[] = [barbarian, bard, cleric, druid, fighter, monk, paladin, ranger, rogue, SORCERER_CLASS_2014, warlock, wizard, artificer].map(complete);

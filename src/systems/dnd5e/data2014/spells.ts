@@ -3,6 +3,7 @@
 // Descriptions are short summaries written for this app.
 import { SPELLS as SPELLS_2024, type Spell } from "../data/spells";
 import { LISTS_45, SPELLS_45 } from "./spells45";
+import { SPELLS_69 } from "./spells69";
 
 const base = new Map(SPELLS_2024.map((s) => [s.name, s]));
 
@@ -659,6 +660,8 @@ export const SPELLS_2014: Spell[] = [
   ...OTHER_SPELLS_23,
   // ---------------- 4th and 5th level ----------------
   ...SPELLS_45.map((sp) => ({ ...sp })),
+  // ---------------- 6th to 9th level (their class lists are on the spells) ----------------
+  ...SPELLS_69.map((sp) => ({ ...sp })),
 ];
 
 // Attach the class lists.

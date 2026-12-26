@@ -126,6 +126,13 @@ const CASES2: [string, Partial<Character>][] = [
   ["fighter 4 / rogue 1, rolled HP", { cls: "fighter", level: 5, classOrder: ["fighter", "fighter", "fighter", "fighter", "rogue"], subclass: "champion", species: "human14", background: "soldier14", hpRolls: [3, 10, 1, 8], inventory: [item("Longsword")] }],
   ["barbarian 1 / monk 2", { cls: "barbarian", level: 3, classOrder: ["barbarian", "monk", "monk"], species: "human14", background: "hermit14" }],
   ["a heavy carrier with coins", { cls: "fighter", level: 2, species: "human14", background: "soldier14", coins: { cp: 120, sp: 10, ep: 0, gp: 55, pp: 0 }, inventory: [{ ...item("Chain Mail"), weight: 55 }, { ...item("Rope"), weight: 10 }, { ...item("Pack"), weight: 12.3 }] }],
+  ["barbarian 20: Primal Champion over the usual maximum", { cls: "barbarian", level: 20, subclass: "berserker", species: "human14", background: "outlander14", base: { STR: 22, DEX: 14, CON: 15, INT: 8, WIS: 10, CHA: 10 } }],
+  ["monk 14: Diamond Soul", { cls: "monk", level: 14, subclass: "openHand", species: "human14", background: "hermit14" }],
+  ["rogue 15: Slippery Mind", { cls: "rogue", level: 15, subclass: "thief", species: "human14", background: "criminalSpy2014" }],
+  ["artificer 20: six attuned items, Soul of Artifice, Spell-Storing Item", { cls: "artificer", level: 20, subclass: "battleSmith", species: "human14", background: "sage14", inventory: ["A", "B", "C", "D", "E", "F"].map((n) => ({ ...item(n), attuned: true })) }],
+  ["warlock 17: Mystic Arcanum", { cls: "warlock", level: 17, subclass: "fiend", species: "human14", background: "sage14", arcanum: ["Eyebite", "Forcecage", "Glibness", "Foresight"] }],
+  ["wizard 20: Signature Spells", { cls: "wizard", level: 20, subclass: "evocation", species: "human14", background: "sage14", spellbook: ["Fireball", "Fly"], signatureSpells: ["Fireball", "Fly"] }],
+  ["ranger 14: a third favored enemy's language", { cls: "ranger", level: 14, subclass: "hunter", species: "human14", background: "outlander14", favoredEnemy: "Undead", favoredEnemy2: "Beasts", favoredEnemy3: "Dragons" }],
 ];
 
 describe("every (i) card adds up to its number", () => {

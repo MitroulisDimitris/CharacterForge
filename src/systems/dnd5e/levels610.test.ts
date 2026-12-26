@@ -27,10 +27,6 @@ const featText = (c: Character, name: string) => d(c).featureGroups.flatMap((g) 
 const pool = (c: Character, label: string) => resources5e(c, d(c)).find((p) => p.label.startsWith(label))?.max;
 
 describe("2014 classes, levels 6-10", () => {
-  it("every class goes to level 10", () => {
-    for (const k of RULES["2014"].classes) expect(k.maxLevel, k.id).toBe(10);
-  });
-
   it("proficiency bonus +4 from 9th", () => {
     expect(d(build({ cls: "rogue", level: 8 })).pb).toBe(3);
     expect(d(build({ cls: "rogue", level: 9 })).pb).toBe(4);
@@ -256,11 +252,11 @@ describe("In play at 6-10 (task 18)", () => {
   const SPECIAL = ["Balm of the Summer Court", "Healing Light", "Eldritch Cannon"];
   const rolls = (c: Character) => classRolls(d(c)).map((r) => `${r.name}: ${r.text}`);
 
-  it("every feature's uses text up to 10th level becomes a tracker", () => {
+  it("every feature's uses text becomes a tracker", () => {
     const bad: string[] = [];
     for (const k of RULES["2014"].classes)
       for (const f of [...k.features, ...k.subclasses.flatMap((s) => s.features)])
-        if (f.level <= 10 && f.uses && !SPECIAL.includes(f.name) && !parseUses(f.uses, 3, MODS)) bad.push(`${k.id}: ${f.name} (${f.uses})`);
+        if (f.uses && !SPECIAL.includes(f.name) && !parseUses(f.uses, 3, MODS)) bad.push(`${k.id}: ${f.name} (${f.uses})`);
     expect(bad).toEqual([]);
   });
 

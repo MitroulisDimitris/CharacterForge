@@ -192,9 +192,11 @@ export function actionsOf(c: Character, d: Derived, pools: ResourcePool[]): Acti
 
   // ---- weapon attacks (the cantrips are in the spell list)
   const spellNames = new Set(d.spellRows.map((r) => r.name));
-  const hasExtra = d.featureGroups.some((g) => g.items.some((i) => i.name === "Extra Attack" || i.name === "Invocation: Thirsting Blade"));
+  // Extra Attack: two attacks; a fighter's grows to three (11th) and four (20th)
+  const extra = d.featureGroups.flatMap((g) => g.items.filter((i) => i.name === "Extra Attack" || i.name === "Invocation: Thirsting Blade"));
+  const times = extra.some((f) => f.text.includes("four times")) ? "four times" : extra.some((f) => f.text.includes("three times")) ? "three times" : "twice";
   const weaponAttacks = d.attacks.filter((a) => !spellNames.has(a.name));
-  const attackNote = weaponAttacks.length ? (hasExtra ? "When you take the Attack action, you attack twice." : "The Attack action: one attack.") : null;
+  const attackNote = weaponAttacks.length ? (extra.length ? `When you take the Attack action, you attack ${times}.` : "The Attack action: one attack.") : null;
   const attackRows: ActionRow[] = weaponAttacks.map((a) => ({
     id: `a:${a.name}`,
     type: "attack",
@@ -226,11 +228,12 @@ export function actionsOf(c: Character, d: Derived, pools: ResourcePool[]): Acti
       ok = false;
       why = blocked;
     } else if (r.level > 0) {
-      const innate = r.note && /^1 \/ Long Rest/i.test(r.note) ? poolBy.get(`spell-${slug(r.name)}`) : undefined;
-      const slot = slotPools.some((p) => p.level >= r.level && p.left > 0);
+      const innate = r.note && /^1 \/ (Long|Short) Rest/i.test(r.note) ? poolBy.get(`spell-${slug(r.name)}`) : undefined;
+      // Spell Mastery needs no slot; Mystic Arcanum can't use one
+      const slot = /^At will/.test(r.note ?? "") || (r.source !== "Mystic Arcanum" && slotPools.some((p) => p.level >= r.level && p.left > 0));
       if (innate ? availableOf(c, innate) < 1 && !slot : !slot) {
         ok = false;
-        why = `No spell slot of level ${r.level} or higher left.`;
+        why = r.source === "Mystic Arcanum" ? "Used: it comes back after a long rest." : `No spell slot of level ${r.level} or higher left.`;
       }
     }
     const tags: string[] = [];

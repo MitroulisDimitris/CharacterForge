@@ -25,6 +25,8 @@ RAW.update({k: v for k, v in json.loads((ROOT / "scripts/spelltext-manual.json")
 TEXT = json.loads((ROOT / "public/spell-text-2014.json").read_text(encoding="utf-8"))
 
 L4 = {
+    # TCE p12 (levels 13 and up)
+    "artificer": "Arcane Eye|Elemental Bane|Fabricate|Freedom of Movement|Leomund's Secret Chest|Mordenkainen's Faithful Hound|Mordenkainen's Private Sanctum|Otiluke's Resilient Sphere|Stone Shape|Stoneskin|Summon Construct",
     "bard": "Compulsion|Confusion|Dimension Door|Freedom of Movement|Greater Invisibility|Hallucinatory Terrain|Locate Creature|Polymorph|Charm Monster|Phantasmal Killer@TCE",
     "cleric": "Banishment|Control Water|Death Ward|Divination|Freedom of Movement|Guardian of Faith|Locate Creature|Stone Shape|Aura of Life@TCE|Aura of Purity@TCE",
     "druid": "Blight|Confusion|Conjure Minor Elementals|Conjure Woodland Beings|Control Water|Dominate Beast|Freedom of Movement|Giant Insect|Grasping Vine|Hallucinatory Terrain|Ice Storm|Locate Creature|Polymorph|Stone Shape|Stoneskin|Wall of Fire|Charm Monster|Elemental Bane|Guardian of Nature|Watery Sphere|Divination@TCE|Fire Shield@TCE|Summon Elemental",
@@ -34,6 +36,7 @@ L4 = {
     "wizard": "Arcane Eye|Banishment|Blight|Confusion|Conjure Minor Elementals|Control Water|Dimension Door|Evard's Black Tentacles|Fabricate|Fire Shield|Greater Invisibility|Hallucinatory Terrain|Ice Storm|Leomund's Secret Chest|Locate Creature|Mordenkainen's Faithful Hound|Mordenkainen's Private Sanctum|Otiluke's Resilient Sphere|Phantasmal Killer|Polymorph|Stone Shape|Stoneskin|Wall of Fire|Charm Monster|Elemental Bane|Sickening Radiance|Storm Sphere|Summon Greater Demon|Vitriolic Sphere|Watery Sphere|Divination@TCE|Summon Aberration|Summon Construct|Summon Elemental",
 }
 L5 = {
+    "artificer": "Animate Objects|Bigby's Hand|Creation|Greater Restoration|Skill Empowerment|Transmute Rock|Wall of Stone",
     "bard": "Animate Objects|Awaken|Dominate Person|Dream|Geas|Greater Restoration|Hold Monster|Legend Lore|Mass Cure Wounds|Mislead|Modify Memory|Planar Binding|Raise Dead|Scrying|Seeming|Teleportation Circle|Skill Empowerment|Synaptic Static|Rary's Telepathic Bond@TCE",
     "cleric": "Commune|Contagion|Dispel Evil and Good|Flame Strike|Geas|Greater Restoration|Hallow|Insect Plague|Legend Lore|Mass Cure Wounds|Planar Binding|Raise Dead|Scrying|Dawn|Holy Weapon|Summon Celestial",
     "druid": "Antilife Shell|Awaken|Commune with Nature|Conjure Elemental|Contagion|Geas|Greater Restoration|Insect Plague|Mass Cure Wounds|Planar Binding|Reincarnate|Scrying|Tree Stride|Wall of Stone|Control Winds|Maelstrom|Transmute Rock|Wrath of Nature|Cone of Cold@TCE",

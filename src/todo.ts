@@ -51,6 +51,9 @@ const UNLOCK_TOPIC: Record<string, string> = {
   expertise: "expertise",
   style: "style",
   pact: "choose:pact boon",
+  arcanum: "label:mystic arcanum",
+  mastery: "label:spell mastery",
+  signature: "label:signature spells",
 };
 /** Where each kind of level-up choice is made (a card's `todo` id). */
 const UNLOCK_SECTION: Record<string, string> = {
@@ -68,6 +71,9 @@ const UNLOCK_SECTION: Record<string, string> = {
   metamagic: "metamagic",
   asi: "feat",
   secrets: "secrets",
+  arcanum: "arcanum",
+  mastery: "spell-mastery",
+  signature: "signature-spells",
   ranger: "ranger",
   style2: "fighting-style-2",
   hp: "hit-points",
@@ -83,7 +89,7 @@ const COUNTED = new Set(["cantrips", "spells", "spellbook", "metamagic", "invoca
 function unlockTopic(u: Unlock): string {
   const kind = u.id.split(":")[1] ?? "";
   if (UNLOCK_TOPIC[kind]) return UNLOCK_TOPIC[kind];
-  if (kind === "picks") return `label:${norm(u.title.replace(/^Choose\s+/i, ""))}`;
+  if (kind === "picks") return `label:${norm(u.title.replace(/^Choose\s+(your\s+)?/i, ""))}`;
   return topicOf(u.title);
 }
 

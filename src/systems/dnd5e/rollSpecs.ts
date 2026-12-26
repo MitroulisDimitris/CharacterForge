@@ -68,8 +68,8 @@ export const skillCheck = (d: Derived, s: Derived["skills"][number]): RollSpec =
 
 export const initiativeRoll = (d: Derived): RollSpec => ({ label: "Initiative", kind: "check", groups: D20, parts: checkParts(d, "DEX", d.initiative, "none", [...athletePart(d, "DEX"), ...d.itemParts.check]), tone: "player" });
 
-/** A Champion's Improved Critical: 19 or 20. */
-export const critOn = (d: Derived) => (subLevel(d, "champion") >= 3 ? 19 : 20);
+/** A Champion's Improved Critical: 19 or 20, from 15th level (Superior Critical) 18 to 20. */
+export const critOn = (d: Derived) => (subLevel(d, "champion") >= 15 ? 18 : subLevel(d, "champion") >= 3 ? 19 : 20);
 
 const numberOf = (s: string) => {
   const m = /^\s*([+−-])\s*(\d+)\s*$/.exec(s);
@@ -158,7 +158,7 @@ const free = (label: string, sides: number, n = 1): RollSpec => ({ label, kind: 
 /** Divine Strike damage type per domain (8th level; PHB, XGE, TCE). */
 const DIVINE_STRIKE: Record<string, string> = { life: "radiant", nature: "cold, fire or lightning", tempest: "thunder", trickery: "poison", war: "weapon's type", forge: "fire", order: "psychic", twilight: "radiant" };
 
-/** Dice from class features (2014, levels 1–10): Hit Dice, Second Wind, Sneak Attack, Divine Smite, Divine Strike… */
+/** Dice from class features (2014): Hit Dice, Second Wind, Sneak Attack, Divine Smite, Divine Strike… */
 export function classRolls(d: Derived): ClassRoll[] {
   const out: ClassRoll[] = [];
   const has = (name: string) => d.featureGroups.some((g) => g.items.some((i) => i.name === name));
@@ -195,6 +195,25 @@ function classRollsOf(d: Derived, id: string, L: number, sub: string | undefined
       const dice = Math.min(5, 2 + i);
       out.push({ name: `Divine Smite (level ${i + 1} slot)`, note: "On a melee weapon hit; +1d8 against undead and fiends", text: `${dice}d8 radiant`, spec: { ...dmg(`Divine Smite (level ${i + 1})`, dice, 8, "radiant"), via: "melee" } });
     });
+  if (id === "paladin" && L >= 11) out.push({ name: "Improved Divine Smite", note: "Every melee weapon hit", text: "1d8 radiant", spec: { ...dmg("Improved Divine Smite", 1, 8, "radiant"), via: "melee" } });
+  if (id === "paladin" && sub === "redemption" && L >= 15) {
+    const p = [{ label: "Half your paladin level", value: Math.floor(L / 2) }];
+    out.push({ name: "Protective Spirit", note: "End of your turn in a fight, below half your hit points", text: withParts("1d6", p), spec: heal("Protective Spirit", 1, 6, p) });
+  }
+  if (id === "paladin" && sub === "watchers" && L >= 15) {
+    const p = [{ label: "Charisma", value: d.mods.CHA }];
+    out.push({ name: "Vigilant Rebuke", note: "Reaction: against the creature that forced a save", text: withParts("2d8", p) + " force", spec: dmg("Vigilant Rebuke", 2, 8, "force", p) });
+  }
+  if (id === "monk" && sub === "openHand" && L >= 17) out.push({ name: "Quivering Palm", note: "Action, 3 ki: when the target succeeds on its CON save", text: "10d10 necrotic", spec: dmg("Quivering Palm", 10, 10, "necrotic") });
+  if (id === "monk" && sub === "sunSoul" && L >= 11) out.push({ name: "Searing Sunburst", note: "Action: a 20-ft-radius burst, CON save; +2d6 per ki, up to 3", text: "2d6 radiant", spec: { ...dmg("Searing Sunburst", 2, 6, "radiant"), via: "area" } });
+  if (id === "monk" && sub === "mercy" && L >= 17) {
+    const p = [{ label: "Wisdom", value: d.mods.WIS }];
+    out.push({ name: "Hand of Ultimate Mercy", note: "Action, 5 ki: a creature back from the dead", text: withParts("4d10", p), spec: heal("Hand of Ultimate Mercy", 4, 10, p) });
+  }
+  if (id === "monk" && sub === "astralSelf" && L >= 11) {
+    const p = [{ label: "Wisdom", value: d.mods.WIS }];
+    out.push({ name: "Body of the Astral Self", note: "Reaction: energy damage taken goes down by this", text: withParts("1d10", p), spec: { ...free("Body of the Astral Self", 10), parts: p } });
+  }
   if (id === "monk" && L >= 3) {
     const p = [{ label: "Dexterity", value: d.mods.DEX }, { label: "Monk level", value: L }];
     out.push({ name: "Deflect Missiles", note: "Reaction: lower a ranged weapon hit's damage by this", text: withParts("1d10", p), spec: { label: "Deflect Missiles", kind: "free", groups: [{ n: 1, sides: 10 }], parts: p, tone: "player" } });
@@ -214,10 +233,10 @@ function classRollsOf(d: Derived, id: string, L: number, sub: string | undefined
     }
   }
   if (id === "cleric" && L >= 8 && sub && DIVINE_STRIKE[sub] && has("Divine Strike"))
-    out.push({ name: "Divine Strike", note: "Once per turn, on a weapon hit", text: `1d8 ${DIVINE_STRIKE[sub]}`, spec: { ...dmg("Divine Strike", 1, 8, DIVINE_STRIKE[sub]), via: "melee" } });
+    out.push({ name: "Divine Strike", note: "Once per turn, on a weapon hit", text: `${L >= 14 ? 2 : 1}d8 ${DIVINE_STRIKE[sub]}`, spec: { ...dmg("Divine Strike", L >= 14 ? 2 : 1, 8, DIVINE_STRIKE[sub]), via: "melee" } });
   if (id === "cleric" && has("Blessed Strikes")) out.push({ name: "Blessed Strikes", note: "Once per turn, a cantrip or weapon attack (instead of the domain's 8th-level feature)", text: "1d8 radiant", spec: dmg("Blessed Strikes", 1, 8, "radiant") });
   if (id === "ranger" && has("Favored Foe")) {
-    const sides = L >= 6 ? 6 : 4;
+    const sides = L >= 14 ? 8 : L >= 6 ? 6 : 4;
     out.push({ name: "Favored Foe", note: "First hit each turn on the marked creature", text: `1d${sides}`, spec: dmg("Favored Foe", 1, sides, "extra damage") });
   }
   if (id === "ranger" && sub === "gloomStalker" && L >= 3) out.push({ name: "Dread Ambusher", note: "The extra attack on your first turn of a fight", text: "1d8", spec: dmg("Dread Ambusher", 1, 8, "extra damage") });
@@ -243,10 +262,17 @@ function classRollsOf(d: Derived, id: string, L: number, sub: string | undefined
     out.push({ name: "Tentacle of the Deeps", note: "Bonus action: melee spell attack; speed −10 ft", text: `${n}d8 cold`, spec: { ...dmg("Tentacle of the Deeps", n, 8, "cold"), via: "melee" } });
     if (L >= 6) out.push({ name: "Guardian Coil", note: "Reaction: damage taken goes down by this", text: `${n}d8`, spec: free("Guardian Coil", 8, n) });
   }
+  if (id === "warlock" && sub === "fiend" && L >= 14) out.push({ name: "Hurl through Hell", note: "On a hit, once per long rest (not against fiends)", text: "10d10 psychic", spec: dmg("Hurl through Hell", 10, 10, "psychic") });
+  if (id === "warlock" && sub === "celestial" && L >= 14) {
+    const p = [{ label: "Charisma", value: d.mods.CHA }];
+    out.push({ name: "Searing Vengeance", note: "Each creature you choose within 30 ft", text: withParts("2d8", p) + " radiant", spec: { ...dmg("Searing Vengeance", 2, 8, "radiant", p), via: "area" } });
+  }
+  if (id === "sorcerer" && sub === "aberrant" && L >= 18) out.push({ name: "Warping Implosion", note: "Action: creatures within 30 ft of the space you left (STR save for half)", text: "3d10 force", spec: { ...dmg("Warping Implosion", 3, 10, "force"), half: true, via: "area" } });
   if (id === "sorcerer" && sub === "wild" && L >= 6) out.push({ name: "Bend Luck", note: "Reaction, 2 sorcery points: added or taken away", text: "1d4", spec: free("Bend Luck", 4) });
   if (id === "artificer" && sub === "battleSmith" && L >= 9) {
-    out.push({ name: "Arcane Jolt (damage)", note: "Once per turn on a hit by your magic weapon or steel defender", text: "2d6 force", spec: dmg("Arcane Jolt", 2, 6, "force") });
-    out.push({ name: "Arcane Jolt (healing)", note: "A creature within 30 ft of the target", text: "2d6", spec: heal("Arcane Jolt", 2, 6, []) });
+    const n = L >= 15 ? 4 : 2;
+    out.push({ name: "Arcane Jolt (damage)", note: "Once per turn on a hit by your magic weapon or steel defender", text: `${n}d6 force`, spec: dmg("Arcane Jolt", n, 6, "force") });
+    out.push({ name: "Arcane Jolt (healing)", note: "A creature within 30 ft of the target", text: `${n}d6`, spec: heal("Arcane Jolt", n, 6, []) });
   }
   if (id === "artificer" && sub === "artillerist" && L >= 9) out.push({ name: "Explosive Cannon (detonate)", note: "Action: everything within 20 ft of the cannon (DEX save for half)", text: "3d8 force", spec: { ...dmg("Explosive Cannon", 3, 8, "force"), half: true, via: "area" } });
   if (id === "artificer" && sub === "alchemist" && L >= 9) {

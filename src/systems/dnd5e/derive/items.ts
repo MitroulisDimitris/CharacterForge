@@ -1,6 +1,6 @@
 // Part of deriveCharacter (derive.ts): equipped magic items: which ones work now, and the scores they set.
 import { mod, type Ability, type AbilityScores } from "../data/core";
-import { attuneLimit, needsBase, readItem, type ItemEffect } from "../magicItems";
+import { ATTUNE_FEATURES, attuneLimit, needsBase, readItem, type ItemEffect } from "../magicItems";
 import type { InventoryItem } from "../character";
 import type { Ctx } from "./context";
 import type { Breakdown } from "./types";
@@ -16,11 +16,12 @@ export function equippedItems(x: Ctx, scores: AbilityScores, mods: AbilityScores
   const isOn = (x: { i: InventoryItem; r: { effect: ItemEffect | null } }) => !!x.r.effect && (!x.r.effect.attune || !!x.i.attuned);
   const activeItems = readItems.filter(isOn).map((x) => ({ name: x.i.name, e: x.r.effect! }));
   const attunedCount = carriedItems.filter((i) => i.attuned).length;
-  // Tasha's artificer, 10th level (Magic Item Adept): four at once
-  const attunedMax = attuneLimit(x.is2014 ? classLevelOf(c, "artificer") : 0);
+  // Tasha's artificer: one more at 10th, 14th and 18th level
+  const artificer = x.is2014 ? classLevelOf(c, "artificer") : 0;
+  const attunedMax = attuneLimit(artificer);
   const attunedBd: Breakdown = {
     title: "Items you can be attuned to",
-    lines: [{ label: "Every character", value: attuneLimit(0) }, ...(attunedMax > attuneLimit(0) ? [{ label: "Magic Item Adept", note: "Artificer level 10", value: attunedMax - attuneLimit(0) }] : [])],
+    lines: [{ label: "Every character", value: attuneLimit(0) }, ...ATTUNE_FEATURES.filter(([l]) => artificer >= l).map(([l, label]) => ({ label, note: `Artificer level ${l}`, value: 1 }))],
     total: String(attunedMax),
     notes: [],
   };
@@ -39,6 +40,9 @@ export function equippedItems(x: Ctx, scores: AbilityScores, mods: AbilityScores
     save: activeItems.filter((x) => x.e.saves).map((x) => ({ label: x.name, value: x.e.saves! })),
     check: activeItems.filter((x) => x.e.checks).map((x) => ({ label: x.name, value: x.e.checks! })),
   };
+  // Artificer 20, Soul of Artifice: +1 to every save per attuned item (TCE p16)
+  const soul = artificer >= 20 ? Math.min(attunedCount, attunedMax) : 0;
+  if (soul) itemParts.save.push({ label: "Soul of Artifice", value: soul });
   const itemSave = itemParts.save.reduce((s, p) => s + p.value, 0);
   const itemCheck = itemParts.check.reduce((s, p) => s + p.value, 0);
   return { readItems, isOn, activeItems, attunedCount, attunedMax, attunedBd, scoreFrom, itemParts, itemSave, itemCheck };

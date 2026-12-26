@@ -227,6 +227,10 @@ it would log them out. Use the test account (`CF_TEST_EMAIL` / `CF_TEST_PASSWORD
   `data2014/classes.ts`, also 7th/9th subclass spells); 4th/5th spells `data2014/spells45.ts`. Tests `levels610.test.ts`,
   `levels10golden.test.ts`, `tables2014.test.ts`, `spells45.test.ts`; browser `scripts/qa-classes610.mjs`, `qa-tree610.mjs`.
   Book extract: `python scripts/levels610extract.py` → `reference/books/levels6-10.md` (OCR: confirm on the page image).
+- **Levels 11–20 (2026-12-26):** `docs/levels-11-20.md`. Features `data2014/features1120.ts`; words and uses that change with the level
+  `data2014/grow.ts` (show a feature with `textAt` / `usesAt`, never `f.text` alone); 6th–9th spells `data2014/spells69.ts` from
+  `scripts/spells69.py` + `spells69desc.py`; cards `components/HighLevelCards.tsx`. Tests `features1120.test.ts`, browser `scripts/qa-levels20.mjs [base] [phone] [light]`.
+  `derive-snapshot.ts compare --each` lists every changed value.
 - Inspiration + bonus feats (2026-12-04, user): `Character.inspiration` / `bonusFeats` (`BonusFeat`, `bonusFeatCount` in
   `dnd5e/character.ts`; on the character, not in `play`, so session copies and the DM see them). Bonus feats join the feat list in
   derive (`FeatEntry.bonus`, section `bonus-feats`); UI `BonusFeats` in `AbilitiesTab.tsx`, `Inspiration` in `Summary.tsx`.
